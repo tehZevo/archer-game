@@ -79,10 +79,22 @@ export const sfx = {
     osc({ type: 'sawtooth', f: 900, to: 200, dur: 0.3, vol: 0.18, filter: { type: 'lowpass', f: 3000 } });
     noise({ dur: 0.25, vol: 0.2, filter: { type: 'bandpass', f: 3000, to: 600, q: 2 } });
   },
-  /** Piercing Leap: a rising spike of air as you launch. */
-  piercingLeap: (): void => {
-    osc({ type: 'triangle', f: 300, to: 900, dur: 0.25, vol: 0.18 });
-    noise({ dur: 0.15, vol: 0.16, filter: { type: 'bandpass', f: 1200, to: 3000, q: 2 } });
+  /** Crystal Tide: the ground cracks with a low rumble as glassy crystals
+   *  chime up one after another along the wave (near to far, in step with the
+   *  effect), then, held a moment, shatter in a bright tinkle. */
+  crystalTide: (): void => {
+    noise({ dur: 0.4, vol: 0.3, filter: { type: 'lowpass', f: 900, to: 140 }, drive: 0.3 });
+    osc({ type: 'sine', f: 120, to: 55, dur: 0.35, vol: 0.3, drive: 0.3 });
+    // each crystal bursting up: a short, slightly inharmonic glass chime
+    [0, 0.07, 0.14, 0.21, 0.28].forEach((at, i) => {
+      const f = 1500 + i * 180;
+      osc({ at, type: 'sine', f, to: f * 0.92, dur: 0.16, vol: 0.09 });
+      osc({ at, type: 'sine', f: f * 2.76, dur: 0.08, vol: 0.04 });
+      noise({ at, dur: 0.04, vol: 0.12, filter: { type: 'highpass', f: 3500 } });
+    });
+    // the shatter
+    noise({ at: 0.72, dur: 0.3, vol: 0.2, filter: { type: 'highpass', f: 5000 }, flutter: 22 });
+    for (const [at, f] of [[0.72, 3100], [0.76, 2600], [0.8, 3700], [0.85, 2900]]) osc({ at, type: 'sine', f, dur: 0.12, vol: 0.05 });
   },
   /** Rising Arrows: a light volley lifting upward. */
   risingArrows: (): void => {

@@ -12,7 +12,7 @@ import { drawBackground, drawPortal, tileset } from './drawworld';
 import { dev } from './dev';
 import { drawBoxes } from './hitboxes';
 import { drawCorpse, drawGhosts, drawMob, drawPlayer, drawPlayerDeath } from './drawentities';
-import { drawDmg, drawFx, drawQuake, drawShot } from './drawfx';
+import { drawDmg, drawFx, drawQuake, drawShot, UNDER_FX } from './drawfx';
 
 // Base (internal) resolution. The canvas backing store IS this size; everything
 // is drawn at integer pixel coordinates, then CSS upscales it to fit the screen
@@ -40,6 +40,7 @@ export function render(): void {
   drawBackground(ts);
   ctx.save();
   ctx.translate(-Math.round(game.cam.x), -Math.round(game.cam.y));
+  game.fx.filter((f) => UNDER_FX.has(f.type)).forEach(drawFx); // behind the ground they rise from
   ctx.drawImage(floorLayer(ts), 0, 0); // everything static, baked once per floor
   drawDecorLive(ctx, performance.now() / 1000); // ...and the town decor that moves
   drawTopsLive(ctx, ts, performance.now() / 1000, game.cam.x, game.cam.y, game.cam.x + game.view.w, game.cam.y + game.view.h); // ...and swaying plants
@@ -54,7 +55,7 @@ export function render(): void {
   drawPet();
   drawCoins(); // in front of the player, so you can see what you're standing on
   drawGearDrops(); // the same: you want to see what you're about to pick up
-  game.fx.forEach(drawFx);
+  game.fx.filter((f) => !UNDER_FX.has(f.type)).forEach(drawFx);
   if (settings.dmgNums) game.dmgNums.forEach(drawDmg);
   drawPlayerDeath(); // the tombstone and ghost sit above the action
   if (dev.hitboxes) drawBoxes();

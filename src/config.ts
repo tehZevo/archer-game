@@ -80,10 +80,9 @@ export const P = {
   EMBER_BURN_DUR: 4,   // Ember Rain: seconds the burn it lights lasts (each cast restarts it)
   EMBER_BURN_DOT: 0.4, // ...damage per second per stack, as a fraction of your attack
   EMBER_BURN_STACKS: 1, // ...stacks each cast adds (capped at the status MAX_STACKS)
-  // Piercing Leap: E's ground form. Spikes erupt around you and throw you up.
-  SPIKE_CD: 8,         // s (a long cooldown, shortened by linked skills)
-  SPIKE_DMG: 200,      // dmg driven into each enemy caught in the burst
-  SPIKE_REACH: 72,     // px: the spikes rain down from just ahead of you out to this far in front
+  // Crystal Tide: E's ground form. Amethyst crystals erupt in a wave ahead of you.
+  TIDE_CD: 8,          // s (a long cooldown, shortened by linked skills)
+  TIDE_REACH: 128,     // px: the wave runs from just ahead of you out to this far in front (Double Shot's reach)
   SPIN_R: 44,          // Cyclone Sweep: reach of the sweep around you, px
   SPIN_RISE_V: 22.5,   // px/s: the midair sweep lifts you at this steady speed (was a slow fall)
   SPIN_CD: 8,          // ...and its cooldown, s (so one jump gets one sweep)
@@ -118,7 +117,7 @@ export const TILE = 16;
 /* ---------------- skills ----------------
    Five active buttons. The main attack (Z) is available from Lv.1 and a new
    skill unlocks every 5 levels. Jump (C) and Feather Step (D) are movement. */
-/** What a launcher (Rush Toss, Electric Blitz, Piercing Leap, Ember Rain, the
+/** What a launcher (Rush Toss, Electric Blitz, Crystal Tide, Ember Rain, the
  *  Talon Dive's landing) links into: the link skills, the Q slot (Talon
  *  Dive in the air) and W's air form, the Cyclone Sweep. */
 const LAUNCHER_LINKS: SkillKey[] = ['ground-w', 'ab', 'ground-q', 'eb', 'air-q', 'air-w'];
@@ -142,9 +141,9 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'ground-w': { key: 'ground-w', keyed: true, bar: true, name: 'Rising Arrows', tag: 'Link', job: 2, minLevel: 10,
        cd: 0, use: 0.4, delay: 0.2, mp1: 60, dmg1: 110, hits1: 4, targets1: 4,
        desc: 'Airborne-only volley after Rush Toss' },
-  'ground-e': { key: 'ground-e', linksInto: ['ground-q', 'eb', 'r'], keyed: true, bar: true, name: 'Piercing Leap', tag: 'Launcher', job: 4, minLevel: 60,
-       cd: P.SPIKE_CD, use: 0.6, delay: 0.4, mp1: 300, dmg1: 400, hits1: 2, targets1: 4,
-       desc: 'Ground: spikes erupt along the ground ahead of you' },
+  'ground-e': { key: 'ground-e', linksInto: ['ground-q', 'eb', 'r'], keyed: true, bar: true, name: 'Crystal Tide', tag: 'Launcher', job: 4, minLevel: 60,
+       cd: P.TIDE_CD, use: 0.4, delay: 0.6, mp1: 300, dmg1: 400, hits1: 2, targets1: 4,
+       desc: 'Amethyst crystals erupt in a wave along the ground ahead of you' },
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'air-q': { key: 'air-q', linksInto: [...LAUNCHER_LINKS, 'd', 'ground-e', 'z', 's'], name: 'Talon Dive', tag: 'Aerial', job: 3, minLevel: 30,
@@ -322,10 +321,10 @@ export const ELITE = { CHANCE: 1 / 25, SCALE: 1.5, HP: 8, DMG: 1.6, EXP: 6, COIN
 /** Animation length of each effect; an effect's lifetime t must not exceed it. */
 export const FX_DUR: Record<Fx['type'], number> = {
   tracer: 0.14, levelUp: 0.9,
-  spikes: 0.55, tempest: 0.8, tempestAir: 0.8, spin: SKILLS['air-w'].use ?? P.USE_TIME,
+  crystalTide: 1.1, tempest: 0.8, tempestAir: 0.8, spin: SKILLS['air-w'].use ?? P.USE_TIME,
   muzzle: 0.18, hit: 0.24, crit: 0.28, rush: 0.4, swoosh: 0.2,
   rain: 0.4, rainHit: 0.24, stunHit: 0.3, spirit: 0.3,
-  skySwoosh: 0.2, diveHit: 0.24, spikeHit: 0.24, tempestHit: 0.24, skyHit: 0.24, spinHit: 0.24,
+  skySwoosh: 0.2, diveHit: 0.24, crystalHit: 0.28, tempestHit: 0.24, skyHit: 0.24, spinHit: 0.24,
   emberHalo: 0.4, emberFan: 0.4, emberFlare: 0.3, burning: 0.5, climbRise: 0.3, diveWindup: 0.4, diveLand: 0.4,
   tossTrail: 0.3, blitzTrail: 0.35,
   galeMuzzle: 0.15, galeShot: 0.12, galeHit: 0.24,

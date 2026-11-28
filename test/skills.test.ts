@@ -543,18 +543,18 @@ describe('rush carry', () => {
   });
 });
 
-describe('E: Piercing Leap on the ground, Ember Rain in the air', () => {
+describe('E: Crystal Tide on the ground, Ember Rain in the air', () => {
   function setup(): void {
     arena(10);
     player.ranks['ground-e'] = true;
     player.ranks['air-e'] = true;
   }
 
-  it('Piercing Leap\'s spikes spear the enemies in front as they land', () => {
+  it('Crystal Tide strikes the enemies in front as its wave reaches them', () => {
     setup();
     const ahead = dummy(140), behind = dummy(60);
     tap('e');
-    expect(ahead.hp).toBe(1e6); // the spikes are still falling
+    expect(ahead.hp).toBe(1e6); // the wave hasn't reached it yet
 
     step(Math.ceil(0.3 / P.STEP));
     expect(ahead.hp).toBeLessThan(1e6);
@@ -615,7 +615,7 @@ describe('E: Piercing Leap on the ground, Ember Rain in the air', () => {
     tap('e');
     step(6);
     expect(player.cd['ground-e']).toBeGreaterThan(4);
-    expect(player.cdMax['ground-e']).toBe(P.SPIKE_CD);
+    expect(player.cdMax['ground-e']).toBe(P.TIDE_CD);
     expect(player.cd['ground-e.air']).toBe(0);
 
     // jump: in the air, Ember Rain fires despite the leap's cooldown
@@ -1082,7 +1082,7 @@ describe('Glide', () => {
   });
 });
 
-describe('Piercing Leap', () => {
+describe('Crystal Tide', () => {
   it('keeps you on the ground', () => {
     arena(20);
     player.ranks['ground-e'] = true;

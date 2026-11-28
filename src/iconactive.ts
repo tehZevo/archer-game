@@ -107,18 +107,18 @@ export const ACTIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
     '.I..II..I.',
     '..I.II.I..',
   ],
-  // Piercing Leap: purple spikes erupting from the ground
+  // Crystal Tide: three amethyst crystals leaning forward, growing as they go
   'ground-e': [
-    '....p.....',
-    '....p.....',
-    '...pPp....',
-    '.p.pPp.p..',
-    '.p.PPP.p..',
-    'pPpPPPpPp.',
-    'pPPPPPPPP.',
-    'PPPPPPPPPp',
+    '.........k',
+    '........pP',
+    '.....k.pPD',
+    '.....pPpPD',
+    '....pPDpPD',
+    '..kpPDpPD.',
+    '.pPpPDpPD.',
+    'pPDpPDpPD.',
+    'pPDPD.pPD.',
     'DDDDDDDDDD',
-    '.D.D..D.D.',
   ],
   // Talon Dive: an arrow diving down-right, with a speed streak
   'air-q': [

@@ -9,13 +9,14 @@
  */
 import { anim, arc, rng, type FxSheet, type Light, type RampName } from './fxlight';
 import {
-  AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, fallingSpike, FLURRY_FRAMES,
+  AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES,
   glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, zap,
 } from './fxprims';
 
 // the frame counts and sizes the game reads from here (move.ts: DROP_BACK)
 export { CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES, RUSH_AURA_FRAMES } from './fxprims';
 import { P } from './config';
+import type { Grid } from './grid';
 
 /** Hit: a burst centred on the struck enemy. */
 function hitAnim(big: boolean, rp: RampName): FxSheet {
@@ -23,14 +24,214 @@ function hitAnim(big: boolean, rp: RampName): FxSheet {
   return anim(S, S, c, c, 6, (L, f) => burst(L, f, c, c, big, rp));
 }
 
-/** Piercing Leap's hit: a spike drops out of the sky onto the enemy and
- *  bursts purple on it. Origin at the enemy's middle. */
-function spikeHitAnim(): FxSheet {
-  const W = 31, H = 52, c = W / 2, cy = H - W / 2;
-  return anim(W, H, c, cy, 7, (L, f) => {
-    if (f < 2) fallingSpike(L, c, f === 0 ? cy - 14 : cy, 16, 1);
-    if (f >= 1) burst(L, f - 1, c, cy, false, f === 1 ? 'pink' : 'purple');
+/** Crystal Tide's hit: a purple burst on the enemy, and amethyst shards
+ *  breaking off it and flying out, spinning away. Origin at the enemy's middle. */
+function crystalHitAnim(): FxSheet {
+  const S = 35, c = S / 2;
+  const R = rng(461);
+  const shards = Array.from({ length: 5 }, (_, i) => ({ a: -Math.PI / 2 + (i - 2) * 0.75 + (R() - 0.5) * 0.4, len: 4 + R() * 3, v: 3 + R() * 1.5 }));
+  return anim(S, S, c, c, 7, (L, f) => {
+    burst(L, f, c, c, false, f === 0 ? 'pink' : 'purple');
+    if (f < 1) return;
+    const fade = Math.max(0, 1 - (f - 1) / 6);
+    for (const s of shards) {
+      const r = s.v * f, x = c + Math.cos(s.a) * r, y = c + Math.sin(s.a) * r + f * f * 0.25; // they fall as they fly
+      const spin = s.a + f * 0.9, dx = Math.cos(spin) * s.len / 2, dy = Math.sin(spin) * s.len / 2;
+      L.line('purple', x - dx, y - dy, x + dx, y + dy, 1.8, 0.4, 1.15 * fade);
+      L.line('pink', x - dx * 0.6, y - dy * 0.6, x + dx * 0.6, y + dy * 0.6, 0.7, 0.3, 1.05 * fade);
+    }
   });
+}
+
+/* ---- Crystal Tide: big faceted amethyst crystals burst out of the ground
+   in a wave rolling out in front of you (as far as Double Shot reaches), at
+   mixed angles, a back row behind the front one; they hold, then shatter
+   about a second later. The hits share the timing below, so they land as
+   the wave reaches each enemy. ---- */
+
+/** Frames in a Crystal Tide sheet. */
+export const TIDE_FRAMES = 14;
+/** The frame the wave front reaches `d` px out (0..TIDE_REACH). */
+export const tideArrives = (d: number): number => 0.5 + 3.5 * Math.min(1, d / P.TIDE_REACH);
+/** The frame the crystals start to shatter. */
+const TIDE_BREAK = 9;
+/** How deep the crystals' roots run below the ground line: the sheet is
+ *  drawn behind the floor (drawfx UNDER_FX), so on flat ground the roots hide,
+ *  and where the ground falls away ahead of you (a slope) they reach down to it. */
+const TIDE_SINK = 24;
+const TIDE_OX = 6, TIDE_W = TIDE_OX + 128 + 26, TIDE_BY = 72, TIDE_H = TIDE_BY + TIDE_SINK;
+
+type Rgb = [number, number, number];
+type Pt = [number, number];
+interface TideCrystal { d: number; back: boolean; h: number; w: number; ang: number; tip: number }
+
+/** How opaque a crystal is: the ones behind show through the ones in front. */
+const CRYSTAL_ALPHA = 0.75;
+
+/** Lay colour c over a frame's pixel at CRYSTAL_ALPHA (source-over). */
+function blend(g: Grid, x: number, y: number, c: Rgb): void {
+  const o = (y * g.w + x) * 4, da = g.px[o + 3] / 255, sa = CRYSTAL_ALPHA, oa = sa + da * (1 - sa);
+  for (let k = 0; k < 3; k++) g.px[o + k] = (c[k] * sa + g.px[o + k] * da * (1 - sa)) / oa;
+  g.px[o + 3] = Math.round(oa * 255);
+}
+
+/** Paint a convex polygon (see-through, at CRYSTAL_ALPHA) onto a frame, keeping to above the ground line. */
+function fillPoly(g: Grid, pts: Pt[], c: Rgb, by: number): void {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(g.w - 1, Math.ceil(Math.max(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(by, g.h - 1, Math.ceil(Math.max(...ys)));
+  // the polygon's winding, so "inside" is the same side of every edge
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by2] = pts[(i + 1) % pts.length]; area += ax * by2 - bx * ay; }
+  const sign = Math.sign(area) || 1;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const px = x + 0.5, py = y + 0.5;
+    let inside = true;
+    for (let i = 0; i < pts.length && inside; i++) {
+      const [ax, ay] = pts[i], [bx, by2] = pts[(i + 1) % pts.length];
+      if (((bx - ax) * (py - ay) - (by2 - ay) * (px - ax)) * sign < 0) inside = false;
+    }
+    if (!inside) continue;
+    blend(g, x, y, c);
+  }
+}
+
+/** A one-pixel line (a crystal's edge), above the ground line. */
+function edge(g: Grid, a: Pt, b: Pt, c: Rgb, by: number): void {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
+  for (let i = 0; i <= n; i++) {
+    const x = Math.floor(a[0] + (b[0] - a[0]) * i / n), y = Math.floor(a[1] + (b[1] - a[1]) * i / n);
+    if (x < 0 || y < 0 || x >= g.w || y > by || y >= g.h) continue;
+    blend(g, x, y, c);
+  }
+}
+
+const dim = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
+// the facets, lit from the upper left: the point's two faces, then the body's
+// (amethyst: the sheet is drawn solid, not additively, see drawfx SOLID_FX)
+const FACE_TIP_L: Rgb = [216, 172, 255], FACE_TIP_R: Rgb = [156, 98, 240];
+const FACE_BODY_L: Rgb = [125, 64, 213], FACE_BODY_R: Rgb = [81, 30, 159];
+const RIDGE: Rgb = [242, 218, 255], RIM: Rgb = [178, 121, 244];
+
+/** One crystal, `lift` (0..1) of the way out of the ground, at brightness k:
+ *  a six-sided column pointed at both ends (the root's short point shows
+ *  where a crystal hangs off a platform's edge), its near faces split by a ridge. */
+function crystalPoints(c: TideCrystal, lift: number): Record<string, Pt> {
+  const bx = TIDE_OX + c.d, by = TIDE_BY, sink = c.h * (1 - lift);
+  const sh = c.h * 0.6; // where the body meets the point
+  const root = TIDE_SINK - 2, rs = root - c.w * 0.9; // the root's point, and where it starts
+  const local: Record<string, Pt> = {
+    bt: [c.tip * c.w * 0.5, root],
+    bl: [-c.w, rs], br: [c.w, rs], m0: [-c.w * 0.2, rs],
+    sl: [-c.w * 1.05, -sh], sr: [c.w * 1.05, -sh], v: [-c.w * 0.2, -sh + c.w * 0.5],
+    t: [c.tip * c.w, -c.h],
+  };
+  const cos = Math.cos(c.ang), sin = Math.sin(c.ang);
+  const at = (p: Pt): Pt => [bx + p[0] * cos - p[1] * sin, by + sink + p[0] * sin + p[1] * cos];
+  return Object.fromEntries(Object.entries(local).map(([n, p]) => [n, at(p)])) as Record<string, Pt>;
+}
+
+/** The ridges down a crystal's near faces: the cross its facets meet in. */
+const RIDGES = [['bt', 'm0'], ['m0', 'v'], ['v', 't'], ['sl', 'v'], ['v', 'sr']] as const;
+
+function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
+  const by = TIDE_H - 1, P2 = crystalPoints(c, lift);
+  fillPoly(g, [P2.bl, P2.bt, P2.m0], dim(FACE_BODY_L, k * 0.8), by);
+  fillPoly(g, [P2.m0, P2.bt, P2.br], dim(FACE_BODY_R, k * 0.8), by);
+  fillPoly(g, [P2.bl, P2.m0, P2.v, P2.sl], dim(FACE_BODY_L, k), by);
+  fillPoly(g, [P2.m0, P2.br, P2.sr, P2.v], dim(FACE_BODY_R, k), by);
+  fillPoly(g, [P2.sl, P2.v, P2.t], dim(FACE_TIP_L, k), by);
+  fillPoly(g, [P2.v, P2.sr, P2.t], dim(FACE_TIP_R, k), by);
+  for (const [a, b] of [['bt', 'bl'], ['bl', 'sl'], ['sl', 't'], ['t', 'sr'], ['sr', 'br'], ['br', 'bt']] as const) edge(g, P2[a], P2[b], dim(RIM, k), by);
+  for (const [a, b] of RIDGES) edge(g, P2[a], P2[b], dim(RIDGE, k), by);
+}
+
+/** How far out of the ground a crystal is, `t` frames after the wave reached it. */
+const lift = (t: number): number => t < 0 ? 0 : t < 1 ? 0.45 : t < 2 ? 0.85 : 1;
+
+/** Lay out a row of crystals over the reach. Near you they're small and all
+ *  point away; they grow to full size quickly (by a third of the way out),
+ *  and get more unruly the further out they stand, leaning every which way. */
+function tideRow(seed: number, n: number, back: boolean, h: [number, number], w: [number, number]): TideCrystal[] {
+  const R = rng(seed);
+  return Array.from({ length: n }, (_, i) => {
+    const d = 8 + (i + (back ? 0.5 : 0)) * (120 / n) + (R() * 6 - 3);
+    const u = Math.max(0, d / P.TIDE_REACH);
+    const size = 0.5 + 0.5 * Math.min(1, u / 0.33);
+    const chaos = Math.min(1, Math.max(0, (u - 0.15) / 0.6));
+    const away = 25 * DEG * (1 - chaos * 0.5);
+    return {
+      d, back,
+      h: (h[0] + R() * (h[1] - h[0])) * size, w: (w[0] + R() * (w[1] - w[0])) * size,
+      // never tipped past 45° either way, so each still reads as standing up
+      ang: Math.max(-40 * DEG, Math.min(40 * DEG, away + (R() * 2 - 1) * 40 * DEG * chaos)), tip: R() * 0.6 - 0.3,
+    };
+  });
+}
+
+const DEG = Math.PI / 180;
+/** The layout's seed: picked so the wave has no gaps along its length. */
+const TIDE_SEED = 510;
+/** The crystals, back row first. */
+const TIDE_CRYSTALS: TideCrystal[] = [
+  ...tideRow(TIDE_SEED, 7, true, [30, 42], [4.5, 6]),
+  ...tideRow(TIDE_SEED + 1, 7, false, [24, 36], [4.5, 6.5]),
+];
+
+const tideBreakAt = (c: TideCrystal): number => TIDE_BREAK + (c.d / P.TIDE_REACH) * 1.5;
+/** A crystal's growth on frame f, or null while it isn't standing. */
+const standing = (c: TideCrystal, f: number): number | null => {
+  const t = f - tideArrives(c.d);
+  return t < 0 || f >= tideBreakAt(c) ? null : lift(t);
+};
+
+/** Crystal Tide's crystals: faces right; origin at your feet, so the wave
+ *  runs from just ahead of you out to TIDE_REACH. Solid, see-through facets,
+ *  drawn normally (not added as light, see drawfx SOLID_FX); its light lives
+ *  in crystalTideGlow, drawn additively over it. */
+function crystalTideAnim(): FxSheet {
+  const sheet = anim(TIDE_W, TIDE_H, TIDE_OX, TIDE_BY, TIDE_FRAMES, () => undefined);
+  sheet.frames.forEach((g, f) => {
+    for (const c of TIDE_CRYSTALS) {
+      const up = standing(c, f);
+      if (up !== null) paintCrystal(g, c, up, c.back ? 0.7 : 1);
+    }
+  });
+  return sheet;
+}
+
+/** Crystal Tide's light, added over the crystals: the ridge cross on each
+ *  crystal glowing, the flash and dust as each bursts out, and the glints it
+ *  shatters into. */
+function crystalTideGlowAnim(): FxSheet {
+  const sheet = anim(TIDE_W, TIDE_H, TIDE_OX, TIDE_BY, TIDE_FRAMES, (L, f) => {
+    const R = rng(431 + f);
+    for (const c of TIDE_CRYSTALS) {
+      const x = TIDE_OX + c.d, t = f - tideArrives(c.d), b = f - tideBreakAt(c);
+      // bursting out: a flash and a kick of dust at the base
+      if (t >= 0 && t < 2) {
+        L.disc(t < 1 ? 'pink' : 'purple', x, TIDE_BY - 2, 8 - t * 3, c.back ? 0.8 : 1.2);
+        for (let k = 0; k < 3; k++) L.disc('dust', x + (R() * 2 - 1) * 8, TIDE_BY - R() * 3, 1.5 + R(), 0.8);
+      }
+      // standing: its ridges glow
+      const up = standing(c, f);
+      if (up !== null) {
+        const P2 = crystalPoints(c, up);
+        for (const [p, q] of RIDGES) L.line('purple', P2[p][0], P2[p][1], P2[q][0], P2[q][1], 1.3, 1.3, c.back ? 0.7 : 0.95);
+      }
+      // shattering: glints fly up and out from where it stood
+      if (b >= 0 && b < 4) {
+        const fade = 1 - b / 4;
+        for (let k = 0; k < 5; k++) {
+          const a = R() * Math.PI, r = 4 + b * 6 * (0.5 + R());
+          L.spark(k ? 'purple' : 'pink', x + Math.cos(a) * r * (R() < 0.5 ? -1 : 1), TIDE_BY - c.h * 0.5 - Math.sin(a) * r, 1.1 * fade, k === 0);
+        }
+      }
+    }
+  });
+  // nothing glows below the roots (the ridges start under them)
+  for (const g of sheet.frames) g.px.fill(0, (TIDE_H - 1) * g.w * 4);
+  return sheet;
 }
 
 /** Double Shot muzzle: a bright streak with teal crescents curling round the tip. Faces right. */
@@ -101,41 +302,6 @@ function tracerAnim(W: number): FxSheet {
     // the second shot trails slightly behind the first
     L.line('teal', 1 + Math.max(0, a - 0.08) * (W - 2), y + 1.5, Math.max(0.1, b - 0.08) * (W - 2), y + 1.5, 0.3, 1.0, 0.95 * fade);
   }, 0.35);
-}
-
-/** Piercing Leap: purple spikes rain out of a rift in the sky onto the
- *  ground in front of you, nearest first, each spearing in with a burst
- *  and a puff of dust, then sinking away. Faces right; origin at your feet,
- *  so the spikes land from just ahead of you out to SPIKE_REACH. */
-function spikesAnim(): FxSheet {
-  const REACH = 72, W = REACH + 16, H = 96, ox = 4, by = H - 4, N = 10;
-  const r = rng(91);
-  const spikes = Array.from({ length: 8 }, (_, i) => ({
-    x: ox + 10 + i * ((REACH - 10) / 7) + (r() * 4 - 2), len: 17 + r() * 8, at: i * 0.45 + r() * 0.3,
-  }));
-  return anim(W, H, ox, by, N, (L, f) => {
-    const R = rng(93 + f), fade = f < N - 3 ? 1 : (N - f) / 3;
-    // the rift they fall from, tearing open across the sky
-    const open = Math.min(1, (f + 1) / 3);
-    L.line('purple', ox + REACH / 2 - (REACH / 2 + 4) * open, 6, ox + REACH / 2 + (REACH / 2 + 4) * open, 6, 1.6, 1.6, 0.9 * fade);
-    L.line('pink', ox + REACH / 2 - REACH / 2 * open, 6, ox + REACH / 2 + REACH / 2 * open, 6, 0.6, 0.6, 1.0 * fade);
-    for (const s of spikes) {
-      const t = f - s.at; // frames since this one dropped
-      if (t < 0) continue;
-      if (t < 2) { fallingSpike(L, s.x, 8 + (by + 3 - 8) * ((t + 1) / 2) ** 2, s.len, 1); continue; }
-      // landed: speared into the ground, sinking as it fades
-      const k = t - 2, stuck = Math.max(0, 1 - k / 5);
-      if (stuck <= 0) continue;
-      L.line('purple', s.x, by + 2, s.x, by + 2 - s.len * 0.8 * stuck, 3.4, 0.4, 1.15 * stuck);
-      L.line('pink', s.x, by + 1, s.x, by + 2 - s.len * 0.6 * stuck, 1.2, 0.3, 1.05 * stuck);
-      if (k < 2) {
-        L.disc(k === 0 ? 'pink' : 'purple', s.x, by - 2, 6 - k * 2, 1.25);
-        L.ring('purple', s.x, by, 3 + k * 3, 1.2 + k * 0.6, 0.9, 0.85);
-        for (let i = 0; i < 3; i++) L.spark(i ? 'purple' : 'pink', s.x + (R() * 2 - 1) * 6, by - 4 - R() * 12, 1.0, i === 0);
-      }
-      if (k < 3) for (let i = 0; i < 2; i++) L.disc('dust', s.x + (R() * 2 - 1) * 5, by - R() * 2, 1.4 + R(), 0.8 * (1 - k / 3));
-    }
-  }, 0.4);
 }
 
 /** Trefoil Tempest: a white-hot whip of energy lashes out of you and ties a
@@ -834,7 +1000,8 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   crit: () => hitAnim(true, 'green'),
   muzzle: () => muzzleAnim(),
   arrow: () => arrowAnim(),
-  spikes: () => spikesAnim(),
+  crystalTide: () => crystalTideAnim(),
+  crystalTideGlow: () => crystalTideGlowAnim(),
   tempest: () => tempestAnim(false),
   tempestAir: () => tempestAnim(true),
   spin: () => spinAnim(),
@@ -847,7 +1014,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   skySwoosh: () => swooshAnim('sky'),
   // per-skill hit sparks, in each attack's colour
   diveHit: () => hitAnim(false, 'yellow'),
-  spikeHit: () => spikeHitAnim(),
+  crystalHit: () => crystalHitAnim(),
   tempestHit: () => hitAnim(false, 'pink'),
   skyHit: () => hitAnim(false, 'sky'),
   spinHit: () => hitAnim(false, 'red'),
