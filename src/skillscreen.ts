@@ -1,4 +1,5 @@
 import { ctx } from './canvas';
+import { sfx } from './audio';
 import { SKILLS } from './config';
 import { game, player } from './state';
 import { text } from './font';
@@ -16,7 +17,22 @@ import type { SkillKey } from './types';
    show on the right. Z spends SP on it. Opened with K.
    ============================================================ */
 
-export const skillScreen = { open: false, tab: 0, sel: 0 };
+export const skillScreen = {
+  open: false, tab: 0, sel: 0,
+  /** The skill just learned, and when (performance.now ms), for its burst. */
+  learned: null as SkillKey | null, learnedAt: 0,
+};
+
+/** How long the just-learned burst plays, in seconds. */
+const LEARN_FX = 0.7;
+
+/** Spend an SP on a skill; learning one plays a jingle and flashes its row. */
+function learn(key: SkillKey): void {
+  if (!spendSkill(key) || !player.ranks[key]) return; // (dev mode can also unlearn)
+  sfx.skillLearn();
+  skillScreen.learned = key;
+  skillScreen.learnedAt = performance.now();
+}
 
 export const openSkillScreen = (): void => {
   skillScreen.open = true;
@@ -65,7 +81,7 @@ export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter' | '
   }
   if (k === 'up' && n) skillScreen.sel = (skillScreen.sel + n - 1) % n;
   if (k === 'down' && n) skillScreen.sel = (skillScreen.sel + 1) % n;
-  if (k === 'enter') { const key = tabSkills(skillScreen.tab)[skillScreen.sel]; if (key) spendSkill(key); }
+  if (k === 'enter') { const key = tabSkills(skillScreen.tab)[skillScreen.sel]; if (key) learn(key); }
   if (k === 'escape') closeSkillScreen();
 }
 
@@ -96,6 +112,24 @@ export function statLines(k: SkillKey, cols = 99): string[] {
   return lines.flatMap((l) => wrap(l, cols));
 }
 
+/** The just-learned burst on a list row: the row flashes gold and fades,
+ *  and sparks fly out from its icon. */
+function drawLearnBurst(y: number): void {
+  const age = (performance.now() - skillScreen.learnedAt) / 1000;
+  if (age >= LEARN_FX) return;
+  const a = 1 - age / LEARN_FX;
+  ctx.globalAlpha = a * 0.45;
+  ctx.fillStyle = GOLD; ctx.fillRect(6, y - 3, LIST_W, ROW - 1);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = '#fff6d0';
+  const cx = 8 + ICON / 2, cy = y - 2 + ICON / 2, r = 3 + age * 40;
+  for (let i = 0; i < 8; i++) {
+    const t = (i / 8) * Math.PI * 2;
+    ctx.fillRect(Math.round(cx + Math.cos(t) * r), Math.round(cy + Math.sin(t) * r * 0.6), 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
 /** Draw the skills screen over the frozen game. */
 export function drawSkillScreen(): void {
   const { w, h } = game.view;
@@ -117,6 +151,7 @@ export function drawSkillScreen(): void {
     if (sel) { ctx.fillStyle = '#16223a'; ctx.fillRect(6, y - 3, LIST_W, ROW - 1); ctx.strokeStyle = GOLD; ctx.strokeRect(6.5, y - 2.5, LIST_W - 1, ROW - 2); }
     ctx.drawImage(skillIcon(k), 8, y - 2);
     text(ctx, SKILLS[k].name.toUpperCase(), 21, y, 1, sel ? GOLD : learned ? HI : DIM, 'left');
+    if (k === skillScreen.learned) drawLearnBurst(y);
   });
   if (!keys.length) text(ctx, 'NO SKILLS', 8, LIST_TOP, 1, FAINT, 'left');
   // the highlighted skill's details, right
