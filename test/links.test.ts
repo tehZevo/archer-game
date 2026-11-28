@@ -427,7 +427,16 @@ describe('Fervor', () => {
     learn('ground-q', 'ab', 'ir');
     dummy(130);
     intoAssaultHover();
+    step(20); // the Assault's strikes land
     expect(player.fervor).toBe(1);
+  });
+
+  it('a link that touches no enemy adds no stack', () => {
+    learn('ground-q', 'ab', 'ir');
+    intoAssaultHover();
+    expect(player.cast).toBe('barrage'); // the Assault did fire as a link
+    step(20); // the Assault's strikes have all landed (on nothing)
+    expect(player.fervor).toBe(0);
   });
 
   it('stops at 30 stacks', () => {

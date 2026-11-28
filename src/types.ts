@@ -341,6 +341,9 @@ export interface Player extends Body {
   /** Fervor stacks from linked skills. */
   fervor: number;
   fervorT: number;
+  /** The cast in progress is a link that hasn't touched an enemy yet: its
+   *  first contact adds the Fervor stack. */
+  fervorPending: boolean;
   superStance: number;
   /** The skill whose cast links read off (see links.ts), null when none is running. */
   linkFrom: SkillKey | null;

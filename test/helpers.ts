@@ -104,6 +104,7 @@ export function arena(level = 1, x = 100): void {
   player.castT = 0;
   player.hang.t = 0;
   player.fervor = 0;
+  player.fervorPending = false;
   player.combatT = 0;
   player.regenT = 0;
   closeLinks();
