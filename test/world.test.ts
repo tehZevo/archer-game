@@ -45,6 +45,14 @@ function passedThrough(p: Platform, x0: number, feet0: number, x1: number, feet1
 }
 
 describe('physics', () => {
+  it('a long fall tops out at the fall speed cap', () => {
+    arena();
+    player.y = 0; player.vy = 0;
+    player.onGround = false; player.climb = null;
+    step(20); // ~0.7s of falling: far past the cap without one
+    expect(player.vy).toBe(P.FALL_MAX);
+  });
+
   it('falling or jumping never passes through a slope or ledge', () => {
     const failures: string[] = [];
     for (const n of [1, 2, 4]) {

@@ -15,7 +15,8 @@ export const P = {
   HEAT_EXTRA: 2,       // ...how many over its cap another platform can hold meanwhile
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333
   GRAVITY: 694.98,     // px/s^2 (10% under 772.2)
-  TERMINAL: 670,       // terminalVelocity
+  TERMINAL: 670,       // terminalVelocity (enemies, coins)
+  FALL_MAX: 192,       // the player's top falling speed, px/s (12 tiles/s, just over a jump's landing speed): long drops stay readable
   WALK: 66,            // halved from 131
   JUMP_V: 189,         // 10% under 210
   JUMP_H: 81.25,       // halved from 162.5

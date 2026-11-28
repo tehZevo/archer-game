@@ -43,7 +43,9 @@ const GRAB_R = 6.5;
 /** Trapezoidal integration: position uses the average of pre- and post-gravity velocity. */
 export function integrate(o: { x: number; y: number; vx: number; vy: number }, dt: number): void {
   const oldVy = o.vy;
-  o.vy = Math.min(o.vy + P.GRAVITY * dt, P.TERMINAL);
+  // gravity never pulls you past FALL_MAX; a skill's faster plunge (Talon
+  // Dive) keeps its own speed
+  o.vy = o.vy >= P.FALL_MAX ? o.vy : Math.min(o.vy + P.GRAVITY * dt, P.FALL_MAX);
   o.y += (oldVy + o.vy) * 0.5 * dt;
   o.x += o.vx * dt;
 }
