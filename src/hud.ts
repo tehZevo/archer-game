@@ -105,9 +105,6 @@ function readyGlow(x: number, y: number, t: number): void {
   ctx.fillRect(sx - r, sy - 1, r * 2 + 1, 2);
   ctx.restore();
 }
-/** One skill-bar icon: dim until learned, a dark overlay over the part
- *  still cooling down, and the flash as it comes off cooldown. `cs` is its
- *  cooldown slot (an air form cools down on "<key>.air"). */
 /** The flash that fires the instant a skill is cast, so a key press is
  *  confirmed on the bar. The air and ground forms are stacked in one column,
  *  so which one you just hit isn't always obvious. */
@@ -123,15 +120,17 @@ function usedFlash(x: number, y: number, t: number): void {
   ctx.restore();
 }
 
+/** One skill-bar icon: a dark overlay over the part still cooling down, and
+ *  the flash as it comes off cooldown. `cs` is its cooldown slot (an air form
+ *  cools down on "<key>.air"). */
 function skillSlot(k: SkillKey, cs: string, x: number, y: number): void {
   const s = activeSkill(k);
-  const learned = isLearned(k);
   let frac = Math.min(1, (player.cd[cs] || 0) / (player.cdMax[cs] || 1));
   // Electric Blitz banks charges rather than cooling down: with none left,
   // the recharge shows like a cooldown
   if (s.key === 'eb' && player.blitz.charges <= 0) frac = 1 - player.blitz.t / P.BLITZ_CHARGE_T;
-  // Trefoil Tempest without the Fervor to spend shows disabled, like an unlearned skill
-  const usable = learned && !(s.key === 'r' && player.fervor < P.TEMPEST_FERVOR);
+  // Trefoil Tempest without the Fervor to spend shows dimmed
+  const usable = !(s.key === 'r' && player.fervor < P.TEMPEST_FERVOR);
   ctx.globalAlpha = usable ? 1 : 0.4;
   ctx.drawImage(skillIcon(s.key), x, y); // 1:1, the one icon size
   ctx.globalAlpha = 1;
@@ -219,19 +218,28 @@ function drawTopLeft(pad: number): number {
   return ly;
 }
 
-/** The skill icons down the right side, in the order they're acquired (by
- *  job), equally spaced with a 2px gap. The air form of a key stacks over
- *  its ground form; unlearned skills show dimmed. */
-function drawSkillBar(pad: number): void {
+/** The icons the skill bar shows, top to bottom: only the skills you've
+ *  learned, in the order they're acquired (by job). The air form of a key
+ *  sits over its ground form. `cs` is each one's cooldown slot. */
+export function barIcons(): { key: SkillKey; cs: string }[] {
   const slots = [...SKILL_BAR].sort((a, b) => SKILLS[a.skill].job - SKILLS[b.skill].job);
+  const out: { key: SkillKey; cs: string }[] = [];
+  for (const slot of slots) {
+    const air = AIR_FORM[slot.skill];
+    if (air && isLearned(air)) out.push({ key: air, cs: `${slot.skill}.air` });
+    if (isLearned(slot.skill)) out.push({ key: slot.skill, cs: slot.skill });
+  }
+  return out;
+}
+
+/** The skill icons down the right side, packed from the top with a 2px gap. */
+function drawSkillBar(pad: number): void {
   const gap = 2;
   const x = game.view.w - ICON - pad;
   let y = 42;
   ctx.save();
-  for (const slot of slots) {
-    const air = AIR_FORM[slot.skill];
-    if (air) { skillSlot(air, `${slot.skill}.air`, x, y); y += ICON + gap; }
-    skillSlot(slot.skill, slot.skill, x, y);
+  for (const { key, cs } of barIcons()) {
+    skillSlot(key, cs, x, y);
     y += ICON + gap;
   }
   ctx.restore();
