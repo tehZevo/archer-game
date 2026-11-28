@@ -38,13 +38,17 @@ export function drawShot(s: Shot): void {
 /** Draw the frame of a baked effect animation for progress k (0..1), additively. */
 export const drawFxFrame = (name: string, x: number, y: number, k: number, face = 1): void => drawAnim(name, x, y, k, face);
 
+/** Effects drawn solid rather than added as light: their deep colours would
+ *  vanish additively (Crystal Tide's dark amethyst facets). */
+const SOLID_FX = new Set(['crystalTide']);
+
 function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: FxAnim = fx(name)): void {
   // clamped both ways: an effect living longer than its animation holds the first frame
   const f = Math.max(0, Math.min(A.frames.length - 1, Math.floor(k * A.frames.length)));
   const img = face < 0 ? A.flipped[f] : A.frames[f];
   const ox = face < 0 ? img.width - A.ox : A.ox;
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalCompositeOperation = SOLID_FX.has(name) ? 'source-over' : 'lighter';
   // always 1:1, at the sheet's natural resolution
   ctx.drawImage(img, Math.round(x - ox), Math.round(y - A.oy));
   ctx.restore();

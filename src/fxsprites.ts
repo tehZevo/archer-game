@@ -87,9 +87,10 @@ function edge(g: Grid, a: Pt, b: Pt, c: Rgb, by: number): void {
 
 const dim = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
 // the facets, lit from the upper left: the point's two faces, then the body's
-const FACE_TIP_L: Rgb = [235, 205, 255], FACE_TIP_R: Rgb = [180, 125, 255];
-const FACE_BODY_L: Rgb = [150, 85, 240], FACE_BODY_R: Rgb = [100, 40, 190];
-const RIDGE: Rgb = [255, 240, 255], RIM: Rgb = [205, 150, 255];
+// (deep amethyst: the sheet is drawn solid, not additively, see drawfx SOLID_FX)
+const FACE_TIP_L: Rgb = [196, 140, 255], FACE_TIP_R: Rgb = [132, 70, 224];
+const FACE_BODY_L: Rgb = [100, 42, 186], FACE_BODY_R: Rgb = [62, 20, 128];
+const RIDGE: Rgb = [228, 196, 255], RIM: Rgb = [150, 92, 232];
 
 /** One crystal, `lift` (0..1) of the way out of the ground, at brightness k:
  *  a six-sided column ending in a point, its near faces split by a ridge. */
@@ -115,28 +116,31 @@ function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
 /** How far out of the ground a crystal is, `t` frames after the wave reached it. */
 const lift = (t: number): number => t < 0 ? 0 : t < 1 ? 0.45 : t < 2 ? 0.85 : 1;
 
-/** Lay out a row of crystals over the reach, leaning anywhere in `ang`, but
- *  never back over you: a crystal may only lean back (negative) in step with
- *  how far out it stands, so the nearest point up or away. */
-function tideRow(seed: number, n: number, back: boolean, h: [number, number], w: [number, number], ang: [number, number]): TideCrystal[] {
+/** Lay out a row of crystals over the reach. Near you they're small and all
+ *  point away; they grow to full size quickly (by a third of the way out),
+ *  and get more unruly the further out they stand, leaning every which way. */
+function tideRow(seed: number, n: number, back: boolean, h: [number, number], w: [number, number]): TideCrystal[] {
   const R = rng(seed);
   return Array.from({ length: n }, (_, i) => {
     const d = 8 + (i + (back ? 0.5 : 0)) * (120 / n) + (R() * 6 - 3);
-    const lean = ang[0] + R() * (ang[1] - ang[0]);
+    const u = Math.max(0, d / P.SPIKE_REACH);
+    const size = 0.5 + 0.5 * Math.min(1, u / 0.33);
+    const chaos = Math.min(1, Math.max(0, (u - 0.15) / 0.6));
+    const away = 25 * DEG * (1 - chaos * 0.5);
     return {
       d, back,
-      h: h[0] + R() * (h[1] - h[0]) + (i / n) * 6, w: w[0] + R() * (w[1] - w[0]),
-      ang: Math.max(lean, ang[0] * d / P.SPIKE_REACH), tip: R() * 0.6 - 0.3,
+      h: (h[0] + R() * (h[1] - h[0])) * size, w: (w[0] + R() * (w[1] - w[0])) * size,
+      // never tipped past 45° either way, so each still reads as standing up
+      ang: Math.max(-45 * DEG, Math.min(45 * DEG, away + (R() * 2 - 1) * 50 * DEG * chaos)), tip: R() * 0.6 - 0.3,
     };
   });
 }
 
 const DEG = Math.PI / 180;
-/** The crystals, back row first: mostly leaning out the way the wave runs,
- *  a few further out tipping back. */
+/** The crystals, back row first. */
 const TIDE_CRYSTALS: TideCrystal[] = [
-  ...tideRow(441, 7, true, [26, 40], [4, 6], [-25 * DEG, 40 * DEG]),
-  ...tideRow(442, 7, false, [20, 34], [4, 6.5], [-20 * DEG, 38 * DEG]),
+  ...tideRow(441, 7, true, [30, 42], [4.5, 6]),
+  ...tideRow(442, 7, false, [24, 36], [4.5, 6.5]),
 ];
 
 /** Crystal Tide: faces right; origin at your feet, so the wave runs from just
@@ -168,7 +172,7 @@ function crystalTideAnim(): FxSheet {
     for (const c of crystals) {
       const t = f - tideArrives(c.d), b = f - breakAt(c);
       if (t < 0 || b >= 0) continue;
-      paintCrystal(g, c, lift(t), c.back ? 0.55 : 1);
+      paintCrystal(g, c, lift(t), c.back ? 0.7 : 1);
     }
   });
   return sheet;
