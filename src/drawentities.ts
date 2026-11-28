@@ -8,7 +8,7 @@ import { ctx } from './canvas';
 import { game, player } from './state';
 import { bubbleUp, HITSTUN } from './combat';
 import { BREATH, mobFrame } from './mobanim';
-import { breath, lunge, mobAnim, recoil } from './sprites';
+import { breath, lunge, mobAnim } from './sprites';
 import { gridCanvas } from './grid';
 import { localPose, roster } from './net';
 import { DEFAULT_LOOK, myLook, type Look } from './look';
@@ -101,8 +101,8 @@ export function drawMob(m: Mob): void {
   const a = mobAnim(m.type.n);
   // in hitstun it holds its hurt pose (eyes shut, recoiling); a boss shows its enemy's, grown huge
   const f = a ? mobFrame(m, a.frames.length, a.fps) : 0;
-  // in hitstun it flinches: the hurt pose and a recoil, in turn
-  const s = a && ((m.hurt ?? 0) > 0 && !m.dead ? (Math.floor((m.hurt ?? 0) * 14) % 2 ? recoil(a) : a.hurt)
+  // in hitstun it holds the hurt pose for as long as the lockout lasts
+  const s = a && ((m.hurt ?? 0) > 0 && !m.dead ? a.hurt
     : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f === BREATH ? breath(a) : a.frames[f]);
   // a boss is its enemy grown huge; winding up an attack, it shakes and flashes
   const k = m.boss ? BOSS.SCALE : m.elite ? ELITE.SCALE : 1, wind = windingUp(m);
@@ -118,7 +118,7 @@ export function drawMob(m: Mob): void {
     // sprites face right: mirror them when the enemy heads left
     // hitstun: knocked a couple of pixels away from the player, easing back
     // as the flinch wears off (the squashed look is the sprited hurt pose)
-    const f = m.hurt ? m.hurt / HITSTUN : 0, away = Math.sign(m.x - player.x) || 1;
+    const f = m.hurt ? m.hurt / (m.hurtMax ?? HITSTUN) : 0, away = Math.sign(m.x - player.x) || 1;
     ctx.translate(Math.round(m.x) + shake + Math.round(away * 2 * f), Math.round(m.y + bob));
     ctx.scale(m.dir < 0 ? -k : k, k);
     if (m.elite) {
