@@ -153,7 +153,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: P.SPIN_CD, use: 0.6, delay: 0.4, mp1: 280, dmg1: 200, hits1: 4, targets1: 8, requires: 'ab',
        desc: 'Mid-air W: a 360-degree sweep around you' },
   'air-e': { key: 'air-e', linksInto: ['air-w', 'air-q', 'r', 'air-e'], name: 'Ember Rain', tag: 'Aerial', job: 3, minLevel: 30,
-       cd: 0, use: 0.4, delay: 0.2, mp1: 140, dmg1: 200, hits1: 2, targets1: 10, requires: 'ground-e',
+       cd: 0, use: 0.4, delay: 0.2, mp1: 140, dmg1: 200, hits1: 2, targets1: 10,
        desc: 'Mid-air E: rain burning bolts down onto enemies beneath you, setting them alight' },
   r: { key: 'r', linksInto: ['ground-q', 'eb', 'air-q', 'air-e', 'z', 's', 'd', 'ground-e', 'air-w', 'r'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4, minLevel: 60,
        cd: 0, use: 0.6, mp1: 400, dmg1: 300, hits1: 6, targets1: 12,
@@ -173,7 +173,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.2, delay: 0.4, mp1: 120, dmg1: 220, hits1: 4, targets1: 6,
        desc: 'Multi-arrow burst that stuns' },
   // Passives: no key; their effect is `bonus` (0 until learned).
-  es: { key: 'es', name: 'Twin Echoes', tag: 'Passive', job: 4, minLevel: 30, passive: true,
+  es: { key: 'es', name: 'Twin Echoes', tag: 'Passive', job: 4, minLevel: 60, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 2,
         desc: 'A shadow archer shoots with you, doubling the arrows your attacks fire. Each arrow deals 60% damage' },
   sa: { key: 'sa', name: 'Precision', tag: 'Passive', job: 1, minLevel: 1, passive: true, learn: true,
@@ -185,7 +185,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   ir: { key: 'ir', name: 'Fervor', tag: 'Passive', job: 2, minLevel: 10, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
-  ha: { key: 'ha', name: 'Haste', tag: 'Passive', job: 3, minLevel: 60, passive: true,
+  ha: { key: 'ha', name: 'Haste', tag: 'Passive', job: 4, minLevel: 60, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.2,
         desc: 'Attack speed up (shorter use time, not cooldowns)' },
   // A movement passive: faster and higher jumps.
