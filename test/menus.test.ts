@@ -455,6 +455,19 @@ describe('settings', () => {
     expect(cleanSettings({ sound: -4 }).sound).toBe(0);
   });
 
+  it('a stored music volume is clamped', () => {
+    expect(cleanSettings({ music: 99 }).music).toBe(VOLUME_MAX);
+    expect(cleanSettings({ music: -4 }).music).toBe(0);
+  });
+
+  it('Right on MUSIC turns the music up', () => {
+    openSettings();
+    settings.music = 3;
+    settingsUi.sel = SETTING_ROWS.indexOf('music');
+    settingsKey('right');
+    expect(settings.music).toBe(4);
+  });
+
   it('Left turns the sound down, and saves it', () => {
     openSettings();
     const before = settings.sound;
@@ -466,10 +479,10 @@ describe('settings', () => {
   it('a tap on a row changes it, and tapping DONE closes the window', () => {
     openSettings();
     settings.dmgNums = false;
-    const box = settingsBox(320, 180);
-    settingsTap(box.x + SET_W - 10, box.y + SET_TOP + SET_ROW + 2, 320, 180);
+    const box = settingsBox(320, 180), row = SETTING_ROWS.indexOf('dmgNums');
+    settingsTap(box.x + SET_W - 10, box.y + SET_TOP + row * SET_ROW + 2, 320, 180);
     expect(settings.dmgNums).toBe(true);
-    expect(settingsUi.sel).toBe(1);
+    expect(settingsUi.sel).toBe(row);
     settingsTap(box.x + 10, box.y + SET_TOP + (SETTING_ROWS.length - 1) * SET_ROW + 2, 320, 180);
     expect(settingsUi.open).toBe(false);
   });
