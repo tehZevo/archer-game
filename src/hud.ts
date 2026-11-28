@@ -36,7 +36,7 @@ import { chat, logLines, wrap as wrapChat } from './chat';
 import { STATUS } from './status';
 import { modLine } from './floormods';
 import { text, textWidth } from './font';
-import { tinyText } from './tinyfont';
+import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { clamp, fmtNum } from './util';
 import type { SkillKey } from './types';
 import { drawPause } from './pausemenu';
@@ -234,12 +234,26 @@ function drawBottomBars(pad: number): number {
   return y;
 }
 
-/** Status effects on you, over the HP bar: a coloured pip and "POISON x2 4s"
- *  each. Returns the y the chat log sits at. */
+/** Fervor at the start of the status row: its icon with the stack count
+ *  overlapping its corner, and a dark overlay that creeps down over the icon
+ *  as the stacks fade (the reverse of a cooldown filling up). Hidden with no
+ *  stacks. Returns the x the next status starts at. */
+function drawFervor(x: number, y: number): number {
+  if (player.fervor <= 0) return x;
+  ctx.drawImage(skillIcon('ir'), x, y);
+  const faded = 1 - player.fervorT / P.FERVOR_T;
+  if (faded > 0) { ctx.fillStyle = '#000a'; ctx.fillRect(x, y, ICON, Math.ceil(ICON * faded)); }
+  const count = String(player.fervor);
+  tinyText(ctx, count, x + ICON - 2, y + ICON - TINY_H + 1, '#ffd166');
+  return x + ICON - 2 + tinyWidth(count) + 5;
+}
+
+/** Fervor and the status effects on you, over the HP bar: a coloured pip and
+ *  "POISON x2 4s" each. Returns the y the chat log sits at. */
 function drawStatusEffects(pad: number, y: number): number {
-  if (!player.effects.length) return y;
+  if (!player.effects.length && player.fervor <= 0) return y;
   const ey = y - 10;
-  let ex = pad;
+  let ex = drawFervor(pad, ey - 1);
   for (const e of player.effects) {
     const st = STATUS[e.kind];
     ctx.fillStyle = st.col; ctx.fillRect(ex, ey + 2, 3, 3);
