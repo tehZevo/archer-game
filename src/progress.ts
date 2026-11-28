@@ -240,7 +240,7 @@ export function skillRows(): SkillRow[] {
     if (upgradedAway || branchLocked(k)) continue;
     const slot = s.passive ? '' : base ?? AIR_FORM_KEY[k] ?? k;
     if (!learned) {
-      if (s.minLevel > player.level || s.job > player.job.job || (base && !player.ranks[base])) continue;
+      if (s.job > player.job.job || (base && !player.ranks[base])) continue;
       // a prerequisite skill (e.g. Cyclone Sweep needs Skyward Assault) must be
       // learned first: the row shows what's needed until it is
       const req = s.requires ? SKILLS[s.requires] : null;
