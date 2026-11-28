@@ -138,9 +138,11 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   if (!linked) return;
   // A link also shaves the long cooldowns and refills a Blitz, and cuts into
   // Rush Toss's own cooldown, so working the combo brings the launcher back.
+  // The air forms cool on their ground form's ".air" slot (see cdSlot), so the
+  // Dive's 3s timer is the Q.air one, not one named after it.
   player.cd['crystal-tide'] = Math.max(0, player.cd['crystal-tide'] - 1);
   player.cd['rising-arrows.air'] = Math.max(0, player.cd['rising-arrows.air'] - 1);
   player.cd['rush-toss'] = Math.max(0, player.cd['rush-toss'] - 1);
-  player.cd['talon-dive'] = Math.max(0, player.cd['talon-dive'] - 1);
+  player.cd['rush-toss.air'] = Math.max(0, player.cd['rush-toss.air'] - 1);
   if (player.blitz.charges < P.BLITZ_MAX) player.blitz.t += 1;
 }
