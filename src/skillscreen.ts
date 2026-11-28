@@ -55,7 +55,7 @@ export const tabSkills = (i: number): SkillKey[] =>
 /** What a skill is to you right now, and whether one SP would learn it. */
 export function skillStatus(k: SkillKey): { label: string; col: string; action: string } {
   const s = SKILLS[k], row = skillRows().find((r) => r.key === k);
-  if (player.ranks[k]) return { label: 'LEARNED', col: '#9be89b', action: '' };
+  if (player.ranks[k]) return { label: 'LEARNED', col: LEARNED, action: '' };
   if (row?.action) return { label: canSpendSp() ? 'Z: LEARN (1 SP)' : 'NEEDS 1 SP', col: '#ffd166', action: row.action };
   if (upgradesOf(k).some(taken)) return { label: 'UPGRADED', col: '#9be89b', action: '' };
   if (branchLocked(k)) return { label: 'BRANCH LOCKED', col: '#e07a7a', action: '' };
@@ -78,7 +78,7 @@ export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter' | '
   if (k === 'escape') closeSkillScreen();
 }
 
-const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', FAINT = '#5d708f';
+const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', FAINT = '#5d708f', LEARNED = '#9be89b';
 const TAB_Y = 20, LIST_TOP = 38, ROW = 14, LIST_W = 108;
 
 /** Greedy word wrap to lines of at most n characters. */
@@ -93,14 +93,15 @@ function wrap(s: string, n: number): string[] {
   return out;
 }
 
-/** The selected skill's numbers, one short line each (passives show only their bonus). */
+/** The selected skill's numbers, one short line each. Passives are all
+ *  description, so they show none; the cooldown is the only timing worth
+ *  printing (the use time is felt, not read). */
 export function statLines(k: SkillKey, cols = 99): string[] {
   const s = SKILLS[k];
-  // Twin Echoes' bonus1 is the arrow count (2), not a percentage; its desc says it all
-  if (s.passive) return s.bonus1 && k !== 'twin-echoes' ? [`BONUS +${Math.round(s.bonus1 * 100)}%`] : [];
+  if (s.passive) return [];
   const lines = [`MP ${s.mp1}`];
   if (s.dmg1) lines.push(`DMG ${s.dmg1}%${s.hits1 && s.hits1 > 1 ? ` X${s.hits1}` : ''}${s.targets1 ? ` / ${s.targets1} FOES` : ''}`);
-  lines.push(`USE ${(s.use ?? 0).toFixed(1)}S${s.cd ? `  CD ${s.cd}S` : ''}`);
+  if (s.cd) lines.push(`CD ${s.cd}S`);
   // each line is wrapped to the panel width so the trailing "FOES" never spills
   return lines.flatMap((l) => wrap(l, cols));
 }
@@ -143,6 +144,8 @@ export function drawSkillScreen(): void {
     const y = LIST_TOP + i * ROW, sel = i === skillScreen.sel, learned = player.ranks[k];
     if (sel) { ctx.fillStyle = '#16223a'; ctx.fillRect(6, y - 3, LIST_W, ROW - 1); ctx.strokeStyle = GOLD; ctx.strokeRect(6.5, y - 2.5, LIST_W - 1, ROW - 2); }
     ctx.drawImage(skillIcon(k), 8, y - 2);
+    // a learned skill's icon is ringed in green (in place of a "LEARNED" line)
+    if (learned) { ctx.strokeStyle = LEARNED; ctx.strokeRect(7.5, y - 2.5, ICON + 1, ICON + 1); }
     text(ctx, SKILLS[k].name.toUpperCase(), 21, y, 1, sel ? GOLD : learned ? HI : DIM, 'left');
     if (k === skillScreen.learned) drawLearnBurst(y);
   });
@@ -158,12 +161,13 @@ export function drawSkillScreen(): void {
     ctx.drawImage(skillIcon(k), dx, y - 2);
     text(ctx, s.name.toUpperCase(), dx + ICON + 3, y, 1, GOLD, 'left');
     y += 13;
-    line(s.tag, DIM);
-    for (const l of wrap(st.label, cols)) line(l, st.col);
+    // what you can do with it now; a learned skill says so on its list row
+    if (!isLearned(k)) for (const l of wrap(st.label, cols)) line(l, st.col);
     y += 2;
     for (const l of statLines(k, cols)) line(l, HI);
     y += 2;
-    for (const l of wrap(s.desc.replace(/[^A-Za-z0-9 .\/:+%,-]/g, ' ').replace(/ +/g, ' ').trim(), cols).slice(0, 4)) line(l, DIM);
+    // the description gets the room the removed lines used to take
+    for (const l of wrap(s.desc.replace(/[^A-Za-z0-9 .\/:+%,-]/g, ' ').replace(/ +/g, ' ').trim(), cols)) line(l, DIM);
     // what it links into, as icons
     const links = s.linksInto ?? [];
     if (links.length) {
