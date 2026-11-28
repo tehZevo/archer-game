@@ -394,14 +394,14 @@ describe('Fervor', () => {
     expect(fervorMult()).toBeCloseTo(1.5, 9);
   });
 
-  it('keeps every stack until 5s after the last link', () => {
+  it('keeps every stack until 10s after the last link', () => {
     learn('ir');
     stockFervor(12);
     step(Math.floor(P.FERVOR_T / P.STEP) - 2);
     expect(player.fervor).toBe(12);
   });
 
-  it('loses every stack 5s after the last link', () => {
+  it('loses every stack 10s after the last link', () => {
     learn('ir');
     stockFervor(12);
     step(Math.ceil(P.FERVOR_T / P.STEP) + 1);
