@@ -1,6 +1,7 @@
 import { mobLevel, PATHS, placeTier, TOWNS, townDepth, type Path, type Place, type Town } from './world';
 import { bannerMsg, player } from './state';
 import { AP_PER_LEVEL, expToNext, jobForLevel, MAX_LEVEL, recalcStats, STAT_KEYS } from './progress';
+import { equip, gearFor } from './gear';
 import { P, SKILLS } from './config';
 import type { SkillKey } from './types';
 
@@ -49,8 +50,8 @@ export const DEV_ROWS = 12;
 export const devTag = (): string => (dev.on ? '-dev' : '');
 
 /** Max the player out for testing: level 100 (with its job and a stack of
- *  ability points), every skill learned except Haste, every cooldown reset
- *  and every charge restored. */
+ *  ability points), a Lv.100 weapon, every skill learned except Haste, every
+ *  cooldown reset and every charge restored. */
 export const maxOut = (): void => {
   player.level = MAX_LEVEL;
   player.exp = 0;
@@ -60,6 +61,7 @@ export const maxOut = (): void => {
   recalcStats();
   player.hp = player.hpMax;
   player.mp = player.mpMax;
+  equip(gearFor('weapon', MAX_LEVEL)); // the best bow, so the watt scales too
   for (const k of Object.keys(SKILLS) as SkillKey[]) {
     if (k !== 'ha') player.ranks[k] = true;
   }
