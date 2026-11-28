@@ -46,9 +46,6 @@ export const closeSkillScreen = (): void => { skillScreen.open = false; };
 export const visibleTabs = (): number[] => JOBS.map((_, i) => i).filter((i) => dev.on || JOBS[i].job <= player.job.job);
 
 /** A tab's level range label: from its job's level to the next job's. */
-/** A job's title ("3rd Job"). */
-const jobTitle = (job: number): string => JOBS.find((j) => j.job === job)?.title ?? '';
-
 export const tabLabel = (i: number): string => `${JOBS[i].level}-${JOBS[i + 1]?.level ?? 100}`;
 
 /** The skills a tab lists: every skill its job grants, in table order. */
@@ -62,11 +59,7 @@ export function skillStatus(k: SkillKey): { label: string; col: string; action: 
   if (row?.action) return { label: canSpendSp() ? 'Z: LEARN (1 SP)' : 'NEEDS 1 SP', col: '#ffd166', action: row.action };
   if (upgradesOf(k).some(taken)) return { label: 'UPGRADED', col: '#9be89b', action: '' };
   if (branchLocked(k)) return { label: 'BRANCH LOCKED', col: '#e07a7a', action: '' };
-  if (s.job > player.job.job) {
-    // not yet high enough for that job: say when; otherwise go take it
-    const at = JOBS.find((j) => j.job === s.job)?.level ?? 1;
-    return { label: player.level < at ? `AT LV.${at}` : 'SEE THE SAGE', col: '#8ea3c2', action: '' };
-  }
+  if (s.job > player.job.job) return { label: 'SEE THE SAGE', col: '#8ea3c2', action: '' };
   const needs = s.requires ?? s.upgrades;
   return { label: needs ? `NEEDS ${SKILLS[needs].name}` : 'LOCKED', col: '#8ea3c2', action: '' };
 }
@@ -165,7 +158,7 @@ export function drawSkillScreen(): void {
     ctx.drawImage(skillIcon(k), dx, y - 2);
     text(ctx, s.name.toUpperCase(), dx + ICON + 3, y, 1, GOLD, 'left');
     y += 13;
-    line(`${s.tag}  ${jobTitle(s.job)}`, DIM);
+    line(s.tag, DIM);
     for (const l of wrap(st.label, cols)) line(l, st.col);
     y += 2;
     for (const l of statLines(k, cols)) line(l, HI);
