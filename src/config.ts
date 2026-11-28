@@ -58,7 +58,7 @@ export const P = {
   BLITZ_MAX: 2,        // charges banked at full
   FERVOR_MAX: 30,      // Fervor stacks at full (one per link)
   FERVOR_DMG: 0.05,    // final damage each Fervor stack adds
-  FERVOR_T: 5,         // s without a link before every stack is lost
+  FERVOR_T: 10,        // s without a link before every stack is lost
   TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Bubble only holds above this many
   RUSH_HOLD: 0.34,    // s a rush's slide and strike: movement stays locked through it (links off it wait out the whole use time)
   BLITZ_SLIDE_V: 420,  // px/s (a faster, longer rush than Rush Toss)
@@ -187,7 +187,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         desc: 'All damage up' },
   ir: { key: 'ir', name: 'Fervor', tag: 'Passive', job: 2, minLevel: 10, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
-        desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 5s after your last link' },
+        desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
   ha: { key: 'ha', name: 'Haste', tag: 'Passive', job: 3, minLevel: 60, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.2,
         desc: 'Attack speed up (shorter use time, not cooldowns)' },
