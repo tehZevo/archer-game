@@ -15,19 +15,6 @@ export const PASSIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
     '.y..y.....',
     '...y......',
   ],
-  // Precision: a crosshair
-  'precision': [
-    '....g.....',
-    '...GgG....',
-    '..G.g.G...',
-    '.G.....G..',
-    'gggg.gggg.',
-    '.G.....G..',
-    '..G.g.G...',
-    '...GgG....',
-    '....g.....',
-    '..........',
-  ],
   // Haste: an arrowhead with speed lines trailing it
   'haste': [
     '..........',

@@ -88,11 +88,11 @@ describe('dev mode (?dev)', () => {
   it('spends SP on skills as usual, but lets SP go below zero', () => {
     dev.on = true;
     player.sp = 1;
-    player.ranks['precision'] = false;
+    player.ranks['acrobatics'] = false;
     player.ranks['fervor'] = false;
-    spendSkill('precision');
+    spendSkill('acrobatics');
     spendSkill('fervor');
-    expect(player.ranks['precision']).toBe(true);
+    expect(player.ranks['acrobatics']).toBe(true);
     expect(player.ranks['fervor']).toBe(true);
     expect(player.sp).toBe(-1);
   });

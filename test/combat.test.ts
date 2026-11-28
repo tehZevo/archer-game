@@ -266,7 +266,6 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
 describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit damage)', () => {
   beforeEach(() => {
     arena(20);
-    player.ranks['precision'] = false; // no Precision: the 15% base alone
     player.stats.luk = 0;
     recalcStats();
   });
