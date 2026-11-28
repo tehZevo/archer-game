@@ -105,6 +105,23 @@ const hangs = (c: Climb, t: Platform, dx: number): boolean => reachable(t, dx) &
 
 /* ---- the steps of building a floor ---- */
 
+/** A floor portal's width. */
+const PORTAL_W = 40;
+
+/** Whether a portal standing at (x, y) would cover a rope or ladder that
+ *  meets the surface there (hanging from it or landing on it). */
+const coversClimb = (x: number, y: number, climbs: Climbable[]): boolean =>
+  climbs.some((c) => c.y1 <= y && y <= c.y2 && Math.abs(c.x - x) < PORTAL_W / 2 + TILE / 2);
+
+/** Whether a portal on tile `a` would cover a climb hanging from tile `b`. */
+const portalCovers = (a: Platform, b: Platform): boolean => Math.abs(a.x - b.x) < PORTAL_W / 2 + TILE / 2;
+
+/** Whether the summit tiles `summit` (shifted by dx) leave room for the exit
+ *  portal beside a climb hanging from tile `t`: some on-screen one it can stand
+ *  on without covering the climb. */
+const portalRoom = (summit: Platform[], t: Platform, dx = 0): boolean =>
+  summit.some((s) => s.x + dx >= 0 && s.x + dx + TILE <= WORLD.w && !portalCovers(s, t));
+
 /** Pick a shape and place it at a reachable x near `prev`, at height `y`
  *  (block i of the layout). */
 function placePlatform(rng: () => number, c: Climb, layout: Layout, i: number, y: number, prev: Platform): { shape: Shape; x: number; minY: number } {
@@ -123,6 +140,9 @@ function placePlatform(rng: () => number, c: Climb, layout: Layout, i: number, y
     // summit tile must be reachable for the rope. Pick the valid position
     // nearest a random target; if none exists, try another shape.
     const EDGE = width >= 12 ? 4 * TILE : 0;
+    // the last block's summit also holds the exit portal, clear of its climb
+    const last = i === L.count - 1;
+    const climbable = (cx: number): boolean => summit.some((t) => hangs(c, t, cx) && (!last || portalRoom(summit, t, cx)));
     // zigzag: hug alternate sides of the map; otherwise near the last block
     const target = layout === 'zigzag'
       ? (i % 2 ? WORLD.w - shape.w - range(rng, 0, 2) * TILE : range(rng, 0, 2) * TILE)
@@ -130,7 +150,7 @@ function placePlatform(rng: () => number, c: Climb, layout: Layout, i: number, y
     let best: number | null = null;
     for (let cx = -EDGE; cx <= WORLD.w - shape.w + EDGE; cx += TILE) {
       const visible = Math.min(cx + shape.w, WORLD.w) - Math.max(cx, 0);
-      if (visible < 6 * TILE || !summit.some((t) => hangs(c, t, cx))) continue;
+      if (visible < 6 * TILE || !climbable(cx)) continue;
       if (best === null || Math.abs(cx - target) < Math.abs(best - target)) best = cx;
     }
     if (best !== null) return { shape, x: best, minY };
@@ -138,17 +158,18 @@ function placePlatform(rng: () => number, c: Climb, layout: Layout, i: number, y
 }
 
 /** Hang a rope/ladder from a summit tile of this block, down to the surface
- *  below. Prefer columns that land on a flat tile so the bottom is easy to
- *  catch. Returns the chosen summit tile (the block's "top") and the tiles
- *  it was picked from. */
-function hangClimb(rng: () => number, c: Climb, tops: Platform[]): { top: Platform; pool: Platform[] } {
+ *  below. Keep to the tiles `roomy` accepts (when given and any do), and
+ *  among those prefer columns that land on a flat tile so the bottom is easy
+ *  to catch. Returns the chosen summit tile (the block's "top"). */
+function hangClimb(rng: () => number, c: Climb, tops: Platform[], roomy?: (t: Platform) => boolean): Platform {
   const landing = (t: Platform) => landingAt(c, t.x + TILE / 2, t.y);
-  const flatLanding = tops.filter((t) => !landing(t).p.slope);
-  const pool = flatLanding.length ? flatLanding : tops;
-  const top = pick(rng, pool);
+  const spacious = roomy ? tops.filter(roomy) : [];
+  const from = spacious.length ? spacious : tops;
+  const flatLanding = from.filter((t) => !landing(t).p.slope);
+  const top = pick(rng, flatLanding.length ? flatLanding : from);
   const climb: Climbable = { x: top.x + TILE / 2, y1: top.y, y2: landing(top).y };
   if (chance(rng, 0.5)) c.ropes.push(climb); else c.ladders.push(climb);
-  return { top, pool };
+  return top;
 }
 
 /** A platform fields one of the floor's two enemies (half the time) or both. */
@@ -181,14 +202,20 @@ function groundSpawn(ground: Platform, pair: [string, string], cap: number): Spa
 /** The exit portal on the summit's walkable top (`tops`, the highest block's
  *  summit tiles; `top`, the tile its climb ends on), at a random spot along
  *  it (not always the middle) so the top of the climb varies; and the way
- *  back down to the town below, on the ground at the far end. */
-function floorPortals(rng: () => number, place: Place, ground: Platform, tops: Platform[], top: Platform): Portal[] {
-  const pad = tops.find((t) => !t.slope) ?? top;
-  const landing = tops.length ? tops[Math.floor(rng() * tops.length)] : pad;
-  const portal: Portal = { x: landing.x + landing.w / 2, y: landing.y, w: 40, h: 56, to: nextPlace(place) };
+ *  back down to the town below, on the ground at the far end. Neither stands
+ *  over a rope or ladder. */
+function floorPortals(rng: () => number, place: Place, ground: Platform, tops: Platform[], top: Platform, climbs: Climbable[]): Portal[] {
+  const centre = (t: Platform): number => t.x + t.w / 2;
+  const clear = tops.filter((t) => !coversClimb(centre(t), t.y, climbs));
+  // the last block is placed with room for it (see placePlatform)
+  const landing = clear.length ? clear[Math.floor(rng() * clear.length)] : top;
+  const portal: Portal = { x: centre(landing), y: landing.y, w: PORTAL_W, h: 56, to: nextPlace(place) };
   if (isPathEnd(place)) portal.label = placeName(portal.to); // the way into the town names it
-  // it takes you to the town below and asks before it sends you
-  const back: Portal = { x: WORLD.w - 4 * TILE, y: ground.y, w: 40, h: 56, to: { town: lastTown(place) }, down: true, label: placeName({ town: lastTown(place) }) };
+  // it takes you to the town below and asks before it sends you; it steps
+  // in from the far end until it clears any climb landing on the ground
+  let backX = WORLD.w - 4 * TILE;
+  while (backX > WORLD.w / 2 && coversClimb(backX, ground.y, climbs)) backX -= TILE;
+  const back: Portal = { x: backX, y: ground.y, w: PORTAL_W, h: 56, to: { town: lastTown(place) }, down: true, label: placeName({ town: lastTown(place) }) };
   return [portal, back];
 }
 
@@ -221,23 +248,27 @@ export function generateFloor(place: Place): Floor {
   // the highest block's full walkable top row (not just the tile the climb
   // ends on) — the exit portal picks a spot along it so the climb's finish varies
   let summitTops: Platform[] = [ground];
-  for (let i = 0; i < LAYOUTS[layout].count; i++) {
+  const count = LAYOUTS[layout].count;
+  for (let i = 0; i < count; i++) {
     const { shape, x, minY } = placePlatform(rng, c, layout, i, y, prev);
     shape.tiles.forEach((t) => { t.x += x; t.block = i + 1; c.platforms.push(t); });
     const tops = shape.tiles.filter((t) => t.y === minY && !t.slope && hangs(c, t, 0));
-    const { top, pool } = hangClimb(rng, c, tops);
+    const summit = shape.tiles.filter((t) => t.y === minY && !t.slope && t.x >= 0 && t.x + TILE <= WORLD.w);
+    // the summit's climb leaves room beside it for the exit portal
+    const roomy = i === count - 1 ? (t: Platform) => portalRoom(summit, t) : undefined;
+    const top = hangClimb(rng, c, tops, roomy);
     const group = spawnGroup(rng, mrng, shape, top, i, pair);
     if (group) spawns.push(group);
     prev = top;
     summitTop = top;
-    summitTops = pool; // this block's walkable summit tiles (the last block's win)
+    summitTops = summit; // this block's walkable summit tiles (the last block's win)
     // the next block sits a fixed gap above this one's summit (not its base), so
     // a tall block doesn't squeeze the gap above it and every gap matches the
     // ground-to-first one
     y = minY - STEP - TILE * intIn(rng, 0, 1); // stays on the 16px grid
   }
   spawns.push(groundSpawn(ground, pair, LAYOUTS[layout].groundCap));
-  const portals = floorPortals(rng, place, ground, summitTops, summitTop);
+  const portals = floorPortals(rng, place, ground, summitTops, summitTop, [...c.ropes, ...c.ladders]);
 
   // its own stream, so rolling a modifier never changes the layout
   const mods = rollMods(areaOf(place), seeded(hashStr(seedId + '-mods')));

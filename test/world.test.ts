@@ -349,6 +349,22 @@ describe('floor layouts', () => {
     expect(bad).toEqual([]);
   });
 
+  it('no portal stands over a rope or ladder', () => {
+    const bad: string[] = [];
+    for (const n of pathFloors) {
+      gotoPlace(climb(n));
+      const climbs = [...game.floor.ropes, ...game.floor.ladders];
+      for (const p of game.floor.portals) {
+        for (const c of climbs) {
+          const meetsSurface = c.y1 <= p.y && p.y <= c.y2;
+          const underPortal = Math.abs(c.x - p.x) < p.w / 2;
+          if (meetsSurface && underPortal) bad.push(`floor ${n}, portal at x=${p.x}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('no rope or ladder ends right where another one starts in the same column', () => {
     const bad: string[] = [];
     for (const n of pathFloors) {
