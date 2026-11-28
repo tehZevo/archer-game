@@ -313,7 +313,10 @@ export function drawPlayer(): void {
       player.cast ? player.castTotal - player.castT : undefined, ECHO_TINT);
   }
   // a ground rush's own aura streams behind her while she slides
-  if (player.rush.t > 0 && player.rush.look) {
+  // (Rush Toss's streak grows with the distance slid, its tail where she set off)
+  if (player.rush.t > 0 && player.rush.look === 'tossRush') {
+    drawFxFrame('tossRush', player.x, player.y + player.h, player.rush.dist / player.rush.goal, Math.sign(player.vx) || player.face);
+  } else if (player.rush.t > 0 && player.rush.look) {
     drawLoop(player.rush.look, player.x, player.y + player.h, performance.now() / 1000, 16, Math.sign(player.vx) || player.face);
   }
   const pose = localPose();

@@ -15,6 +15,12 @@ export const FLURRY_FRAMES = 4;
 export const RUSH_AURA_FRAMES = 4;
 /** A ground rush aura's size, and its origin (her feet). */
 export const AURA_W = 60, AURA_H = 36, AURA_X = 40, AURA_Y = AURA_H - 3;
+/** Rush Toss's streak's sheet size, its origin (her feet), and its thickness:
+ *  room for the full P.RUSH_DIST behind her. */
+export const TOSS_W = 84, TOSS_H = 30, TOSS_X = 74, TOSS_Y = TOSS_H - 3, TOSS_THICK = 16;
+/** Frames in Rush Toss's streak as it grows behind her (picked by how far
+ *  she's slid, see drawPlayer), and in its fade once the slide stops. */
+export const TOSS_GROW_FRAMES = 6, TOSS_FADE_FRAMES = 4;
 /** Skyward Assault's last strike lands DROP_BACK px ahead of her and
  *  DROP_UP px below (assaultDropAnim). */
 export const DROP_UP = 60, DROP_BACK = 16;

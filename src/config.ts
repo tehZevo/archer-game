@@ -331,7 +331,7 @@ export const FX_DUR: Record<Fx['type'], number> = {
   rain: 0.4, rainHit: 0.24, stunHit: 0.3, spirit: 0.3,
   skySwoosh: 0.2, diveHit: 0.24, crystalHit: 0.28, tempestHit: 0.24, skyHit: 0.24, spinHit: 0.24,
   emberHalo: 0.4, emberFan: 0.4, emberFlare: 0.3, burning: 0.5, climbRise: 0.3, diveWindup: 0.4, diveLand: 0.4,
-  tossTrail: 0.3, blitzTrail: 0.35,
+  tossTrail: 0.3, tossFade: 0.16, blitzTrail: 0.35,
   galeMuzzle: 0.15, galeShot: 0.12, galeHit: 0.24,
   assaultRise: 0.35, assaultBang: 0.3, assaultStrike: 0.3, assaultDrop: 0.4, assaultHit: 0.24,
 };

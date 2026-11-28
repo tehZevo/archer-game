@@ -121,7 +121,12 @@ function push(face: number): void {
 
 /** End a Rush Toss slide now; its strike waits on the chain (see holdCarry). */
 export function endRush(): void {
+  // Rush Toss's streak stays a moment where the slide stopped, fading
+  if (player.rush.look === 'tossRush') {
+    game.fx.push({ type: 'tossFade', x: player.x, y: player.y + player.h, t: FX_DUR.tossFade, face: carryFace });
+  }
   player.rush.t = 0;
+  player.rush.look = null;
   player.rush.hold = rushStrike !== null;
 }
 
