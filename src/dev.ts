@@ -10,7 +10,7 @@ import type { SkillKey } from './types';
    their own rooms (every room id gets a -dev suffix, so testers never
    mix with players) and unlocks the dev keys:
    `  dev menu: warp to the start or any town
-   \  grant a stack of skill points and 30 Fervor (see grantSp)
+   \  max out, and grant a stack of ability points and 30 Fervor (see grantAp)
    [  level up
    ]  warp to the next place (the next floor, or the path's town)
    /  toggle 1 damage mode (every hit you deal does exactly 1)
@@ -69,13 +69,13 @@ export const maxOut = (): void => {
   bannerMsg('MAXED', 'LEVEL 100 - SKILL BAR MAXED');
 };
 
-/** `\` grants this much SP, enough to fill the whole skill bar and then some. */
-export const DEV_SP = 100;
+/** `\` grants this much AP, enough to fill out a full build's stats. */
+export const DEV_AP = 100;
 
-/** `\` : a stack of skill points to test builds with (leaves AP alone), and
- *  a full Fervor stack to try Tempest and Bubble with. */
-export const grantSp = (): void => {
-  player.sp += DEV_SP;
+/** `\` : maxes out (see maxOut) and grants a stack of ability points to spend
+ *  on the core stats, plus a full Fervor stack to try Tempest and Bubble with. */
+export const grantAp = (): void => {
+  player.ap += DEV_AP;
   player.fervor = P.FERVOR_MAX;
   player.fervorT = P.FERVOR_T;
 };

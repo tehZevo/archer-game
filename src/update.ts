@@ -17,7 +17,7 @@ import { sfx } from './audio';
 import { decayBoost, waveRate } from './boost';
 import { talk, updateEconomy } from './economy';
 import { updateGear } from './gear';
-import { dev, grantSp } from './dev';
+import { dev, grantAp, maxOut } from './dev';
 import { tickBoxes } from './hitboxes';
 import { bossAlive, portalOpen, updateQuakes } from './boss';
 import { updatePet } from './pets';
@@ -103,11 +103,12 @@ function keyInput(): boolean {
   // Each key fires its own skill (an upgrade fires from its base's key, an air
   // form from its ground form's: see castrules.AIR_FORM).
   for (const k of SKILL_ORDER) if (pressed(slotOf(k))) cast(k);
-  // dev keys (?dev only): [ levels up, ] warps to the next floor, \ grants SP and fills Fervor
+  // dev keys (?dev only): [ levels up, ] warps to the next floor, \ maxes out
+  // (and hands you a stack of AP to spend on the stats)
   if (!dev.on) return false;
   if (pressed('[')) gainExp(player.expNext - player.exp);
   if (pressed(']')) { gotoPlace(nextPlace(game.floor.place)); return true; }
-  if (pressed('\\')) grantSp();
+  if (pressed('\\')) { maxOut(); grantAp(); }
   if (pressed('/')) dev.oneDamage = !dev.oneDamage;
   if (pressed('.')) dev.hitboxes = !dev.hitboxes;
   return false;
