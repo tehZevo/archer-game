@@ -168,6 +168,12 @@ function crystalTideAnim(): FxSheet {
         L.disc(t < 1 ? 'pink' : 'purple', x, TIDE_BY - 2, 8 - t * 3, c.back ? 0.8 : 1.2);
         for (let k = 0; k < 3; k++) L.disc('dust', x + (R() * 2 - 1) * 8, TIDE_BY - R() * 3, 1.5 + R(), 0.8);
       }
+      // a soft amethyst aura around each standing crystal, glowing through it
+      if (t >= 0 && b < 0) {
+        const up = c.h * lift(t), sink = c.h - up, cos = Math.cos(c.ang), sin = Math.sin(c.ang);
+        const tipX = x + c.tip * c.w * cos + c.h * sin, tipY = TIDE_BY + sink + c.tip * c.w * sin - c.h * cos;
+        L.line('purple', x, TIDE_BY, tipX, tipY, c.w * 2.2, c.w * 0.9, c.back ? 0.4 : 0.55);
+      }
       // shattering: glints fly up and out from where it stood
       if (b >= 0 && b < 4) {
         const fade = 1 - b / 4;

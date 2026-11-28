@@ -39,8 +39,9 @@ export function drawShot(s: Shot): void {
 export const drawFxFrame = (name: string, x: number, y: number, k: number, face = 1): void => drawAnim(name, x, y, k, face);
 
 /** Effects drawn solid rather than added as light: their deep colours would
- *  vanish additively (Crystal Tide's dark amethyst facets). */
-const SOLID_FX = new Set(['crystalTide']);
+ *  vanish additively (Crystal Tide's dark amethyst facets). Each then gets a
+ *  faint additive pass on top, this strong, so it still glows. */
+const SOLID_FX: Record<string, number> = { crystalTide: 0.35 };
 
 function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: FxAnim = fx(name)): void {
   // clamped both ways: an effect living longer than its animation holds the first frame
@@ -48,9 +49,15 @@ function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: Fx
   const img = face < 0 ? A.flipped[f] : A.frames[f];
   const ox = face < 0 ? img.width - A.ox : A.ox;
   ctx.save();
-  ctx.globalCompositeOperation = SOLID_FX.has(name) ? 'source-over' : 'lighter';
+  const glow = SOLID_FX[name];
+  ctx.globalCompositeOperation = glow === undefined ? 'lighter' : 'source-over';
   // always 1:1, at the sheet's natural resolution
   ctx.drawImage(img, Math.round(x - ox), Math.round(y - A.oy));
+  if (glow !== undefined) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = glow;
+    ctx.drawImage(img, Math.round(x - ox), Math.round(y - A.oy));
+  }
   ctx.restore();
 }
 
