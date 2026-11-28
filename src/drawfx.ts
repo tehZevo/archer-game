@@ -43,16 +43,21 @@ export const drawFxFrame = (name: string, x: number, y: number, k: number, face 
  *  its light, added over it. */
 const SOLID_FX: Record<string, string> = { crystalTide: 'crystalTideGlow' };
 
+/** Effects rising out of the ground, drawn behind the floor's tiles: their
+ *  roots run deep below the ground line, so on a slope the ground hides
+ *  what's under it and the rest still reaches down to meet it (Crystal Tide). */
+export const UNDER_FX: ReadonlySet<string> = new Set(['crystalTide']);
+
 function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: FxAnim = fx(name)): void {
   // clamped both ways: an effect living longer than its animation holds the first frame
   const f = Math.max(0, Math.min(A.frames.length - 1, Math.floor(k * A.frames.length)));
   const img = face < 0 ? A.flipped[f] : A.frames[f];
-  const ox = face < 0 ? img.width - A.ox : A.ox;
+  const dx = Math.round(x - (face < 0 ? img.width - A.ox : A.ox)), dy = Math.round(y - A.oy);
   ctx.save();
   const glow = SOLID_FX[name];
   ctx.globalCompositeOperation = glow ? 'source-over' : 'lighter';
   // always 1:1, at the sheet's natural resolution
-  ctx.drawImage(img, Math.round(x - ox), Math.round(y - A.oy));
+  ctx.drawImage(img, dx, dy);
   if (glow) {
     const G = fx(glow), gi = face < 0 ? G.flipped[f] : G.frames[f];
     ctx.globalCompositeOperation = 'lighter';
@@ -60,7 +65,6 @@ function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: Fx
   }
   ctx.restore();
 }
-
 
 /** A looping effect sheet at (x, y), stepping `fps` frames a second of time `t`. */
 export function drawLoop(name: string, x: number, y: number, t: number, fps: number, face = 1): void {

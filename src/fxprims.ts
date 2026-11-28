@@ -1,6 +1,6 @@
 /**
  * The shared drawing primitives skill effects are built from (bursts,
- * crescents, lances, glints, sprays, zaps, falling spikes, rush streaks),
+ * crescents, lances, glints, sprays, zaps, rush streaks),
  * and the frame counts and sizes that effects and the game agree on.
  * fxsprites.ts holds the effects themselves; fxlight.ts the light buffer
  * these paint into.
@@ -44,14 +44,6 @@ export function burst(L: Light, f: number, c: number, cy: number, big: boolean, 
     }
     if (f === 2) L.disc(rp, c, cy, 2.5, 0.9);
   }
-}
-
-/** One falling spike: a pink-tipped purple shard, point down, with its
- *  streak trailing up behind it. `tip` is where its point is. */
-export function fallingSpike(L: Light, x: number, tip: number, len: number, I: number): void {
-  L.line('purple', x, tip - len * 2.4, x, tip - len, 0.3, 2.0, 0.65 * I); // the streak
-  L.line('purple', x, tip - len, x, tip, 3.8, 0.4, 1.2 * I);              // the shard
-  L.line('pink', x, tip - len * 0.85, x, tip - 1, 1.4, 0.3, 1.15 * I);    // its bright core
 }
 
 /** A blade of light sweeping round an ellipse: its head at angle `head`,

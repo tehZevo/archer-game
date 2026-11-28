@@ -9,7 +9,7 @@
  */
 import { anim, arc, rng, type FxSheet, type Light, type RampName } from './fxlight';
 import {
-  AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, fallingSpike, FLURRY_FRAMES,
+  AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES,
   glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, zap,
 } from './fxprims';
 
@@ -24,13 +24,22 @@ function hitAnim(big: boolean, rp: RampName): FxSheet {
   return anim(S, S, c, c, 6, (L, f) => burst(L, f, c, c, big, rp));
 }
 
-/** Piercing Leap's hit: a spike drops out of the sky onto the enemy and
- *  bursts purple on it. Origin at the enemy's middle. */
-function spikeHitAnim(): FxSheet {
-  const W = 31, H = 52, c = W / 2, cy = H - W / 2;
-  return anim(W, H, c, cy, 7, (L, f) => {
-    if (f < 2) fallingSpike(L, c, f === 0 ? cy - 14 : cy, 16, 1);
-    if (f >= 1) burst(L, f - 1, c, cy, false, f === 1 ? 'pink' : 'purple');
+/** Crystal Tide's hit: a purple burst on the enemy, and amethyst shards
+ *  breaking off it and flying out, spinning away. Origin at the enemy's middle. */
+function crystalHitAnim(): FxSheet {
+  const S = 35, c = S / 2;
+  const R = rng(461);
+  const shards = Array.from({ length: 5 }, (_, i) => ({ a: -Math.PI / 2 + (i - 2) * 0.75 + (R() - 0.5) * 0.4, len: 4 + R() * 3, v: 3 + R() * 1.5 }));
+  return anim(S, S, c, c, 7, (L, f) => {
+    burst(L, f, c, c, false, f === 0 ? 'pink' : 'purple');
+    if (f < 1) return;
+    const fade = Math.max(0, 1 - (f - 1) / 6);
+    for (const s of shards) {
+      const r = s.v * f, x = c + Math.cos(s.a) * r, y = c + Math.sin(s.a) * r + f * f * 0.25; // they fall as they fly
+      const spin = s.a + f * 0.9, dx = Math.cos(spin) * s.len / 2, dy = Math.sin(spin) * s.len / 2;
+      L.line('purple', x - dx, y - dy, x + dx, y + dy, 1.8, 0.4, 1.15 * fade);
+      L.line('pink', x - dx * 0.6, y - dy * 0.6, x + dx * 0.6, y + dy * 0.6, 0.7, 0.3, 1.05 * fade);
+    }
   });
 }
 
@@ -42,11 +51,15 @@ function spikeHitAnim(): FxSheet {
 
 /** Frames in a Crystal Tide sheet. */
 export const TIDE_FRAMES = 14;
-/** The frame the wave front reaches `d` px out (0..SPIKE_REACH). */
-export const tideArrives = (d: number): number => 0.5 + 3.5 * Math.min(1, d / P.SPIKE_REACH);
+/** The frame the wave front reaches `d` px out (0..TIDE_REACH). */
+export const tideArrives = (d: number): number => 0.5 + 3.5 * Math.min(1, d / P.TIDE_REACH);
 /** The frame the crystals start to shatter. */
 const TIDE_BREAK = 9;
-const TIDE_OX = 6, TIDE_W = TIDE_OX + 128 + 26, TIDE_H = 76, TIDE_BY = TIDE_H - 4;
+/** How deep the crystals' roots run below the ground line: the sheet is
+ *  drawn behind the floor (drawfx UNDER_FX), so on flat ground the roots hide,
+ *  and where the ground falls away ahead of you (a slope) they reach down to it. */
+const TIDE_SINK = 24;
+const TIDE_OX = 6, TIDE_W = TIDE_OX + 128 + 26, TIDE_BY = 72, TIDE_H = TIDE_BY + TIDE_SINK;
 
 type Rgb = [number, number, number];
 type Pt = [number, number];
@@ -101,12 +114,15 @@ const FACE_BODY_L: Rgb = [125, 64, 213], FACE_BODY_R: Rgb = [81, 30, 159];
 const RIDGE: Rgb = [242, 218, 255], RIM: Rgb = [178, 121, 244];
 
 /** One crystal, `lift` (0..1) of the way out of the ground, at brightness k:
- *  a six-sided column ending in a point, its near faces split by a ridge. */
+ *  a six-sided column pointed at both ends (the root's short point shows
+ *  where a crystal hangs off a platform's edge), its near faces split by a ridge. */
 function crystalPoints(c: TideCrystal, lift: number): Record<string, Pt> {
   const bx = TIDE_OX + c.d, by = TIDE_BY, sink = c.h * (1 - lift);
   const sh = c.h * 0.6; // where the body meets the point
+  const root = TIDE_SINK - 2, rs = root - c.w * 0.9; // the root's point, and where it starts
   const local: Record<string, Pt> = {
-    bl: [-c.w, 6], br: [c.w, 6], m0: [-c.w * 0.2, 6],
+    bt: [c.tip * c.w * 0.5, root],
+    bl: [-c.w, rs], br: [c.w, rs], m0: [-c.w * 0.2, rs],
     sl: [-c.w * 1.05, -sh], sr: [c.w * 1.05, -sh], v: [-c.w * 0.2, -sh + c.w * 0.5],
     t: [c.tip * c.w, -c.h],
   };
@@ -116,15 +132,17 @@ function crystalPoints(c: TideCrystal, lift: number): Record<string, Pt> {
 }
 
 /** The ridges down a crystal's near faces: the cross its facets meet in. */
-const RIDGES = [['m0', 'v'], ['v', 't'], ['sl', 'v'], ['v', 'sr']] as const;
+const RIDGES = [['bt', 'm0'], ['m0', 'v'], ['v', 't'], ['sl', 'v'], ['v', 'sr']] as const;
 
 function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
-  const by = TIDE_BY, P2 = crystalPoints(c, lift);
+  const by = TIDE_H - 1, P2 = crystalPoints(c, lift);
+  fillPoly(g, [P2.bl, P2.bt, P2.m0], dim(FACE_BODY_L, k * 0.8), by);
+  fillPoly(g, [P2.m0, P2.bt, P2.br], dim(FACE_BODY_R, k * 0.8), by);
   fillPoly(g, [P2.bl, P2.m0, P2.v, P2.sl], dim(FACE_BODY_L, k), by);
   fillPoly(g, [P2.m0, P2.br, P2.sr, P2.v], dim(FACE_BODY_R, k), by);
   fillPoly(g, [P2.sl, P2.v, P2.t], dim(FACE_TIP_L, k), by);
   fillPoly(g, [P2.v, P2.sr, P2.t], dim(FACE_TIP_R, k), by);
-  for (const [a, b] of [['bl', 'sl'], ['sl', 't'], ['t', 'sr'], ['sr', 'br']] as const) edge(g, P2[a], P2[b], dim(RIM, k), by);
+  for (const [a, b] of [['bt', 'bl'], ['bl', 'sl'], ['sl', 't'], ['t', 'sr'], ['sr', 'br'], ['br', 'bt']] as const) edge(g, P2[a], P2[b], dim(RIM, k), by);
   for (const [a, b] of RIDGES) edge(g, P2[a], P2[b], dim(RIDGE, k), by);
 }
 
@@ -138,7 +156,7 @@ function tideRow(seed: number, n: number, back: boolean, h: [number, number], w:
   const R = rng(seed);
   return Array.from({ length: n }, (_, i) => {
     const d = 8 + (i + (back ? 0.5 : 0)) * (120 / n) + (R() * 6 - 3);
-    const u = Math.max(0, d / P.SPIKE_REACH);
+    const u = Math.max(0, d / P.TIDE_REACH);
     const size = 0.5 + 0.5 * Math.min(1, u / 0.33);
     const chaos = Math.min(1, Math.max(0, (u - 0.15) / 0.6));
     const away = 25 * DEG * (1 - chaos * 0.5);
@@ -160,7 +178,7 @@ const TIDE_CRYSTALS: TideCrystal[] = [
   ...tideRow(TIDE_SEED + 1, 7, false, [24, 36], [4.5, 6.5]),
 ];
 
-const tideBreakAt = (c: TideCrystal): number => TIDE_BREAK + (c.d / P.SPIKE_REACH) * 1.5;
+const tideBreakAt = (c: TideCrystal): number => TIDE_BREAK + (c.d / P.TIDE_REACH) * 1.5;
 /** A crystal's growth on frame f, or null while it isn't standing. */
 const standing = (c: TideCrystal, f: number): number | null => {
   const t = f - tideArrives(c.d);
@@ -168,7 +186,7 @@ const standing = (c: TideCrystal, f: number): number | null => {
 };
 
 /** Crystal Tide's crystals: faces right; origin at your feet, so the wave
- *  runs from just ahead of you out to SPIKE_REACH. Solid, see-through facets,
+ *  runs from just ahead of you out to TIDE_REACH. Solid, see-through facets,
  *  drawn normally (not added as light, see drawfx SOLID_FX); its light lives
  *  in crystalTideGlow, drawn additively over it. */
 function crystalTideAnim(): FxSheet {
@@ -211,8 +229,8 @@ function crystalTideGlowAnim(): FxSheet {
       }
     }
   });
-  // nothing glows below the ground line (the ridges start under it)
-  for (const g of sheet.frames) g.px.fill(0, (TIDE_BY + 1) * g.w * 4);
+  // nothing glows below the roots (the ridges start under them)
+  for (const g of sheet.frames) g.px.fill(0, (TIDE_H - 1) * g.w * 4);
   return sheet;
 }
 
@@ -284,41 +302,6 @@ function tracerAnim(W: number): FxSheet {
     // the second shot trails slightly behind the first
     L.line('teal', 1 + Math.max(0, a - 0.08) * (W - 2), y + 1.5, Math.max(0.1, b - 0.08) * (W - 2), y + 1.5, 0.3, 1.0, 0.95 * fade);
   }, 0.35);
-}
-
-/** Piercing Leap: purple spikes rain out of a rift in the sky onto the
- *  ground in front of you, nearest first, each spearing in with a burst
- *  and a puff of dust, then sinking away. Faces right; origin at your feet,
- *  so the spikes land from just ahead of you out to SPIKE_REACH. */
-function spikesAnim(): FxSheet {
-  const REACH = 72, W = REACH + 16, H = 96, ox = 4, by = H - 4, N = 10;
-  const r = rng(91);
-  const spikes = Array.from({ length: 8 }, (_, i) => ({
-    x: ox + 10 + i * ((REACH - 10) / 7) + (r() * 4 - 2), len: 17 + r() * 8, at: i * 0.45 + r() * 0.3,
-  }));
-  return anim(W, H, ox, by, N, (L, f) => {
-    const R = rng(93 + f), fade = f < N - 3 ? 1 : (N - f) / 3;
-    // the rift they fall from, tearing open across the sky
-    const open = Math.min(1, (f + 1) / 3);
-    L.line('purple', ox + REACH / 2 - (REACH / 2 + 4) * open, 6, ox + REACH / 2 + (REACH / 2 + 4) * open, 6, 1.6, 1.6, 0.9 * fade);
-    L.line('pink', ox + REACH / 2 - REACH / 2 * open, 6, ox + REACH / 2 + REACH / 2 * open, 6, 0.6, 0.6, 1.0 * fade);
-    for (const s of spikes) {
-      const t = f - s.at; // frames since this one dropped
-      if (t < 0) continue;
-      if (t < 2) { fallingSpike(L, s.x, 8 + (by + 3 - 8) * ((t + 1) / 2) ** 2, s.len, 1); continue; }
-      // landed: speared into the ground, sinking as it fades
-      const k = t - 2, stuck = Math.max(0, 1 - k / 5);
-      if (stuck <= 0) continue;
-      L.line('purple', s.x, by + 2, s.x, by + 2 - s.len * 0.8 * stuck, 3.4, 0.4, 1.15 * stuck);
-      L.line('pink', s.x, by + 1, s.x, by + 2 - s.len * 0.6 * stuck, 1.2, 0.3, 1.05 * stuck);
-      if (k < 2) {
-        L.disc(k === 0 ? 'pink' : 'purple', s.x, by - 2, 6 - k * 2, 1.25);
-        L.ring('purple', s.x, by, 3 + k * 3, 1.2 + k * 0.6, 0.9, 0.85);
-        for (let i = 0; i < 3; i++) L.spark(i ? 'purple' : 'pink', s.x + (R() * 2 - 1) * 6, by - 4 - R() * 12, 1.0, i === 0);
-      }
-      if (k < 3) for (let i = 0; i < 2; i++) L.disc('dust', s.x + (R() * 2 - 1) * 5, by - R() * 2, 1.4 + R(), 0.8 * (1 - k / 3));
-    }
-  }, 0.4);
 }
 
 /** Trefoil Tempest: a white-hot whip of energy lashes out of you and ties a
@@ -1017,7 +1000,6 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   crit: () => hitAnim(true, 'green'),
   muzzle: () => muzzleAnim(),
   arrow: () => arrowAnim(),
-  spikes: () => spikesAnim(),
   crystalTide: () => crystalTideAnim(),
   crystalTideGlow: () => crystalTideGlowAnim(),
   tempest: () => tempestAnim(false),
@@ -1032,7 +1014,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   skySwoosh: () => swooshAnim('sky'),
   // per-skill hit sparks, in each attack's colour
   diveHit: () => hitAnim(false, 'yellow'),
-  spikeHit: () => spikeHitAnim(),
+  crystalHit: () => crystalHitAnim(),
   tempestHit: () => hitAnim(false, 'pink'),
   skyHit: () => hitAnim(false, 'sky'),
   spinHit: () => hitAnim(false, 'red'),

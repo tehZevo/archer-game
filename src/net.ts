@@ -346,7 +346,7 @@ export function localPose(): Pose {
   // Cyclone Sweep's whirl (Trefoil Tempest's vanish has no pose: peers see the shot)
   if (player.skillPose === 'spin' && player.castT > 0) return 'spin';
   if (player.cast === 'rush') return 'rush';
-  // the Piercing Leap / Ember Rain / Skyward Assault casts show the shoot pose too
+  // the Crystal Tide / Ember Rain / Skyward Assault casts show the shoot pose too
   if (player.cast === 'shoot' || player.cast === 'barrage') return 'shoot';
   return player.animState;
 }

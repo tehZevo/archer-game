@@ -128,25 +128,25 @@ function electricBlitz(): void {
   groundRush(held('down'), true);
 }
 
-/** Seconds until Piercing Leap's spike lands this far in front of you
- *  (matching the effect: the first drops at once, the farthest last). */
-export const spikeLands = (d: number): number =>
+/** Seconds until Crystal Tide's wave reaches this far in front of you
+ *  (matching the effect: the nearest crystal bursts up at once, the farthest last). */
+export const tideLands = (d: number): number =>
   tideArrives(d) * FX_DUR.crystalTide / TIDE_FRAMES;
 
-/** Piercing Leap (E's ground form): spikes rain out of the sky onto the
- *  ground in front of you, nearest first, and throw you into the air. Each
- *  enemy in front is speared as its spike lands. */
-function spikeLift(r: SkillRank): void {
+/** Crystal Tide (E's ground form): amethyst crystals erupt in a wave along
+ *  the ground in front of you, nearest first. Each enemy in front is struck
+ *  as the wave reaches it; you stay planted. */
+function crystalTide(r: SkillRank): void {
   pose('barrage', 'ground-e');
-  sfx.piercingLeap();
+  sfx.crystalTide();
   const face = player.face, x0 = player.x;
   game.fx.push({ type: 'crystalTide', x: x0, y: player.y + player.h, t: FX_DUR.crystalTide, face });
-  hitbox(x0 + face * P.SPIKE_REACH / 2, player.y + player.h / 2, P.SPIKE_REACH, 64)
+  hitbox(x0 + face * P.TIDE_REACH / 2, player.y + player.h / 2, P.TIDE_REACH, 64)
     .slice(0, r.targets)
-    .forEach((m) => later(spikeLands(Math.abs(m.x - x0)), () => {
-      // each spike drives in the skill's full hit count (2, doubled by Twin Echoes)
+    .forEach((m) => later(tideLands(Math.abs(m.x - x0)), () => {
+      // the wave strikes with the skill's full hit count (2, doubled by Twin Echoes)
       if (game.mobs.includes(m)) eachShot(shotCount(r), 0, (more, h) => {
-        if (game.mobs.includes(m)) damage(m, r.dmg, { more, first: h === 0, fx: 'spikeHit' });
+        if (game.mobs.includes(m)) damage(m, r.dmg, { more, first: h === 0, fx: 'crystalHit' });
       });
     }));
   player.vx = 0; // you plant in place: no run momentum carried
@@ -320,6 +320,6 @@ export const CASTS: Partial<Record<SkillKey, Cast>> = {
   z: twinShot, d: glide,
   'ground-q': skyToss, eb: electricBlitz, 'air-q': airDive,
   'ground-w': skyfallVolley, ab: skyAssault, 'air-w': midairSpin,
-  'ground-e': spikeLift, 'air-e': plungingVolley,
+  'ground-e': crystalTide, 'air-e': plungingVolley,
   r: tempest, s: shellBarrage, 'held-z': galeShot,
 };
