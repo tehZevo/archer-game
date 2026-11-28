@@ -45,10 +45,10 @@ export const expBar = (): { text: string; pct: number } =>
    Archer is created already wielding her 1st Job skills, so the tree opens
    at Lv.1 and advances twice more before the Lv.100 cap. */
 export const JOBS: JobDef[] = [
-  { job: 1, level: 1,  name: 'Archer',         title: '1st Job', sp: 10, hpmp: 0 },
-  { job: 2, level: 10, name: 'Fleetfoot',      title: '2nd Job', sp: 14, hpmp: 0.05 },
-  { job: 3, level: 30, name: 'Windrunner',     title: '3rd Job', sp: 16, hpmp: 0.15 },
-  { job: 4, level: 60, name: 'Stormcaller',    title: '4th Job', sp: 14, hpmp: 0.30 },
+  { job: 1, level: 1,  name: 'Archer',         title: '1st Job', hpmp: 0 },
+  { job: 2, level: 10, name: 'Fleetfoot',      title: '2nd Job', hpmp: 0.05 },
+  { job: 3, level: 30, name: 'Windrunner',     title: '3rd Job', hpmp: 0.15 },
+  { job: 4, level: 60, name: 'Stormcaller',    title: '4th Job', hpmp: 0.30 },
 ];
 
 /* The Sage (in every town) advances you: reaching a job's level only makes

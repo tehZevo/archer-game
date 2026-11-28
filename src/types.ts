@@ -89,7 +89,6 @@ export interface JobDef {
   level: number;
   name: string;
   title: string;
-  sp: number;
   /** HP/MP bonus the Sage's advancements add up to by this job (0.3 = +30%) */
   hpmp: number;
 }
