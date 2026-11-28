@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { arena, climb, dummy, ground, linksOpen, release, step, stockFervor, tap } from './helpers';
-import { FX_DUR, P } from '../src/config';
+import { FX_DUR, MOB_TYPES, P } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { NUM_GAP } from '../src/combat';
@@ -8,7 +8,7 @@ import { cdSlot, delayTime, useTime } from '../src/castrules';
 import { activeSkill, rank, shotCount } from '../src/progress';
 import { localPose } from '../src/net';
 import { cast } from '../src/skills';
-import { game, gotoPlace, player, READY_FLASH, USE_FLASH } from '../src/state';
+import { game, gotoPlace, player, READY_FLASH, spawnMob, USE_FLASH } from '../src/state';
 import { surfaceYAt } from '../src/surface';
 import { stacksOf } from '../src/status';
 
@@ -540,6 +540,25 @@ describe('rush carry', () => {
     expect(framesCarriedAlive).toBeGreaterThan(2);
     expect(moved).toBeGreaterThan(10);
     expect(game.mobs).not.toContain(m);
+  });
+
+  it('an enemy you carry can\'t hurt you, even held right against you', () => {
+    arena(20);
+    player.ranks['ground-q'] = true;
+    spawnMob({ x: player.x + 24, y: ground().y, types: [MOB_TYPES[0].name] } as never, MOB_TYPES[0]);
+    const m = game.mobs[game.mobs.length - 1];
+    m.hp = m.hpMax = 1e9;
+    const hp = player.hp;
+    setKey('q', true); // hold Q: keep carrying it
+    let framesCarried = 0;
+    for (let i = 0; i < 15; i++) { // the length of the carry
+      m.atkCd = 0; // always ready to bite,
+      player.invuln = 0; // and you're never between hits
+      step(1);
+      if (player.rush.carry.some((c) => c.m === m)) framesCarried++;
+    }
+    expect(framesCarried).toBeGreaterThan(10);
+    expect(player.hp).toBe(hp);
   });
 });
 
