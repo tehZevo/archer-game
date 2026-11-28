@@ -95,27 +95,30 @@ export interface JobDef {
   hpmp: number;
 }
 
+/** Tiles a slope runs over while rising one tile (2:1 or 4:1). */
+export type SlopeRun = 2 | 4;
+
 export interface Platform {
   x: number;
   y: number;
   w: number;
   h: number;
   ground?: boolean;
-  /** A slope tile (all slopes are 2:1). dir 1 rises right, -1 rises left. */
+  /** A slope tile. dir 1 rises right, -1 rises left. */
   slope?: boolean;
   dir?: 1 | -1;
-  /** 2:1 slopes span two tiles side by side: part 0 = lower half (rises 0-8px),
-   *  part 1 = upper half (rises 8-16px). */
-  part?: 0 | 1;
+  /** Tiles the slope runs over while rising one tile: 2 (a 2:1 slope, the
+   *  default) or 4 (a gentler 4:1 slope). */
+  run?: SlopeRun;
+  /** Which of the run's tiles this is, from the low end: on a 2:1 slope part 0
+   *  rises 0-8px and part 1 8-16px; on a 4:1 slope parts 0-3 rise 4px each. */
+  part?: number;
   /** A tile with another tile on top of it: drawn as dirt, no grass cap. */
   inner?: boolean;
   /** Block tiles: bitmask of solid neighbours (see NB) for autotiling. */
   nb?: number;
   /** Id of the block (platform) this tile belongs to; the ground slab has none. */
   block?: number;
-  /** Tile under the lower half of a slope: draws the grass band the thin
-   *  slope end can't fit (dir = the slope's rise direction). */
-  foot?: 1 | -1;
 }
 
 /** A rope or a ladder: a vertical climbable spanning y1 (top) to y2 (bottom). */

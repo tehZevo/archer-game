@@ -1,22 +1,21 @@
 import { TILE } from './config';
 import { pick, type Rng } from './rng';
 import { NB } from './nb';
-import type { Platform } from './types';
+import type { Platform, SlopeRun } from './types';
 
 /* Platform shapes: the per-column profile DSL a floor's blocks are built
    from, and the autotile mask each tile is drawn by. */
 
-// Tile builders: a flat tile, and the two halves of a 2:1 slope.
-type Top = 'flat' | 'u2lo' | 'u2hi' | 'd2hi' | 'd2lo';
+/** A slope tile's place in its slope: rising right (dir 1) or left (-1),
+ *  over `run` tiles, `part` counted from the low end. */
+interface SlopeTop { dir: 1 | -1; run: SlopeRun; part: number; }
+/** What tops a column: nothing (a flat column) or one part of a slope. */
+type Top = 'flat' | SlopeTop;
+
 function tileFor(top: Top, x: number, y: number): Platform {
   const t: Platform = { x, y, w: TILE, h: TILE };
-  switch (top) {
-    case 'u2lo': return { ...t, slope: true, dir: 1, part: 0 };
-    case 'u2hi': return { ...t, slope: true, dir: 1, part: 1 };
-    case 'd2hi': return { ...t, slope: true, dir: -1, part: 1 };
-    case 'd2lo': return { ...t, slope: true, dir: -1, part: 0 };
-    default: return t;
-  }
+  if (top === 'flat') return t;
+  return { ...t, slope: true, dir: top.dir, run: top.run, part: top.part };
 }
 
 /** A platform shape: a solid, contiguous block of tiles described by a
@@ -31,6 +30,8 @@ interface Col { level: number; top: Top; }
  *   '2'-'4'  a flat column that many tiles tall
  *   'U'      a 2:1 slope up: two columns (lower + upper half), rising one tile
  *   'D'      a 2:1 slope down: two columns, falling one tile
+ *   'u'      a 4:1 slope up: four columns, rising one tile
+ *   'd'      a 4:1 slope down: four columns, falling one tile
  * Every slope rises from and falls into a flat column, never at an edge
  * (spec: specs/platforms). '2U3U4D3' is: 2 tall, up, 3, up, 4, down, 3.
  */
@@ -58,21 +59,41 @@ export const SHAPES = Object.keys(PROFILES);
  *  one-tile hop up to its ladder. */
 const TOWN_PROFILES: Record<string, Profile> = { perch: '333', step: '1' };
 
+/** Each slope token: which way it rises (1 up to the right, -1 down) and its run. */
+const SLOPE_TOKENS: Record<string, { dir: 1 | -1; run: SlopeRun }> = {
+  U: { dir: 1, run: 2 }, D: { dir: -1, run: 2 },
+  u: { dir: 1, run: 4 }, d: { dir: -1, run: 4 },
+};
+
+/** The columns of one slope standing on `level` solid tiles, left to right. */
+function slopeCols(dir: 1 | -1, run: SlopeRun, level: number): Col[] {
+  const cols: Col[] = [];
+  for (let part = 0; part < run; part++) cols.push({ level, top: { dir, run, part } });
+  if (dir === -1) cols.reverse(); // a fall starts at its high end
+  return cols;
+}
+
 /** Expand a profile into its columns. */
 function parseProfile(p: Profile): Col[] {
   const cols: Col[] = [];
   let level = Number(p[0]);
   for (const ch of p) {
-    if (ch >= '0' && ch <= '9') { level = Number(ch); cols.push({ level, top: 'flat' }); }
-    else if (ch === 'U') { cols.push({ level, top: 'u2lo' }, { level, top: 'u2hi' }); level++; }
-    else if (ch === 'D') { level--; cols.push({ level, top: 'd2hi' }, { level, top: 'd2lo' }); }
+    const slope = SLOPE_TOKENS[ch];
+    if (!slope) { level = Number(ch); cols.push({ level, top: 'flat' }); continue; }
+    if (slope.dir === -1) level--;
+    cols.push(...slopeCols(slope.dir, slope.run, level));
+    if (slope.dir === 1) level++;
   }
   return cols;
 }
 
-/** The same profile read right to left: rises become falls and vice versa. */
+/** Each token read the other way round: a rise becomes a fall of the same run. */
+const MIRRORED: Record<string, string> = { U: 'D', D: 'U', u: 'd', d: 'u' };
+
+/** The same profile read right to left: rises become falls and vice versa.
+ *  Each slope token mirrors whole, so its columns stay in order. */
 const mirrorProfile = (p: Profile): Profile =>
-  [...p].reverse().map((c) => (c === 'U' ? 'D' : c === 'D' ? 'U' : c)).join('');
+  [...p].reverse().map((c) => MIRRORED[c] ?? c).join('');
 
 /** Duplicate random flat columns until there are `width`, so slopes keep their flat landings. */
 function widen(cols: Col[], width: number, rng: Rng): void {
@@ -95,10 +116,7 @@ function columnTiles(cols: Col[], x: number, baseY: number): Platform[] {
       if (t < cells - 1) tile.inner = true;
       tiles.push(tile);
     }
-    if (c.top !== 'flat') {
-      tiles.push(tileFor(c.top, cx, baseY - c.level * T));
-      if (c.top === 'u2lo' || c.top === 'd2lo') tiles[tiles.length - 2].foot = c.top === 'u2lo' ? 1 : -1;
-    }
+    if (c.top !== 'flat') tiles.push(tileFor(c.top, cx, baseY - c.level * T));
   });
   return tiles;
 }
