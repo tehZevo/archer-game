@@ -208,11 +208,12 @@ describe('links after Rush Toss', () => {
 });
 
 describe('Rush Toss', () => {
-  it('slides forward pushing enemies along, hits each once, and strikes as the slide ends', () => {
+  it('slides forward pushing enemies along, hits each once, and strikes once nothing chains off it', () => {
     arena(1);
     const m = dummy(130);
     const x0 = player.x;
     tap('q');
+    const scooped = m.hp < 1e6;
     let launchedDuringSlide = false, pushed = false, hits = 0, hp = m.hp, mobX = m.x;
     for (let i = 0; i < 9 && player.rush.t > 0; i++) {
       step(1);
@@ -225,9 +226,11 @@ describe('Rush Toss', () => {
     expect(pushed).toBe(true);
     expect(m.x).toBeGreaterThan(130);
     expect(launchedDuringSlide).toBe(false);
-    expect(hits).toBe(1);
+    expect(scooped).toBe(true);
+    expect(hits).toBe(0); // the scoop hit it once, as it was picked up
 
-    step(2);
+    linksOpen();
+    step(1);
     expect(m.hp).toBeLessThan(1e6);
     expect(m.airTime).toBeGreaterThan(0);
   });
@@ -293,7 +296,8 @@ describe('Rush Toss and W', () => {
     player.ranks['ground-w'] = true;
     const m = dummy(140);
     tap('q');
-    step(14);
+    linksOpen();
+    step(1);
     expect(m.hp).toBeLessThan(1e6);
     expect(m.airTime).toBeGreaterThan(0);
 

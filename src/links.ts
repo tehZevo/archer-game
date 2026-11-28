@@ -14,7 +14,7 @@ import type { SkillKey } from './types';
 
    "Recovery begins" is the end of A's animation (its use time), except
    where A waits on an event:
-     Rush Toss / Electric Blitz   the end of the use time, after the slide's strike
+     Rush Toss / Electric Blitz   the end of the use time (the toss waits on it)
      Talon Dive                  the end of the use time, after the landing roll
      Skyward Assault              the leap's peak for the Cyclone Sweep,
                                   the hover's end for Trefoil Tempest and Ember Rain
@@ -34,7 +34,7 @@ export const chainsZ = (): boolean => player.linkFrom !== null && RUSHES.has(pla
 export function linkHeld(_kind: SkillKey): boolean {
   const from = player.linkFrom;
   if (from === null) return false;
-  // a rush waits out its strike (or the Dive its landing roll) and then the rest of its use time
+  // a rush waits out its slide (or the Dive its landing roll) and then the rest of its use time
   if (RUSHES.has(from)) return rushHolding() || player.casting.useT > 0;
   return player.casting.useT > 0;
 }

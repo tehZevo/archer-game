@@ -246,8 +246,11 @@ export interface Casting {
 }
 
 export interface RushState {
-  /** s left of the slide (0 = not rushing); the strike lands when it ends. */
+  /** s left of the slide (0 = not rushing). */
   t: number;
+  /** The slide is over but its toss waits on the chain: another rush carries
+   *  the enemies on, anything else (or nothing) tosses them (see rush.ts). */
+  hold?: boolean;
   /** px of the slide covered, and the px it travels (Rush Toss vs Electric Blitz). */
   dist: number;
   goal: number;
