@@ -280,6 +280,16 @@ describe('Rush Toss', () => {
     expect(m.airTime).toBeGreaterThan(0);
   });
 
+  it('with Twin Echoes, the scoop lands its hits as a stack of two numbers', () => {
+    arena(1);
+    player.ranks['twin-echoes'] = true;
+    dummy(130);
+    game.dmgNums.length = 0;
+    tap('q');
+    step(6); // mid-slide, well before the toss
+    expect(game.dmgNums.filter((d) => d.txt !== 'MISS').length).toBe(2); // 1 rush hit x 2 for the Echo
+  });
+
   it('with Twin Echoes, the strike launches its target only once', () => {
     arena(1);
     player.ranks['twin-echoes'] = true;
@@ -375,6 +385,19 @@ describe('Talon Dive (Q in the air)', () => {
     step(24);
     expect(player.onGround).toBe(true);
     expect(player.diving).toBeFalsy();
+  });
+
+  it('rakes once per shot, so Twin Echoes doubles the number of hits', () => {
+    setup();
+    player.ranks['twin-echoes'] = true;
+    dummy(160);
+    player.y -= 30;
+    player.onGround = false;
+    player.vy = 0;
+    game.dmgNums.length = 0;
+    tap('q');
+    step(8); // the rake and the scoop it carries, before the landing roll
+    expect(game.dmgNums.filter((d) => d.txt !== 'MISS').length).toBe(3); // 2 (1 hit x 2 for the Echo) + 1 scoop
   });
 
   it('starts the rush on the very frame it lands, and the rush strikes and opens the links', () => {
