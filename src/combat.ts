@@ -75,7 +75,18 @@ export const LAUNCH_VY = -304;
 /** Brief i-frames a missed attack grants (see the miss branch of damage). */
 export const MISS_IFRAMES = 0.35;
 
+/** A link's first contact with an enemy (hit or miss) adds its Fervor stack
+ *  and restarts the fade timer. */
+function landFervor(): void {
+  const p = game.player;
+  if (!p.fervorPending) return;
+  p.fervorPending = false;
+  p.fervor = Math.min(P.FERVOR_MAX, p.fervor + 1);
+  p.fervorT = P.FERVOR_T;
+}
+
 export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
+  landFervor();
   // the higher-level target dodges more (see missChance); the training dummy
   // always matches your level, so it never dodges
   if (target.training) target.level = game.player.level;
@@ -219,6 +230,7 @@ function reviveCommon(): void {
   game.player.vx = game.player.vy = 0;
   game.player.climb = null; game.player.climbRush = false;
   game.player.fervor = 0;
+  game.player.fervorPending = false;
   closeLinks(); // a respawn starts with no cast to link off
   clearStatus(game.player);
 }

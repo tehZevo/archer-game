@@ -62,7 +62,7 @@ export const player: Player = {
   cast: null, castT: 0, castTotal: 0,
   invuln: 0, invulnQuiet: false,
   anim: 0, animState: 'idle',
-  fervor: 0, fervorT: 0,
+  fervor: 0, fervorT: 0, fervorPending: false,
   superStance: 0,
   linkFrom: null,
   level: 1,
