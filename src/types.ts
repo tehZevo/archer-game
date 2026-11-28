@@ -32,8 +32,6 @@ export interface SkillDef {
   desc: string;
   /** Job tier that grants this skill (1 = Archer). */
   job: number;
-  /** Level at which the skill becomes learnable (every 5 levels). */
-  minLevel: number;
   cd: number;
   /** Use time, s: how long a cast locks other skills and movement (attack
    *  skills default to P.USE_TIME). Haste shortens it. */

@@ -220,10 +220,10 @@ function drawTopLeft(pad: number): number {
 }
 
 /** The skill icons down the right side, in the order they're acquired (by
- *  level), equally spaced with a 2px gap. The air form of a key stacks over
+ *  job), equally spaced with a 2px gap. The air form of a key stacks over
  *  its ground form; unlearned skills show dimmed. */
 function drawSkillBar(pad: number): void {
-  const slots = [...SKILL_BAR].sort((a, b) => SKILLS[a.skill].minLevel - SKILLS[b.skill].minLevel);
+  const slots = [...SKILL_BAR].sort((a, b) => SKILLS[a.skill].job - SKILLS[b.skill].job);
   const gap = 2;
   const x = game.view.w - ICON - pad;
   let y = 42;
