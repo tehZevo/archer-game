@@ -16,23 +16,27 @@ declare global {
   }
 }
 
-interface Group { label: string; total: number; done: number }
+interface Group { label: string; total: number; done: number; optional?: boolean }
 const groups: Group[] = [];
 
-/** Tell the loading screen where the boot is. */
+/** Tell the loading screen where the boot is. The optional groups (music)
+ *  load alongside the rest and are left out of the bar's arithmetic. */
 function report(): void {
   if (typeof window === 'undefined') return;
-  const total = groups.reduce((n, g) => n + g.total, 0);
-  const done = groups.reduce((n, g) => n + g.done, 0);
-  const next = groups.find((g) => g.done < g.total);
+  const needed = groups.filter((g) => !g.optional);
+  const total = needed.reduce((n, g) => n + g.total, 0);
+  const done = needed.reduce((n, g) => n + g.done, 0);
+  const next = needed.find((g) => g.done < g.total);
   if (next) window.bootProgress?.(`Loading ${next.label}...`, total ? done / total : 1);
   else window.bootDone?.();
 }
 
 /** A group of loads the boot waits on, shown as "Loading <label>...".
- *  Each counts once it settles (a failed load doesn't hold the boot up). */
-export function loadGroup(label: string, loads: Promise<unknown>[]): void {
-  const g: Group = { label, total: loads.length, done: 0 };
+ *  Each counts once it settles (a failed load doesn't hold the boot up).
+ *  An `optional` group (the music) loads alongside the rest without
+ *  gating the loading screen, so the menu appears before it decodes. */
+export function loadGroup(label: string, loads: Promise<unknown>[], optional = false): void {
+  const g: Group = { label, total: loads.length, done: 0, optional };
   groups.push(g);
   for (const l of loads) void l.catch(() => undefined).then(() => { g.done++; report(); });
   report();
