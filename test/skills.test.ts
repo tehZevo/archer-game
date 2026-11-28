@@ -19,6 +19,52 @@ function rushToss(): void {
   setKey('down', false);
 }
 
+describe('Rising Arrows', () => {
+  it('volleys the enemy Rush Toss launched, mid-air', () => {
+    arena(12);
+    player.ranks['rising-arrows'] = true;
+    const m = dummy(125);
+    rushToss();
+    linksOpen();
+    step(6);
+    expect(m.airTime).toBeGreaterThan(0); // still airborne from the toss
+    const hp = m.hp;
+    tap('w');
+    step(20);
+    expect(m.hp).toBeLessThan(hp);
+  });
+
+  it('only volleys airborne enemies, so one back on the ground is left alone', () => {
+    arena(12);
+    player.ranks['rising-arrows'] = true;
+    const m = dummy(125);
+    rushToss();
+    linksOpen();
+    step(30); // the tossed enemy comes down
+    expect(m.airTime).toBe(0);
+    const hp = m.hp;
+    tap('w');
+    step(20);
+    expect(m.hp).toBe(hp);
+  });
+
+  it('reaches about 8 tiles up, no further', () => {
+    arena(12);
+    player.ranks['rising-arrows'] = true;
+    const m = dummy(125);
+    rushToss();
+    linksOpen();
+    step(6);
+    // at the top of the launch arc the enemy's feet sit ~130px above the
+    // ground; a mob lifted past that band is out of the volley
+    m.y = ground().y - m.h - 150;
+    const hp = m.hp;
+    tap('w');
+    step(20);
+    expect(m.hp).toBe(hp);
+  });
+});
+
 describe('Skyward Assault', () => {
   it('slashes up as she leaps, bangs on enemies in the air, then slashes back down', () => {
     arena(20);

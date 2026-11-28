@@ -1,7 +1,7 @@
 import { FX_DUR, P } from './config';
 import { game, later, player } from './state';
 import { held } from './input';
-import { damage, hitbox, NUM_GAP, spawnArrow } from './combat';
+import { airborneInBox, damage, hitbox, NUM_GAP, spawnArrow } from './combat';
 import { surfaceBetween } from './physics';
 import { surfaceYAt } from './surface';
 import { sfx } from './audio';
@@ -236,9 +236,10 @@ function skyfallVolley(r: SkillRank): void {
   pose('shoot', 'rising-arrows');
   sfx.risingArrows();
   const face = player.face;
-  // tall box: the Rush Toss launches the enemy ~130px up, and this volley
-  // rains onto it mid-air, so the box reaches from the ground up over the head
-  const tg = hitbox(player.x + face * 30, player.y - 60, 110, 200).slice(0, r.targets);
+  // a short band above her: the Rush Toss launches the enemy ~130px up, and
+  // this volley rains onto it mid-air. Only the airborne ones count, so it
+  // rewards the combo rather than grazing the mob standing under her.
+  const tg = airborneInBox(player.x + face * 30, player.y - 60, 110, 128).slice(0, r.targets);
   // the volley rains onto each target, or onto the ground just ahead if there are none
   fxUnder('rain', tg, player.x + face * 40, player.y + player.h, 0.4);
   // the volley rains on each target where it stands (only the Q tosses)
