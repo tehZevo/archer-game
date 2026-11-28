@@ -128,6 +128,42 @@ describe('knockback', () => {
     expect(player.vx).toBe(300);
     expect(player.vy).toBe(-P.HIT_HOP);
   });
+
+  it('a Q keeps your footing for its whole move: the slide and the toss after it', () => {
+    arena(30);
+    clearGear();
+    player.invuln = 0;
+    cast('rush-toss');
+    player.vx = 0; // the slide's own speed is not what's under test
+    player.vy = 0;
+    step(1); // mid-slide
+    hurtPlayer(1, player.x - 20, 200);
+    expect(player.vy).toBe(0); // no hop...
+    expect(player.onGround).toBe(true); // ...and she stays on the ground
+    player.invuln = 0;
+    step(15); // the toss has landed; this is the move's last 0.2s
+    hurtPlayer(1, player.x - 20, 200);
+    expect(player.vy).toBe(0);
+    expect(player.onGround).toBe(true);
+  });
+
+  it('the Blitz build and the Dive\'s plunge do the same', () => {
+    arena(30);
+    clearGear();
+    player.invuln = 0;
+    player.ranks['electric-blitz'] = true;
+    cast('electric-blitz');
+    player.vy = 0;
+    step(1); // she stands while the bolt builds
+    hurtPlayer(1, player.x - 20, 200);
+    expect(player.vy).toBe(0);
+    player.invuln = 0;
+    cast('talon-dive');
+    player.vy = 0;
+    step(1); // the coil, before the plunge takes over
+    hurtPlayer(1, player.x - 20, 200);
+    expect(player.vy).toBe(0);
+  });
 });
 
 describe('damage numbers', () => {

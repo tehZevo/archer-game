@@ -97,6 +97,52 @@ describe('buffering', () => {
   });
 });
 
+describe("the rush's toss phase", () => {
+  it('the slide is the use time, the toss is its own 0.2s, and the move is 0.7s', () => {
+    learn('rush-toss', 'rising-arrows');
+    const m = dummy(130);
+    tap('q'); // the frame the cast starts
+    expect(player.casting.useT).toBeCloseTo(useTime('rush-toss') + P.TOSS_T - P.STEP, 9);
+    step(12); // mid-slide
+    expect(m.airTime).toBe(0); // nothing is launched during the slide
+    step(3); // ...and the slide's 0.5s use time ends
+    expect(m.airTime).toBeGreaterThan(0); // the toss lands here
+    expect(player.castT).toBeGreaterThan(0); // and its animation plays on
+    tap('w'); // Rising Arrows, pressed during the toss
+    expect(player.casting.queued).toBe('rising-arrows');
+    expect(player.castT).toBeGreaterThan(0); // it waits out the rest of the toss
+    linksOpen();
+    step(1); // the buffered press fires on the frame after the cast ends
+    expect(player.casting.queued).toBe(null); // and fires as the move ends, at 0.7s
+    expect(player.casting.key).toBe('rising-arrows');
+  });
+
+  it('a buffered link fires 0.2s after the toss, not along with it', () => {
+    learn('rush-toss', 'rising-arrows');
+    const m = dummy(130);
+    tap('q');
+    setKey('w', true); // buffered during the slide
+    step(1);
+    setKey('w', false);
+    expect(player.casting.queued).toBe('rising-arrows');
+    step(14); // 16 frames in: past the slide's 0.5s use time
+    expect(m.airTime).toBeGreaterThan(0); // the toss lands there...
+    expect(player.casting.queued).toBe('rising-arrows'); // ...and the link is still buffered
+    linksOpen();
+    step(1);
+    expect(player.casting.key).toBe('rising-arrows'); // so it fires at 0.7s
+  });
+
+  it('an empty slide still plays the full toss', () => {
+    learn('rush-toss');
+    tap('q'); // nothing in range to carry
+    step(16); // the slide's use time is done
+    expect(player.castT).toBeGreaterThan(0); // the toss is still playing
+    step(5);
+    expect(player.castT).toBeLessThanOrEqual(0); // and the move is over at 0.7s
+  });
+});
+
 describe('Electric Blitz', () => {
   beforeEach(() => {
     learn('rush-toss', 'electric-blitz', 'talon-dive');
@@ -359,7 +405,7 @@ describe('Skyward Assault', () => {
       learn('rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep', 'fervor');
       const m = dummy(130);
       tap('q');
-      step(14);
+      step(21); // the slide's use time and its toss (0.7s in all)
       tap('w');
       step(4); // mid-leap: the hover is live
       expect(player.hang.t).toBeGreaterThan(0);

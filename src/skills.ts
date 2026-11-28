@@ -5,7 +5,7 @@ import { surfaceBetween, surfaceYAt } from './physics';
 import { activeSkill, isLearned, rank } from './progress';
 import type { SkillKey, SkillRank } from './types';
 import { chainsZ, linkable, linkHeld, startLinks } from './links';
-import { AIR_FORM, AIR_MIN_H, FREEZE_CAST, cdSlot, delayTime, rushHolding, useTime } from './castrules';
+import { AIR_FORM, AIR_MIN_H, FREEZE_CAST, castTime, cdSlot, delayTime, rushHolding } from './castrules';
 import { CASTS } from './skillcasts';
 import { armRapid } from './rapid';
 import { chainToss } from './rush';
@@ -125,7 +125,9 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   player.mp -= r.mp;
   player.cd[slot] = player.cdMax[slot] = SKILLS[kind].cd;
   player.casting.key = kind; // the use time belongs to this skill (see castrules)
-  player.casting.useT = useTime(kind);
+  // A rush's cast is its slide plus the toss that ends it (see castTime), so
+  // the move commits the player for both and the recovery starts after the toss.
+  player.casting.useT = castTime(kind);
   player.casting.recoverT = delayTime(kind);
   player.casting.freeze = FREEZE_CAST.has(kind);
   player.combatT = P.COMBAT_TIME;
