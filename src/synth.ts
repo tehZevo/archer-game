@@ -39,7 +39,13 @@ let noiseBuf: AudioBuffer | null = null;
 const curves = new Map<number, Float32Array<ArrayBuffer>>();
 
 function ctx(): AudioContext | null {
-  if (!hasAudio || settings.sound <= 0) return null;
+  return settings.sound > 0 ? audioContext() : null;
+}
+
+/** The one AudioContext (made on first use), shared with the music; null
+ *  where there's no audio (headless tests). */
+export function audioContext(): AudioContext | null {
+  if (!hasAudio) return null;
   if (!ac) {
     ac = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     const comp = ac.createDynamicsCompressor();

@@ -3,14 +3,15 @@ import { defineConfig } from 'vitest/config';
 // @ts-expect-error: a plain .mjs script, shared with the esbuild build (no types)
 import { MODULE, moduleSource } from './scripts/pngglob.mjs';
 
-// The game is bundled with esbuild's `--loader:.png=dataurl`: importing a .png
-// gives you its contents as a data URL string. This does the same in tests.
+// The game is bundled with esbuild's dataurl loader for .png and .opus: importing
+// one gives you its contents as a data URL string. This does the same in tests.
 const pngAsDataUrl = {
   name: 'png-as-data-url',
   enforce: 'pre' as const,
   load(id: string): string | null {
-    if (!id.endsWith('.png')) return null;
-    const url = 'data:image/png;base64,' + readFileSync(id).toString('base64');
+    const type = id.endsWith('.png') ? 'image/png' : id.endsWith('.opus') ? 'audio/ogg' : null;
+    if (!type) return null;
+    const url = `data:${type};base64,` + readFileSync(id).toString('base64');
     return `export default ${JSON.stringify(url)};`;
   },
 };

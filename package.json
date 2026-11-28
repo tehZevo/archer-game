@@ -12,11 +12,13 @@
     "build:dev": "node scripts/esbuild.mjs src/main.ts dist/bundle.js --watch",
     "start": "python3 -m http.server 8000 --bind 0.0.0.0",
     "bake": "node scripts/esbuild.mjs scripts/bake.ts .tmp/bake.cjs --node && node .tmp/bake.cjs",
+    "bake:music": "node scripts/esbuild.mjs scripts/bakemusic.ts .tmp/bakemusic.cjs --node && node .tmp/bakemusic.cjs",
     "fxpreview": "node scripts/esbuild.mjs scripts/fxpreview.ts .tmp/fxpreview.cjs --node && node .tmp/fxpreview.cjs",
     "test:watch": "vitest"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "spessasynth_core": "^4.4.12",
     "typescript": "^5.7.0",
     "vitest": "^5.1.2"
   },

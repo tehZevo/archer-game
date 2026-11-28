@@ -1,6 +1,7 @@
 import { keepAliveWhileHidden } from './background';
 import { bannerMsg, game, gainExp, gotoPlace, logMsg } from './state';
-import { START } from './world';
+import { isTown, START } from './world';
+import { bindMusicUnlock, playMusic } from './music';
 import { rank, spendSp } from './progress';
 import { advance, MAX_DT } from './loop';
 import { render, resize } from './render';
@@ -42,6 +43,7 @@ function frame(now: number): void {
   const steps = advance(game, dt, menu.open);
   if (!menu.open) tickSave(dt); // autosave every few seconds while playing
   sync(); // publish our position to the current channel (once started)
+  playMusic(!menu.open && isTown(game.floor.place) ? 'town' : null); // the town theme in every town
   // in play the picture only changes on a game step, so a frame without one
   // would redraw the same picture (the title menu, frozen, still draws every frame)
   if (steps || menu.open) render();
@@ -84,4 +86,5 @@ loadArtSheets(); // and the scenery: props, town decor, backdrops (see artsheets
 loadArcherSheets(); // and the archer (see archer.ts)
 // a background tab has no frames: keep publishing our (still) position anyway
 keepAliveWhileHidden(sync);
+bindMusicUnlock();
 requestAnimationFrame(frame);

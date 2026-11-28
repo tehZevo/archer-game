@@ -2,7 +2,7 @@ import { closeKeys, keysKey, keysTap, keysUi, openKeys } from './keys';
 
 /* ============================================================
    SETTINGS
-   Sound volume and damage numbers, saved in
+   Sound and music volume and damage numbers, saved in
    localStorage (apart from the progress save, so a reset keeps
    them). The window opens from the main menu's SETTINGS row and
    from the Esc menu; its KEYS row opens the rebinding window
@@ -14,20 +14,26 @@ import { closeKeys, keysKey, keysTap, keysUi, openKeys } from './keys';
 export interface Settings {
   /** Effects volume, 0 (muted) to VOLUME_MAX. */
   sound: number;
+  /** Music volume, 0 (muted) to VOLUME_MAX. */
+  music: number;
   /** Show damage numbers over enemies (and you). */
   dmgNums: boolean;
 }
 
 export const VOLUME_MAX = 10;
-export const DEFAULT_SETTINGS: Settings = { sound: 8, dmgNums: true };
+export const DEFAULT_SETTINGS: Settings = { sound: 8, music: 6, dmgNums: true };
 const STORE = 'archer-game:settings';
 
 /** Validate stored settings: anything missing or malformed falls back to the default. */
 export function cleanSettings(v: unknown): Settings {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<Record<keyof Settings, unknown>>;
-  const n = Math.floor(Number(o.sound));
+  const vol = (v: unknown, def: number): number => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(0, Math.min(VOLUME_MAX, n)) : def;
+  };
   return {
-    sound: Number.isFinite(n) ? Math.max(0, Math.min(VOLUME_MAX, n)) : DEFAULT_SETTINGS.sound,
+    sound: vol(o.sound, DEFAULT_SETTINGS.sound),
+    music: vol(o.music, DEFAULT_SETTINGS.music),
     dmgNums: typeof o.dmgNums === 'boolean' ? o.dmgNums : DEFAULT_SETTINGS.dmgNums,
   };
 }
@@ -42,10 +48,10 @@ export function saveSettings(): void {
 }
 
 /* ---------------- the window ---------------- */
-export type SettingRow = 'sound' | 'dmgNums' | 'keys' | 'done';
-export const SETTING_ROWS: SettingRow[] = ['sound', 'dmgNums', 'keys', 'done'];
+export type SettingRow = 'sound' | 'music' | 'dmgNums' | 'keys' | 'done';
+export const SETTING_ROWS: SettingRow[] = ['sound', 'music', 'dmgNums', 'keys', 'done'];
 export const SETTING_NAMES: Record<SettingRow, string> = {
-  sound: 'SOUND', keys: 'KEYS', dmgNums: 'DAMAGE NUMBERS', done: 'DONE',
+  sound: 'SOUND', music: 'MUSIC', keys: 'KEYS', dmgNums: 'DAMAGE NUMBERS', done: 'DONE',
 };
 
 export const settingsUi = { open: false, sel: 0 };
@@ -53,7 +59,7 @@ export function openSettings(): void { settingsUi.open = true; settingsUi.sel = 
 
 /** Change a row's value: d = -1 / +1 (toggles flip either way). */
 export function stepSetting(row: SettingRow, d: number): void {
-  if (row === 'sound') settings.sound = Math.max(0, Math.min(VOLUME_MAX, settings.sound + d));
+  if (row === 'sound' || row === 'music') settings[row] = Math.max(0, Math.min(VOLUME_MAX, settings[row] + d));
   else if (row === 'dmgNums') settings.dmgNums = !settings.dmgNums;
   else return;
   saveSettings();
