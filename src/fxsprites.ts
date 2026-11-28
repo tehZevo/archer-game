@@ -131,16 +131,18 @@ function tideRow(seed: number, n: number, back: boolean, h: [number, number], w:
       d, back,
       h: (h[0] + R() * (h[1] - h[0])) * size, w: (w[0] + R() * (w[1] - w[0])) * size,
       // never tipped past 45° either way, so each still reads as standing up
-      ang: Math.max(-45 * DEG, Math.min(45 * DEG, away + (R() * 2 - 1) * 50 * DEG * chaos)), tip: R() * 0.6 - 0.3,
+      ang: Math.max(-40 * DEG, Math.min(40 * DEG, away + (R() * 2 - 1) * 40 * DEG * chaos)), tip: R() * 0.6 - 0.3,
     };
   });
 }
 
 const DEG = Math.PI / 180;
+/** The layout's seed: picked so the wave has no gaps along its length. */
+const TIDE_SEED = 510;
 /** The crystals, back row first. */
 const TIDE_CRYSTALS: TideCrystal[] = [
-  ...tideRow(441, 7, true, [30, 42], [4.5, 6]),
-  ...tideRow(442, 7, false, [24, 36], [4.5, 6.5]),
+  ...tideRow(TIDE_SEED, 7, true, [30, 42], [4.5, 6]),
+  ...tideRow(TIDE_SEED + 1, 7, false, [24, 36], [4.5, 6.5]),
 ];
 
 /** Crystal Tide: faces right; origin at your feet, so the wave runs from just
