@@ -93,11 +93,12 @@ function gate(key: SkillKey, kind: SkillKey, airborne: boolean, chained: boolean
   // A link waits for the cast it links off to reach its recovery, then fires
   // at once (Rush Toss's strike, the Assault's peak, the end of an animation).
   if (linkQueued(kind)) return buffer(key);
-  // Q rushes chain into Double Shot: Z pressed during the rush fires the moment
+  // Q rushes chain into the Z shot (Quick Shot or Double Shot): Z pressed during the rush fires the moment
   // it ends, and right after it at once. The chain skips the rush's ending lag
   // once: one quick shot, not repeated uses.
-  if (kind === 'double-shot' && !chained && (player.rush.t > 0 || rushHolding())) return buffer('double-shot');
-  if (kind === 'double-shot' && chainsZ()) chained = true;
+  const shot = kind === 'quick-shot' || kind === 'double-shot';
+  if (shot && !chained && (player.rush.t > 0 || rushHolding())) return buffer('quick-shot');
+  if (shot && chainsZ()) chained = true;
 
   // A link doesn't skip the skill's cooldown.
   if (player.cd[cdSlot(key, airborne)] > 0) return null;

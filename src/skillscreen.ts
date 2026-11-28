@@ -5,7 +5,7 @@ import { game, player } from './state';
 import { text } from './font';
 import { dev } from './dev';
 import { ICON, skillIcon } from './icons';
-import { branchLocked, canSpendSp, isLearned, JOBS, skillRows, spendSkill, upgradesOf } from './progress';
+import { branchLocked, canSpendSp, isLearned, JOBS, skillRows, spendSkill, taken, upgradesOf } from './progress';
 import type { SkillKey } from './types';
 
 /* ============================================================
@@ -60,7 +60,7 @@ export function skillStatus(k: SkillKey): { label: string; col: string; action: 
   const s = SKILLS[k], row = skillRows().find((r) => r.key === k);
   if (player.ranks[k]) return { label: 'LEARNED', col: '#9be89b', action: '' };
   if (row?.action) return { label: canSpendSp() ? 'Z: LEARN (1 SP)' : 'NEEDS 1 SP', col: '#ffd166', action: row.action };
-  if (upgradesOf(k).some((u) => player.ranks[u])) return { label: 'UPGRADED', col: '#9be89b', action: '' };
+  if (upgradesOf(k).some(taken)) return { label: 'UPGRADED', col: '#9be89b', action: '' };
   if (branchLocked(k)) return { label: 'BRANCH LOCKED', col: '#e07a7a', action: '' };
   if (s.job > player.job.job) {
     // not yet high enough for that job: say when; otherwise go take it

@@ -147,8 +147,8 @@ const skillFor = (key: SkillKey): SkillKey => (!player.onGround && !player.climb
 function bufferHeld(): boolean {
   const queued = player.casting.queued;
   if (!queued) return false;
-  // a chained Double Shot waits out the slide itself
-  if (queued === 'double-shot' && player.rush.t > 0) return true;
+  // a chained Z shot waits out the slide itself
+  if (queued === 'quick-shot' && player.rush.t > 0) return true;
   // a link waits for the cast it links off to reach its recovery
   const kind = skillFor(queued);
   if (linkable(kind)) return linkHeld(kind);
@@ -169,7 +169,7 @@ function fireBuffered(): void {
   if (player.casting.queuedFace !== 0) player.face = player.casting.queuedFace;
   if (bufferHeld()) return;
   player.casting.queued = null;
-  cast(k, k === 'double-shot');
+  cast(k, k === 'quick-shot');
 }
 
 /** Up beside a town NPC talks to them; standing on a portal, Up warps to

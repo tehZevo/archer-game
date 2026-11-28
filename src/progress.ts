@@ -184,13 +184,25 @@ export const nimbleSpeed = (): number => isLearned('nimble') ? 1.4 : 1;
 export const nimbleJump = (): number => isLearned('nimble') ? 1.2 : 1;
 
 /**
- * The skill currently bound to a bar slot. The Z slot starts as Double Shot
- * and is upgraded to Bolt Flurry (a strict upgrade) once it unlocks.
+ * The skill currently bound to a bar slot. Upgrades chain: the Z slot starts
+ * as Quick Shot, Double Shot upgrades it and Bolt Flurry upgrades Double Shot,
+ * so the slot fires the deepest one taken.
  */
 export function activeSkill(key: SkillKey): SkillDef {
-  const up = upgradesOf(key).find((u) => player.ranks[u]);
-  return SKILLS[up ?? key];
+  let id = key;
+  for (let up = upgradesOf(id).find(taken); up; up = upgradesOf(id).find(taken)) id = up;
+  return SKILLS[id];
 }
+
+/** True if a skill, or an upgrade further down its chain, has been learned
+ *  (a branch swap can leave Bolt Flurry learned with Double Shot not). */
+export const taken = (k: SkillKey): boolean => player.ranks[k] || upgradesOf(k).some(taken);
+
+/** The bar slot a skill sits on: the base at the top of its upgrade chain. */
+export const rootOf = (k: SkillKey): SkillKey => {
+  const base = SKILLS[k].upgrades;
+  return base ? rootOf(base) : k;
+};
 
 /** Every skill key, in SKILLS order. */
 const ALL_SKILLS = Object.keys(SKILLS) as SkillKey[];
@@ -201,7 +213,7 @@ export const upgradesOf = (base: SkillKey): SkillKey[] => ALL_SKILLS.filter((u) 
 /** True once another branch on the same slot has been taken: this one is locked out. */
 export const branchLocked = (key: SkillKey): boolean => {
   const base = SKILLS[key].upgrades;
-  return !!base && upgradesOf(base).some((u) => u !== key && player.ranks[u]);
+  return !!base && upgradesOf(base).some((u) => u !== key && taken(u));
 };
 
 /** Spend one SP on the skill in a bar slot (its upgrade, if taken). */
@@ -210,7 +222,7 @@ export const spendSp = (key: SkillKey): boolean => spendSkill(activeSkill(key).i
 /* ---------------- skill picks ----------------
    Every level grants 1 AP; every 5th level also grants a skill point (SP).
    Both are spent from the pause menu. An SP learns a newly available skill,
-   takes a slot upgrade (Double Shot -> Bolt Flurry, Rising Arrows ->
+   takes a slot upgrade (Quick Shot -> Double Shot -> Bolt Flurry, Rising Arrows ->
    Skyward Assault), or raises a learned skill's rank. */
 export const SKILL_PICK_EVERY = 5;
 
@@ -238,9 +250,9 @@ export function skillRows(): SkillRow[] {
   const rows: SkillRow[] = [];
   for (const k of Object.keys(SKILLS) as SkillKey[]) {
     const s = SKILLS[k], learned = player.ranks[k], base = s.upgrades;
-    const upgradedAway = upgradesOf(k).some((u) => player.ranks[u]);
+    const upgradedAway = upgradesOf(k).some(taken);
     if (upgradedAway || branchLocked(k)) continue;
-    const slot = s.passive ? '' : base ?? AIR_FORM_KEY[k] ?? k;
+    const slot = s.passive ? '' : base ? rootOf(k) : AIR_FORM_KEY[k] ?? k;
     if (!learned) {
       if (s.job > player.job.job || (base && !player.ranks[base])) continue;
       // a prerequisite skill (e.g. Cyclone Sweep needs Skyward Assault) must be

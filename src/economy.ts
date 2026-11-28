@@ -199,6 +199,7 @@ export const slotBranches = (slot: SkillKey): SkillKey[] => [slot, ...upgradesOf
 export function swapBranch(slot: SkillKey): boolean {
   if (wallet.coins < RESPEC_PRICES.swap) return false;
   const list = slotBranches(slot), cur = activeSkill(slot).id;
+  if (!player.ranks[cur]) return false; // nothing bought on this slot to swap
   const next = list[(list.indexOf(cur) + 1) % list.length];
   const keep = player.ranks[cur];
   list.forEach((k) => { player.ranks[k] = k === next ? keep : false; });

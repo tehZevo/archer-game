@@ -14,6 +14,68 @@ import type { Mob } from '../src/types';
 import { activeSkill, advanceJob, canAdvance, JOBS, nextJob, recalcStats, STAT_GAIN, mobExp, rank, shotCount, skillRows, spendSkill, spendStat, STAT_KEYS } from '../src/progress';
 import { sfx } from '../src/audio';
 
+describe('the Z slot', () => {
+  it('starts as Quick Shot', () => {
+    arena(1);
+    player.ranks['double-shot'] = false;
+    expect(activeSkill('quick-shot').id).toBe('quick-shot');
+  });
+
+  it('Quick Shot hits one target', () => {
+    arena(1);
+    player.ranks['double-shot'] = false;
+    expect(rank('quick-shot').targets).toBe(1);
+  });
+
+  it('Quick Shot hits twice', () => {
+    arena(1);
+    player.ranks['double-shot'] = false;
+    expect(rank('quick-shot').hits).toBe(2);
+  });
+
+  it('offers Double Shot from Lv.1', () => {
+    arena(1);
+    player.ranks['double-shot'] = false;
+    player.sp = 1;
+    expect(skillRows().some((r) => r.key === 'double-shot' && r.action !== '')).toBe(true);
+  });
+
+  it('Double Shot costs one SP', () => {
+    arena(1);
+    player.ranks['double-shot'] = false;
+    player.sp = 1;
+    spendSkill('double-shot');
+    expect(player.sp).toBe(0);
+  });
+
+  it('Double Shot replaces Quick Shot on Z', () => {
+    arena(1);
+    player.ranks['double-shot'] = false;
+    player.sp = 1;
+    spendSkill('double-shot');
+    expect(activeSkill('quick-shot').id).toBe('double-shot');
+  });
+
+  it('Double Shot hits four targets', () => {
+    arena(1);
+    expect(rank('double-shot').targets).toBe(4);
+  });
+
+  it('Bolt Flurry is not offered before Double Shot', () => {
+    arena(60);
+    player.ranks['double-shot'] = false;
+    player.sp = 1;
+    expect(skillRows().some((r) => r.key === 'bolt-flurry')).toBe(false);
+  });
+
+  it('Bolt Flurry upgrades Double Shot on Z', () => {
+    arena(60);
+    player.sp = 1;
+    spendSkill('bolt-flurry');
+    expect(activeSkill('quick-shot').id).toBe('bolt-flurry');
+  });
+});
+
 describe('skill upgrades', () => {
   it('are offered only once their base skill is learned', () => {
     arena(60);
@@ -84,8 +146,8 @@ describe('the skill tree', () => {
     expect(offered).not.toContain('RA');
 
     spendSkill('bolt-flurry');
-    expect(activeSkill('double-shot').id).toBe('bolt-flurry');
-    expect(skillRows().filter((r) => r.slot === 'double-shot' && r.key !== 'double-shot')).toHaveLength(1);
+    expect(activeSkill('quick-shot').id).toBe('bolt-flurry');
+    expect(skillRows().filter((r) => r.slot === 'quick-shot')).toHaveLength(1);
   });
 
   it('offers Skyward Assault as the upgrade on W', () => {
@@ -100,8 +162,8 @@ describe('a save from before the skill slugs', () => {
   /** A v4 save, its ranks keyed by the old ids. */
   const oldSave = (): ReturnType<typeof snapshot> => ({ ...snapshot(), v: 4, ranks: { z: true, 'ground-q': true, eb: true } });
 
-  it('keeps Double Shot (was z)', () => {
-    expect(migrate(oldSave()).ranks['double-shot']).toBe(true);
+  it('keeps the Z base, now Quick Shot (was z)', () => {
+    expect(migrate(oldSave()).ranks['quick-shot']).toBe(true);
   });
 
   it('keeps Rush Toss (was ground-q)', () => {
