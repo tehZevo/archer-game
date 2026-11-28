@@ -517,16 +517,22 @@ describe('icy floors (in cold areas, shared by everyone, pay more)', () => {
   it('only roll in cold areas', () => {
     expect(rollMods('Sunlit Shore', () => 0)).toEqual([]);
     expect(rollMods('Mirror Lake', () => 0)).toEqual(['icy']);
-    expect(rollMods('Mirror Lake', () => 0.99)).toEqual([]);
+    expect(rollMods('Mirror Lake', () => 0.99)).toEqual(['icy']);
+    expect(rollMods('Craggy Mountains', () => 0.99)).toEqual([]);
   });
 
   it('some cold floors roll icy, the same ones every time', () => {
     const floors = [1, 2, 3, 4, 5, 6];
-    const icy = (): number[] => floors.filter((n) => generateFloor({ path: 'mirror', floor: n }).mods?.includes('icy'));
+    const icy = (): number[] => floors.filter((n) => generateFloor({ path: 'crags', floor: n }).mods?.includes('icy'));
     const first = icy();
     expect(first.length).toBeGreaterThan(0);
     expect(first.length).toBeLessThan(floors.length);
     expect(icy()).toEqual(first);
+  });
+
+  it('every Mirror Lake floor is icy', () => {
+    const floors = [1, 2, 3, 4, 5, 6, 7, 8];
+    expect(floors.every((n) => generateFloor({ path: 'mirror', floor: n }).mods?.includes('icy'))).toBe(true);
   });
 
   it('towns never roll a modifier', () => {

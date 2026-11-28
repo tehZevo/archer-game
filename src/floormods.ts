@@ -10,15 +10,16 @@ import type { FloorMod } from './types';
      slow down slowly, and slide on when you let go.
    ============================================================ */
 
-export const FLOOR_MODS: Record<FloorMod, { areas: string[]; chance: number; label: string; coins: number }> = {
-  icy: { areas: ['Mirror Lake', 'Craggy Mountains', 'Frozen Summit', 'Sky Reef'], chance: 0.4, label: 'ICY', coins: 1.5 },
+export const FLOOR_MODS: Record<FloorMod, { areas: string[]; chance: (area: string) => number; label: string; coins: number }> = {
+  // Mirror Lake is a frozen lake: every floor there is icy, not one in three
+  icy: { areas: ['Mirror Lake', 'Craggy Mountains', 'Frozen Summit', 'Sky Reef'], chance: (area) => (area === 'Mirror Lake' ? 1 : 0.4), label: 'ICY', coins: 1.5 },
 };
 /** On ice, how much of your usual grip (acceleration and friction) you keep. */
 export const ICE_GRIP = 0.2;
 
 /** The modifiers a combat floor in `area` rolls (r: the floor's own random stream). */
 export function rollMods(area: string, r: () => number): FloorMod[] {
-  return (Object.keys(FLOOR_MODS) as FloorMod[]).filter((k) => FLOOR_MODS[k].areas.includes(area) && r() < FLOOR_MODS[k].chance);
+  return (Object.keys(FLOOR_MODS) as FloorMod[]).filter((k) => FLOOR_MODS[k].areas.includes(area) && r() < FLOOR_MODS[k].chance(area));
 }
 
 export const hasMod = (m: FloorMod): boolean => !!game.floor.mods?.includes(m);
