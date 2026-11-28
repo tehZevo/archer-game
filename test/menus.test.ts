@@ -16,6 +16,7 @@ import {
 } from '../src/settings';
 import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
 import { openPause } from '../src/pausemenu';
+import { helpUi, linkable } from '../src/linkhelp';
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
 import { START } from '../src/world';
@@ -307,6 +308,71 @@ describe('HUD numbers', () => {
 
   it('a tiny "1.5K" is 19px wide (5px glyphs, a 1px dot, 1px gaps)', () => {
     expect(tinyWidth('1.5K')).toBe(19);
+  });
+});
+
+describe('the Esc menu\'s HELP page', () => {
+  afterEach(() => {
+    game.pause = null;
+    release();
+  });
+
+  it('H opens the Esc menu on HELP', () => {
+    tap('h');
+    expect(game.pause?.page).toBe('help');
+  });
+
+  it('H again closes it', () => {
+    tap('h');
+    tap('h');
+    expect(game.pause).toBeFalsy();
+  });
+
+  it('Left from the stats page pages round to HELP', () => {
+    tap('escape');
+    tap('left');
+    expect(game.pause?.page).toBe('help');
+  });
+
+  it('opens on the linking rules, not the list', () => {
+    tap('h');
+    expect(helpUi.list).toBe(false);
+  });
+
+  it('Z flips to the SKILL LINKS list', () => {
+    tap('h');
+    tap('z');
+    expect(helpUi.list).toBe(true);
+  });
+
+  it('Z again flips back to the rules', () => {
+    tap('h');
+    tap('z');
+    tap('z');
+    expect(helpUi.list).toBe(false);
+  });
+
+  it('Down scrolls the list', () => {
+    tap('h');
+    tap('z');
+    tap('down');
+    expect(helpUi.sel).toBe(1);
+  });
+
+  it('Down on the rules leaves the list where it is', () => {
+    tap('h');
+    tap('down');
+    expect(helpUi.sel).toBe(0);
+  });
+
+  it('the list has every skill that links into another', () => {
+    expect(linkable().length).toBeGreaterThan(0);
+  });
+
+  it('X resumes the game', () => {
+    tap('h');
+    tap('x');
+    expect(game.pause).toBeFalsy();
   });
 });
 

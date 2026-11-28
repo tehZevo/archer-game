@@ -11,20 +11,21 @@ import { achUi } from './achievements';
 import { drawAchievements } from './achdraw';
 import { closeKeys, keysUi } from './keys';
 import { drawSkillScreen, resetSkillScreen } from './skillscreen';
-import { text } from './font';
+import { drawHelp, resetHelp } from './linkhelp';
+import { text, textWidth } from './font';
 import { fmtNum } from './util';
 import type { PauseMenu, PausePage } from './types';
 
 /* ---------------- the Esc menu ----------------
    A row of full screens you page through left/right: STATS (spend AP, what
-   you wear and carry), SKILLS (the skill screen, also K), SETTINGS and
-   AWARDS (achievements). A strip along the top names them all and marks the
+   you wear and carry), SKILLS (the skill screen, also K), SETTINGS,
+   AWARDS (achievements) and HELP (how linking works, also H). A strip along the top names them all and marks the
    one showing. Drawn over the frozen game by hud.ts; this module also owns
    the menu's tap/click input, since both share the layout. */
 
 /** The screens, in paging order, and their names on the strip. */
-export const PAGES: PausePage[] = ['stats', 'skills', 'settings', 'awards'];
-const PAGE_NAMES: Record<PausePage, string> = { stats: 'STATS', skills: 'SKILLS', settings: 'SETTINGS', awards: 'AWARDS' };
+export const PAGES: PausePage[] = ['stats', 'skills', 'settings', 'awards', 'help'];
+const PAGE_NAMES: Record<PausePage, string> = { stats: 'STATS', skills: 'SKILLS', settings: 'SETTINGS', awards: 'AWARDS', help: 'HELP' };
 
 const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', FAINT = '#5d708f', BG = '#0a1120';
 
@@ -48,6 +49,7 @@ function enterPage(page: PausePage): void {
   if (page === 'skills') resetSkillScreen();
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
+  if (page === 'help') resetHelp();
 }
 
 /** Page left (-1) or right (+1), wrapping round. */
@@ -169,10 +171,14 @@ function wrap(s: string, n: number): string[] {
 
 /* ---- the strip and the whole menu ---- */
 
-/** Each page's tab on the strip (screen space). */
+/** Each page's tab on the strip (screen space): as wide as its name, with
+ *  the strip's spare width shared out evenly. */
 function tabRect(i: number): { x: number; y: number; w: number; h: number } {
-  const tw = Math.floor((game.view.w - 2 * ARROW_W) / PAGES.length);
-  return { x: ARROW_W + i * tw, y: 2, w: tw - 2, h: STRIP_H - 4 };
+  const names = PAGES.map((p) => textWidth(PAGE_NAMES[p]));
+  const pad = Math.floor((game.view.w - 2 * ARROW_W - names.reduce((a, b) => a + b, 0)) / PAGES.length);
+  let x = ARROW_W;
+  for (let j = 0; j < i; j++) x += names[j] + pad;
+  return { x, y: 2, w: names[i] + pad - 2, h: STRIP_H - 4 };
 }
 
 /** What a tap at (x, y) on the strip hits: a page-turn arrow or a page's tab. */
@@ -209,7 +215,8 @@ export function drawPause(): void {
   if (m.page === 'stats') drawStats(m);
   else if (m.page === 'skills') drawSkillScreen();
   else if (m.page === 'settings') drawSettings(w, h, true);
-  else drawAchievements(w, h, STRIP_H);
+  else if (m.page === 'awards') drawAchievements(w, h, STRIP_H);
+  else drawHelp(STRIP_H);
   drawStrip(m); // last, over the pages' own dimming
 }
 

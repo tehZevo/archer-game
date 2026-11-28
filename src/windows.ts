@@ -11,7 +11,7 @@ import { confirmInput, confirmUi } from './confirm';
 import { deathInput, deathUi } from './deathui';
 import { settingsKey, settingsUi } from './settings';
 import { keysUi } from './keys';
-import { closeLinkHelp, linkHelp, linkHelpKey, openLinkHelp } from './linkhelp';
+import { helpKey } from './linkhelp';
 import { openSkillEditor, skillEditor, skillEditorInput } from './skilleditor';
 import { skillScreenKey } from './skillscreen';
 import { openPause, pageSettingsKey, spendRow, statRows, throwRow, turnPage } from './pausemenu';
@@ -20,7 +20,7 @@ import type { PauseMenu } from './types';
 /**
  * In-game windows that hold the world still while open: the shop, trainer, pet keeper, chair merchant,
  * stylist, quest board, settings and achievements (from the title menu), the
- * dev menu and the Esc menu (its pages: stats, skills, settings, awards).
+ * dev menu and the Esc menu (its pages: stats, skills, settings, awards, help).
  * Returns true when one took this frame's input (the world doesn't step).
  */
 export function windowInput(dt: number): boolean {
@@ -35,12 +35,10 @@ export function windowInput(dt: number): boolean {
   // the settings window (from the title menu)
   if (settingsUi.open) { settingsInput(); return true; }
   if (achUi.open) { achInput(); return true; }
-  // the skill-links help screen (H): shows each skill and what it links into
-  if (linkHelp.open) { linkHelpInput(); return true; }
-  if (pressed('h')) { openLinkHelp(); return true; }
-  // K opens the Esc menu on its skills page (and closes it again from there)
-  if (pressed('k')) {
-    if (game.pause?.page === 'skills') game.pause = null; else openPause('skills');
+  // K / H open the Esc menu on its skills / help page (and close it again from there)
+  for (const [key, page] of [['k', 'skills'], ['h', 'help']] as const) {
+    if (!pressed(key)) continue;
+    if (game.pause?.page === page) game.pause = null; else openPause(page);
     return true;
   }
   // dev menu (?dev only): ` opens it; it freezes the game like the pause menu
@@ -60,7 +58,7 @@ export function windowInput(dt: number): boolean {
 /** True while any of those windows is open (so Enter belongs to it, not the chat line). */
 export function windowOpen(): boolean {
   return shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open
-    || deathUi.open || settingsUi.open || achUi.open || linkHelp.open || dev.open || skillEditor.open || !!game.pause;
+    || deathUi.open || settingsUi.open || achUi.open || dev.open || skillEditor.open || !!game.pause;
 }
 
 /** Z, Enter or Space: confirm in any window. */
@@ -89,12 +87,6 @@ function achInput(): void {
   if (confirmed() || pressed('x')) achKey('escape');
 }
 
-/** The skill-links help screen: Up/Down scrolls, Esc / H / X closes. */
-function linkHelpInput(): void {
-  for (const k of ['up', 'down', 'escape'] as const) if (pressed(k)) linkHelpKey(k);
-  if (pressed('h') || pressed('x')) closeLinkHelp();
-}
-
 
 /** Dev menu: Up/Down picks a stop, Z/Enter warps there, Esc or ` closes. */
 export function devInput(dt: number): void {
@@ -121,7 +113,8 @@ function pauseInput(m: PauseMenu, dt: number): void {
   else {
     if (pressed('left')) { turnPage(-1); return; }
     if (pressed('right')) { turnPage(1); return; }
-    for (const k of ['up', 'down'] as const) if (pressed(k)) achKey(k);
+    for (const k of ['up', 'down'] as const) if (pressed(k)) (m.page === 'help' ? helpKey : achKey)(k);
+    if (m.page === 'help' && confirmed()) helpKey('enter');
   }
 }
 

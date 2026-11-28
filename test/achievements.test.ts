@@ -117,8 +117,9 @@ describe('rewards', () => {
 });
 
 describe('the achievements list', () => {
-  it('Left from the Esc menu\'s stats page pages round to AWARDS', () => {
+  it('Left twice from the Esc menu\'s stats page pages round to AWARDS', () => {
     tap('escape');
+    tap('left');
     tap('left');
     expect(game.pause?.page).toBe('awards');
   });
@@ -126,12 +127,14 @@ describe('the achievements list', () => {
   it('Down moves through the list on the AWARDS page', () => {
     tap('escape');
     tap('left');
+    tap('left');
     tap('down');
     expect(achUi.sel).toBe(1);
   });
 
   it('Esc on the AWARDS page resumes the game', () => {
     tap('escape');
+    tap('left');
     tap('left');
     tap('escape');
     expect(game.pause).toBeFalsy();

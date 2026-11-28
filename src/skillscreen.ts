@@ -3,6 +3,7 @@ import { sfx } from './audio';
 import { SKILLS } from './config';
 import { game, player } from './state';
 import { text } from './font';
+import { wrap } from './util';
 import { dev } from './dev';
 import { ICON, skillIcon } from './icons';
 import { branchLocked, canSpendSp, isLearned, JOBS, skillRows, spendSkill, taken, upgradesOf } from './progress';
@@ -79,18 +80,6 @@ export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter'): v
 
 const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', FAINT = '#5d708f', LEARNED = '#9be89b';
 const TAB_Y = 20, LIST_TOP = 38, ROW = 14, LIST_W = 108;
-
-/** Greedy word wrap to lines of at most n characters. */
-function wrap(s: string, n: number): string[] {
-  const out: string[] = [];
-  let cur = '';
-  for (const word of s.split(' ')) {
-    if (cur && cur.length + 1 + word.length > n) { out.push(cur); cur = word; }
-    else cur = cur ? `${cur} ${word}` : word;
-  }
-  if (cur) out.push(cur);
-  return out;
-}
 
 /** The selected skill's numbers, one short line each. Passives are all
  *  description, so they show none; the cooldown is the only timing worth
