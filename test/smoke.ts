@@ -158,8 +158,9 @@ check('skills are a single rank', rank('double-shot').dmg === SKILLS['double-sho
   `dmg ${rank('double-shot').dmg} hits ${rank('double-shot').hits}`);
 
 // --- 10. skill bar exposes the 4 buttons; unlock cadence every 5 levels ---
-check('attack keys are Z, Q, W, E, R, all bound',
-  SKILL_BAR.map((s) => s.label).join(',') === 'z,q,w,e,r' && SKILL_BAR.every((s) => s.skill));
+// Quick Shot is the Z key itself and shows no bar button (see SKILL_BAR).
+check('attack keys are Q, W, E, R, all bound',
+  SKILL_BAR.map((s) => s.label).join(',') === 'q,w,e,r' && SKILL_BAR.every((s) => s.skill));
 reset();
 check('Jump is movement, not a skill', !('C' in SKILLS));
 check('every skill has an icon glyph', (Object.keys(SKILLS) as (keyof typeof ICON_GLYPHS)[]).every((k) => ICON_GLYPHS[k]?.length === GLYPH));

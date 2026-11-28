@@ -50,7 +50,7 @@ export const tabLabel = (i: number): string => `${JOBS[i].level}-${JOBS[i + 1]?.
 
 /** The skills a tab lists: every skill its job grants, in table order. */
 export const tabSkills = (i: number): SkillKey[] =>
-  (Object.keys(SKILLS) as SkillKey[]).filter((k) => SKILLS[k].job === JOBS[i].job);
+  (Object.keys(SKILLS) as SkillKey[]).filter((k) => SKILLS[k].job === JOBS[i].job && !SKILLS[k].hidden);
 
 /** What a skill is to you right now, and whether one SP would learn it. */
 export function skillStatus(k: SkillKey): { label: string; col: string; action: string } {
