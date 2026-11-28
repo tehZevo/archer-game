@@ -6,7 +6,7 @@ import { CHASE_TURN } from './mobai';
 import { areaOf, isPathEnd, mobLevel } from './world';
 import { mobExp, passiveBonus } from './progress';
 import { gearSoak } from './gear';
-import { missChance } from './combat';
+import { bubbleUp, missChance } from './combat';
 import { sfx } from './audio';
 import type { Mob, MobType, Portal, Spawn } from './types';
 
@@ -151,8 +151,9 @@ export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0): boolea
     player.vy = capAdd(player.vy, -P.HIT_HOP);
     player.onGround = false;
   }
-  // armor soaks a share of the hit, then the Bubble passive a flat share of the rest
-  dmg = Math.max(1, Math.round(dmg * (1 - gearSoak()) * (1 - passiveBonus('bu'))));
+  // armor soaks a share of the hit, then the Bubble (while it's up) a flat share of the rest
+  const bubble = bubbleUp() ? passiveBonus('bu') : 0;
+  dmg = Math.max(1, Math.round(dmg * (1 - gearSoak()) * (1 - bubble)));
   player.hp = Math.max(0, player.hp - dmg);
   player.combatT = P.COMBAT_TIME;
   player.invuln = HIT_IFRAMES;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { arena, climb, dummy, ground, landLeap, linksOpen, release, step, tap } from './helpers';
+import { arena, climb, dummy, ground, landLeap, linksOpen, release, step, stockFervor, tap } from './helpers';
 import { FX_DUR, P } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
@@ -660,21 +660,39 @@ describe('Talon Dive follow-ups', () => {
 describe('Trefoil Tempest (R)', () => {
   const STORM_FRAMES = Math.ceil((0.7 + 6 * NUM_GAP) / P.STEP); // all 6 hits land
 
-  it('hits every enemy caught in the sweep, and has a long cooldown', () => {
+  it('hits every enemy caught in the sweep', () => {
     arena(25);
     player.ranks.r = true;
     const a = dummy(130), b = dummy(170);
+    stockFervor();
     tap('r');
     step(STORM_FRAMES);
     expect(a.hp).toBeLessThan(1e6);
     expect(b.hp).toBeLessThan(1e6);
+  });
 
-    const hp = a.hp;
-    player.casting.useT = 0;
+  it('spends 10 Fervor', () => {
+    arena(25);
+    player.ranks.r = true;
+    stockFervor(12);
     tap('r');
-    step(5);
-    expect(a.hp).toBe(hp);
-    expect(player.cd.r).toBeGreaterThan(4);
+    expect(player.fervor).toBe(2);
+  });
+
+  it('has no cooldown', () => {
+    arena(25);
+    player.ranks.r = true;
+    stockFervor();
+    tap('r');
+    expect(player.cd.r).toBe(0);
+  });
+
+  it('does nothing with fewer than 10 Fervor', () => {
+    arena(25);
+    player.ranks.r = true;
+    stockFervor(9);
+    tap('r');
+    expect(player.cast).toBe(null);
   });
 });
 
@@ -826,6 +844,7 @@ describe('Trefoil Tempest is a committed cast', () => {
     arena(20);
     player.ranks.r = true;
     dummy(140);
+    stockFervor();
     tap('r');
     expect(player.cast).toBe('shoot');
     expect(player.casting.useT).toBeGreaterThan(0);
@@ -833,20 +852,21 @@ describe('Trefoil Tempest is a committed cast', () => {
     expect(player.invuln).toBeGreaterThanOrEqual(player.castT - 1e-9);
   });
 
-  it('the invulnerability ends with the storm, and a long cooldown runs on', () => {
+  it('the invulnerability ends with the storm', () => {
     arena(20);
     player.ranks.r = true;
     dummy(140);
     player.invuln = 0;
+    stockFervor();
     tap('r');
     step(43); // the 1.4s storm plays out
     expect(player.invuln).toBeLessThanOrEqual(0);
-    expect(player.cd.r).toBeGreaterThan(8);
   });
 
   it('in midair it pins you completely (no falling, no drift), then you fall', () => {
     arena(20);
     player.ranks.r = true;
+    stockFervor();
     tap('c');
     step(7); // near the jump's top
     tap('r');

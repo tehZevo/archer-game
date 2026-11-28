@@ -8,7 +8,7 @@ import { dropGear } from './gear';
 import { dropCoins } from './economy';
 import { game, gainExp, gotoPlace, logMsg, player } from './state';
 import { lastTown, townById } from './world';
-import { passiveBonus } from './progress';
+import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
 import { questKill } from './quests';
@@ -19,8 +19,10 @@ import { showHurtbox } from './hitboxes';
 
 const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 
-/** Fervor's per-stack bonus grows with the passive's rank. */
-export const fervorMult = (): number => 1 + (0.08 + passiveBonus('ir')) * game.player.fervor;
+/** Each Fervor stack adds a flat share of final damage. */
+export const fervorMult = (): number => 1 + P.FERVOR_DMG * game.player.fervor;
+/** The Bubble passive only holds while you carry more Fervor than a Tempest spends. */
+export const bubbleUp = (): boolean => isLearned('bu') && game.player.fervor > P.TEMPEST_FERVOR;
 /** Base 15% crit, raised 2% a point by LUK and the Precision passive. */
 export const CRIT_PER_POINT = 0.02;
 export const critChance = (): number =>
