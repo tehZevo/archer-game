@@ -178,7 +178,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.2, delay: 0.4, mp1: 120, dmg1: 220, hits1: 4, targets1: 6,
        desc: 'Multi-arrow burst that stuns' },
   // Passives: no key; their effect is `bonus` (0 until learned).
-  'twin-echoes': { id: 'twin-echoes', name: 'Twin Echoes', tag: 'Passive', job: 4, passive: true,
+  'twin-echoes': { id: 'twin-echoes', name: 'Twin Echoes', tag: 'Passive', job: 3, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 2,
         desc: 'A shadow archer shoots with you, doubling the arrows your attacks fire. Each arrow deals 60% damage' },
   'precision': { id: 'precision', name: 'Precision', tag: 'Passive', job: 1, passive: true, learn: true,
