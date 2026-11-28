@@ -181,9 +181,6 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   sa: { key: 'sa', name: 'Precision', tag: 'Passive', job: 1, passive: true, learn: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.21,
         desc: 'Crit chance up' },
-  pp: { key: 'pp', name: 'Power Surge', tag: 'Passive', job: 4, passive: true,
-        cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
-        desc: 'All damage up' },
   ir: { key: 'ir', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
@@ -225,7 +222,7 @@ export const LINKED_SKILLS: SkillKey[] = ['ground-w', 'ab'];
 export const LEGACY_KEYS: Record<string, SkillKey> = {
   Z: 'z', AC: 'ac', D: 'd', Q: 'ground-q', W: 'ground-w', E: 'ground-e', R: 'r',
   AB: 'ab', S: 's', EB: 'eb', AD: 'air-q', PV: 'air-e', MS: 'air-w', ES: 'es',
-  SA: 'sa', PP: 'pp', IR: 'ir', HA: 'ha', NI: 'ni', RA: 'z',
+  SA: 'sa', IR: 'ir', HA: 'ha', NI: 'ni', RA: 'z',
 };
 
 /* ---------------- mobs ---------------- */
