@@ -87,10 +87,10 @@ function edge(g: Grid, a: Pt, b: Pt, c: Rgb, by: number): void {
 
 const dim = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
 // the facets, lit from the upper left: the point's two faces, then the body's
-// (deep amethyst: the sheet is drawn solid, not additively, see drawfx SOLID_FX)
-const FACE_TIP_L: Rgb = [196, 140, 255], FACE_TIP_R: Rgb = [132, 70, 224];
-const FACE_BODY_L: Rgb = [100, 42, 186], FACE_BODY_R: Rgb = [62, 20, 128];
-const RIDGE: Rgb = [228, 196, 255], RIM: Rgb = [150, 92, 232];
+// (amethyst: the sheet is drawn solid, not additively, see drawfx SOLID_FX)
+const FACE_TIP_L: Rgb = [216, 172, 255], FACE_TIP_R: Rgb = [156, 98, 240];
+const FACE_BODY_L: Rgb = [125, 64, 213], FACE_BODY_R: Rgb = [81, 30, 159];
+const RIDGE: Rgb = [242, 218, 255], RIM: Rgb = [178, 121, 244];
 
 /** One crystal, `lift` (0..1) of the way out of the ground, at brightness k:
  *  a six-sided column ending in a point, its near faces split by a ridge. */
