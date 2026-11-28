@@ -325,4 +325,13 @@ describe('hitstun', () => {
     step(Math.ceil(HITSTUN / P.STEP) + 1);
     expect(m.hurt).toBeFalsy();
   });
+
+  it('a 4-hit cast holds an enemy four times as long as a single hit', () => {
+    arena(1);
+    const m = dummy(player.x + 60);
+    damage(m, 1, { hits: 4 });
+    step(1); // the first hit lands
+    expect(m.hurt).toBeGreaterThan(3 * HITSTUN);
+    expect(m.hurt).toBeLessThanOrEqual(4 * HITSTUN);
+  });
 });

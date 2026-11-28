@@ -195,6 +195,8 @@ export interface Mob {
   hitFlash: number;
   /** Seconds of hitstun left: it flinches and stops in place (see HITSTUN). */
   hurt?: number;
+  /** How long the current hitstun lasts in all, for easing its knockback. */
+  hurtMax?: number;
   /** Seconds spent turning round toward the player while chasing (see CHASE_TURN). */
   turn?: number;
   /** Set when a multi-hit attack drops its HP to 0 with hits still to land:

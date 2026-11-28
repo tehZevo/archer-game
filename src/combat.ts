@@ -65,8 +65,8 @@ export const missChance = (attackerLvl: number, targetLvl: number): number =>
 /** Seconds the enemy HP bar stays up after a hit. */
 export const BAR_SHOW = 4;
 
-/** Seconds an enemy flinches after a hit; and the longest a death can wait on
- *  an attack's remaining hits. */
+/** Seconds an enemy flinches per hit of a cast (a 4-hit cast holds it four
+ *  times as long); and the longest a death can wait on an attack's remaining hits. */
 export const HITSTUN = 0.35, DYING_MAX = 0.6;
 /** px/s a midair enemy pops up when struck: it cancels the fall and keeps the
  *  enemy in the air for the aerial follow-up. */
@@ -84,6 +84,14 @@ function landFervor(): void {
   p.fervorPending = false;
   p.fervor = Math.min(P.FERVOR_MAX, p.fervor + 1);
   p.fervorT = P.FERVOR_T;
+}
+
+/** Lock an enemy in hitstun for at least `secs`; a longer lockout already
+ *  running is kept. */
+function flinch(target: Mob, secs: number): void {
+  if ((target.hurt ?? 0) >= secs) return;
+  target.hurt = secs;
+  target.hurtMax = secs;
 }
 
 export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
@@ -111,7 +119,9 @@ export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
 }
 
 /** One of a cast's hits: rolls its own dodge, variance and crit, and throws up
- *  its number on line `k` of the cast's stack. */
+ *  its number on line `k` of the cast's stack. It holds the enemy in hitstun
+ *  for HITSTUN per hit the cast has left, so a cast's lockout scales with its
+ *  hit count. */
 function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void {
   if (Math.random() < missChance(game.player.level, target.level)) {
     // the MISS rides the same floating-number treatment as a hit
@@ -122,6 +132,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
     game.player.invulnQuiet = true;
     return;
   }
+  const stunLeft = HITSTUN * ((opts.hits ?? 1) - k);
   // the weapon in hand multiplies everything the bow fires (see baseAttack)
   let dmg = appliedDamage(mult, opts.fervor) * rand(0.92, 1.08);
   const crit = Math.random() < critChance();
@@ -137,14 +148,14 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   const bang = k === 0;
   if (target.training) {
     // it shows the hit and its number, then shrugs it off: no knock, no death
-    target.hp = target.hpMax; target.hurt = HITSTUN;
+    target.hp = target.hpMax; flinch(target, stunLeft);
     if (bang && !opts.noFx) game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: target.x, y: target.y + target.h / 2, t: 0.24, face: -game.player.face });
     if (bang) sfx.mobHit(target.name);
     game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k));
     return;
   }
   target.aggro = true;
-  target.hurt = HITSTUN;
+  flinch(target, stunLeft);
   if (bang && !opts.noFx) {
     const hx = target.x + rand(-4, 4), hy = target.y + target.h / 2 + rand(-4, 4);
     game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: hx, y: hy, t: opts.fx === 'stunHit' ? 0.3 : crit && !opts.fx ? 0.28 : 0.24, face: -game.player.face }); // streaks point back at the shooter
