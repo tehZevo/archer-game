@@ -20,14 +20,15 @@ const previewArea = typeof location !== 'undefined' ? new URLSearchParams(locati
 /** The tileset of the floor being drawn. */
 export const tileset = (): Tileset => tilesetFor(previewArea ?? areaOf(game.floor.place));
 
-export function drawBackground(ts: Tileset): void {
+/** The sky and the area's backdrop, scrolled for the camera at `cam` (see cameraPixel). */
+export function drawBackground(ts: Tileset, cam: { x: number; y: number }): void {
   const { w, h } = game.view;
   const g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, ts.sky[0]); g.addColorStop(0.55, ts.sky[1]); g.addColorStop(1, ts.sky[2]);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
   // the area's parallax layers and drifting particles (towns use the area below them)
-  drawBackdrop(ctx, ts.name, game.cam.x, game.cam.y, w, h, performance.now() / 1000);
+  drawBackdrop(ctx, ts.name, cam.x, cam.y, w, h, performance.now() / 1000);
 }
 
 
