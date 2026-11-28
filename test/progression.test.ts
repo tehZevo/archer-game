@@ -6,7 +6,7 @@ import { visitSage } from '../src/sage';
 import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
-import { bag, BAG_SIZE, clearGear, equip, gear, gearDmg, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
+import { bag, BAG_SIZE, baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
 import { apply, clearSave, hasSave, load, save, snapshot } from '../src/save';
 import { gainExp, game, gotoPlace, player, spawnMob } from '../src/state';
 import { lastTown, samePlace, START } from '../src/world';
@@ -112,22 +112,22 @@ describe('equipment', () => {
   it('starts empty, and an empty slot changes nothing', () => {
     expect(gear.weapon).toBeNull();
     expect(gear.armor).toBeNull();
-    expect(gearDmg()).toBe(1);
+    expect(baseWatt()).toBe(10);
     expect(gearSoak()).toBe(0);
   });
 
 
-  it('a Lv.10 bow adds 30% to every arrow that lands', () => {
+  it('a Lv.10 bow is a 12-watt bow: its watt is your attack', () => {
     expect(equip(gearFor('weapon', 10))).toBe(true);
-    expect(gearDmg()).toBeCloseTo(1.3, 3);
+    expect(baseWatt()).toBeCloseTo(12.33, 2);
+    expect(player.war).toBeCloseTo(123.3, 1); // the bow's watt × 10 DEX
 
-    const plainDamage = player.war;
     dummy(140);
     game.dmgNums.length = 0;
     tap('z');
     step(12);
     const hit = game.dmgNums[game.dmgNums.length - 1];
-    expect(hit.v).toBeGreaterThan(plainDamage * 1.29);
+    expect(hit.v).toBeGreaterThan(player.war * 0.9);
   });
 
   it('a weaker piece goes in the bag; a stronger one goes on, putting the old one in the bag', () => {
@@ -382,20 +382,23 @@ describe('enemy levels and EXP', () => {
 });
 
 describe('stats', () => {
-  it('attack grows with level', () => {
+  it('attack grows with your weapon\'s watt, not your level', () => {
     arena(1);
-    const lv1 = player.war;
-    arena(40);
-    expect(player.war).toBeGreaterThan(lv1 * 3);
+    clearGear();
+    const plain = player.war; // a bare 10-watt bow × 10 DEX
+    equip(gearFor('weapon', 40));
+    expect(player.war).toBeGreaterThan(plain);
+    expect(player.war).toBeCloseTo(24.77 * 10, 0); // a Lv.40 bow's watt × 10 DEX
   });
 
-  it('each DEX point is +3% attack, at any level', () => {
+  it('each DEX point adds one watt of attack, at any level', () => {
     arena(40);
-    const base = player.war;
+    clearGear();
+    const base = player.war; // a bare 10-watt bow × 10 DEX
     player.stats.dex = 10;
     recalcStats();
-    expect(STAT_GAIN.dex).toBe(0.03);
-    expect(player.war / base).toBeCloseTo(1 + 10 * 0.03, 9);
+    expect(STAT_GAIN.dex).toBe(1);
+    expect(player.war / base).toBeCloseTo(2, 9); // the same bow now × 20 DEX
   });
 
   it('each VIT point is +5% max HP', () => {

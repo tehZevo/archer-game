@@ -1,5 +1,6 @@
 import type { JobDef, SkillDef, SkillKey, SkillRank, StatKey } from './types';
-import { SKILLS } from './config';
+import { SKILLS, P } from './config';
+import { baseWatt } from './gear';
 import { player } from './state';
 import { dev } from './dev';
 
@@ -85,13 +86,12 @@ export const NOVICE: JobDef = JOBS[0];
 
 /* ---------------- stat growth ---------------- */
 /** Bowman-line growth: HP/MP per level, DEX drives weapon attack. */
-export function statsForLevel(level: number): { hpMax: number; mpMax: number; dex: number; war: number } {
+export function statsForLevel(level: number): { hpMax: number; mpMax: number; dex: number } {
   const n = level - 1;
   return {
     hpMax: Math.round(100 * 1.05 ** n), // ~100 HP / 50 MP at Lv.1, +5% per level
     mpMax: Math.round(50 * 1.05 ** n),
-    dex: 24 + n * 4,
-    war: 14 + n * 2.55, // steeper per-level growth (was 1.7): damage dealt climbs 1.5x as fast
+    dex: P.STAT_START, // starts at 10 to every stat; AP is the only growth (see AP_PER_LEVEL)
   };
 }
 
@@ -101,7 +101,7 @@ export function statsForLevel(level: number): { hpMax: number; mpMax: number; de
 export const AP_PER_LEVEL = 1;
 
 export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
-  dex: { name: 'DEX', desc: 'Attack +3%' },
+  dex: { name: 'DEX', desc: 'Attack (your weapon watt × DEX)' },
   vit: { name: 'VIT', desc: 'Max HP +5%' },
   spi: { name: 'SPI', desc: 'Max MP' },
   luk: { name: 'LUK', desc: 'Crit chance +2% a point, to 100%; extra points add crit damage' },
@@ -109,17 +109,18 @@ export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
 
 export const STAT_KEYS = Object.keys(STAT_INFO) as StatKey[];
 
-/** Per-point contribution of each stat. */
-export const STAT_GAIN: Record<StatKey, number> = { dex: 0.03, vit: 0.05, spi: 4, luk: 0.4 };
+/** Per-point contribution of each stat. DEX is the raw attack multiplier, so
+ *  a point buys a full point of it (see recalcStats). */
+export const STAT_GAIN: Record<StatKey, number> = { dex: 1, vit: 0.05, spi: 4, luk: 0.4 };
 
 /** Recompute the live derived stats from base growth + core stat points. */
 export function recalcStats(): void {
   const base = statsForLevel(player.level);
   const s = player.stats;
   player.dex = base.dex + s.dex;
-  // attack grows with level and DEX: each DEX point is a % of the level's
-  // attack, so it stays worth the same at Lv.5 and Lv.50 (a flat +1 didn't)
-  player.war = base.war * (1 + s.dex * STAT_GAIN.dex);
+  // base attack is the weapon's watt × your DEX: a stronger bow and every
+  // point of DEX both scale the whole number (see gear.baseWatt)
+  player.war = baseWatt() * player.dex;
   // the Sage's job advancements add a share on top (see JOBS)
   const job = 1 + (player.job?.hpmp ?? 0);
   player.hpMax = Math.round(base.hpMax * (1 + s.vit * STAT_GAIN.vit) * job); // VIT is a % bonus so it keeps pace with level

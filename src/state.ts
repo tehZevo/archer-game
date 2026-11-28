@@ -2,6 +2,7 @@ import { CAM, ELITE, MOB_TYPES, P, SKILLS, SKILL_ORDER, startsLearned, TILE, WOR
 import { areaOf, mobLevel, START, type Place } from './world';
 import { generateFloor, pickVariant } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
+import { baseWatt } from './gear';
 import { runtime } from './runtime';
 import { spawnBoss } from './boss';
 import { visitArea } from './achievements';
@@ -71,7 +72,7 @@ export const player: Player = {
   ap: 0,
   stats: { dex: 0, vit: 0, spi: 0, luk: 0 },
   dex: start.dex,
-  war: start.war,
+  war: baseWatt() * start.dex, // the starting bow is a 10-watt bow: 10 × 10 DEX
   job: jobForLevel(1),
   ranks,
   effects: [],

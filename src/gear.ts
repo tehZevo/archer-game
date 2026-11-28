@@ -1,3 +1,5 @@
+import { P } from './config';
+import { MAX_LEVEL, recalcStats } from './progress';
 import { COIN_LIFE } from './economy';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
@@ -38,8 +40,10 @@ export function gearFor(kind: GearKind, lvl: number): GearItem {
   return { kind, name: NAMES[kind][t], lvl: Math.max(1, Math.round(lvl)) };
 }
 
-/** A weapon's bonus, as a share of your attack: +12% at Lv.1, +30% at Lv.10. */
-export const weaponBonus = (i: GearItem): number => (10 + i.lvl * 2) / 100;
+/** A weapon's watt: its attack stat, 10 at Lv.1 scaling exponentially to 100 at
+ *  Lv.100. The whole base attack is this × DEX (see combat.baseAttack). */
+export const weaponWatt = (i: GearItem): number =>
+  P.WATT_BASE * (P.WATT_MAX / P.WATT_BASE) ** ((i.lvl - 1) / (MAX_LEVEL - 1));
 
 /** An armor piece soaks this share of the damage taken, capped so you never
  *  become invincible: 6% at Lv.1, 40% from Lv.35 on. */
@@ -64,6 +68,7 @@ export function equip(item: GearItem): boolean {
     const old = gear[item.kind];
     gear[item.kind] = item;
     if (old && !bagFull()) bag.push(old);
+    recalcStats(); // the new bow's watt is your attack now (see recalcStats)
     return true;
   }
   if (bagFull()) return false;
@@ -79,6 +84,7 @@ export function wear(i: number): boolean {
   const old = gear[item.kind];
   gear[item.kind] = item;
   if (old) bag[i] = old; else bag.splice(i, 1);
+  recalcStats(); // the piece you just put on is your attack now
   return true;
 }
 
@@ -87,12 +93,14 @@ export function unequip(kind: GearKind): boolean {
   const item = gear[kind];
   if (!item || bagFull()) return false;
   gear[kind] = null; bag.push(item);
+  recalcStats(); // back to the 10-watt bow you always have
   return true;
 }
 
 /** Wipe the slots and the bag back to nothing (a new run). */
 export function clearGear(): void {
   gear.weapon = null; gear.armor = null; bag.length = 0;
+  recalcStats();
 }
 
 /* ---------------- Drops ----------------
@@ -146,5 +154,7 @@ export function takeGear(d: GearDrop): boolean {
 }
 
 /* The two numbers everything else reads. */
-export const gearDmg = (): number => (gear.weapon ? 1 + weaponBonus(gear.weapon) : 1);
+/** The equipped weapon's watt (10 with no weapon): the base attack's attack
+ *  term. Multiplied by DEX in combat.baseAttack. */
+export const baseWatt = (): number => (gear.weapon ? weaponWatt(gear.weapon) : P.WATT_BASE);
 export const gearSoak = (): number => (gear.armor ? armorSoak(gear.armor) : 0);
