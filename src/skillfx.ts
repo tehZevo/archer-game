@@ -38,7 +38,9 @@ export function fxUnder(type: FxKind, tg: Mob[], x: number, y: number, t: number
   for (const [fx, fy] of at) game.fx.push({ type, x: fx, y: fy, t });
 }
 
-/** Tracers whipping out from (x, y) to each target, or across the range on a whiff. */
+/** Tracers whipping out from (x, y) to each target, or across the range on a whiff.
+ *  A peer's shot (see presence.ts) still shows one; your own shots fly real
+ *  arrows out of `game.shots` (see skillcasts.ts). */
 export function tracers(tg: Mob[], x: number, y: number, face: number): void {
   const ends = tg.length ? tg.map((m) => m.x) : [x + face * 96];
   for (const ex of ends) {
