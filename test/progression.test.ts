@@ -542,13 +542,13 @@ describe('jobs and the Sage', () => {
     recalcStats();
   }
 
-  it('below Lv.10 the Sage sends you away, and 2nd job skills wait for the level', () => {
+  it('below Lv.10 the Sage sends you away, and 2nd job skills are not yours yet', () => {
     archerAt(9);
     visitSage();
     expect(confirmUi.open).toBe(false);
     expect(player.job.job).toBe(1);
     player.ranks['nimble'] = false;
-    expect(skillStatus('nimble').label).toBe('AT LV.10');
+    expect(skillStatus('nimble').label).toBe('SEE THE SAGE');
   });
 
   it('at Lv.10, 2nd job skills say to see the Sage, and he offers the 2nd job', () => {
