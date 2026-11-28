@@ -148,6 +148,22 @@ describe('Talon Dive into Crystal Tide', () => {
   });
 });
 
+describe('the link cooldown shave', () => {
+  it('a link off a Dive shaves the Q.air slot the Dive actually cools on', () => {
+    learn('rush-toss', 'talon-dive', 'crystal-tide', 'ember-rain');
+    dummy(150);
+    jump();
+    tap('q');
+    expect(player.cd['rush-toss.air']).toBe(3); // the Dive's timer lives on Q.air...
+    step(4);
+    tap('e'); // Crystal Tide links off the dive, once it lands
+    untilQueuedFires();
+    // The link shaves a second off that slot (not off a 'talon-dive' one, which
+    // nothing reads), so the combo brings the Dive back early.
+    expect(player.cd['rush-toss.air']).toBeLessThan(2); // and it shaves this one
+  });
+});
+
 describe('a chained Q carries instead of tossing', () => {
   /** Rush Toss into a buffered Electric Blitz, with the enemy just ahead. */
   function rushIntoBlitz(): ReturnType<typeof dummy> {
