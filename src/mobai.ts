@@ -18,6 +18,9 @@ export const CHASE_OVERSHOOT = 3 * TILE;
 
 /** Every enemy, one fixed step: timers, AI, contact damage, then falling and
  *  staying on its own platform. */
+/** Is a rush carrying this enemy along with you right now? */
+const carried = (m: Mob): boolean => (player.rush.t > 0 || !!player.rush.hold) && player.rush.carry.some((c) => c.m === m);
+
 export function updateMobs(dt: number): void {
   for (const m of [...game.mobs]) {
     updateStatus(m, dt, m);
@@ -29,7 +32,7 @@ export function updateMobs(dt: number): void {
     if (m.dying !== undefined) {
       // dead, waiting on its attacker's last hits: frozen where it was struck
       // (one a rush is carrying stays alive, travelling with you, until the carry ends)
-      if ((player.rush.t > 0 || player.rush.hold) && player.rush.carry.some((c) => c.m === m)) continue;
+      if (carried(m)) continue;
       m.dying -= dt; m.vx = 0; m.vy = 0;
       if (m.dying <= 0) killMob(m);
       continue;
@@ -39,7 +42,10 @@ export function updateMobs(dt: number): void {
     if (m.stun > 0) { m.stun -= dt; m.vx *= 0.8; }
     else if (m.airTime > 0) m.vx *= 0.9; // airborne: it stays up until it lands
     else if ((m.hurt ?? 0) > 0 && !m.boss) m.vx *= 0.7; // hitstun: flinch in place (bosses only flash)
-    else { think(m, dt); contact(m, dt); }
+    else {
+      think(m, dt);
+      if (!carried(m)) contact(m, dt); // one you're carrying can't hurt you
+    }
     if (m.airTime > 0 || !m.fly) fall(m, dt);
     else m.y = clamp(m.y, 0, WORLD.h - m.h); // hover at a fixed height; the float is purely visual (see drawMob)
     m.x += m.vx * dt;
