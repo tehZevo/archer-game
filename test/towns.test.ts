@@ -212,6 +212,19 @@ describe('every town', () => {
   });
 
 
+  it('no one is standing in a portal', () => {
+    const bad: string[] = [];
+    for (const id of towns) {
+      gotoPlace({ town: id });
+      const f = game.floor;
+      for (const npc of f.npcs ?? [])
+        for (const q of f.portals)
+          if (npc.y === q.y && Math.abs(npc.x - q.x) < q.w / 2) bad.push(`${id}: ${npc.kind} in ${q.label}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+
   it('decorations stand on something, and every town has buildings', () => {
     const bad: string[] = [];
     for (const id of towns) {
