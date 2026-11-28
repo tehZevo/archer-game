@@ -23,6 +23,7 @@ import { ICON, skillIcon } from './icons';
 import { activeSkill, expBar, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
+import { bubbleUp } from './combat';
 import { stylist } from './stylist';
 import { drawStylist } from './stylistdraw';
 import { settingsUi } from './settings';
@@ -36,7 +37,7 @@ import { chat, logLines, wrap as wrapChat } from './chat';
 import { STATUS } from './status';
 import { modLine } from './floormods';
 import { text, textWidth } from './font';
-import { tinyText } from './tinyfont';
+import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { clamp, fmtNum } from './util';
 import type { SkillKey } from './types';
 import { drawPause } from './pausemenu';
@@ -234,6 +235,27 @@ function drawBottomBars(pad: number): number {
   return y;
 }
 
+/** Fervor's buff icon: the stack count overlapping its corner, and a dark
+ *  overlay that creeps down over it as the stacks fade (the reverse of a
+ *  cooldown filling up). Returns the x the next buff starts at. */
+function fervorBuff(x: number, y: number): number {
+  ctx.drawImage(skillIcon('ir'), x, y);
+  const faded = 1 - player.fervorT / P.FERVOR_T;
+  if (faded > 0) { ctx.fillStyle = '#000a'; ctx.fillRect(x, y, ICON, Math.ceil(ICON * faded)); }
+  const count = String(player.fervor);
+  tinyText(ctx, count, x + ICON - 2, y + ICON - TINY_H + 1, '#ffd166');
+  return x + ICON - 2 + tinyWidth(count) + BUFF_GAP;
+}
+
+const BUFF_GAP = 3;
+
+/** The buffs row, top left under the info lines: Fervor while you carry
+ *  stacks, and Bubble while it's up. Each icon shows only while it's active. */
+function drawBuffs(x: number, y: number): void {
+  if (player.fervor > 0) x = fervorBuff(x, y);
+  if (bubbleUp()) { ctx.drawImage(skillIcon('bu'), x, y); x += ICON + BUFF_GAP; }
+}
+
 /** Status effects on you, over the HP bar: a coloured pip and "POISON x2 4s"
  *  each. Returns the y the chat log sits at. */
 function drawStatusEffects(pad: number, y: number): number {
@@ -280,7 +302,7 @@ function drawHUDItems(): void {
   if (menu.open) { hudShadow(false); drawMenu(); return; } // the title menu replaces the HUD
   const pad = 6;
 
-  drawTopLeft(pad);
+  drawBuffs(pad, drawTopLeft(pad) + 2);
   drawBossBar(w, h);
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
