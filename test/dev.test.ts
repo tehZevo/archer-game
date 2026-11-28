@@ -89,21 +89,21 @@ describe('dev mode (?dev)', () => {
     dev.on = true;
     player.sp = 1;
     player.ranks.sa = false;
-    player.ranks.pp = false;
+    player.ranks.ir = false;
     spendSkill('sa');
-    spendSkill('pp');
+    spendSkill('ir');
     expect(player.ranks.sa).toBe(true);
-    expect(player.ranks.pp).toBe(true);
+    expect(player.ranks.ir).toBe(true);
     expect(player.sp).toBe(-1);
   });
 
   it('unlearning a skill gives its point back', () => {
     dev.on = true;
     player.sp = 0;
-    player.ranks.pp = false;
-    spendSkill('pp');
-    spendSkill('pp');
-    expect(player.ranks.pp).toBe(false);
+    player.ranks.ir = false;
+    spendSkill('ir');
+    spendSkill('ir');
+    expect(player.ranks.ir).toBe(false);
     expect(player.sp).toBe(0);
   });
 });
