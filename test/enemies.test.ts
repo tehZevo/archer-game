@@ -70,6 +70,11 @@ describe('enemy types', () => {
     for (const m of pool) expect(!m.areas || m.areas.includes('*')).toBe(true);
   });
 
+  it('every base enemy has at least one area to spawn in', () => {
+    const orphaned = MOB_TYPES.filter((m) => !m.of && !m.areas?.length).map((m) => m.n);
+    expect(orphaned).toEqual([]);
+  });
+
   describe('on a Beach floor', () => {
     const beachFloors = [2, 3, 4];
 
@@ -215,8 +220,8 @@ describe('enemy variants (cousins of an area\'s enemies that turn up in their pl
 
   it('usually the enemy itself spawns; now and then its variant does instead', () => {
     const snail = typeNamed('Garden Snail');
-    expect(pickVariant(snail, 'Sunlit Shore', VARIANT_CHANCE + 0.01)).toBe(snail);
-    expect(pickVariant(snail, 'Sunlit Shore', 0).n).toBe('Red Snail');
+    expect(pickVariant(snail, 'Whispering Woods', VARIANT_CHANCE + 0.01)).toBe(snail);
+    expect(pickVariant(snail, 'Whispering Woods', 0).n).toBe('Red Snail');
   });
 
   it('a variant only turns up in its own areas', () => {
@@ -228,7 +233,7 @@ describe('enemy variants (cousins of an area\'s enemies that turn up in their pl
   it('waves spawn variants', () => {
     gotoPlace(climb(2));
     game.mobs.length = 0;
-    for (const zone of game.floor.spawns) zone.types = ['Garden Snail'];
+    for (const zone of game.floor.spawns) zone.types = ['Enemy Crab'];
     vi.spyOn(Math, 'random').mockReturnValue(0.01); // every roll picks the variant
     spawnWave();
     expect(game.mobs.length).toBeGreaterThan(0);

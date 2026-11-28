@@ -1,4 +1,4 @@
-import { MOB_TYPES, VARIANT_CHANCE, WORLD, TILE } from './config';
+import { AREA_MOB_CAP, MOB_TYPES, VARIANT_CHANCE, WORLD, TILE } from './config';
 import { net, roomId } from './net';
 import { areaOf, isPathEnd, isTown, lastTown, nextPlace, pathById, placeKey, placeName, type LayoutMix, type Place } from './world';
 import { chance, hashStr, intIn, pick, range, seeded } from './rng';
@@ -13,10 +13,12 @@ import type { Climbable, Floor, MobType, Platform, Portal, Spawn } from './types
    climb of blocks, ropes and ladders (towns: townfloor.ts; block shapes:
    floorshape.ts; the shared frame and trim: floorframe.ts). */
 
-/** The enemies an area can field: its own set, or the general pool for areas without one yet. */
+/** The enemies an area can field (at most AREA_MOB_CAP of them), or the general
+ *  pool for areas without one yet. */
 export function areaMobs(area: string): MobType[] {
   const own = MOB_TYPES.filter((m) => !m.of && m.areas?.includes(area));
-  return own.length >= 2 ? own : MOB_TYPES.filter((m) => !m.of && (!m.areas || m.areas.includes('*')));
+  return (own.length >= 2 ? own : MOB_TYPES.filter((m) => !m.of && (!m.areas || m.areas.includes('*'))))
+    .slice(0, AREA_MOB_CAP);
 }
 
 /** An enemy's variants that live in this area. */
