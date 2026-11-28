@@ -65,5 +65,7 @@ export const maxOut = (): void => {
   for (const k of Object.keys(player.cd)) player.cd[k] = 0;
   player.blitz.charges = P.BLITZ_MAX;
   player.blitz.t = 0;
+  player.fervor = P.FERVOR_MAX; // a full stack to try Tempest and Bubble with
+  player.fervorT = P.FERVOR_T;
   bannerMsg('MAXED', 'LEVEL 100 - SKILL BAR MAXED');
 };

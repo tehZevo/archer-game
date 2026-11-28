@@ -103,7 +103,7 @@ function keyInput(): boolean {
   // Each key fires its own skill (an upgrade fires from its base's key, an air
   // form from its ground form's: see castrules.AIR_FORM).
   for (const k of SKILL_ORDER) if (pressed(slotOf(k))) cast(k);
-  // dev keys (?dev only): [ levels up, ] warps to the next floor, \ maxes out
+  // dev keys (?dev only): [ levels up, ] warps to the next floor, \ maxes out (and fills Fervor)
   if (!dev.on) return false;
   if (pressed('[')) gainExp(player.expNext - player.exp);
   if (pressed(']')) { gotoPlace(nextPlace(game.floor.place)); return true; }
