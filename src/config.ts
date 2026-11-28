@@ -26,7 +26,7 @@ export const P = {
   ROLL_USE: 0.5,       // s the dodge roll's use time (the Gale Stream holds fire through it)...
   ROLL_DELAY: 0.2,     // ...and its recovery (the stream fires again as this starts)
   CLIMB_RUSH: 330,     // Up + Jump on a rope/ladder: rush speed, px/s
-  CLIMB_RUSH_POP: 0.8, // ...then hop off the top at this fraction of JUMP_V
+  CLIMB_RUSH_POP: 1.1, // ...then hop off the top at this fraction of JUMP_V: clears AIR_MIN_H, so an aerial can follow
   CLIMB: 90,           // rope/ladder climb speed, px/s (was 140)
   DROP_HOP_V: 110,     // Down+Jump hop before falling through (v²/2g ≈ 6px)
   GLIDE_VX: 190,       // Feather Step forward launch speed, px/s (was 160; ×1-1.3 with rank)
