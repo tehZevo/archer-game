@@ -6,7 +6,7 @@ import { shop, shopInput, trainer, trainerInput } from './economy';
 import { petShop, petShopInput } from './pets';
 import { chairShop, chairShopInput } from './chairs';
 import { bag, unequip, wear } from './gear';
-import { dev, devStops } from './dev';
+import { dev, devStops, resetStats } from './dev';
 import { stylist, stylistKey } from './stylist';
 import { board, boardInput } from './quests';
 import { confirmInput, confirmUi } from './confirm';
@@ -110,9 +110,11 @@ function pauseInput(m: PauseMenu, dt: number): void {
   // holding Up/Down keeps moving (key repeat)
   if (repeated('up', dt)) m.row = (m.row + n - 1) % n;
   if (repeated('down', dt)) m.row = (m.row + 1) % n;
-  // Left/Right steps stats -> skills -> the SETTINGS button -> the AWARDS button
-  if (pressed('left')) { m.col = ((m.col + 3) % 4) as PauseMenu['col']; m.row = 0; }
-  if (pressed('right')) { m.col = ((m.col + 1) % 4) as PauseMenu['col']; m.row = 0; }
+  // Left/Right steps stats -> skills -> the SETTINGS button -> the AWARDS
+  // button (-> the dev RESET button, in dev mode)
+  const cols = dev.on ? 5 : 4;
+  if (pressed('left')) { m.col = ((m.col + cols - 1) % cols) as PauseMenu['col']; m.row = 0; }
+  if (pressed('right')) { m.col = ((m.col + 1) % cols) as PauseMenu['col']; m.row = 0; }
   if (confirmed()) pauseSpend(m);
   // X throws away the spare under the cursor
   const b = m.col === 0 ? m.row - STAT_KEYS.length - 2 : -1;
@@ -123,6 +125,7 @@ function pauseInput(m: PauseMenu, dt: number): void {
 export function pauseSpend(m: PauseMenu): void {
   if (m.col === 2) openSettings();
   else if (m.col === 3) openAchievements();
+  else if (m.col === 4) resetStats(); // the dev-only RESET button
   else if (m.col === 0) {
     // stats, then WEAPON / ARMOR (take it off into the bag), then the bag
     // (put that piece on, swapping it with what is worn)

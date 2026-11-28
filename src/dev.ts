@@ -1,6 +1,6 @@
 import { mobLevel, PATHS, placeTier, TOWNS, townDepth, type Path, type Place, type Town } from './world';
 import { bannerMsg, player } from './state';
-import { AP_PER_LEVEL, expToNext, jobForLevel, MAX_LEVEL, recalcStats } from './progress';
+import { AP_PER_LEVEL, expToNext, jobForLevel, MAX_LEVEL, recalcStats, STAT_KEYS } from './progress';
 import { P, SKILLS } from './config';
 import type { SkillKey } from './types';
 
@@ -10,6 +10,7 @@ import type { SkillKey } from './types';
    their own rooms (every room id gets a -dev suffix, so testers never
    mix with players) and unlocks the dev keys:
    `  dev menu: warp to the start or any town
+   \  grant a stack of skill points (see grantSp)
    [  level up
    ]  warp to the next place (the next floor, or the path's town)
    /  toggle 1 damage mode (every hit you deal does exactly 1)
@@ -49,7 +50,7 @@ export const devTag = (): string => (dev.on ? '-dev' : '');
 
 /** Max the player out for testing: level 100 (with its job and a stack of
  *  ability points), every skill learned except Haste, every cooldown reset
- *  and every charge restored. Bound to the `\` key. */
+ *  and every charge restored. */
 export const maxOut = (): void => {
   player.level = MAX_LEVEL;
   player.exp = 0;
@@ -66,4 +67,20 @@ export const maxOut = (): void => {
   player.blitz.charges = P.BLITZ_MAX;
   player.blitz.t = 0;
   bannerMsg('MAXED', 'LEVEL 100 - SKILL BAR MAXED');
+};
+
+/** `\` grants this much SP, enough to fill the whole skill bar and then some. */
+export const DEV_SP = 100;
+
+/** `\` : a stack of skill points to test builds with (leaves AP alone). */
+export const grantSp = (): void => { player.sp += DEV_SP; };
+
+/** The Esc menu's RESET button: every point spent on the core stats comes
+ *  back as AP, the same refund the trainer's respec gives (see economy).
+ *  The skills keep what you bought them with. */
+export const resetStats = (): void => {
+  player.ap += STAT_KEYS.reduce((n, k) => n + player.stats[k], 0);
+  STAT_KEYS.forEach((k) => { player.stats[k] = 0; });
+  recalcStats();
+  bannerMsg('STATS RESET', `${player.ap} AP TO SPEND`);
 };

@@ -1,6 +1,7 @@
 import { critChance, critMult, critOverflowPoints } from './combat';
 import { ctx } from './canvas';
 import { game, player } from './state';
+import { dev } from './dev';
 import { STAT_INFO, STAT_KEYS } from './progress';
 import { pauseSpend } from './windows';
 import { armorSoak, bag, gear, weaponWatt } from './gear';
@@ -33,6 +34,13 @@ export function drawPause(): void {
   ctx.fillStyle = m.col === 3 ? '#16223a' : '#0d1526'; ctx.fillRect(ab.x, ab.y, ab.w, ab.h);
   ctx.strokeStyle = m.col === 3 ? gold : '#4a5c7a'; ctx.strokeRect(ab.x + 0.5, ab.y + 0.5, ab.w - 1, ab.h - 1);
   text(ctx, 'AWARDS', ab.x + ab.w / 2, ab.y + 3, 1, m.col === 3 ? gold : dim, 'center');
+  // ...and the dev-only RESET button, which refunds the core stats
+  if (dev.on) {
+    const rb = resetButton(), on = m.col === 4;
+    ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(rb.x, rb.y, rb.w, rb.h);
+    ctx.strokeStyle = on ? gold : '#4a5c7a'; ctx.lineWidth = 1; ctx.strokeRect(rb.x + 0.5, rb.y + 0.5, rb.w - 1, rb.h - 1);
+    text(ctx, 'RESET', rb.x + rb.w / 2, rb.y + 3, 1, on ? gold : dim, 'center');
+  }
   text(ctx, `LV ${player.level}  HP ${fmtNum(player.hp)}/${fmtNum(player.hpMax)}  MP ${fmtNum(player.mp)}/${fmtNum(player.mpMax)}`, w / 2, 23, 1, hi, 'center');
   // past the 100% cap, LUK's overflow shows as the crit damage it converts to
   const crit = `${Math.round(critChance() * 100)}%${critOverflowPoints() ? ` x${critMult().toFixed(2)}` : ''}`;
@@ -79,6 +87,7 @@ export function drawPause(): void {
   let desc = '';
   if (m.col === 2) desc = 'Sound, damage numbers and keys';
   else if (m.col === 3) desc = 'Achievements and their rewards';
+  else if (m.col === 4) desc = 'Reset your stats: every point spent comes back as AP';
   else if (m.col === 0 && m.row >= STAT_KEYS.length) {
     const g = m.row - STAT_KEYS.length;
     const it = g === 0 ? gear.weapon : g === 1 ? gear.armor : bag[g - 2];
@@ -115,6 +124,9 @@ export const settingsButton = (w: number): { x: number; y: number; w: number; h:
 /** The Esc menu's AWARDS button (screen space). */
 export const awardsButton = (): { x: number; y: number; w: number; h: number } => ({ x: 6, y: 4, w: 44, h: 13 });
 
+/** The Esc menu's dev-only RESET button, stacked under AWARDS (screen space). */
+export const resetButton = (): { x: number; y: number; w: number; h: number } => ({ x: 6, y: 20, w: 44, h: 13 });
+
 /** Tap/click on a pause-menu row selects it; tapping the selected row spends. */
 export function bindMenuClicks(canvas: HTMLCanvasElement): void {
   canvas.addEventListener('pointerdown', (e) => {
@@ -126,6 +138,10 @@ export function bindMenuClicks(canvas: HTMLCanvasElement): void {
     if (achUi.open) { achUi.open = false; return; }
     const ab = awardsButton();
     if (x >= ab.x && x < ab.x + ab.w && y >= ab.y && y < ab.y + ab.h) { m.col = 3; m.row = 0; pauseSpend(m); return; }
+    if (dev.on) {
+      const rb = resetButton();
+      if (x >= rb.x && x < rb.x + rb.w && y >= rb.y && y < rb.y + rb.h) { m.col = 4; m.row = 0; pauseSpend(m); return; }
+    }
     const sb = settingsButton(game.view.w);
     if (x >= sb.x && x < sb.x + sb.w && y >= sb.y && y < sb.y + sb.h) { m.col = 2; m.row = 0; pauseSpend(m); return; }
     const kb = skillsButton();

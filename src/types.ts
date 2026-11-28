@@ -79,7 +79,7 @@ export interface SkillRank {
 
 /** Esc menu cursor. */
 /** col 2 is the SETTINGS button (top right), col 3 the AWARDS button (top left). */
-export interface PauseMenu { col: 0 | 1 | 2 | 3; row: number; }
+export interface PauseMenu { col: 0 | 1 | 2 | 3 | 4; row: number; }
 
 export interface JobDef {
   job: number;
