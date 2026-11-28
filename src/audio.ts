@@ -130,6 +130,12 @@ export const sfx = {
   reward: (): void => { tone(523, 0.12, 'triangle', 0.2); tone(784, 0.18, 'triangle', 0.2, undefined, 0.11); },
   /** An AP spent on a stat: one short, bright ding. */
   statUp: (): void => { tone(1568, 0.22, 'sine', 0.16); tone(3136, 0.1, 'sine', 0.04); },
+  /** A skill learned: a quick rising arpeggio (C E G C) over a soft shimmer. */
+  skillLearn: (): void => {
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.4 : 0.12, 'triangle', 0.16, undefined, i * 0.07));
+    noise({ at: 0.2, dur: 0.45, vol: 0.06, filter: { type: 'highpass', f: 6500 }, flutter: 16 });
+    osc({ at: 0.21, type: 'sine', f: 2093, dur: 0.4, vol: 0.04, vib: [6, 10] });
+  },
   portal: (): void => tone(330, 0.3, 'sine', 0.2, 990),
   coin: (): void => { tone(988, 0.06, 'square', 0.1); tone(1319, 0.14, 'square', 0.1, undefined, 0.055); },
 };

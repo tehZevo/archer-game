@@ -18,6 +18,7 @@ import { closeSkillScreen, openSkillScreen, skillScreen, skillStatus, statLines,
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
 import { START } from '../src/world';
+import { sfx } from '../src/audio';
 import { editableSkills, linkTargets, openSkillEditor, resetSkill, skillEditor, skillEditorInput } from '../src/skilleditor';
 
 // The dev skill editor (?dev, then T). The left pane lists skills; Enter picks
@@ -417,6 +418,37 @@ describe('skills screen', () => {
     press('escape');
     expect(skillScreen.open).toBe(false);
     expect(game.pause).toBeFalsy();
+  });
+
+  it('learning a skill plays its jingle and marks its row for the burst', () => {
+    arena(10);
+    player.job = JOBS[1];
+    player.sp = 1;
+    player.ranks['ground-q'] = false;
+    const jingle = vi.spyOn(sfx, 'skillLearn');
+    press('k');
+    skillScreen.sel = tabSkills(1).indexOf('ground-q');
+    press('z');
+    expect(jingle).toHaveBeenCalledTimes(1);
+    expect(skillScreen.learned).toBe('ground-q');
+    jingle.mockRestore();
+    press('escape');
+  });
+
+  it('with no SP, Z plays no jingle', () => {
+    arena(10);
+    player.job = JOBS[1];
+    player.sp = 0;
+    player.ranks['ground-q'] = false;
+    skillScreen.learned = null;
+    const jingle = vi.spyOn(sfx, 'skillLearn');
+    press('k');
+    skillScreen.sel = tabSkills(1).indexOf('ground-q');
+    press('z');
+    expect(jingle).not.toHaveBeenCalled();
+    expect(skillScreen.learned).toBe(null);
+    jingle.mockRestore();
+    press('escape');
   });
 
   it('a multi-target skill\'s stat lines fit the panel, and still give the target count', () => {
