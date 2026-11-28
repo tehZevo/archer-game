@@ -470,6 +470,11 @@ describe('skills screen', () => {
     expect(lines.some((l) => l.includes('FOES'))).toBe(true);
   });
 
+  it('Acrobatics shows no bonus line: the rush speed is the skill', () => {
+    openSkillScreen();
+    expect(statLines('acrobatics')).toEqual([]);
+  });
+
 });
 
 describe('settings', () => {

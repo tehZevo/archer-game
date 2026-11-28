@@ -25,7 +25,7 @@ export const P = {
   ROLL_INVULN: 0.3,    // s of invulnerability the dive roll grants
   ROLL_USE: 0.5,       // s the dodge roll's use time (the Gale Stream holds fire through it)...
   ROLL_DELAY: 0.2,     // ...and its recovery (the stream fires again as this starts)
-  CLIMB_RUSH: 330,     // Up + Jump on a rope/ladder: rush speed, px/s
+  CLIMB_RUSH: 528,     // Up + Jump on a rope/ladder: rush speed, px/s (the Acrobatics bonus, folded in)
   CLIMB_RUSH_POP: 1.1, // ...then hop off the top at this fraction of JUMP_V: clears AIR_MIN_H, so an aerial can follow
   CLIMB: 90,           // rope/ladder climb speed, px/s (was 140)
   DROP_HOP_V: 110,     // Down+Jump hop before falling through (v²/2g ≈ 6px)
@@ -146,7 +146,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.4, delay: 0.2, mp1: 30, dmg1: 80, hits1: 4, targets1: 4,
        desc: 'Airborne-only volley after Rush Toss' },
   'acrobatics': { id: 'acrobatics', name: 'Acrobatics', tag: 'Passive', job: 2, passive: true,
-        cd: 0, mp1: 0, dmg1: 0, bonus1: 0.6,
+        cd: 0, mp1: 0, dmg1: 0,
         desc: 'Up + Jump rushes up ropes and ladders' },
   'fervor': { id: 'fervor', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
