@@ -563,20 +563,20 @@ describe('the skill bar', () => {
   it('shows only the skills you\'ve learned', () => {
     arena(1);
     for (const k of Object.keys(player.ranks) as SkillKey[]) player.ranks[k] = false;
-    player.ranks['double-shot'] = true;
+    player.ranks['quick-shot'] = true;
     player.ranks['rising-arrows'] = true;
     const keys = barIcons().map((i) => i.key);
-    expect(keys).toEqual(['double-shot', 'rising-arrows']);
+    expect(keys).toEqual(['quick-shot', 'rising-arrows']);
   });
 
   it('an air form shows only once it\'s learned, over its ground form', () => {
     arena(1);
     for (const k of Object.keys(player.ranks) as SkillKey[]) player.ranks[k] = false;
-    player.ranks['double-shot'] = true;
+    player.ranks['quick-shot'] = true;
     player.ranks['rush-toss'] = true;
     player.ranks['talon-dive'] = true;
     const keys = barIcons().map((i) => i.key);
-    expect(keys).toEqual(['double-shot', 'talon-dive', 'rush-toss']);
+    expect(keys).toEqual(['quick-shot', 'talon-dive', 'rush-toss']);
   });
 });
 

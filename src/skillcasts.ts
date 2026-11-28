@@ -25,7 +25,7 @@ import type { Mob, SkillKey, SkillRank } from './types';
  */
 type Cast = (r: SkillRank) => void;
 
-/** Double Shot: draw the bow (a short windup), release a volley that whips
+/** Quick Shot / Double Shot: draw the bow (a short windup), release a volley that whips
  *  out to the closest enemies (no projectile), then follow through. Off a
  *  Skyward Assault hover it's a ground link, so it drops you (see links.ts). */
 function twinShot(r: SkillRank): void {
@@ -317,7 +317,7 @@ function shellBarrage(r: SkillRank): void {
 }
 
 export const CASTS: Partial<Record<SkillKey, Cast>> = {
-  'double-shot': twinShot, 'feather-step': glide,
+  'quick-shot': twinShot, 'double-shot': twinShot, 'feather-step': glide,
   'rush-toss': skyToss, 'electric-blitz': electricBlitz, 'talon-dive': airDive,
   'rising-arrows': skyfallVolley, 'skyward-assault': skyAssault, 'cyclone-sweep': midairSpin,
   'crystal-tide': crystalTide, 'ember-rain': plungingVolley,

@@ -3,6 +3,19 @@ import type { SkillKey } from './types';
 /** Glyphs for the active skills: the keyed attacks, their upgrades, their air
  *  forms, and Feather Step. 10x10, in iconpal.ts's colours (see icons.ts). */
 export const ACTIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
+  // Quick Shot: one arrow
+  'quick-shot': [
+    '..........',
+    '..........',
+    '..........',
+    '.g.....a..',
+    '.gg.xxxaa.',
+    '.g.....a..',
+    '..........',
+    '..........',
+    '..........',
+    '..........',
+  ],
   // Double Shot: two arrows side by side
   'double-shot': [
     '..........',

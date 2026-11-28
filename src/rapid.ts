@@ -14,7 +14,7 @@ import { CASTS } from './skillcasts';
 import type { SkillKey } from './types';
 
 /** The casts a held Z streams on from. */
-const STREAMS_FROM = new Set<SkillKey | null>(['double-shot', 'bolt-flurry']);
+const STREAMS_FROM = new Set<SkillKey | null>(['quick-shot', 'double-shot', 'bolt-flurry']);
 
 /** A skill just went off (see skills.pay): a Z shot arms the stream, anything else ends it. */
 export function armRapid(kind: SkillKey): void {

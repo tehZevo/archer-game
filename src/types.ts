@@ -1,6 +1,6 @@
 import type { Place } from './world';
 import type { BossState } from './boss';
-export type SkillKey = 'double-shot' | 'feather-step' | 'acrobatics' | 'rush-toss' | 'rising-arrows' | 'crystal-tide'
+export type SkillKey = 'quick-shot' | 'double-shot' | 'feather-step' | 'acrobatics' | 'rush-toss' | 'rising-arrows' | 'crystal-tide'
   | 'trefoil-tempest' | 'skyward-assault' | 'bolt-flurry' | 'electric-blitz' | 'talon-dive' | 'ember-rain' | 'cyclone-sweep'
   | 'twin-echoes' | 'precision' | 'fervor' | 'haste' | 'nimble' | 'aqua-barrier' | 'gale-stream';
 

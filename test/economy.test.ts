@@ -228,8 +228,9 @@ describe('the trainer', () => {
     tap('z');
     expect(player.stats.dex).toBe(0);
     expect(player.ap).toBe(4);
-    expect(player.sp).toBe(4);
-    expect(player.ranks['double-shot']).toBe(true); // Double Shot is free
+    expect(player.sp).toBe(5); // Double Shot and Feather Step both cost SP
+    expect(player.ranks['quick-shot']).toBe(true); // Quick Shot is free
+    expect(player.ranks['double-shot']).toBe(false);
     expect(player.ranks['feather-step']).toBe(false);
     expect(wallet.coins).toBe(0);
   });

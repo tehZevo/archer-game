@@ -423,7 +423,7 @@ describe('queued presses', () => {
     tap('q');
     step(2);
     tap('z');
-    expect(player.casting.queued).toBe('double-shot');
+    expect(player.casting.queued).toBe('quick-shot');
     expect(player.cast).toBe('rush');
 
     let firedAfter = -1;
@@ -679,7 +679,7 @@ describe('Talon Dive follow-ups', () => {
 
     step(4);
     tap('z');
-    expect(player.casting.queued).toBe('double-shot');
+    expect(player.casting.queued).toBe('quick-shot');
     let rolled = false, firedWhileRolling = false;
     for (let i = 0; i < 40 && player.casting.queued; i++) {
       step(1);

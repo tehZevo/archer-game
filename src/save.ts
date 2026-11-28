@@ -8,7 +8,7 @@ import { chair, clearChair, loadChair, type ChairKind } from './chairs';
 import { bag, BAG_SIZE, gear } from './gear';
 import type { GearItem, GearKind } from './gear';
 import { runBonus } from './achievements';
-import { LEGACY_KEYS, SKILL_ORDER, SKILLS } from './config';
+import { LEGACY_KEYS, SKILLS } from './config';
 import { game, player } from './state';
 import { expToNext, jobOf, MAX_LEVEL, recalcStats, STAT_KEYS, upgradesOf } from './progress';
 import type { SkillKey } from './types';
@@ -128,7 +128,7 @@ export function apply(d: unknown): Place | null {
     if (s.ranks && k in s.ranks) player.ranks[k] = !!s.ranks[k];
   }
   // a slot can hold only one upgrade branch: if a save claims several, keep the first
-  for (const base of SKILL_ORDER) {
+  for (const base of Object.keys(SKILLS) as SkillKey[]) {
     const taken = upgradesOf(base).filter((u) => player.ranks[u]);
     taken.slice(1).forEach((u) => { player.ranks[u] = false; });
   }
