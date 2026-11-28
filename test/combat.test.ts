@@ -19,7 +19,7 @@ describe('regen', () => {
     player.regenT = 0;
     step(Math.round(5.1 / P.STEP)); // a regen tick has just happened...
     const hp = player.hp;
-    cast('z'); // ...then attack: the next tick, 5s on, is inside the combat window
+    cast('double-shot'); // ...then attack: the next tick, 5s on, is inside the combat window
     step(Math.round(5.1 / P.STEP));
     expect(player.hp).toBe(hp);
   });
@@ -266,7 +266,7 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
 describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit damage)', () => {
   beforeEach(() => {
     arena(20);
-    player.ranks.sa = false; // no Precision: the 15% base alone
+    player.ranks['precision'] = false; // no Precision: the 15% base alone
     player.stats.luk = 0;
     recalcStats();
   });

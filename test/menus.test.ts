@@ -122,7 +122,7 @@ describe('skill editor', () => {
     press('t');
     arena(1);
     step(1);
-    expect(SKILLS.z.use).toBeDefined();
+    expect(SKILLS['double-shot'].use).toBeDefined();
   });
 
   it('c copies the whole kit as JSON, including a tuned use time', () => {
@@ -408,13 +408,13 @@ describe('skills screen', () => {
     arena(10);
     player.job = JOBS[1];
     player.sp = 1;
-    player.ranks['ground-q'] = false;
+    player.ranks['rush-toss'] = false;
     press('k');
-    skillScreen.sel = tabSkills(1).indexOf('ground-q');
+    skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
-    expect(player.ranks['ground-q']).toBe(true);
+    expect(player.ranks['rush-toss']).toBe(true);
     expect(player.sp).toBe(0);
-    expect(skillStatus('ground-q').label).toBe('LEARNED');
+    expect(skillStatus('rush-toss').label).toBe('LEARNED');
 
     press('escape');
     expect(skillScreen.open).toBe(false);
@@ -425,13 +425,13 @@ describe('skills screen', () => {
     arena(10);
     player.job = JOBS[1];
     player.sp = 1;
-    player.ranks['ground-q'] = false;
+    player.ranks['rush-toss'] = false;
     const jingle = vi.spyOn(sfx, 'skillLearn');
     press('k');
-    skillScreen.sel = tabSkills(1).indexOf('ground-q');
+    skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
     expect(jingle).toHaveBeenCalledTimes(1);
-    expect(skillScreen.learned).toBe('ground-q');
+    expect(skillScreen.learned).toBe('rush-toss');
     jingle.mockRestore();
     press('escape');
   });
@@ -440,11 +440,11 @@ describe('skills screen', () => {
     arena(10);
     player.job = JOBS[1];
     player.sp = 0;
-    player.ranks['ground-q'] = false;
+    player.ranks['rush-toss'] = false;
     skillScreen.learned = null;
     const jingle = vi.spyOn(sfx, 'skillLearn');
     press('k');
-    skillScreen.sel = tabSkills(1).indexOf('ground-q');
+    skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
     expect(jingle).not.toHaveBeenCalled();
     expect(skillScreen.learned).toBe(null);
@@ -563,20 +563,20 @@ describe('the skill bar', () => {
   it('shows only the skills you\'ve learned', () => {
     arena(1);
     for (const k of Object.keys(player.ranks) as SkillKey[]) player.ranks[k] = false;
-    player.ranks.z = true;
-    player.ranks['ground-w'] = true;
+    player.ranks['double-shot'] = true;
+    player.ranks['rising-arrows'] = true;
     const keys = barIcons().map((i) => i.key);
-    expect(keys).toEqual(['z', 'ground-w']);
+    expect(keys).toEqual(['double-shot', 'rising-arrows']);
   });
 
   it('an air form shows only once it\'s learned, over its ground form', () => {
     arena(1);
     for (const k of Object.keys(player.ranks) as SkillKey[]) player.ranks[k] = false;
-    player.ranks.z = true;
-    player.ranks['ground-q'] = true;
-    player.ranks['air-q'] = true;
+    player.ranks['double-shot'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['talon-dive'] = true;
     const keys = barIcons().map((i) => i.key);
-    expect(keys).toEqual(['z', 'air-q', 'ground-q']);
+    expect(keys).toEqual(['double-shot', 'talon-dive', 'rush-toss']);
   });
 });
 

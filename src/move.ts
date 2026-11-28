@@ -45,9 +45,9 @@ export function movePlayer(dt: number, locked: boolean): void {
  *  with Acrobatics, Up + Jump rushes up and pops off the top. */
 function climb(dt: number, locked: boolean): void {
   const r = player.climb!;
-  if (!locked && pressed('c') && held('up') && player.ranks.ac) { player.climbRush = true; sfx.jump(); }
+  if (!locked && pressed('c') && held('up') && player.ranks['acrobatics']) { player.climbRush = true; sfx.jump(); }
   if (player.climbRush) {
-    player.y -= P.CLIMB_RUSH * (1 + passiveBonus('ac')) * dt;
+    player.y -= P.CLIMB_RUSH * (1 + passiveBonus('acrobatics')) * dt;
     // green streaks shoot up past her as she rushes
     climbFxT -= dt;
     if (climbFxT <= 0) { climbFxT = 0.1; game.fx.push({ type: 'climbRise', x: player.x, y: player.y + player.h, t: FX_DUR.climbRise }); }
@@ -137,7 +137,7 @@ function steer(dt: number, locked: boolean): void {
   // backward keeps it firing ahead.
   // A Feather Step's commitment is the exception: in the air you can turn round in
   // its use and recovery (the tumble keeps its momentum; only facing turns).
-  const turn = !streaming() && (!locked || (!player.onGround && player.casting.key === 'd'));
+  const turn = !streaming() && (!locked || (!player.onGround && player.casting.key === 'feather-step'));
   if (turn && held('left')) player.face = -1;
   if (turn && held('right')) player.face = 1;
   let target = 0;

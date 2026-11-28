@@ -9,9 +9,9 @@ import type { SkillKey } from '../src/types';
 
 describe('the aerial forms need real height (about 2/3 of a jump)', () => {
   const FORMS: [SkillKey, SkillKey, string][] = [
-    ['ground-e', 'air-e', 'barrage'],
-    ['ground-q', 'air-q', 'dive'],
-    ['ground-w', 'air-w', 'shoot'],
+    ['crystal-tide', 'ember-rain', 'barrage'],
+    ['rush-toss', 'talon-dive', 'dive'],
+    ['rising-arrows', 'cyclone-sweep', 'shoot'],
   ];
 
   for (const [groundForm, airForm, pose] of FORMS) {

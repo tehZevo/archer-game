@@ -21,7 +21,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 /** The rushes: Double Shot chains off them (see skills.gate). */
-const RUSHES = new Set<SkillKey>(['ground-q', 'eb', 'air-q']);
+const RUSHES = new Set<SkillKey>(['rush-toss', 'electric-blitz', 'talon-dive']);
 
 /** Whether a press of `kind` right now links off the current cast. */
 export const linkable = (kind: SkillKey): boolean =>

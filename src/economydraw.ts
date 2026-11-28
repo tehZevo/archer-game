@@ -89,7 +89,7 @@ export function drawTrainer(): void {
   TRAINER_ITEMS.forEach((label, i) => {
     const y = by + 24 + i * 14, sel = trainer.sel === i;
     const slot = TRAINER_SLOTS[i];
-    const now = slot ? SKILLS[activeSkill(slot.slot).key].name : 'all AP and SP';
+    const now = slot ? SKILLS[activeSkill(slot.slot).id].name : 'all AP and SP';
     const cost = slot ? RESPEC_PRICES.swap : RESPEC_PRICES.reset;
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(bx + 4.5, y - 3.5, bw - 9, 13); }
     text(ctx, `${label}  ${slot ? '> ' : '> '}${now}`, bx + 9, y, 1, HI, 'left');

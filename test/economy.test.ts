@@ -202,23 +202,23 @@ describe('the trainer', () => {
     gotoPlace({ town: 'mossgate' });
     standAt(coach());
     wallet.coins = RESPEC_PRICES.swap;
-    player.ranks.s = true;
-    player.ranks.z = false;
+    player.ranks['bolt-flurry'] = true;
+    player.ranks['double-shot'] = false;
     tap('up');
     expect(trainer.open).toBe(true);
     expect(trainer.sel).toBe(0);
     tap('z');
-    expect(player.ranks.z).toBe(true);
-    expect(player.ranks.s).toBe(false);
+    expect(player.ranks['double-shot']).toBe(true);
+    expect(player.ranks['bolt-flurry']).toBe(false);
     expect(wallet.coins).toBe(0);
   });
 
   it('a full reset refunds every AP and SP spent (Glide too)', () => {
     gotoPlace({ town: 'mossgate' });
     standAt(coach());
-    player.ranks.s = false;
-    player.ranks.z = true;
-    player.ranks.d = true;
+    player.ranks['bolt-flurry'] = false;
+    player.ranks['double-shot'] = true;
+    player.ranks['feather-step'] = true;
     player.stats.dex = 4;
     player.ap = 0;
     player.sp = 0;
@@ -229,8 +229,8 @@ describe('the trainer', () => {
     expect(player.stats.dex).toBe(0);
     expect(player.ap).toBe(4);
     expect(player.sp).toBe(4);
-    expect(player.ranks.z).toBe(true); // Double Shot is free
-    expect(player.ranks.d).toBe(false);
+    expect(player.ranks['double-shot']).toBe(true); // Double Shot is free
+    expect(player.ranks['feather-step']).toBe(false);
     expect(wallet.coins).toBe(0);
   });
 });

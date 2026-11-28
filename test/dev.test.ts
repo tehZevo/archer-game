@@ -88,22 +88,22 @@ describe('dev mode (?dev)', () => {
   it('spends SP on skills as usual, but lets SP go below zero', () => {
     dev.on = true;
     player.sp = 1;
-    player.ranks.sa = false;
-    player.ranks.ir = false;
-    spendSkill('sa');
-    spendSkill('ir');
-    expect(player.ranks.sa).toBe(true);
-    expect(player.ranks.ir).toBe(true);
+    player.ranks['precision'] = false;
+    player.ranks['fervor'] = false;
+    spendSkill('precision');
+    spendSkill('fervor');
+    expect(player.ranks['precision']).toBe(true);
+    expect(player.ranks['fervor']).toBe(true);
     expect(player.sp).toBe(-1);
   });
 
   it('unlearning a skill gives its point back', () => {
     dev.on = true;
     player.sp = 0;
-    player.ranks.ir = false;
-    spendSkill('ir');
-    spendSkill('ir');
-    expect(player.ranks.ir).toBe(false);
+    player.ranks['fervor'] = false;
+    spendSkill('fervor');
+    spendSkill('fervor');
+    expect(player.ranks['fervor']).toBe(false);
     expect(player.sp).toBe(0);
   });
 });

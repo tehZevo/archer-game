@@ -30,7 +30,7 @@ type Cast = (r: SkillRank) => void;
  *  Skyward Assault hover it's a ground link, so it drops you (see links.ts). */
 function twinShot(r: SkillRank): void {
   endHover();
-  pose('shoot', 'z');
+  pose('shoot', 'double-shot');
   const face = player.face;
   const tg = nearest(player.x + face * 64, player.y + player.h / 2 + 9, 128, 54, r.targets);
   later(P.Z_WINDUP, () => {
@@ -80,7 +80,7 @@ function galeShot(r: SkillRank): void {
  *  own per-frame vx/vy reset would otherwise eat it). */
 function glide(): void {
   endHover();
-  pose('jump', 'd');
+  pose('jump', 'feather-step');
   sfx.glide();
   const dir = player.face;          // launch in the direction you're facing
   player.vx = dir * P.GLIDE_VX;     // launches forward...
@@ -99,7 +99,7 @@ function airDive(r: SkillRank): void {
   // The windup is the dive's coil: she hangs frozen for DIVE_WINDUP while the
   // golden talons flare, then rake down ahead of her (one sprite, coil and
   // plunge), and the pose covers the coil as well as the plunge.
-  pose('dive', 'air-q');
+  pose('dive', 'talon-dive');
   player.vx = player.vy = 0;
   game.fx.push({ type: 'diveWindup', x: player.x, y: player.y + player.h / 2, t: FX_DUR.diveWindup, face: player.face });
   clearRushStrike(); // (a strike left over from an earlier rush must not land now)
@@ -131,16 +131,16 @@ function electricBlitz(): void {
 /** Seconds until Crystal Tide's wave reaches this far in front of you
  *  (matching the effect: the nearest crystal bursts up at once, the farthest last). */
 export const tideLands = (d: number): number =>
-  tideArrives(d) * FX_DUR.crystalTide / TIDE_FRAMES;
+  tideArrives(d) * FX_DUR['crystal-tide'] / TIDE_FRAMES;
 
 /** Crystal Tide (E's ground form): amethyst crystals erupt in a wave along
  *  the ground in front of you, nearest first. Each enemy in front is struck
  *  as the wave reaches it; you stay planted. */
 function crystalTide(r: SkillRank): void {
-  pose('barrage', 'ground-e');
+  pose('barrage', 'crystal-tide');
   sfx.crystalTide();
   const face = player.face, x0 = player.x;
-  game.fx.push({ type: 'crystalTide', x: x0, y: player.y + player.h, t: FX_DUR.crystalTide, face });
+  game.fx.push({ type: 'crystal-tide', x: x0, y: player.y + player.h, t: FX_DUR['crystal-tide'], face });
   hitbox(x0 + face * P.TIDE_REACH / 2, player.y + player.h / 2, P.TIDE_REACH, 64)
     .slice(0, r.targets)
     .forEach((m) => later(tideLands(Math.abs(m.x - x0)), () => {
@@ -158,7 +158,7 @@ function crystalTide(r: SkillRank): void {
  *  and setting them burning. */
 function plungingVolley(r: SkillRank): void {
   endHover();
-  pose('barrage', 'air-e');
+  pose('barrage', 'ember-rain');
   sfx.emberRain();
   const feet = player.y + player.h;
   // the column keeps its bottom 3/4: the top quarter is cut off, so it reaches
@@ -193,7 +193,7 @@ function emberFlares(tg: Mob[], feet: number): void {
  *  energy arrow sweeps up and arcs out ahead, striking every enemy in a wide
  *  radius (nearest first). */
 function tempest(r: SkillRank): void {
-  pose('shoot', 'r');
+  pose('shoot', 'trefoil-tempest');
   player.skillPose = 'vanish';
   player.invuln = player.castT; // you're untouchable while the storm sweeps out
   sfx.tempest();
@@ -204,7 +204,7 @@ function tempest(r: SkillRank): void {
   // the sweep leans 1/4 of its width into where she's facing
   const tg = nearest(player.x + player.face * (P.TEMPEST_R / 2), player.y + player.h / 2, P.TEMPEST_R * 2, P.TEMPEST_R * 2, r.targets);
   // one skill, two looks: cast in midair, the knot floats free of the floor
-  const look = player.onGround ? 'tempest' : 'tempestAir';
+  const look = player.onGround ? 'trefoil-tempest' : 'trefoil-tempest-air';
   game.fx.push({ type: look, x: player.x, y: player.y + player.h, t: FX_DUR[look], face: player.face, follow: true });
   netShot(mx, my, player.face, P.TEMPEST_R);
   // each enemy the storm passes takes the full hit count (8, doubled by Twin
@@ -217,7 +217,7 @@ function tempest(r: SkillRank): void {
 /** Cyclone Sweep (W's air form): a 360° sweep around you, cutting every enemy
  *  in reach several times. */
 function midairSpin(r: SkillRank): void {
-  pose('shoot', 'air-w');
+  pose('shoot', 'cyclone-sweep');
   player.vx = player.vy = 0; // the sweep holds its spot: no drifting on the jump's momentum
   player.skillPose = 'spin';
   endHover(); // swept out of a Skyward Assault hover: the spin takes over
@@ -233,7 +233,7 @@ function midairSpin(r: SkillRank): void {
  *  rush has launched, hitting them before they land. Only a link off the rush
  *  makes this available. */
 function skyfallVolley(r: SkillRank): void {
-  pose('shoot', 'ground-w');
+  pose('shoot', 'rising-arrows');
   sfx.risingArrows();
   const face = player.face;
   // tall box: the Rush Toss launches the enemy ~130px up, and this volley
@@ -254,7 +254,7 @@ const ASSAULT_RISE_LEAD = 16;
  *  with them (no horizontal movement), hovering for the cast's use time before
  *  dropping with normal gravity. All the hits land as a single application. */
 function skyAssault(r: SkillRank): void {
-  pose('barrage', 'ab');
+  pose('barrage', 'skyward-assault');
   sfx.assaultRise();
   const from = player.y + player.h / 2;
   // always the same rise (scaling it with the launched enemies' height sent
@@ -265,7 +265,7 @@ function skyAssault(r: SkillRank): void {
   // (the sheet's crescent sits ~16px ahead of its origin: centre it on her)
   game.fx.push({ type: 'assaultRise', x: player.x - player.face * ASSAULT_RISE_LEAD, y: from, t: FX_DUR.assaultRise, face: player.face });
   // the hover is the cast's use time: one number for the whole move
-  player.hang.t = useTime('ab');
+  player.hang.t = useTime('skyward-assault');
   // Twin Echoes adds arrows, not beats: the animation is the skill's own
   // `r.hits` strikes, one per 1/8s beat, and the extra hits only add numbers
   const shots = shotCount(r);
@@ -293,7 +293,7 @@ function skyAssault(r: SkillRank): void {
  *  ground link, so it drops you. */
 function shellBarrage(r: SkillRank): void {
   endHover();
-  pose('shoot', 's');
+  pose('shoot', 'bolt-flurry');
   sfx.flurry();
   // the box starts at the player and reaches 128px out in front of her (no gap);
   // it keeps its bottom 3/4, so the top quarter is cut off
@@ -317,9 +317,9 @@ function shellBarrage(r: SkillRank): void {
 }
 
 export const CASTS: Partial<Record<SkillKey, Cast>> = {
-  z: twinShot, d: glide,
-  'ground-q': skyToss, eb: electricBlitz, 'air-q': airDive,
-  'ground-w': skyfallVolley, ab: skyAssault, 'air-w': midairSpin,
-  'ground-e': crystalTide, 'air-e': plungingVolley,
-  r: tempest, s: shellBarrage, 'held-z': galeShot,
+  'double-shot': twinShot, 'feather-step': glide,
+  'rush-toss': skyToss, 'electric-blitz': electricBlitz, 'talon-dive': airDive,
+  'rising-arrows': skyfallVolley, 'skyward-assault': skyAssault, 'cyclone-sweep': midairSpin,
+  'crystal-tide': crystalTide, 'ember-rain': plungingVolley,
+  'trefoil-tempest': tempest, 'bolt-flurry': shellBarrage, 'gale-stream': galeShot,
 };

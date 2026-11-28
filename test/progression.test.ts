@@ -7,7 +7,7 @@ import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
 import { bag, BAG_SIZE, baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
-import { apply, clearSave, hasSave, load, save, snapshot } from '../src/save';
+import { apply, clearSave, hasSave, load, migrate, save, snapshot } from '../src/save';
 import { gainExp, game, gotoPlace, player, spawnMob } from '../src/state';
 import { lastTown, samePlace, START } from '../src/world';
 import type { Mob } from '../src/types';
@@ -18,28 +18,28 @@ describe('skill upgrades', () => {
   it('are offered only once their base skill is learned', () => {
     arena(60);
     player.sp = 1;
-    player.ranks.z = false;
-    expect(skillRows().some((r) => r.key === 's')).toBe(false);
+    player.ranks['double-shot'] = false;
+    expect(skillRows().some((r) => r.key === 'bolt-flurry')).toBe(false);
 
-    player.ranks.z = true;
-    const row = skillRows().find((r) => r.key === 's');
+    player.ranks['double-shot'] = true;
+    const row = skillRows().find((r) => r.key === 'bolt-flurry');
     expect(row?.action).toMatch(/^Upgrade/);
   });
 
   it('take one SP, and replace the base skill on its key', () => {
     arena(60);
-    player.ranks.z = true;
+    player.ranks['double-shot'] = true;
     player.sp = 1;
-    expect(spendSkill('s')).toBe(true); // Double Shot -> Bolt Flurry
-    expect(player.ranks.s).toBe(true);
+    expect(spendSkill('bolt-flurry')).toBe(true); // Double Shot -> Bolt Flurry
+    expect(player.ranks['bolt-flurry']).toBe(true);
     expect(player.sp).toBe(0);
-    expect(activeSkill('z').key).toBe('s');
+    expect(activeSkill('double-shot').id).toBe('bolt-flurry');
   });
 
   it('never offer ranks in movement skills', () => {
     arena(30);
     player.sp = 1;
-    expect(skillRows().some((r) => r.key === 'd' && r.action)).toBe(false);
+    expect(skillRows().some((r) => r.key === 'feather-step' && r.action)).toBe(false);
   });
 });
 
@@ -50,49 +50,66 @@ describe('the skill tree', () => {
 
   it('locks Talon Dive until Rush Toss is mastered', () => {
     arena(60);
-    player.ranks['ground-q'] = false;
-    expect(row('air-q')?.action).toBe('');
-    expect(row('air-q')?.need).toContain('Rush Toss');
+    player.ranks['rush-toss'] = false;
+    expect(row('talon-dive')?.action).toBe('');
+    expect(row('talon-dive')?.need).toContain('Rush Toss');
 
-    player.ranks['ground-q'] = true;
-    expect(row('air-q')?.action).toMatch(/^Learn/);
+    player.ranks['rush-toss'] = true;
+    expect(row('talon-dive')?.action).toMatch(/^Learn/);
   });
 
   it('offers Ember Rain at the 3rd job, without Crystal Tide', () => {
     arena(30);
-    player.ranks['ground-e'] = false;
-    expect(row('air-e')?.action).toMatch(/^Learn/);
+    player.ranks['crystal-tide'] = false;
+    expect(row('ember-rain')?.action).toMatch(/^Learn/);
   });
 
   it('locks Cyclone Sweep until Skyward Assault is mastered', () => {
     arena(60);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = false;
-    expect(row('air-w')?.action).toBe('');
-    expect(row('air-w')?.need).toContain('Skyward Assault');
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = false;
+    expect(row('cyclone-sweep')?.action).toBe('');
+    expect(row('cyclone-sweep')?.need).toContain('Skyward Assault');
 
-    player.ranks.ab = true;
-    expect(row('air-w')?.action).toMatch(/^Learn/);
+    player.ranks['skyward-assault'] = true;
+    expect(row('cyclone-sweep')?.action).toMatch(/^Learn/);
   });
 
   it('offers Bolt Flurry as the one upgrade on Z, and none of the retired ones', () => {
     arena(60);
-    player.ranks.z = true;
+    player.ranks['double-shot'] = true;
     player.sp = 2;
     const offered = skillRows().map((r) => r.key);
-    expect(offered).toContain('s');
+    expect(offered).toContain('bolt-flurry');
     expect(offered).not.toContain('RA');
 
-    spendSkill('s');
-    expect(activeSkill('z').key).toBe('s');
-    expect(skillRows().filter((r) => r.slot === 'z' && r.key !== 'z')).toHaveLength(1);
+    spendSkill('bolt-flurry');
+    expect(activeSkill('double-shot').id).toBe('bolt-flurry');
+    expect(skillRows().filter((r) => r.slot === 'double-shot' && r.key !== 'double-shot')).toHaveLength(1);
   });
 
   it('offers Skyward Assault as the upgrade on W', () => {
     arena(15);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
-    expect(activeSkill('ground-w').key).toBe('ab');
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
+    expect(activeSkill('rising-arrows').id).toBe('skyward-assault');
+  });
+});
+
+describe('a save from before the skill slugs', () => {
+  /** A v4 save, its ranks keyed by the old ids. */
+  const oldSave = (): ReturnType<typeof snapshot> => ({ ...snapshot(), v: 4, ranks: { z: true, 'ground-q': true, eb: true } });
+
+  it('keeps Double Shot (was z)', () => {
+    expect(migrate(oldSave()).ranks['double-shot']).toBe(true);
+  });
+
+  it('keeps Rush Toss (was ground-q)', () => {
+    expect(migrate(oldSave()).ranks['rush-toss']).toBe(true);
+  });
+
+  it('keeps Electric Blitz (was eb)', () => {
+    expect(migrate(oldSave()).ranks['electric-blitz']).toBe(true);
   });
 });
 
@@ -100,19 +117,19 @@ describe('Twin Echoes (passive)', () => {
 
   it('doubles the arrows every attack fires, Double Shot and Ember Rain alike', () => {
     arena(20);
-    player.ranks.z = true;
-    expect(shotCount(rank('z'))).toBe(2);
+    player.ranks['double-shot'] = true;
+    expect(shotCount(rank('double-shot'))).toBe(2);
 
-    player.ranks.es = true;
-    expect(shotCount(rank('z'))).toBe(4);
-    expect(shotCount(rank('air-e'))).toBe(4);
+    player.ranks['twin-echoes'] = true;
+    expect(shotCount(rank('double-shot'))).toBe(4);
+    expect(shotCount(rank('ember-rain'))).toBe(4);
   });
 });
 
 describe('equipment', () => {
   beforeEach(() => {
     arena(10);
-    player.ranks.z = true;
+    player.ranks['double-shot'] = true;
     clearGear();
   });
 
@@ -294,17 +311,17 @@ describe('saving and loading', () => {
     player.ap = 7;
     player.sp = 2;
     player.stats.dex = 9;
-    player.ranks.z = true;
-    player.ranks['ground-w'] = true;
-    player.ranks['ground-e'] = true;
+    player.ranks['double-shot'] = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['crystal-tide'] = true;
     save();
     const saved = JSON.stringify(snapshot());
 
     arena(1);
     player.ap = 0;
     player.sp = 0;
-    player.ranks['ground-w'] = false;
-    player.ranks['ground-e'] = false;
+    player.ranks['rising-arrows'] = false;
+    player.ranks['crystal-tide'] = false;
     const place = load();
     expect(samePlace(place, { town: 'mossgate' })).toBe(true);
     // (after arena(1) the current town differs, so compare as if you were in Mossgate)
@@ -350,7 +367,7 @@ describe('saving and loading', () => {
     expect(apply(old)).not.toBe(null);
     expect(player.level).toBe(50);
     expect(player.ap).toBe(3);
-    expect(player.ranks.z).toBe(true);
+    expect(player.ranks['double-shot']).toBe(true);
   });
 
   it('out-of-range values are clamped', () => {
@@ -359,8 +376,8 @@ describe('saving and loading', () => {
     expect(player.exp).toBe(0);
     expect(player.ap).toBe(0);
     expect(player.stats.dex).toBe(0);
-    expect(player.ranks.z).toBe(true);
-    expect(player.ranks.eb).toBeTruthy();
+    expect(player.ranks['double-shot']).toBe(true);
+    expect(player.ranks['electric-blitz']).toBeTruthy();
   });
 
   it('a reset forgets the save', () => {
@@ -468,14 +485,14 @@ describe('jobs and the Sage', () => {
     visitSage();
     expect(confirmUi.open).toBe(false);
     expect(player.job.job).toBe(1);
-    player.ranks.ni = false;
-    expect(skillStatus('ni').label).toBe('AT LV.10');
+    player.ranks['nimble'] = false;
+    expect(skillStatus('nimble').label).toBe('AT LV.10');
   });
 
   it('at Lv.10, 2nd job skills say to see the Sage, and he offers the 2nd job', () => {
     archerAt(10);
-    player.ranks.ni = false;
-    expect(skillStatus('ni').label).toBe('SEE THE SAGE');
+    player.ranks['nimble'] = false;
+    expect(skillStatus('nimble').label).toBe('SEE THE SAGE');
     visitSage();
     expect(confirmUi.open).toBe(true);
     expect(confirmUi.yes).toBe(true);
@@ -483,7 +500,7 @@ describe('jobs and the Sage', () => {
 
   it('taking the 2nd job unlocks its skills and adds 5% HP and MP', () => {
     archerAt(10);
-    player.ranks.ni = false;
+    player.ranks['nimble'] = false;
     const hp = player.hpMax, mp = player.mpMax;
     visitSage();
     confirmUi.open = false;
@@ -491,7 +508,7 @@ describe('jobs and the Sage', () => {
     expect(player.job.job).toBe(2);
     expect(player.hpMax).toBe(Math.round(hp * 1.05));
     expect(player.mpMax).toBe(Math.round(mp * 1.05));
-    expect(skillStatus('ni').label).not.toBe('SEE THE SAGE');
+    expect(skillStatus('nimble').label).not.toBe('SEE THE SAGE');
   });
 
 

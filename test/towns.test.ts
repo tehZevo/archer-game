@@ -93,7 +93,7 @@ describe('Driftwood Rest', () => {
   });
 
   it('skills work in town', () => {
-    player.cd.z = 0;
+    player.cd['double-shot'] = 0;
     player.mp = 99;
     player.casting.useT = 0;
     tap('z');

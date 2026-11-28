@@ -1,6 +1,8 @@
 import type { Place } from './world';
 import type { BossState } from './boss';
-export type SkillKey = 'z' | 'd' | 'ac' | 'ground-q' | 'ground-w' | 'ground-e' | 'r' | 'ab' | 's' | 'eb' | 'air-q' | 'air-e' | 'air-w' | 'es' | 'sa' | 'ir' | 'ha' | 'ni' | 'bu' | 'held-z';
+export type SkillKey = 'double-shot' | 'feather-step' | 'acrobatics' | 'rush-toss' | 'rising-arrows' | 'crystal-tide'
+  | 'trefoil-tempest' | 'skyward-assault' | 'bolt-flurry' | 'electric-blitz' | 'talon-dive' | 'ember-rain' | 'cyclone-sweep'
+  | 'twin-echoes' | 'precision' | 'fervor' | 'haste' | 'nimble' | 'aqua-barrier' | 'gale-stream';
 
 /** A status effect (see status.ts). */
 export type StatusKind = 'poison' | 'burn' | 'chill';
@@ -26,7 +28,10 @@ export interface CoreStats {
 export type StatKey = keyof CoreStats;
 
 export interface SkillDef {
-  key: SkillKey;
+  id: SkillKey;
+  /** The action (input binding) it fires from: an upgrade or air form rides
+   *  its base skill's (see slotOf). Passives have none. */
+  key?: string;
   name: string;
   tag: string;
   desc: string;
@@ -378,7 +383,7 @@ export interface Shot {
 }
 
 /** Effects are all baked animations (see fxsprites.ts). */
-export type FxKind = 'tracer' | 'crystalTide' | 'tempest' | 'tempestAir' | 'spin' | 'levelUp' | 'muzzle' | 'hit' | 'crit' | 'rush' | 'swoosh' | 'rain' | 'rainHit' | 'stunHit' | 'spirit'
+export type FxKind = 'tracer' | 'crystal-tide' | 'trefoil-tempest' | 'trefoil-tempest-air' | 'spin' | 'levelUp' | 'muzzle' | 'hit' | 'crit' | 'rush' | 'swoosh' | 'rain' | 'rainHit' | 'stunHit' | 'spirit'
   | 'skySwoosh' | 'diveHit' | 'crystalHit' | 'tempestHit' | 'skyHit' | 'spinHit'
   | 'emberHalo' | 'emberFan' | 'emberFlare' | 'burning' | 'climbRise' | 'diveWindup' | 'diveLand' | 'tossTrail' | 'blitzBolt' | 'tossFade' | 'blitzTrail'
   | 'galeMuzzle' | 'galeShot' | 'galeHit' | 'assaultRise' | 'assaultBang' | 'assaultStrike' | 'assaultDrop' | 'assaultHit';

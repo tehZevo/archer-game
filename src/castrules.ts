@@ -4,16 +4,16 @@ import { passiveBonus } from './progress';
 import type { SkillKey } from './types';
 
 /** A skill's use time, shortened by Haste (+N% attack speed: time / (1 + N)). */
-export const useTime = (kind: SkillKey): number => (SKILLS[kind].use ?? P.USE_TIME) / (1 + passiveBonus('ha'));
+export const useTime = (kind: SkillKey): number => (SKILLS[kind].use ?? P.USE_TIME) / (1 + passiveBonus('haste'));
 
 /** Recovery after the animation ends: movement frees up at useT's end, a new
  *  skill waits out this delay. Links skip it (see cast). Attack speed (Haste)
  *  shortens it, the same way it shortens the use time. */
-export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DELAY_TIME) / (1 + passiveBonus('ha'));
+export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DELAY_TIME) / (1 + passiveBonus('haste'));
 
 /** Skills that pin you in place for their whole cast (gravity and all),
  *  rather than only locking out movement input. */
-export const FREEZE_CAST = new Set<SkillKey>(['r']);
+export const FREEZE_CAST = new Set<SkillKey>(['trefoil-tempest']);
 
 /** Whether a rush (or the Talon Dive that borrows its pose) is still in its
  *  slide-and-strike phase, holding back links pressed during it. This is a
@@ -31,7 +31,7 @@ export const rushHolding = (): boolean => {
 /** Movement skills a rope/ladder grab cuts short: grabbing the climb is the
  *  next move, so it doesn't wait out the Feather Step's use time the way an attack's
  *  animation would. (Jump already frees you — see move.climb.) */
-export const GRAB_THROUGH = new Set<SkillKey>(['d']);
+export const GRAB_THROUGH = new Set<SkillKey>(['feather-step']);
 
 /** Whether a climbable can be grabbed right now: out of any use time, or in
  *  one belonging to a movement skill. */
@@ -40,7 +40,7 @@ export const grabCancels = (): boolean =>
 
 /** Keys with an air form that is its own skill (its own row, rank and
  *  cooldown): Q (Talon Dive), W (Cyclone Sweep), E (Ember Rain). */
-export const AIR_FORM: Partial<Record<SkillKey, SkillKey>> = { 'ground-q': 'air-q', 'ground-w': 'air-w', 'ground-e': 'air-e' };
+export const AIR_FORM: Partial<Record<SkillKey, SkillKey>> = { 'rush-toss': 'talon-dive', 'rising-arrows': 'cyclone-sweep', 'crystal-tide': 'ember-rain' };
 
 /** The cooldown slot a key uses right now: its air form's ("E.air") in the
  *  air, else its own. (Skyward Assault is W's ground-only upgrade: W in the air

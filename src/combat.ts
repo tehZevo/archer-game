@@ -22,15 +22,15 @@ const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 /** Each Fervor stack adds a flat share of final damage. */
 export const fervorMult = (stacks = game.player.fervor): number => 1 + P.FERVOR_DMG * stacks;
 /** The Aqua Barrier passive only holds while you carry more Fervor than a Tempest spends. */
-export const bubbleUp = (): boolean => isLearned('bu') && game.player.fervor > P.TEMPEST_FERVOR;
+export const bubbleUp = (): boolean => isLearned('aqua-barrier') && game.player.fervor > P.TEMPEST_FERVOR;
 /** Base 15% crit, raised 2% a point by LUK and the Precision passive. */
 export const CRIT_PER_POINT = 0.02;
 export const critChance = (): number =>
-  Math.min(1, 0.15 + game.player.stats.luk * CRIT_PER_POINT + passiveBonus('sa'));
+  Math.min(1, 0.15 + game.player.stats.luk * CRIT_PER_POINT + passiveBonus('precision'));
 /** LUK points spent past the 100% crit chance cap (the base 15% counts
  *  toward it, so the cap is reached well before 50 points). */
 export const critOverflowPoints = (): number =>
-  Math.max(0, game.player.stats.luk - Math.ceil((1 - 0.15 - passiveBonus('sa')) / CRIT_PER_POINT));
+  Math.max(0, game.player.stats.luk - Math.ceil((1 - 0.15 - passiveBonus('precision')) / CRIT_PER_POINT));
 /** Crits hit for 1.5x, plus 2% for every LUK point past the cap. */
 export const CRIT_BASE = 1.5;
 export const critMult = (): number => CRIT_BASE + critOverflowPoints() * 0.02;
@@ -38,7 +38,7 @@ export const critMult = (): number => CRIT_BASE + critOverflowPoints() * 0.02;
 export const passiveDmg = (): number => 1.20;
 /** Twin Echoes doubles your arrows (see shotCount) at the cost of per-hit
  *  damage: each arrow deals 60%, so total damage rises from 100% to ~120%. */
-export const twinEchoMult = (): number => passiveBonus('es') > 0 ? 0.6 : 1;
+export const twinEchoMult = (): number => passiveBonus('twin-echoes') > 0 ? 0.6 : 1;
 
 /* ---- The damage pipeline, in three parts (see damage()). ---- */
 

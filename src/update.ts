@@ -83,7 +83,7 @@ function tickPlayer(dt: number): void {
   if (player.blitz.charges < P.BLITZ_MAX && (player.blitz.t += dt) >= P.BLITZ_CHARGE_T) {
     player.blitz.charges++;
     player.blitz.t = player.blitz.charges >= P.BLITZ_MAX ? 0 : player.blitz.t - P.BLITZ_CHARGE_T;
-    player.readyT['ground-q'] = READY_FLASH; // a charge is back: the Q icon flashes
+    player.readyT['rush-toss'] = READY_FLASH; // a charge is back: the Q icon flashes
   }
   for (const k of Object.keys(player.cd)) {
     player.usedT[k] = Math.max(0, (player.usedT[k] ?? 0) - dt); // the cast flash fades
@@ -141,14 +141,14 @@ function tickCasting(dt: number): void {
 }
 
 /** The skill a key fires right now: its air form when airborne. */
-const skillFor = (key: SkillKey): SkillKey => (!player.onGround && !player.climb && AIR_FORM[key]) || activeSkill(key).key;
+const skillFor = (key: SkillKey): SkillKey => (!player.onGround && !player.climb && AIR_FORM[key]) || activeSkill(key).id;
 
 /** Whether the buffered skill has to keep waiting. */
 function bufferHeld(): boolean {
   const queued = player.casting.queued;
   if (!queued) return false;
   // a chained Double Shot waits out the slide itself
-  if (queued === 'z' && player.rush.t > 0) return true;
+  if (queued === 'double-shot' && player.rush.t > 0) return true;
   // a link waits for the cast it links off to reach its recovery
   const kind = skillFor(queued);
   if (linkable(kind)) return linkHeld(kind);
@@ -169,7 +169,7 @@ function fireBuffered(): void {
   if (player.casting.queuedFace !== 0) player.face = player.casting.queuedFace;
   if (bufferHeld()) return;
   player.casting.queued = null;
-  cast(k, k === 'z');
+  cast(k, k === 'double-shot');
 }
 
 /** Up beside a town NPC talks to them; standing on a portal, Up warps to

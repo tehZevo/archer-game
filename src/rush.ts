@@ -21,7 +21,7 @@ export function clearRushStrike(): void {
 }
 
 /** The skills a held carry chains into: the next ground rush picks it up. */
-const CARRIES = new Set<SkillKey>(['ground-q', 'eb']);
+const CARRIES = new Set<SkillKey>(['rush-toss', 'electric-blitz']);
 
 /**
  * A cast fires while a rush's toss is held. Another ground rush keeps the
@@ -44,7 +44,7 @@ function holdCarry(): void {
 }
 
 /** Start a slide (or the Talon Dive's plunge) that scoops up enemies for `t` seconds. */
-export function startSlide(t: number, goal = 0, look: RushLook | null = null, key: SkillKey = 'ground-q'): void {
+export function startSlide(t: number, goal = 0, look: RushLook | null = null, key: SkillKey = 'rush-toss'): void {
   player.rush.t = t;
   player.rush.dist = 0;
   player.rush.goal = goal;
@@ -81,7 +81,7 @@ export function updateRush(dt: number): void {
   scuff(Math.abs(player.vx) * dt);
   const face = Math.sign(player.vx) || player.face;
   carryFace = face;
-  grab(face, player.rush.key ?? 'ground-q');
+  grab(face, player.rush.key ?? 'rush-toss');
   push(face);
   // the slide covers its fixed distance: contact with an enemy slows you, but
   // the slide keeps going until the distance (or the ground, or the clock) ends
@@ -139,10 +139,10 @@ export function endRush(): void {
  * charge (`blitz`).
  */
 export function groundRush(inPlace: boolean, blitz: boolean): void {
-  pose('rush', blitz ? 'eb' : 'ground-q');
-  if (inPlace) armStrike(true, blitz ? 'eb' : 'ground-q')();
+  pose('rush', blitz ? 'electric-blitz' : 'rush-toss');
+  if (inPlace) armStrike(true, blitz ? 'electric-blitz' : 'rush-toss')();
   else if (blitz) blitzBuild();
-  else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, 'ground-q', 'rush', 'tossRush');
+  else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, 'rush-toss', 'rush', 'tossRush');
 }
 
 /** Electric Blitz: she stands while the bolt builds ahead of her, then is
@@ -153,13 +153,13 @@ function blitzBuild(): void {
   game.fx.push({ type: 'blitzBolt', x: player.x, y: player.y + player.h, t: FX_DUR.blitzBolt, face: player.face });
   later(P.BLITZ_BUILD, () => {
     if (player.cast !== 'rush' || player.castT <= 0 || !player.onGround) return;
-    slide(P.BLITZ_SLIDE_V, P.RUSH_MAX, P.BLITZ_DIST, 'eb', 'rush', 'blitzRush');
+    slide(P.BLITZ_SLIDE_V, P.RUSH_MAX, P.BLITZ_DIST, 'electric-blitz', 'rush', 'blitzRush');
   });
 }
 
 /** Set up the strike that tosses the carry when the chain ends, and return it. */
 function armStrike(inPlace: boolean, key: SkillKey, fx: FxKind = 'rush'): () => void {
-  if (key === 'eb') sfx.blitz(); else sfx.rushToss();
+  if (key === 'electric-blitz') sfx.blitz(); else sfx.rushToss();
   const face = player.face;
   rushStrike = (): void => {
     clearRushStrike();
@@ -228,5 +228,5 @@ export function landDive(): void {
   player.diving = false;
   if (player.rolling) { landRoll(); return; }
   setPose('dive', P.DIVE_ROLL_MAX); // the roll is the tail of the dive's own animation
-  slide(P.DIVE_ROLL_V, P.DIVE_ROLL_MAX, Math.max(0, P.RUSH_DIST - player.diveDist), 'ground-q', 'diveLand');
+  slide(P.DIVE_ROLL_V, P.DIVE_ROLL_MAX, Math.max(0, P.RUSH_DIST - player.diveDist), 'rush-toss', 'diveLand');
 }

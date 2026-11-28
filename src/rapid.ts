@@ -14,11 +14,11 @@ import { CASTS } from './skillcasts';
 import type { SkillKey } from './types';
 
 /** The casts a held Z streams on from. */
-const STREAMS_FROM = new Set<SkillKey | null>(['z', 's']);
+const STREAMS_FROM = new Set<SkillKey | null>(['double-shot', 'bolt-flurry']);
 
 /** A skill just went off (see skills.pay): a Z shot arms the stream, anything else ends it. */
 export function armRapid(kind: SkillKey): void {
-  player.rapid.armed = STREAMS_FROM.has(kind) && isLearned('held-z');
+  player.rapid.armed = STREAMS_FROM.has(kind) && isLearned('gale-stream');
   player.rapid.on = false;
 }
 
@@ -45,11 +45,11 @@ export function updateRapid(dt: number): void {
   if (rp.pauseT > 0) { rp.pauseT -= dt; return; }
   rp.t -= dt;
   while (rp.t <= 0) {
-    const r = rank('held-z');
+    const r = rank('gale-stream');
     if (player.mp < r.mp) return stop();
     player.mp -= r.mp;
     player.combatT = P.COMBAT_TIME;
-    CASTS['held-z']?.(r);
-    rp.t += 1 / (P.GALE_RATE * (1 + passiveBonus('ha')));
+    CASTS['gale-stream']?.(r);
+    rp.t += 1 / (P.GALE_RATE * (1 + passiveBonus('haste')));
   }
 }

@@ -76,17 +76,17 @@ setKey('c', false);
 
 // --- 5. Glide: bought with SP from Lv.1; launches forward more than up, 0.3s cd, costs MP ---
 reset();
-player.ranks.d = 0;
+player.ranks['feather-step'] = 0;
 player.onGround = false; player.y = 500;
 setKey('d', true); step(1); setKey('d', false);
-check('Glide needs its SP first', player.cd.d === 0);
-player.ranks.d = 1; player.cd.d = 0;
+check('Glide needs its SP first', player.cd['feather-step'] === 0);
+player.ranks['feather-step'] = 1; player.cd['feather-step'] = 0;
 player.onGround = false; player.y = 500;
 setKey('d', true);
 step(1);
 // Glide commits you for its 0.2s use time; it has no cooldown to gate re-use.
-check('Glide has a 0.2s use time and no cooldown', player.cd.d === 0 && Math.abs(player.casting.useT - 0.2) < 0.05,
-  `cd ${player.cd.d} use ${player.casting.useT.toFixed(2)}`);
+check('Glide has a 0.2s use time and no cooldown', player.cd['feather-step'] === 0 && Math.abs(player.casting.useT - 0.2) < 0.05,
+  `cd ${player.cd['feather-step']} use ${player.casting.useT.toFixed(2)}`);
 check('Glide launches forward > up', Math.abs(player.vx) > Math.abs(player.vy));
 check('Glide consumes MP', player.mp < player.mpMax);
 setKey('d', false);
@@ -126,10 +126,10 @@ check('level up grants 1 AP and no menu', player.ap === 1 && !game.pause);
 reset();
 for (let i = 0; i < 9; i++) gainExp(player.expNext - player.exp);
 check('Lv.10 has 9 AP and 2 SP to spend', player.level === 10 && player.ap === 9 && player.sp === 2);
-check('Lv.10 makes you eligible, but 2nd job skills wait for the Sage', canAdvance() && player.job.job === 1 && !skillRows().some((r) => r.key === 'ground-w'));
+check('Lv.10 makes you eligible, but 2nd job skills wait for the Sage', canAdvance() && player.job.job === 1 && !skillRows().some((r) => r.key === 'rising-arrows'));
 {
   const hp = player.hpMax;
-  check('the Sage advances you to the 2nd job, +5% HP', advanceJob() && player.job.job === 2 && player.hpMax === Math.round(hp * 1.05) && skillRows().some((r) => r.key === 'ground-w'),
+  check('the Sage advances you to the 2nd job, +5% HP', advanceJob() && player.job.job === 2 && player.hpMax === Math.round(hp * 1.05) && skillRows().some((r) => r.key === 'rising-arrows'),
     `job ${player.job.job} hp ${hp} -> ${player.hpMax}`);
   check('...and not again until Lv.30', !canAdvance() && !advanceJob());
 }
@@ -143,10 +143,10 @@ tap('down'); tap('z'); // VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);
 tap('right'); tap('z'); // the SKILLS button
 check('the pause menu SKILLS button opens the skills screen on your job tab', skillScreen.open && skillScreen.tab === 1 && visibleTabs().join() === '0,1');
-const wRow = tabSkills(1).indexOf('ground-w');
+const wRow = tabSkills(1).indexOf('rising-arrows');
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
-check('the skills screen spends SP to learn Rising Arrows', isLearned('ground-w') && player.sp === 1);
+check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 1);
 tap('escape');
 check('closing the skills screen returns to the pause menu', !skillScreen.open && !!game.pause);
 tap('escape');
@@ -154,12 +154,12 @@ check('esc resumes', !game.pause);
 
 // --- 9. skills are acquired or not (no rank levels): stats are the authored form ---
 reset();
-check('skills are a single rank', rank('z').dmg === SKILLS.z.dmg1 / 100 && rank('z').hits === (SKILLS.z.hits1 ?? 1),
-  `dmg ${rank('z').dmg} hits ${rank('z').hits}`);
+check('skills are a single rank', rank('double-shot').dmg === SKILLS['double-shot'].dmg1 / 100 && rank('double-shot').hits === (SKILLS['double-shot'].hits1 ?? 1),
+  `dmg ${rank('double-shot').dmg} hits ${rank('double-shot').hits}`);
 
 // --- 10. skill bar exposes the 4 buttons; unlock cadence every 5 levels ---
-check('attack keys are z, ground-q, ground-w, ground-e, r, all bound',
-  SKILL_BAR.map((s) => s.label).join(',') === 'z,ground-q,ground-w,ground-e,r' && SKILL_BAR.every((s) => s.skill));
+check('attack keys are Z, Q, W, E, R, all bound',
+  SKILL_BAR.map((s) => s.label).join(',') === 'z,q,w,e,r' && SKILL_BAR.every((s) => s.skill));
 reset();
 check('Jump is movement, not a skill', !('C' in SKILLS));
 check('every skill has an icon glyph', (Object.keys(SKILLS) as (keyof typeof ICON_GLYPHS)[]).every((k) => ICON_GLYPHS[k]?.length === GLYPH));
@@ -172,9 +172,9 @@ const offGrid = (Object.keys(SKILLS) as (keyof typeof SKILLS)[])
   .filter(([, use]) => Math.abs(use * 10 - Math.round(use * 10)) > 1e-9)
   .map(([k]) => k);
 check('every skill use time is a multiple of 100ms', offGrid.length === 0, offGrid.join(', '));
-check('Rush Toss learned at Lv.5', !isLearned('ground-q'));
-player.ranks['ground-w'] = 0;
-check('Rising Arrows not known until picked', !isLearned('ground-w'));
+check('Rush Toss learned at Lv.5', !isLearned('rush-toss'));
+player.ranks['rising-arrows'] = 0;
+check('Rising Arrows not known until picked', !isLearned('rising-arrows'));
 
 // --- 11. portal ascends to the next floor ---
 reset();
