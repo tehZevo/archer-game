@@ -104,9 +104,16 @@ export function arena(level = 1, x = 100): void {
   player.castT = 0;
   player.hang.t = 0;
   player.fervor = 0;
+  player.fervorPending = false;
   player.combatT = 0;
   player.regenT = 0;
   closeLinks();
+}
+
+/** Carry the Fervor one Trefoil Tempest spends. */
+export function stockFervor(n = P.TEMPEST_FERVOR): void {
+  player.fervor = n;
+  player.fervorT = P.FERVOR_T;
 }
 
 /** A practice target: a Garden Snail at `x` on the ground that doesn't move,

@@ -6,7 +6,7 @@ import { deathPose, DEATH_T, ghostRise, getPlayerDeath, tombDrop, type Corpse } 
 import { bakeDeathSheet, deathFrame, loadedDeathSheet } from './deathsheet';
 import { ctx } from './canvas';
 import { game, player } from './state';
-import { HITSTUN } from './combat';
+import { bubbleUp, HITSTUN } from './combat';
 import { BREATH, mobFrame } from './mobanim';
 import { breath, lunge, mobAnim, recoil } from './sprites';
 import { gridCanvas } from './grid';
@@ -320,7 +320,7 @@ export function drawPlayer(): void {
   drawArcher(myLook(), player.x, seated(pose, chair.kind ?? 'stool', player.x, player.y + player.h, player.face), player.face, pose,
     performance.now() / 1000, invulnAlpha(), player.castTotal - player.castT);
   // Bubble: the shield bubble surrounds her for as long as the passive is learned
-  if (isLearned('bu')) drawLoop('bubble', player.x, player.y + player.h, performance.now() / 1000, 6);
+  if (bubbleUp()) drawLoop('bubble', player.x, player.y + player.h, performance.now() / 1000, 6);
   drawBubble(SELF, player.x, player.y + player.h - ARCHER_H - 2, performance.now()); // over the sprite's head
   drawEmote(SELF, player.x, player.y + player.h - ARCHER_H, player.face, performance.now());
 }

@@ -93,6 +93,8 @@ function gate(key: SkillKey, kind: SkillKey, airborne: boolean, chained: boolean
   // Electric Blitz spends a banked charge (Down + Q, the strike in place, needs none).
   if (kind === 'eb' && !airborne && !held('down') && player.blitz.charges <= 0) return null;
   if (player.mp < r.mp) return null;
+  // Trefoil Tempest has no cooldown: it spends Fervor instead
+  if (kind === 'r' && player.fervor < P.TEMPEST_FERVOR) return null;
   // An attack skill's use time (and its recovery) blocks every other skill;
   // a link bypasses it. Only a skill the current cast links into is buffered to
   // fire as that cast ends; anything else is dropped.
@@ -120,13 +122,12 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   player.skillPose = null; // the spin / vanish of the last cast is over
   startLinks(kind); // presses now link off this cast (so one link ends the last one's combo)
   armRapid(kind); // a Z shot with Z still held streams on (see rapid.ts)
+  // Fervor (once learned): a link that touches an enemy adds a stack (see
+  // landFervor). Every cast clears a pending one, so only this cast's hits count.
+  player.fervorPending = linked && isLearned('ir');
   if (!linked) return;
-  // Fervor: each link stacks final damage. And it shaves the long cooldowns,
-  // refills a Blitz, and the Cyclone Sweep's cooldown. A link also cuts into
+  // A link also shaves the long cooldowns and refills a Blitz, and cuts into
   // Rush Toss's own cooldown, so working the combo brings the launcher back.
-  player.fervor = Math.min(5, player.fervor + 1);
-  player.fervorT = 9;
-  player.cd.r = Math.max(0, player.cd.r - 1);
   player.cd['ground-e'] = Math.max(0, player.cd['ground-e'] - 1);
   player.cd['ground-w.air'] = Math.max(0, player.cd['ground-w.air'] - 1);
   player.cd['ground-q'] = Math.max(0, player.cd['ground-q'] - 1);

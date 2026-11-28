@@ -103,7 +103,7 @@ function keyInput(): boolean {
   // Each key fires its own skill (an upgrade fires from its base's key, an air
   // form from its ground form's: see castrules.AIR_FORM).
   for (const k of SKILL_ORDER) if (pressed(slotOf(k))) cast(k);
-  // dev keys (?dev only): [ levels up, ] warps to the next floor, \ grants SP
+  // dev keys (?dev only): [ levels up, ] warps to the next floor, \ grants SP and fills Fervor
   if (!dev.on) return false;
   if (pressed('[')) gainExp(player.expNext - player.exp);
   if (pressed(']')) { gotoPlace(nextPlace(game.floor.place)); return true; }
@@ -135,7 +135,7 @@ function tickCasting(dt: number): void {
     // Recovery starts once the use animation ends, not in parallel with it.
     player.casting.recoverT -= dt;
   }
-  if (player.fervorT > 0) { player.fervorT -= dt; if (player.fervorT <= 0) player.fervor = 0; }
+  if (player.fervorT > 0) { player.fervorT = Math.max(0, player.fervorT - dt); if (player.fervorT === 0) player.fervor = 0; }
   if (game.banner) { game.banner.t -= dt; if (game.banner.t <= 0) game.banner = null; }
 }
 

@@ -56,6 +56,10 @@ export const P = {
   // Electric Blitz: Q's charged upgrade. A rush you can bank up to 2 of.
   BLITZ_CHARGE_T: 4,   // s to recharge one charge, its only cooldown: one charge refills at a time (a linked skill cuts 1s off)
   BLITZ_MAX: 2,        // charges banked at full
+  FERVOR_MAX: 30,      // Fervor stacks at full (one per link)
+  FERVOR_DMG: 0.05,    // final damage each Fervor stack adds
+  FERVOR_T: 10,        // s without a link before every stack is lost
+  TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Bubble only holds above this many
   RUSH_HOLD: 0.34,    // s a rush's slide and strike: movement stays locked through it (links off it wait out the whole use time)
   BLITZ_SLIDE_V: 420,  // px/s (a faster, longer rush than Rush Toss)
   BLITZ_DIST: 96,      // px the blitz travels
@@ -155,8 +159,8 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.4, delay: 0.2, mp1: 140, dmg1: 240, hits1: 2, targets1: 10, requires: 'ground-e',
        desc: 'Mid-air E: rain burning bolts down onto enemies beneath you, setting them alight' },
   r: { key: 'r', linksInto: ['ground-q', 'eb', 'air-q', 'air-e', 'z', 's'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4, minLevel: 60,
-       cd: 10.0, use: 0.6, mp1: 400, dmg1: 300, hits1: 6, targets1: 12,
-       desc: 'A storm sweeps up and around you, striking every enemy it passes' },
+       cd: 0, use: 0.6, mp1: 400, dmg1: 300, hits1: 6, targets1: 12,
+       desc: 'Spends 10 Fervor: a storm sweeps up and around you, striking every enemy it passes' },
   eb: { key: 'eb', linksInto: [...LAUNCHER_LINKS, 'z', 's'], upgrades: 'ground-q', name: 'Electric Blitz', tag: 'Launcher', job: 4, minLevel: 60,
        cd: 0, use: 0.5, delay: 0.5, mp1: 320, dmg1: 460, hits1: 2, targets1: 10, rushHits: 2,
        desc: 'A charged rush that carries enemies with you (2 charges)' },
@@ -182,8 +186,8 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
         desc: 'All damage up' },
   ir: { key: 'ir', name: 'Fervor', tag: 'Passive', job: 2, minLevel: 10, passive: true,
-        cd: 0, mp1: 0, dmg1: 0, bonus1: 0.12,
-        desc: 'Each Fervor stack gives more damage' },
+        cd: 0, mp1: 0, dmg1: 0,
+        desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
   ha: { key: 'ha', name: 'Haste', tag: 'Passive', job: 3, minLevel: 60, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.2,
         desc: 'Attack speed up (shorter use time, not cooldowns)' },
@@ -194,7 +198,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // A defensive passive: a bubble that blunts every hit.
   bu: { key: 'bu', name: 'Bubble', tag: 'Passive', job: 3, minLevel: 30, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
-        desc: 'A bubble shields you: damage taken down 30%' },
+        desc: 'Above 10 Fervor, a bubble shields you: damage taken down 30%' },
 };
 
 /** Skills you start with at rank 1 (Lv.1 skills, except those bought with SP). */

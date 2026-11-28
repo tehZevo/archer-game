@@ -8,7 +8,7 @@ import { dropGear } from './gear';
 import { dropCoins } from './economy';
 import { game, gainExp, gotoPlace, logMsg, player } from './state';
 import { lastTown, townById } from './world';
-import { passiveBonus } from './progress';
+import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
 import { questKill } from './quests';
@@ -19,8 +19,10 @@ import { showHurtbox } from './hitboxes';
 
 const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 
-/** Fervor's per-stack bonus grows with the passive's rank. */
-export const fervorMult = (): number => 1 + (0.08 + passiveBonus('ir')) * game.player.fervor;
+/** Each Fervor stack adds a flat share of final damage. */
+export const fervorMult = (stacks = game.player.fervor): number => 1 + P.FERVOR_DMG * stacks;
+/** The Bubble passive only holds while you carry more Fervor than a Tempest spends. */
+export const bubbleUp = (): boolean => isLearned('bu') && game.player.fervor > P.TEMPEST_FERVOR;
 /** Base 15% crit, raised 2% a point by LUK and the Precision passive. */
 export const CRIT_PER_POINT = 0.02;
 export const critChance = (): number =>
@@ -47,11 +49,11 @@ export const baseAttack = (): number => game.player.war;
 /** (2) Modifiers: multiplicative buffs stacked on base attack — passives
  *  (Power Surge, Twin Echoes) and stacks (Fervor). Crit, variance and the
  *  airborne bonus are per-hit and applied in damage(), not here. */
-export const damageModifiers = (): number => passiveDmg() * twinEchoMult() * fervorMult();
+export const damageModifiers = (fervor?: number): number => passiveDmg() * twinEchoMult() * fervorMult(fervor);
 
 /** (3) Applied damage, before the target's defense: base attack × modifiers ×
  *  the attack skill's own multiplier (mult, e.g. Double Shot's 120%). */
-export const appliedDamage = (mult: number): number => baseAttack() * damageModifiers() * mult;
+export const appliedDamage = (mult: number, fervor?: number): number => baseAttack() * damageModifiers(fervor) * mult;
 
 /** Level-based miss rate: each level the target stands above the attacker
  *  adds 5% to the chance of missing it (capped), and the same in reverse.
@@ -73,7 +75,18 @@ export const LAUNCH_VY = -304;
 /** Brief i-frames a missed attack grants (see the miss branch of damage). */
 export const MISS_IFRAMES = 0.35;
 
+/** A link's first contact with an enemy (hit or miss) adds its Fervor stack
+ *  and restarts the fade timer. */
+function landFervor(): void {
+  const p = game.player;
+  if (!p.fervorPending) return;
+  p.fervorPending = false;
+  p.fervor = Math.min(P.FERVOR_MAX, p.fervor + 1);
+  p.fervorT = P.FERVOR_T;
+}
+
 export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
+  landFervor();
   // the higher-level target dodges more (see missChance); the training dummy
   // always matches your level, so it never dodges
   if (target.training) target.level = game.player.level;
@@ -88,7 +101,7 @@ export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
     return;
   }
   // the weapon in hand multiplies everything the bow fires (see baseAttack)
-  let dmg = appliedDamage(mult) * rand(0.92, 1.08);
+  let dmg = appliedDamage(mult, opts.fervor) * rand(0.92, 1.08);
   const crit = Math.random() < critChance();
   if (crit) dmg *= critMult();
   if (opts.airborne && target.airTime > 0) dmg *= 1.30;  // Rush Toss airborne bonus
@@ -217,6 +230,7 @@ function reviveCommon(): void {
   game.player.vx = game.player.vy = 0;
   game.player.climb = null; game.player.climbRush = false;
   game.player.fervor = 0;
+  game.player.fervorPending = false;
   closeLinks(); // a respawn starts with no cast to link off
   clearStatus(game.player);
 }
