@@ -3,6 +3,7 @@ import { clamp } from './util';
 import { game, logMsg, mobDmg, mobHp, player, spawnMob } from './state';
 import { areaMobs } from './floor';
 import { CHASE_TURN } from './mobai';
+import { qAttack } from './castrules';
 import { areaOf, isPathEnd, mobLevel } from './world';
 import { mobExp, passiveBonus } from './progress';
 import { gearSoak } from './gear';
@@ -129,7 +130,7 @@ export const HIT_IFRAMES = 1.0;
 
 /** Hurt the player (unless they're still flashing from the last hit). True if it landed.
  *  Hit by something at `fromX`, they're bumped a little up and back, away from it (on top of their own momentum)
- *  (not while climbing or hovering in Skyward Assault). The attacker's level sets
+ *  (not while climbing, hovering in Skyward Assault, or in the middle of a Q). The attacker's level sets
  *  how often it misses (see missChance). */
 export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0): boolean {
   if (player.invuln > 0 || player.hp <= 0) return false; // no hitting an archer who's down
@@ -143,7 +144,7 @@ export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0): boolea
     player.invulnQuiet = true;
     return false;
   }
-  if (fromX !== undefined && !player.climb && player.hang.t <= 0) {
+  if (fromX !== undefined && !player.climb && player.hang.t <= 0 && !qAttack()) {
     const away = Math.sign(player.x - fromX) || -player.face;
     // added to the momentum you already had, but capped at the knockback's own
     // speed (like Ember Rain's hop): already going that fast that way, it adds nothing

@@ -62,6 +62,7 @@ export const P = {
   FERVOR_T: 10,        // s without a link before every stack is lost
   TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Aqua Barrier only holds above this many
   RUSH_HOLD: 0.34,    // s a rush's slide and strike: movement stays locked through it (links off it wait out the whole use time)
+  TOSS_T: 0.2,        // s the toss takes, after the slide's use time and before the recovery (see castTime): the move is 0.7s end to end
   BLITZ_SLIDE_V: 420,  // px/s (a faster, longer rush than Rush Toss)
   BLITZ_DIST: 96,      // px the blitz travels
   BLITZ_BUILD: 0.2,    // s she stands while the bolt builds, before she's fired along it

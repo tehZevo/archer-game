@@ -15,10 +15,26 @@ export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DE
  *  rather than only locking out movement input. */
 export const FREEZE_CAST = new Set<SkillKey>(['trefoil-tempest']);
 
+/** The rushes: Double Shot chains off them (see skills.gate), and each one
+ *  ends with a toss (see rush.strike). */
+export const RUSHES = new Set<SkillKey>(['rush-toss', 'electric-blitz', 'talon-dive']);
+
+/** The time a rush commits the player: its slide (the skill's use time) plus
+ *  the toss that ends it, which is a phase of the move rather than of the
+ *  recovery. Every other skill's cast is just its use time. */
+export const castTime = (kind: SkillKey): number =>
+  useTime(kind) + (RUSHES.has(kind) ? P.TOSS_T : 0);
+
+/** Whether a Q attack is underway: its use time is the slide and its toss (the
+ *  Blitz's build, the Dive's coil, plunge and landing roll), and she keeps her
+ *  footing through all of it, so a hit lands without bumping her off line. */
+export const qAttack = (): boolean =>
+  player.casting.key !== null && RUSHES.has(player.casting.key) && player.casting.useT > 0;
+
 /** Whether a rush (or the Talon Dive that borrows its pose) is still in its
  *  slide-and-strike phase, holding back links pressed during it. This is a
- *  gameplay window, not the animation: the rush pose plays on for the whole
- *  use time, but a link fires once the strike has landed. */
+ *  gameplay window, not the animation: the rush pose plays on through the toss
+ *  (see castTime), but a link fires once the strike has landed. */
 export const rushHolding = (): boolean => {
   if (player.castT <= 0) return false;
   // the Talon Dive holds them through the coil, the plunge and the landing

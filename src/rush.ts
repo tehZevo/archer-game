@@ -5,8 +5,8 @@ import { damage, hitbox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { rank, shotCount } from './progress';
-import { alive, fxUnder, pose, setPose } from './skillfx';
-import { rushHolding } from './castrules';
+import { alive, fxUnder, setPose } from './skillfx';
+import { castTime, rushHolding } from './castrules';
 
 /** The pending Rush Toss strike: armed by the rush, it tosses the carried
  *  enemies once the chain ends (see holdCarry and chainToss). */
@@ -36,11 +36,16 @@ export function chainToss(kind: SkillKey): void {
 }
 
 /** A finished slide holds its carry in front of you until the chain's next
- *  move is known: nothing pressed by the time a link would fire, it tosses.
- *  (A buffered press fires on a later step, and chainToss settles it then.) */
+ *  move is known: the toss lands at the end of the slide, and its own 0.2s
+ *  plays out before the recovery. (A buffered press fires on a later step,
+ *  and chainToss settles it then.) */
 function holdCarry(): void {
   push(carryFace);
-  if (!player.casting.queued && !rushHolding() && player.casting.useT <= 0) rushStrike?.();
+  // The cast's use time is the slide plus the toss (see castTime), so the
+  // slide is over once TOSS_T of it is left. A buffered ground rush is the
+  // one thing that keeps the carry going: it scoops the enemies up again.
+  const chains = player.casting.queued && CARRIES.has(player.casting.queued);
+  if (!chains && !rushHolding() && player.casting.useT <= P.TOSS_T) rushStrike?.();
 }
 
 /** Start a slide (or the Talon Dive's plunge) that scoops up enemies for `t` seconds. */
@@ -139,9 +144,10 @@ export function endRush(): void {
  * longer slide that spends a banked charge (`blitz`).
  */
 export function groundRush(blitz: boolean): void {
-  pose('rush', blitz ? 'electric-blitz' : 'rush-toss');
+  const key: SkillKey = blitz ? 'electric-blitz' : 'rush-toss';
+  setPose('rush', castTime(key)); // the pose runs through the toss, not just the slide
   if (blitz) blitzBuild();
-  else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, 'rush-toss', 'rush', 'tossRush');
+  else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, key, 'rush', 'tossRush');
 }
 
 /** Electric Blitz: she stands while the bolt builds ahead of her, then is

@@ -1,6 +1,6 @@
 import { SKILLS } from './config';
 import { player } from './state';
-import { rushHolding } from './castrules';
+import { RUSHES, rushHolding } from './castrules';
 import type { SkillKey } from './types';
 
 /* ============================================================
@@ -14,14 +14,12 @@ import type { SkillKey } from './types';
 
    "Recovery begins" is the end of A's animation (its use time), except
    where A waits on an event:
-     Rush Toss / Electric Blitz   the end of the use time (the toss waits on it)
-     Talon Dive                  the end of the use time, after the landing roll
+     Rush Toss / Electric Blitz   the end of the use time and its toss
+     Talon Dive                  the end of the use time, after the landing
+                                  roll and its toss
      Skyward Assault              the leap's peak for the Cyclone Sweep,
                                   the hover's end for Trefoil Tempest and Ember Rain
    ============================================================ */
-
-/** The rushes: Double Shot chains off them (see skills.gate). */
-const RUSHES = new Set<SkillKey>(['rush-toss', 'electric-blitz', 'talon-dive']);
 
 /** Whether a press of `kind` right now links off the current cast. */
 export const linkable = (kind: SkillKey): boolean =>
@@ -34,7 +32,8 @@ export const chainsZ = (): boolean => player.linkFrom !== null && RUSHES.has(pla
 export function linkHeld(_kind: SkillKey): boolean {
   const from = player.linkFrom;
   if (from === null) return false;
-  // a rush waits out its slide (or the Dive its landing roll) and then the rest of its use time
+  // a rush waits out its slide (or the Dive its landing roll), the toss that
+  // ends it, and the rest of its use time
   if (RUSHES.has(from)) return rushHolding() || player.casting.useT > 0;
   return player.casting.useT > 0;
 }
