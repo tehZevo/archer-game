@@ -83,7 +83,7 @@ export const P = {
   // Piercing Leap: E's ground form. Spikes erupt around you and throw you up.
   SPIKE_CD: 8,         // s (a long cooldown, shortened by linked skills)
   SPIKE_DMG: 200,      // dmg driven into each enemy caught in the burst
-  SPIKE_REACH: 72,     // px: the spikes rain down from just ahead of you out to this far in front
+  SPIKE_REACH: 128,    // px: Crystal Tide's wave runs from just ahead of you out to this far in front (Double Shot's reach)
   SPIN_R: 44,          // Cyclone Sweep: reach of the sweep around you, px
   SPIN_RISE_V: 22.5,   // px/s: the midair sweep lifts you at this steady speed (was a slow fall)
   SPIN_CD: 8,          // ...and its cooldown, s (so one jump gets one sweep)

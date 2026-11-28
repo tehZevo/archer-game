@@ -118,11 +118,3 @@ export function zap(L: Light, R: () => number, hue: RampName, x0: number, y0: nu
   }
 }
 
-/** An amethyst crystal shard growing out of the ground: a broad purple base
- *  tapering to a point at (tipX, tipY), a bright pink core, and a white-hot
- *  glint at the tip. `w` is the base's half-width. */
-export function crystal(L: Light, x: number, base: number, tipX: number, tipY: number, w: number, I: number): void {
-  L.line('purple', x, base, tipX, tipY, w, 0.4, 1.2 * I);
-  L.line('pink', x + (tipX - x) * 0.1, base - 1, tipX, tipY + 1, w * 0.4, 0.3, 1.1 * I);
-  L.spark('pink', tipX, tipY, 1.1 * I, w > 2.5);
-}
