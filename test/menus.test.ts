@@ -404,6 +404,10 @@ describe('skills screen', () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it('the Fleetfoot tab lists its actives first, then its passives', () => {
+    expect(tabSkills(1)).toEqual(['rush-toss', 'rising-arrows', 'acrobatics', 'fervor', 'nimble']);
+  });
+
   it('Z on a learnable skill spends the SP and learns it; Esc closes the screen', () => {
     arena(10);
     player.job = JOBS[1];
