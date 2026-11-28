@@ -141,5 +141,6 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   player.cd['ground-e'] = Math.max(0, player.cd['ground-e'] - 1);
   player.cd['ground-w.air'] = Math.max(0, player.cd['ground-w.air'] - 1);
   player.cd['ground-q'] = Math.max(0, player.cd['ground-q'] - 1);
+  player.cd['air-q'] = Math.max(0, player.cd['air-q'] - 1);
   if (player.blitz.charges < P.BLITZ_MAX) player.blitz.t += 1;
 }

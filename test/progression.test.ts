@@ -11,7 +11,8 @@ import { apply, clearSave, hasSave, load, save, snapshot } from '../src/save';
 import { gainExp, game, gotoPlace, player, spawnMob } from '../src/state';
 import { lastTown, samePlace, START } from '../src/world';
 import type { Mob } from '../src/types';
-import { activeSkill, advanceJob, canAdvance, JOBS, nextJob, recalcStats, STAT_GAIN, mobExp, rank, shotCount, skillRows, spendSkill, STAT_KEYS } from '../src/progress';
+import { activeSkill, advanceJob, canAdvance, JOBS, nextJob, recalcStats, STAT_GAIN, mobExp, rank, shotCount, skillRows, spendSkill, spendStat, STAT_KEYS } from '../src/progress';
+import { sfx } from '../src/audio';
 
 describe('skill upgrades', () => {
   it('are offered only once their base skill is learned', () => {
@@ -414,6 +415,24 @@ describe('stats', () => {
     player.stats.vit = 1;
     recalcStats();
     expect(player.hpMax).toBe(Math.round(base * 1.05));
+  });
+
+  it('spending an AP dings', () => {
+    arena(1);
+    const ding = vi.spyOn(sfx, 'statUp');
+    player.ap = 1;
+    spendStat('dex');
+    expect(ding).toHaveBeenCalledTimes(1);
+    ding.mockRestore();
+  });
+
+  it('with no AP to spend, nothing dings', () => {
+    arena(1);
+    const ding = vi.spyOn(sfx, 'statUp');
+    player.ap = 0;
+    spendStat('dex');
+    expect(ding).not.toHaveBeenCalled();
+    ding.mockRestore();
   });
 });
 

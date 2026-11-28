@@ -128,6 +128,8 @@ export const sfx = {
   levelUp,
   /** A quest handed in: a short bright reward chime. */
   reward: (): void => { tone(523, 0.12, 'triangle', 0.2); tone(784, 0.18, 'triangle', 0.2, undefined, 0.11); },
+  /** An AP spent on a stat: one short, bright ding. */
+  statUp: (): void => { tone(1568, 0.22, 'sine', 0.16); tone(3136, 0.1, 'sine', 0.04); },
   portal: (): void => tone(330, 0.3, 'sine', 0.2, 990),
   coin: (): void => { tone(988, 0.06, 'square', 0.1); tone(1319, 0.14, 'square', 0.1, undefined, 0.055); },
 };

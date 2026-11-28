@@ -3,6 +3,7 @@ import { SKILLS, P } from './config';
 import { baseWatt } from './gear';
 import { player } from './state';
 import { dev } from './dev';
+import { sfx } from './audio';
 
 /* ============================================================
    EXPERIENCE
@@ -138,6 +139,7 @@ export function spendStat(key: StatKey): boolean {
   player.ap--;
   player.stats[key]++;
   recalcStats();
+  sfx.statUp();
   return true;
 }
 
