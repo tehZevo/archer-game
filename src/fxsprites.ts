@@ -10,7 +10,7 @@
 import { anim, arc, rng, type FxSheet, type Light, type RampName } from './fxlight';
 import {
   AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES,
-  glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, TOSS_FADE_FRAMES, TOSS_GROW_FRAMES,
+  BLITZ_CHEST, BLITZ_PATH, BOLT_H, BOLT_W, BOLT_X, BOLT_Y, glint, groundSpray, lance, RUSH_AURA_FRAMES, TOSS_FADE_FRAMES, TOSS_GROW_FRAMES,
   TOSS_H, TOSS_THICK, TOSS_W, TOSS_X, TOSS_Y, zap,
 } from './fxprims';
 
@@ -760,10 +760,9 @@ function rainAnim(): FxSheet {
   }, 0.4);
 }
 
-/* Ground rush looks: a looping aura on the archer while she slides, and the
-   scuffs it leaves behind. Rush Toss is wind and dust; Electric Blitz is
-   the same family, heavier, with lightning crackling round her. Auras face
-   right with the origin at her feet, the streaks trailing behind. */
+/* Ground rush looks, a family in white-hot blue: Rush Toss's streak trailing
+   her slide, and Electric Blitz's lightning bolt that she rides as a spark,
+   with the scuffs each leaves behind. They face right, origin at her feet. */
 
 /** Rush Toss's streak: a white-hot, blue-bodied comet tail, thickest at her
  *  body and tapering back along the way she came, `len` px long (0..1 `fx`
@@ -799,20 +798,70 @@ function tossFadeAnim(): FxSheet {
   }, 0.5);
 }
 
+/** Electric Blitz, riding the bolt: she's gone into it (see drawPlayer), a
+ *  white-hot spark with a blue body racing along at chest height. */
 function blitzRushAnim(): FxSheet {
   return anim(AURA_W, AURA_H, AURA_X, AURA_Y, RUSH_AURA_FRAMES, (L, f) => {
-    const R = rng(71 + f * 13);
-    rushStreaks(L, f, 'yellow', 'gold', true);
-    // a crackling field round her body, flickering arc by arc
-    L.ring('yellow', AURA_X, AURA_Y - 12, 10, 14, 1, 0.55, -Math.PI + f * 0.7, -Math.PI + f * 0.7 + 2.2);
-    // lightning: two bolts jumping off her back, one forking to the ground ahead
-    for (let k = 0; k < 2; k++) {
-      const y0 = AURA_Y - 6 - R() * 16;
-      zap(L, R, 'gold', AURA_X - 2, y0, AURA_X - 14 - R() * 10, y0 + (R() * 2 - 1) * 6, 3, 1.15);
+    const R = rng(71 + f * 13), y = AURA_Y - BLITZ_CHEST;
+    L.line('cyan', AURA_X - 22, y, AURA_X, y, 0.3, 5, 1.2);
+    L.disc('cyan', AURA_X, y, 5.5 + (f % 2), 1.4);
+    // crackles jumping off it
+    for (let k = 0; k < 3; k++) {
+      const a = R() * Math.PI * 2, l = 7 + R() * 6;
+      zap(L, R, 'sky', AURA_X, y, AURA_X + Math.cos(a) * l, y + Math.sin(a) * l, 3, 1.1);
     }
-    zap(L, R, 'yellow', AURA_X + 4, AURA_Y - 10 - R() * 6, AURA_X + 10 + R() * 6, AURA_Y, 3, 1.2);
-    for (let i = 0; i < 3; i++) L.spark('yellow', AURA_X - 4 + R() * 16 - 8, AURA_Y - R() * 24, 1.1, i === 0);
-  }, 0.3);
+  }, 0.5);
+}
+
+/** Frames of Electric Blitz's bolt (each 1/20s): it builds while she stands,
+ *  holds while she rides it, then fades. */
+const BOLT_BUILD = 4, BOLT_RIDE = 5, BOLT_FADE = 3;
+export const BOLT_FRAMES = BOLT_BUILD + BOLT_RIDE + BOLT_FADE;
+
+/** The bolt's corners in the sheet, jittered a little by `R` (all but its ends). */
+function boltCorners(R: () => number, j: number): [number, number][] {
+  const n = BLITZ_PATH.length - 1;
+  return BLITZ_PATH.map(([dx, dy], i) =>
+    [BOLT_X + dx + (i > 0 && i < n ? (R() * 2 - 1) * j : 0), BOLT_Y - BLITZ_CHEST + dy + (i > 0 && i < n ? (R() * 2 - 1) * j : 0)]);
+}
+
+/** Electric Blitz's bolt: one white-hot zigzag with a blue body, the length
+ *  of the blitz, from where she set off. A faint crackle creeps out along it
+ *  as it builds, then it strikes at full heat and fades. */
+function blitzBoltAnim(): FxSheet {
+  return anim(BOLT_W, BOLT_H, BOLT_X, BOLT_Y, BOLT_FRAMES, (L, f) => {
+    const R = rng(101 + f * 7);
+    const pts = boltCorners(R, f < BOLT_BUILD ? 2 : 1);
+    if (f < BOLT_BUILD) {
+      // building: a thin crackle creeping out along the path, a charge at her chest
+      const reach = (f + 1) / BOLT_BUILD, I = 0.55 + f * 0.12;
+      const [cx, cy] = pts[0];
+      L.disc('cyan', cx, cy, 2 + f, 1.2);
+      for (let i = 1; i < pts.length && (i - 1) / (pts.length - 1) < reach; i++) {
+        zap(L, R, 'sky', pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 4, I);
+      }
+      return;
+    }
+    const k = f - BOLT_BUILD, fading = k >= BOLT_RIDE, g = fading ? (k - BOLT_RIDE + 1) / (BOLT_FADE + 1) : 0;
+    const I = 1.4 * (1 - g), w = 2.2 * (1 - g * 0.5);
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      L.line('cyan', x0, y0, x1, y1, w, w, I);
+      L.disc('cyan', x1, y1, w, I); // round the corners
+    }
+    L.disc('cyan', pts[0][0], pts[0][1], w, I);
+    // small forks crackling off the corners
+    if (!fading || g < 0.5) {
+      for (let i = 1; i < pts.length - 1; i++) {
+        const [x, y] = pts[i], a = R() * Math.PI * 2, l = 6 + R() * 6;
+        zap(L, R, 'sky', x, y, x + Math.cos(a) * l, y + Math.sin(a) * l, 3, 1.0 * (1 - g));
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = pts[1 + Math.floor(R() * (pts.length - 1))];
+      L.spark('cyan', x + (R() * 2 - 1) * 8, y + (R() * 2 - 1) * 6, 1.1 * (1 - g), i === 0);
+    }
+  }, 0.55);
 }
 
 /** A scuff left on the ground: Rush Toss dust and a skid line. Origin at the ground. */
@@ -830,9 +879,9 @@ function blitzTrailAnim(): FxSheet {
   const W = 22, H = 14, bx = 11, by = H - 2;
   return anim(W, H, bx, by, 5, (L, f) => {
     const R = rng(91 + f * 7), fade = 1 - f / 5;
-    L.line('gold', bx - 9, by, bx + 3, by, 0.3, 1.1, 0.9 * fade);
-    if (f < 3) zap(L, R, 'yellow', bx - 6 + R() * 6, by, bx - 4 + R() * 6, by - 6 - R() * 4, 2, 1.1 * fade);
-    L.spark('yellow', bx - R() * 10, by - 1 - R() * 3, fade);
+    L.line('cyan', bx - 9, by, bx + 3, by, 0.3, 1.1, 0.9 * fade);
+    if (f < 3) zap(L, R, 'sky', bx - 6 + R() * 6, by, bx - 4 + R() * 6, by - 6 - R() * 4, 2, 1.1 * fade);
+    L.spark('cyan', bx - R() * 10, by - 1 - R() * 3, fade);
   });
 }
 
@@ -1092,6 +1141,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   tossRush: () => tossRushAnim(),
   tossFade: () => tossFadeAnim(),
   blitzRush: () => blitzRushAnim(),
+  blitzBolt: () => blitzBoltAnim(),
   tossTrail: () => tossTrailAnim(),
   blitzTrail: () => blitzTrailAnim(),
   stunHit: () => stunHitAnim(),

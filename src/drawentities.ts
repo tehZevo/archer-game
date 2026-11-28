@@ -302,6 +302,11 @@ export function drawPlayer(): void {
   if (getPlayerDeath()) return; // down: the tombstone and ghost stand in for her (drawPlayerDeath)
   if (player.hang.t > 0) return; // Skyward Assault: she's gone into the strikes for the whole hover
   if (player.skillPose === 'vanish' && player.castT > 0) return; // Trefoil Tempest: she's gone for the whole cast
+  // Electric Blitz: she's gone into the bolt for the rush, a spark riding it
+  if (player.rush.t > 0 && player.rush.look === 'blitzRush') {
+    drawLoop('blitzRush', player.x, player.y + player.h, performance.now() / 1000, 16, Math.sign(player.vx) || player.face);
+    return;
+  }
   if (player.diving && !player.rolling) drawDiveTrail(myLook(), player.x, player.y + player.h, player.face, performance.now() / 1000, invulnAlpha(), DIVE_TINT);
   // Twin Echoes: the shadow archer is a permanent companion at your side,
   // mirroring your pose. It fires (adds its extra hits) when you attack, and
@@ -312,12 +317,9 @@ export function drawPlayer(): void {
     drawArcher(myLook(), player.x - player.face * 14, player.y + player.h, player.face, pose, t, 0.45,
       player.cast ? player.castTotal - player.castT : undefined, ECHO_TINT);
   }
-  // a ground rush's own aura streams behind her while she slides
-  // (Rush Toss's streak grows with the distance slid, its tail where she set off)
+  // Rush Toss's streak grows behind her with the distance slid, its tail where she set off
   if (player.rush.t > 0 && player.rush.look === 'tossRush') {
     drawFxFrame('tossRush', player.x, player.y + player.h, player.rush.dist / player.rush.goal, Math.sign(player.vx) || player.face);
-  } else if (player.rush.t > 0 && player.rush.look) {
-    drawLoop(player.rush.look, player.x, player.y + player.h, performance.now() / 1000, 16, Math.sign(player.vx) || player.face);
   }
   const pose = localPose();
   drawArcher(myLook(), player.x, seated(pose, chair.kind ?? 'stool', player.x, player.y + player.h, player.face), player.face, pose,

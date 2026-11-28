@@ -1,6 +1,6 @@
 /**
  * The shared drawing primitives skill effects are built from (bursts,
- * crescents, lances, glints, sprays, zaps, rush streaks),
+ * crescents, lances, glints, sprays, zaps),
  * and the frame counts and sizes that effects and the game agree on.
  * fxsprites.ts holds the effects themselves; fxlight.ts the light buffer
  * these paint into.
@@ -11,7 +11,7 @@ import { arc, rng, type Light, type RampName } from './fxlight';
 export const CYCLONE_FRAMES = 8;
 /** Frames in Bolt Flurry's looping volley (flurryAnim). */
 export const FLURRY_FRAMES = 4;
-/** Frames in a ground rush's looping aura (tossRushAnim, blitzRushAnim). */
+/** Frames in Electric Blitz's looping spark as she rides the bolt (blitzRushAnim). */
 export const RUSH_AURA_FRAMES = 4;
 /** A ground rush aura's size, and its origin (her feet). */
 export const AURA_W = 60, AURA_H = 36, AURA_X = 40, AURA_Y = AURA_H - 3;
@@ -21,6 +21,13 @@ export const TOSS_W = 84, TOSS_H = 30, TOSS_X = 74, TOSS_Y = TOSS_H - 3, TOSS_TH
 /** Frames in Rush Toss's streak as it grows behind her (picked by how far
  *  she's slid, see drawPlayer), and in its fade once the slide stops. */
 export const TOSS_GROW_FRAMES = 6, TOSS_FADE_FRAMES = 4;
+/** Electric Blitz's bolt: one zigzag over the blitz's 96px, as [dx, dy]
+ *  corners from her chest where she set off (facing right): forward and up
+ *  ~10°, back, down ~45°, then up ~10° to finish level with where it began. */
+export const BLITZ_PATH: [number, number][] = [[0, 0], [54, -9], [28, -9], [47, 10], [96, 0]];
+/** Electric Blitz's bolt sheet: its size and origin (her feet where she set
+ *  off), the bolt running at chest height, BLITZ_CHEST px up. */
+export const BOLT_W = 112, BOLT_H = 44, BOLT_X = 8, BOLT_Y = BOLT_H - 6, BLITZ_CHEST = 12;
 /** Skyward Assault's last strike lands DROP_BACK px ahead of her and
  *  DROP_UP px below (assaultDropAnim). */
 export const DROP_UP = 60, DROP_BACK = 16;
@@ -91,18 +98,6 @@ export function groundSpray(L: Light, R: () => number, x: number, y: number, g: 
     L.line(i % 2 ? 'sky' : 'cyan', x, y, x + Math.cos(a) * l, y + Math.sin(a) * l, 1.0, 0.2, 1.05 * I);
   }
   for (let i = 0; i < n; i++) L.spark('sky', x + (R() * 2 - 1) * reach * 0.8, y - R() * 5, 0.9 * I, i < 2);
-}
-
-/** Speed lines streaming back from the body, and a bow wave at her feet. */
-export function rushStreaks(L: Light, f: number, hue: RampName, rim: RampName, heavy: boolean): void {
-  const rows = heavy ? [3, 7, 11, 15, 19, 23] : [4, 9, 14, 19];
-  rows.forEach((up, i) => {
-    const y = AURA_Y - up, len = 14 + ((i * 7 + f * 5) % 4) * 5 + (heavy ? 6 : 0);
-    const x0 = AURA_X - 6 - ((i + f) % 2) * 2;
-    L.line(hue, x0 - len, y, x0, y, 0.2, heavy ? 1.4 : 1.1, 0.95);
-  });
-  // the bow wave: a low arc of air pushed ahead of her feet
-  L.ring(rim, AURA_X + 4, AURA_Y - 4, 7 + (f % 2), 6, 1.3, 1.0, -1.5, 0.4);
 }
 
 /** A jagged bolt from (x0,y0) to (x1,y1) in `n` kinks, the kinks from `R`. */

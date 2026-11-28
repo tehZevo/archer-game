@@ -1,6 +1,6 @@
 import { FX_DUR, P, SKILLS } from './config';
 import type { FxKind, RushLook, SkillKey } from './types';
-import { game, mobBounds, player } from './state';
+import { game, later, mobBounds, player } from './state';
 import { damage, hitbox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
@@ -141,10 +141,20 @@ export function endRush(): void {
 export function groundRush(inPlace: boolean, blitz: boolean): void {
   pose('rush', blitz ? 'eb' : 'ground-q');
   if (inPlace) armStrike(true, blitz ? 'eb' : 'ground-q')();
-  else {
-    slide(blitz ? P.BLITZ_SLIDE_V : P.RUSH_SLIDE_V, P.RUSH_MAX, blitz ? P.BLITZ_DIST : P.RUSH_DIST, blitz ? 'eb' : 'ground-q', 'rush', blitz ? 'blitzRush' : 'tossRush');
-    if (blitz) player.blitz.charges--;
-  }
+  else if (blitz) blitzBuild();
+  else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, 'ground-q', 'rush', 'tossRush');
+}
+
+/** Electric Blitz: she stands while the bolt builds ahead of her, then is
+ *  fired along it (unless the cast was cut short meanwhile). */
+function blitzBuild(): void {
+  player.blitz.charges--;
+  player.vx = 0;
+  game.fx.push({ type: 'blitzBolt', x: player.x, y: player.y + player.h, t: FX_DUR.blitzBolt, face: player.face });
+  later(P.BLITZ_BUILD, () => {
+    if (player.cast !== 'rush' || player.castT <= 0 || !player.onGround) return;
+    slide(P.BLITZ_SLIDE_V, P.RUSH_MAX, P.BLITZ_DIST, 'eb', 'rush', 'blitzRush');
+  });
 }
 
 /** Set up the strike that tosses the carry when the chain ends, and return it. */
