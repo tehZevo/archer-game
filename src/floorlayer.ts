@@ -10,32 +10,46 @@ import { NB } from './nb';
 import type { Sprite } from './sprites';
 import type { Climbable, Floor } from './types';
 
-/* The floor's static scenery (town buildings, tiles, props, street
-   furniture, ropes, ladders and the growth on tile edges), painted once per
-   floor into one world-sized canvas, so a frame draws it with a single
-   drawImage instead of hundreds. */
+/* The floor's static scenery, painted once per floor into two world-sized
+   canvases, so a frame draws each with a single drawImage instead of
+   hundreds:
+   - the scenery (town buildings, props, street furniture, ropes, ladders and
+     the growth on tile edges), drawn behind the enemies;
+   - the platform tiles, drawn in front of them and of the effects rising out
+     of the ground (UNDER_FX), so those break through the floor. */
 
 type Ctx = CanvasRenderingContext2D;
 
-let baked: { floor: Floor; area: string; c: HTMLCanvasElement } | null = null;
+/** A floor's two baked layers (see above). */
+export interface FloorLayers { scenery: HTMLCanvasElement; tiles: HTMLCanvasElement }
 
-/** The current floor's static layer, baked on first use (and again when the
- *  floor or its tileset changes). */
-export function floorLayer(ts: Tileset): HTMLCanvasElement {
-  if (baked && baked.floor === game.floor && baked.area === ts.name) return baked.c;
+let baked: { floor: Floor; area: string; layers: FloorLayers } | null = null;
+
+/** A world-sized canvas painted by `paint`. */
+function bake(paint: (g: Ctx) => void): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = WORLD.w; c.height = WORLD.h;
   const g = c.getContext('2d') as Ctx;
   g.imageSmoothingEnabled = false;
-  drawDecor(g, true); // buildings stand behind the town's levels...
-  drawPlatforms(g, ts);
-  drawProps(g, ts);
-  drawDecor(g, false); // ...street furniture on them
-  for (const r of game.floor.ropes) drawRope(g, ts, r);
-  for (const l of game.floor.ladders) drawLadder(g, ts, l);
-  drawDecorations(g, ts); // drawn over ropes and ladders, so they look tied on
-  baked = { floor: game.floor, area: ts.name, c };
+  paint(g);
   return c;
+}
+
+/** The current floor's static layers, baked on first use (and again when the
+ *  floor or its tileset changes). */
+export function floorLayers(ts: Tileset): FloorLayers {
+  if (baked && baked.floor === game.floor && baked.area === ts.name) return baked.layers;
+  const scenery = bake((g) => {
+    drawDecor(g, true); // buildings stand behind the town's levels...
+    drawProps(g, ts);
+    drawDecor(g, false); // ...street furniture on them
+    for (const r of game.floor.ropes) drawRope(g, ts, r);
+    for (const l of game.floor.ladders) drawLadder(g, ts, l);
+    drawDecorations(g, ts); // drawn over ropes and ladders, so they look tied on
+  });
+  const tiles = bake((g) => drawPlatforms(g, ts));
+  baked = { floor: game.floor, area: ts.name, layers: { scenery, tiles } };
+  return baked.layers;
 }
 
 const TS = 16;
