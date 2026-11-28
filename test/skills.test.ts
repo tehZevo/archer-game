@@ -831,6 +831,22 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
     expect(game.fx.some((f) => f.type === 'climbRise')).toBe(true);
   });
 
+  it('the rush pops you off the top high enough for Talon Dive', () => {
+    arena(30);
+    player.ranks.ac = true;
+    player.ranks['ground-q'] = true;
+    player.ranks['air-q'] = true;
+    hangOnRope();
+    setKey('up', true);
+    tap('c');
+    for (let i = 0; i < 120 && (player.climb || player.vy >= 0); i++) step(1); // up the rope, then off the top
+    setKey('up', false);
+    for (let i = 0; i < 60 && player.vy < 0; i++) step(1); // rise to the pop's peak
+    game.fx.length = 0;
+    tap('q');
+    expect(game.fx.some((f) => f.type === 'diveWindup')).toBe(true);
+  });
+
   it('Acrobatics does not speed up a plain climb (it only gives the rush)', () => {
     const climbOneFrame = (acrobatics: boolean): number => {
       arena(10);
