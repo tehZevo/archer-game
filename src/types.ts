@@ -438,6 +438,9 @@ export interface DamageOpts {
    *  when the cast's hits are staggered by less than the stack's own cadence, so
    *  a cast already under way keeps its lines when the next one starts. */
   line?: number;
+  /** The Fervor stacks this hit counts, when not the ones you carry now
+   *  (Trefoil Tempest hits with the stacks it had before spending them). */
+  fervor?: number;
 }
 
 /** A warp pad that sends the player to the next floor (or home on a town). */

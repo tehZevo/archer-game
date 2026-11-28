@@ -679,6 +679,23 @@ describe('Trefoil Tempest (R)', () => {
     expect(player.fervor).toBe(2);
   });
 
+  it('hits with the Fervor it had before spending it', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // no crit, no variance
+    const stormDamage = (stacks: number): number => {
+      arena(25);
+      player.ranks.r = true;
+      const m = dummy(130);
+      stockFervor(stacks);
+      tap('r');
+      step(STORM_FRAMES);
+      return 1e6 - m.hp;
+    };
+    const at10 = stormDamage(10); // x1.5, not the x1.0 left after spending
+    const at20 = stormDamage(20); // x2.0
+    vi.restoreAllMocks();
+    expect(at20 / at10).toBeCloseTo(2 / 1.5, 2);
+  });
+
   it('has no cooldown', () => {
     arena(25);
     player.ranks.r = true;
