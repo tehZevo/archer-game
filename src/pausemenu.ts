@@ -3,7 +3,7 @@ import { ctx } from './canvas';
 import { game, player } from './state';
 import { STAT_INFO, STAT_KEYS } from './progress';
 import { pauseSpend } from './windows';
-import { armorSoak, bag, gear, weaponBonus } from './gear';
+import { armorSoak, bag, gear, weaponWatt } from './gear';
 import type { GearItem } from './gear';
 import { settingsTap, settingsUi } from './settings';
 import { achUi } from './achievements';
@@ -82,7 +82,7 @@ export function drawPause(): void {
   else if (m.col === 0 && m.row >= STAT_KEYS.length) {
     const g = m.row - STAT_KEYS.length;
     const it = g === 0 ? gear.weapon : g === 1 ? gear.armor : bag[g - 2];
-    const what = !it ? 'Nothing worn' : it.kind === 'weapon' ? `${it.name} Lv.${it.lvl}: +${Math.round(weaponBonus(it) * 100)}% attack` : `${it.name} Lv.${it.lvl}: soaks ${Math.round(armorSoak(it) * 100)}% damage`;
+    const what = !it ? 'Nothing worn' : it.kind === 'weapon' ? `${it.name} Lv.${it.lvl}: ${Math.round(weaponWatt(it))} attack` : `${it.name} Lv.${it.lvl}: soaks ${Math.round(armorSoak(it) * 100)}% damage`;
     desc = g < 2 ? (it ? `${what}. Z: into the bag` : what) : `${what}. Z: wear  X: throw away`;
   } else if (m.col === 0) desc = `${STAT_INFO[STAT_KEYS[m.row]].name}: ${STAT_INFO[STAT_KEYS[m.row]].desc}`;
   else desc = 'Learn and view your skills. Also K';

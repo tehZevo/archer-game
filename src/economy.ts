@@ -11,7 +11,7 @@ import { coinMult } from './floormods';
 import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
-import { equip, gearFor, weaponBonus, armorSoak } from './gear';
+import { equip, gearFor, weaponWatt, armorSoak } from './gear';
 import type { GearItem } from './gear';
 import { mobLevel } from './world';
 import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
@@ -160,7 +160,7 @@ export function shopStock(): ShopRow[] {
     { kind: 'hp', name: 'HP POTION', key: 'A', desc: 'RESTORES 40% HP', price: PRICES.hp },
     { kind: 'mp', name: 'MP POTION', key: 's', desc: 'RESTORES 40% MP', price: PRICES.mp },
     { kind: 'weapon', name: bow.name, key: '', price: gearPrice(bow.lvl), item: bow,
-      desc: `+${Math.round(weaponBonus(bow) * 100)}% DAMAGE - LV.${bow.lvl}` },
+      desc: `${Math.round(weaponWatt(bow))} WATT - LV.${bow.lvl}` },
     { kind: 'armor', name: plate.name, key: '', price: gearPrice(plate.lvl), item: plate,
       desc: `SOAKS ${Math.round(armorSoak(plate) * 100)}% DAMAGE - LV.${plate.lvl}` },
   ];

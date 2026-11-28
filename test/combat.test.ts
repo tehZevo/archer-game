@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, dummy, ground, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { capAdd, hurtPlayer } from '../src/boss';
-import { clearGear } from '../src/gear';
+import { clearGear, equip, gearFor } from '../src/gear';
 import { critChance, critMult, critOverflowPoints, damage, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
@@ -227,7 +227,7 @@ describe('getting hit (bumps you up and back, away from the enemy)', () => {
   });
 });
 
-describe('damage growth (both sides scale 1.5x faster per level than they did)', () => {
+describe('damage growth (attack is the weapon watt × DEX)', () => {
   /** A Garden Snail spawned where you are; returns its damage. */
   function snailDamage(): number {
     game.mobs.length = 0;
@@ -236,11 +236,12 @@ describe('damage growth (both sides scale 1.5x faster per level than they did)',
   }
   afterEach(() => gotoPlace(START));
 
-  it('a Lv.1 archer starts at 14 attack, and gains 2.55 a level', () => {
+  it('a Lv.1 archer starts at 100 attack: a 10-watt bow × 10 DEX', () => {
     arena(1);
-    expect(player.war).toBeCloseTo(14, 9);
-    arena(21);
-    expect(player.war).toBeCloseTo(14 + 20 * 2.55, 9);
+    expect(player.war).toBeCloseTo(100, 9);
+    // the bow's watt is the level term: a Lv.21 bow is worth ~15.9
+    equip(gearFor('weapon', 21));
+    expect(player.war).toBeCloseTo(15.93 * 10, 0);
   });
 
   it('a Lv.1 enemy hits for 50-100% of its base damage', () => {

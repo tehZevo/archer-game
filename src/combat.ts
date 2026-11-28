@@ -4,7 +4,7 @@ import { sfx } from './audio';
 import { ELITE, P } from './config';
 import { dev } from './dev';
 import { localKill } from './boost';
-import { dropGear, gearDmg } from './gear';
+import { dropGear } from './gear';
 import { dropCoins } from './economy';
 import { game, gainExp, gotoPlace, logMsg, player } from './state';
 import { lastTown, townById } from './world';
@@ -40,9 +40,9 @@ export const twinEchoMult = (): number => passiveBonus('es') > 0 ? 0.6 : 1;
 
 /* ---- The damage pipeline, in three parts (see damage()). ---- */
 
-/** (1) Base attack: the player's raw attack stat (level + DEX, see recalcStats)
- *  scaled by the weapon's bonus. This is the "attack" the whole build raises. */
-export const baseAttack = (): number => game.player.war * gearDmg();
+/** (1) Base attack: the weapon's watt × your DEX (see recalcStats). This is
+ *  the "attack" the whole build raises; gear is the watt, not a bonus. */
+export const baseAttack = (): number => game.player.war;
 
 /** (2) Modifiers: multiplicative buffs stacked on base attack — passives
  *  (Power Surge, Twin Echoes) and stacks (Fervor). Crit, variance and the
