@@ -134,14 +134,12 @@ export function endRush(): void {
  * The ground rush (Q on the ground): slide
  * forward, scooping up the enemies in the way and pushing them along; the
  * strike lands when the slide ends: out of time, slowed, or at a platform
- * edge (see updateRush). In place (Down + Q) it strikes at once. Electric
- * Blitz is the charged version: a faster, longer slide that spends a banked
- * charge (`blitz`).
+ * edge (see updateRush). Electric Blitz is the charged version: a faster,
+ * longer slide that spends a banked charge (`blitz`).
  */
-export function groundRush(inPlace: boolean, blitz: boolean): void {
+export function groundRush(blitz: boolean): void {
   pose('rush', blitz ? 'electric-blitz' : 'rush-toss');
-  if (inPlace) armStrike(true, blitz ? 'electric-blitz' : 'rush-toss')();
-  else if (blitz) blitzBuild();
+  if (blitz) blitzBuild();
   else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, 'rush-toss', 'rush', 'tossRush');
 }
 
@@ -158,12 +156,12 @@ function blitzBuild(): void {
 }
 
 /** Set up the strike that tosses the carry when the chain ends, and return it. */
-function armStrike(inPlace: boolean, key: SkillKey, fx: FxKind = 'rush'): () => void {
-  if (key === 'electric-blitz') sfx.blitz(); else sfx.rushToss();
+function armStrike(key: SkillKey, fx: FxKind = 'rush'): () => void {
+  sfx[key === 'electric-blitz' ? 'blitz' : 'rushToss']();
   const face = player.face;
   rushStrike = (): void => {
     clearRushStrike();
-    strike(inPlace, face, fx, key);
+    strike(face, fx, key);
   };
   return rushStrike;
 }
@@ -171,7 +169,7 @@ function armStrike(inPlace: boolean, key: SkillKey, fx: FxKind = 'rush'): () => 
 /** Slide forward at `v` px/s, for at most `t` s or `dist` px, striking (with
  *  burst `fx`) at the end; `look` is the slide's own effect on the archer. */
 function slide(v: number, t: number, dist: number, key: SkillKey, fx: FxKind = 'rush', look: RushLook | null = null): void {
-  armStrike(false, key, fx);
+  armStrike(key, fx);
   player.vx = player.face * v;
   startSlide(t, dist, look, key);
 }
@@ -179,11 +177,11 @@ function slide(v: number, t: number, dist: number, key: SkillKey, fx: FxKind = '
 /** The rush's strike: the carried enemies, then the nearest ones ahead. `fx`
  *  is the burst under each target (the dive's landing has its own). `key` is
  *  the skill being cast (Rush Toss or its Electric Blitz upgrade). */
-function strike(inPlace: boolean, face: number, fx: FxKind, key: SkillKey): void {
+function strike(face: number, fx: FxKind, key: SkillKey): void {
   const r = rank(key);
   const carried = player.rush.carry.map((c) => c.m);
   player.rush.carry = [];
-  const cx = inPlace ? player.x : player.x + face * 24;
+  const cx = player.x + face * 24;
   const near = hitbox(cx, player.y + player.h / 2, 96, 64).filter((m) => !carried.includes(m));
   const tg = alive([...carried, ...near]).slice(0, r.targets);
   // a horn of light erupts under each target (or ahead, if none)

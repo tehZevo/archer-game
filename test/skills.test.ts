@@ -12,11 +12,9 @@ import { game, gotoPlace, player, READY_FLASH, spawnMob, USE_FLASH } from '../sr
 import { surfaceYAt } from '../src/surface';
 import { stacksOf } from '../src/status';
 
-/** Rush Toss with Down held: the slide that opens the W links. */
+/** Rush Toss: the slide that opens the W links. */
 function rushToss(): void {
-  setKey('down', true);
   tap('q');
-  setKey('down', false);
 }
 
 describe('Rising Arrows', () => {
@@ -72,7 +70,8 @@ describe('Skyward Assault', () => {
     player.ranks['skyward-assault'] = true;
     dummy(125);
     rushToss(); // so there's something in the air to hit
-    step(12);
+    linksOpen();
+    step(4); // up the launch arc, where the Assault catches it
     game.fx = [];
 
     tap('w');
