@@ -33,7 +33,7 @@
     "tossRush": {"file":"fx/tossRush.png","w":84,"h":30,"frames":6,"x":74,"y":27},
     "tossFade": {"file":"fx/tossFade.png","w":84,"h":30,"frames":4,"x":74,"y":27},
     "blitzRush": {"file":"fx/blitzRush.png","w":60,"h":36,"frames":4,"x":40,"y":33},
-    "blitzBolt": {"file":"fx/blitzBolt.png","w":112,"h":44,"frames":12,"x":8,"y":38},
+    "blitzBolt": {"file":"fx/blitzBolt.png","w":112,"h":60,"frames":12,"x":8,"y":48},
     "tossTrail": {"file":"fx/tossTrail.png","w":22,"h":10,"frames":5,"x":11,"y":8},
     "blitzTrail": {"file":"fx/blitzTrail.png","w":22,"h":14,"frames":5,"x":11,"y":12},
     "stunHit": {"file":"fx/stunHit.png","w":56,"h":34,"frames":6,"x":22,"y":17},

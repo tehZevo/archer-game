@@ -10,7 +10,7 @@
 import { anim, arc, rng, type FxSheet, type Light, type RampName } from './fxlight';
 import {
   AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES,
-  BLITZ_CHEST, BLITZ_PATH, BOLT_H, BOLT_W, BOLT_X, BOLT_Y, glint, groundSpray, lance, RUSH_AURA_FRAMES, TOSS_FADE_FRAMES, TOSS_GROW_FRAMES,
+  BLITZ_CHEST, BLITZ_PATH, BLITZ_THICK, BOLT_H, BOLT_W, BOLT_X, BOLT_Y, glint, groundSpray, lance, RUSH_AURA_FRAMES, TOSS_FADE_FRAMES, TOSS_GROW_FRAMES,
   TOSS_H, TOSS_THICK, TOSS_W, TOSS_X, TOSS_Y, zap,
 } from './fxprims';
 
@@ -825,7 +825,7 @@ function boltCorners(R: () => number, j: number): [number, number][] {
     [BOLT_X + dx + (i > 0 && i < n ? (R() * 2 - 1) * j : 0), BOLT_Y - BLITZ_CHEST + dy + (i > 0 && i < n ? (R() * 2 - 1) * j : 0)]);
 }
 
-/** Electric Blitz's bolt: one white-hot zigzag with a blue body, the length
+/** Electric Blitz's bolt: one thick white-hot Z with a blue body, the length
  *  of the blitz, from where she set off. A faint crackle creeps out along it
  *  as it builds, then it strikes at full heat and fades. */
 function blitzBoltAnim(): FxSheet {
@@ -843,7 +843,7 @@ function blitzBoltAnim(): FxSheet {
       return;
     }
     const k = f - BOLT_BUILD, fading = k >= BOLT_RIDE, g = fading ? (k - BOLT_RIDE + 1) / (BOLT_FADE + 1) : 0;
-    const I = 1.4 * (1 - g), w = 2.2 * (1 - g * 0.5);
+    const I = 1.4 * (1 - g), w = (BLITZ_THICK / 2) * (1 - g * 0.5);
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
       L.line('cyan', x0, y0, x1, y1, w, w, I);
@@ -879,7 +879,7 @@ function blitzTrailAnim(): FxSheet {
   const W = 22, H = 14, bx = 11, by = H - 2;
   return anim(W, H, bx, by, 5, (L, f) => {
     const R = rng(91 + f * 7), fade = 1 - f / 5;
-    L.line('cyan', bx - 9, by, bx + 3, by, 0.3, 1.1, 0.9 * fade);
+    L.line('cyan', bx - 9, by, bx + 3, by, 0.5, 1.8, 0.9 * fade); // as thick as the bolt's tail
     if (f < 3) zap(L, R, 'sky', bx - 6 + R() * 6, by, bx - 4 + R() * 6, by - 6 - R() * 4, 2, 1.1 * fade);
     L.spark('cyan', bx - R() * 10, by - 1 - R() * 3, fade);
   });

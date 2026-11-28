@@ -21,13 +21,18 @@ export const TOSS_W = 84, TOSS_H = 30, TOSS_X = 74, TOSS_Y = TOSS_H - 3, TOSS_TH
 /** Frames in Rush Toss's streak as it grows behind her (picked by how far
  *  she's slid, see drawPlayer), and in its fade once the slide stops. */
 export const TOSS_GROW_FRAMES = 6, TOSS_FADE_FRAMES = 4;
-/** Electric Blitz's bolt: one zigzag over the blitz's 96px, as [dx, dy]
- *  corners from her chest where she set off (facing right): forward and up
- *  ~10°, back, down ~45°, then up ~10° to finish level with where it began. */
-export const BLITZ_PATH: [number, number][] = [[0, 0], [54, -9], [28, -9], [47, 10], [96, 0]];
+/** Electric Blitz's bolt: a stretched Z over the blitz's 96px, as [dx, dy]
+ *  corners from her chest where she set off (facing right): a long top bar
+ *  out to near the far end, a diagonal cutting down and back, and a bottom
+ *  bar out to where she lands, level with where she began. Both bars tilt up
+ *  the same ~9°, so the Z leans into the dash; the
+ *  bottom-left corner sits at her feet. */
+export const BLITZ_PATH: [number, number][] = [[0, 0], [78, -12], [18, 12], [96, 0]];
+/** Electric Blitz's bolt stroke width (the thickest part, at full heat). */
+export const BLITZ_THICK = 9;
 /** Electric Blitz's bolt sheet: its size and origin (her feet where she set
  *  off), the bolt running at chest height, BLITZ_CHEST px up. */
-export const BOLT_W = 112, BOLT_H = 44, BOLT_X = 8, BOLT_Y = BOLT_H - 6, BLITZ_CHEST = 12;
+export const BOLT_W = 112, BOLT_H = 60, BOLT_X = 8, BOLT_Y = BOLT_H - 12, BLITZ_CHEST = 12;
 /** Skyward Assault's last strike lands DROP_BACK px ahead of her and
  *  DROP_UP px below (assaultDropAnim). */
 export const DROP_UP = 60, DROP_BACK = 16;
