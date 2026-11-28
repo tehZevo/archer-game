@@ -89,8 +89,9 @@ export function updateRush(dt: number): void {
 }
 
 /** Scoop up the enemies the slide runs into; the charge hits each one for its
- *  per-skill rush count (Rush Toss once, Electric Blitz twice) at RUSH_HIT's
- *  share of the skill's damage, routed through shotCount so Twin Echoes doubles it. */
+ *  per-skill rush count (Rush Toss once, Electric Blitz twice), doubled by
+ *  Twin Echoes, at RUSH_HIT's share of the skill's damage. The count rides
+ *  `shotCount`, so each hit is its own application and its own number. */
 function grab(face: number, key: SkillKey): void {
   const r = rank(key);
   // the grab reaches a little behind you too, so an enemy you just passed is still scooped up
@@ -100,8 +101,11 @@ function grab(face: number, key: SkillKey): void {
     if (player.rush.carry.some((c) => c.m === m) || m.training) continue; // (the dummy's bolted down)
     player.rush.carry.push({ m, off: Math.max(10, (m.x - player.x) * face) });
     // a carried enemy can't die mid-carry: its death waits for the strike (see mobai)
-    // the scoop lands the skill's own rush hits (Blitz twice), doubled by Twin Echoes
-    damage(m, r.dmg * P.RUSH_HIT * shotCount({ ...r, hits: SKILLS[key].rushHits ?? 1 }), { more: true });
+    // the scoop lands the skill's own rush hits (Blitz twice), doubled by Twin
+    // Echoes; `more` keeps the stack open so the toss lands on the next line
+    const shots = shotCount({ ...r, hits: SKILLS[key].rushHits ?? 1 });
+    eachShot(shots, 0, (more, h) =>
+      damage(m, r.dmg * P.RUSH_HIT, { more: h === shots - 1 ? true : more, first: h === 0 }));
   }
 }
 
