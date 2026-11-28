@@ -3,7 +3,7 @@ import { game } from './state';
 import * as TB from './tilebake';
 import { BLOCK_VARIANTS, TOP_Y, variantAt, type Tileset } from './tileset';
 import { lastTown, townIndex } from './world';
-import { PROP_H, PROP_W, PROPS, propAt, propsFor } from './props';
+import { PROPS, propAt, propsFor } from './props';
 import { art } from './artsheets';
 import { BACK_DECOR, DECOR_FRAMES, DECOR_FPS, DECOR_SIZE, SMOKE, TOWN_PALS } from './towndecor';
 import { NB } from './nb';
@@ -94,7 +94,7 @@ function drawProps(g: Ctx, ts: Tileset): void {
     if (nb & NB.N || !(nb & NB.W) || !(nb & NB.E)) return;
     const i = propAt(ts.name, x / TS, y / TS);
     if (i === null || !clear(x + TS / 2, y)) return;
-    g.drawImage(cs[i], x + TS / 2 - PROP_W / 2, y - PROP_H);
+    g.drawImage(cs[i], x + TS / 2 - cs[i].width / 2, y - cs[i].height); // standing on the top, centred
   });
 }
 

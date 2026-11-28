@@ -5,7 +5,9 @@ import { hash } from './tilekit';
    Bigger decorations standing on platform tops: trees, lanterns,
    crystals, telescopes... Purely visual: they don't collide. Each
    area has a few, painted in code on a PROP_W x PROP_H canvas whose
-   bottom edge is the ground (feet at y = PROP_H, centred on x = 12).
+   bottom edge is the ground (feet at y = PROP_H, centred on x = 12);
+   a tall one (PROP_SIZES) gets its own canvas, still standing on its
+   bottom edge, centred.
    render.ts places them on exposed tops from the tile position, so
    every player sees the same ones.
    ============================================================ */
@@ -51,6 +53,55 @@ function shroom(p: PropPaint, cx: number, h: number, r: number, stem: string, ca
   p(cx - r + 2, B - h - 2, spot, 2, 1); p(cx + 1, B - h - r + 2, spot, 2, 1);
 }
 
+/** The palm's canvas: taller and wider than the rest, for its crown. */
+const PALM_W = 44, PALM_H = 54;
+
+/** A palm: a tall, curving trunk with ringed bark, a cluster of coconuts,
+ *  and a full crown of drooping fronds, lit from the upper left. */
+function palm(p: PropPaint): void {
+  const G = PALM_H, cx = PALM_W / 2, top = 40;
+  // the trunk: thick at the foot, thinning as it leans and curves up
+  const lean = (y: number): number => Math.round(Math.sin(y / 14) * 4 + y * 0.08);
+  for (let y = 0; y < top; y++) {
+    const w = y < 3 ? 6 : y < 16 ? 5 : 4, x = cx - (w >> 1) + lean(y);
+    const ring = y % 4 === 0;
+    p(x, G - y - 1, ring ? '#7a5030' : '#a87a4a', w, 1);
+    if (!ring) { p(x, G - y - 1, '#c8985e'); p(x + w - 1, G - y - 1, '#8a5a34'); } // lit left, shaded right
+    if (y % 4 === 2) p(x + 1 + (y % 8 === 2 ? 1 : 0), G - y - 1, '#8a5a34'); // bark nicks
+  }
+  // the crown, where the fronds spring from
+  const hx = cx + lean(top), hy = G - top - 1;
+  // fronds: [angle (0 = right, up is positive), length, droop]
+  const fronds: [number, number, number][] = [
+    [Math.PI * 0.92, 20, 1.1], [Math.PI * 0.08, 20, 1.1], [Math.PI * 0.72, 16, 0.9], [Math.PI * 0.28, 16, 0.9],
+    [Math.PI * 1.2, 12, 0.6], [Math.PI * -0.2, 12, 0.6], [Math.PI * 0.58, 12, 1.0], [Math.PI * 0.4, 13, 1.0],
+  ];
+  for (const [a, len, droop] of fronds) {
+    for (let i = 1; i <= len; i++) {
+      const t = i / len;
+      const x = Math.round(hx + Math.cos(a) * i), y = Math.round(hy - Math.sin(a) * i + droop * t * t * len);
+      const leaf = Math.max(1, Math.round((1 - t) * 4)); // leaflets shorten toward the tip
+      p(x, y - leaf, '#7cc85a', 1, leaf); // sun-facing leaflets, above the rib
+      p(x, y + 1, '#2f7a34', 1, Math.max(1, leaf - 1)); // shaded leaflets, below it
+      p(x, y, '#4f9a44'); // the rib
+    }
+  }
+  // coconuts tucked under the crown
+  for (const [dx, dy] of [[-3, 3], [0, 4], [3, 3]]) {
+    disc(p, hx + dx, hy + dy, 1, '#4e3018');
+    p(hx + dx - 1, hy + dy - 1, '#9a6a3a');
+  }
+  p(hx - 1, hy - 1, '#c8e87a', 3, 1); // the fresh heart of the crown
+}
+
+/** Props painted on a bigger canvas than PROP_W x PROP_H, by area and index. */
+export const PROP_SIZES: Record<string, Record<number, { w: number; h: number }>> = {
+  'Sunlit Shore': { 0: { w: PALM_W, h: PALM_H } },
+};
+/** A prop's canvas size. */
+export const propSize = (area: string, i: number): { w: number; h: number } =>
+  PROP_SIZES[area]?.[i] ?? { w: PROP_W, h: PROP_H };
+
 /* ---------------- per area ---------------- */
 export const PROPS: Record<string, Prop[]> = {
   Harbor: [
@@ -64,11 +115,7 @@ export const PROPS: Record<string, Prop[]> = {
     (p) => { p(8, B - 3, '#f08a3a', 9, 1); p(12, B - 7, '#f08a3a', 1, 7); p(10, B - 1, '#f08a3a'); p(14, B - 1, '#f08a3a'); }, // a big starfish
   ],
   'Sunlit Shore': [
-    (p) => { // a palm
-      for (let y = 0; y < 22; y++) p(11 + Math.round(Math.sin(y / 7) * 2), B - y - 1, y % 4 ? '#a87a4a' : '#8a5a34', 3, 1);
-      for (const [dx, dy] of [[-7, 2], [-4, 0], [4, 0], [7, 2], [-2, -2], [3, -2]]) p(12 + Math.min(dx, 0), B - 23 + dy, '#4f9a44', Math.abs(dx) + 1, 2);
-      p(11, B - 22, '#6a4a2a', 3, 2);
-    },
+    palm,
     (p) => { p(6, B - 6, '#e8c98a', 12, 6); p(8, B - 10, '#e8c98a', 8, 4); p(10, B - 13, '#e8c98a', 4, 3); p(11, B - 15, '#e8643c', 1, 3); p(12, B - 15, '#ff9f6b', 2, 1); p(9, B - 4, '#bf9353', 2, 2); }, // a sandcastle
   ],
   'Whispering Woods': [
