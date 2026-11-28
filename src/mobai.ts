@@ -19,7 +19,7 @@ export const CHASE_OVERSHOOT = 3 * TILE;
 /** Every enemy, one fixed step: timers, AI, contact damage, then falling and
  *  staying on its own platform. */
 /** Is a rush carrying this enemy along with you right now? */
-const carried = (m: Mob): boolean => (player.rush.t > 0 || !!player.rush.hold) && player.rush.carry.some((c) => c.m === m);
+export const carried = (m: Mob): boolean => (player.rush.t > 0 || !!player.rush.hold) && player.rush.carry.some((c) => c.m === m);
 
 export function updateMobs(dt: number): void {
   for (const m of [...game.mobs]) {

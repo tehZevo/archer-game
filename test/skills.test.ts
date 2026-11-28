@@ -125,18 +125,19 @@ describe('Double Shot', () => {
   it('draws the bow, then hits every enemy in range twice', () => {
     arena();
     const far = dummy(190), near = dummy(130), mid = dummy(160);
+    game.dmgNums.length = 0;
     tap('z');
     expect(near.hp).toBe(1e6); // nothing lands during the draw
     expect(mid.hp).toBe(1e6);
 
     step(Math.ceil(P.Z_WINDUP / P.STEP));
-    const firstNear = 1e6 - near.hp, firstMid = 1e6 - mid.hp;
-    expect(firstNear).toBeGreaterThan(0); // the first hit lands on release
-    expect(firstMid).toBeGreaterThan(0);
-
-    step(5);
-    expect(1e6 - near.hp).toBeGreaterThan(firstNear * 1.5); // a second hit each
-    expect(1e6 - mid.hp).toBeGreaterThan(firstMid * 1.5);
+    // the whole volley lands on the release frame: two arrows per target,
+    // each one's own hit and its own number
+    const hit = [near, mid, far].filter((m) => m.hp < 1e6).length;
+    expect(hit).toBe(3);
+    expect(game.dmgNums.length).toBe(rank('double-shot').hits * hit);
+    expect(1e6 - near.hp).toBeGreaterThan(0);
+    expect(1e6 - mid.hp).toBeGreaterThan(0);
     expect(far.hp).toBeLessThan(1e6);
     expect(player.castTotal).toBeCloseTo(useTime('double-shot'), 9); // the animation lasts its use time
   });
@@ -358,7 +359,7 @@ describe('Rush Toss and W', () => {
 
     const hp = m.hp;
     tap('w');
-    step(15);
+    step(5); // the volley lands on the cast, while the enemy is still airborne
     expect(m.hp).toBeLessThan(hp);
     expect(m.airTime).toBeGreaterThan(0);
   });
@@ -396,8 +397,8 @@ describe('Talon Dive (Q in the air)', () => {
     player.vy = 0;
     game.dmgNums.length = 0;
     tap('q');
-    step(8); // the rake and the scoop it carries, before the landing roll
-    expect(game.dmgNums.filter((d) => d.txt !== 'MISS').length).toBe(3); // 2 (1 hit x 2 for the Echo) + 1 scoop
+    step(4); // the rake, after the coil and before the rush it lands into
+    expect(game.dmgNums.filter((d) => d.txt !== 'MISS').length).toBe(2); // 1 hit x 2 for the Echo
   });
 
   it('starts the rush on the very frame it lands, and the rush strikes and opens the links', () => {
@@ -961,7 +962,7 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
 });
 
 describe('a Double Shot at nothing', () => {
-  it('still fires one arrow per hit', () => {
+  it('still fires its volley at nothing', () => {
     arena(1);
     game.fx.length = 0;
     const tracers = new Set<object>();
@@ -970,7 +971,8 @@ describe('a Double Shot at nothing', () => {
       step(1);
       for (const fx of game.fx) if (fx.type === 'tracer') tracers.add(fx);
     }
-    expect(tracers.size).toBe(rank('double-shot').hits);
+    // the volley's arrows all fly together: one tracer, whether or not it hits
+    expect(tracers.size).toBe(1);
   });
 });
 

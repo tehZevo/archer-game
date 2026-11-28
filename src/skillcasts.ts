@@ -40,16 +40,11 @@ function twinShot(r: SkillRank): void {
     const near = alive(tg)[0];
     const shots = shotCount(r);
     netShot(mx, my, face, near ? Math.abs(near.x - mx) : 96, shots);
-    // every arrow fires a tracer, so a miss shows as many arrows as a hit
-    const hit = (more: boolean, first = false): void => {
-      const live = alive(tg);
-      tracers(live, mx, my, face);
-      live.forEach((m) => damage(m, r.dmg, { more, first }));
-    };
-    // the first arrow lands on release; the rest follow at the number stack's
-    // cadence, so the shadow's shot lands above the base hit's, not on top of it
-    hit(shots > 1, true);
-    eachShot(shots - 1, NUM_GAP, (more) => hit(more));
+    // the volley fires one tracer (a miss shows as many arrows as a hit) and
+    // lands all its arrows at once, their numbers rising one per NUM_GAP
+    const live = alive(tg);
+    tracers(live, mx, my, face);
+    live.forEach((m) => damage(m, r.dmg, { hits: shots }));
   });
 }
 
@@ -67,11 +62,9 @@ function galeShot(r: SkillRank): void {
   game.fx.push({ type: 'galeShot', x: mx, y: my, t: FX_DUR.galeShot, face, len });
   netShot(mx, my, face, len, 1);
   if (!m) return;
-  const shots = shotCount(r);
-  // Each arrow takes its own line of this cast's stack, so the stream reads as
-  // a stack of the skill's hits (Twin Echoes doubles it) rather than a stack
-  // whose height depends on where the 30Hz step lands the 8-shots-a-second.
-  eachShot(shots, 0, (more, h) => { if (alive([m]).length) damage(m, r.dmg, { more, first: h === 0, line: h, fx: 'galeHit' }); });
+  // the cast's arrows (Twin Echoes doubles them) all land at once, their
+  // numbers rising one per NUM_GAP as a stack of the skill's hits
+  if (alive([m]).length) damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' });
 }
 
 /** Feather Step: acrobatic forward tumble; usable repeatedly in the air. Off a Sky
@@ -111,8 +104,7 @@ function airDive(r: SkillRank): void {
     player.diveDist = 0; // it travels P.RUSH_DIST in all (see rush.travelDive)
     // the plunge rakes once per shot (Twin Echoes doubles it), each its own hit
     hitbox(player.x + player.face * 20, player.y + player.h / 2, 96, 140)
-      .slice(0, r.targets).forEach((m) => eachShot(shotCount(r), 0,
-        (more, h) => damage(m, r.dmg, { more, first: h === 0, fx: 'diveHit' })));
+      .slice(0, r.targets).forEach((m) => damage(m, r.dmg, { hits: shotCount(r), fx: 'diveHit' }));
   });
 }
 
@@ -146,9 +138,7 @@ function crystalTide(r: SkillRank): void {
     .slice(0, r.targets)
     .forEach((m) => later(tideLands(Math.abs(m.x - x0)), () => {
       // the wave strikes with the skill's full hit count (2, doubled by Twin Echoes)
-      if (game.mobs.includes(m)) eachShot(shotCount(r), 0, (more, h) => {
-        if (game.mobs.includes(m)) damage(m, r.dmg, { more, first: h === 0, fx: 'crystalHit' });
-      });
+      if (game.mobs.includes(m)) damage(m, r.dmg, { hits: shotCount(r), fx: 'crystalHit' });
     }));
   player.vx = 0; // you plant in place: no run momentum carried
 }
@@ -174,9 +164,8 @@ function plungingVolley(r: SkillRank): void {
   game.fx.push({ type: 'emberFan', x: player.x, y: feet - P.EMBER_RING, t: FX_DUR.emberFan });
   emberFlares(tg, feet);
   tg.forEach((m) => applyStatus(m, 'burn', { stacks: P.EMBER_BURN_STACKS, dur: P.EMBER_BURN_DUR, dot: P.EMBER_BURN_DOT }));
-  eachShot(shotCount(r), 0.08, (more, h) => {
-    alive(tg).forEach((m) => damage(m, r.dmg, { noFx: true, more, first: h === 0 }));
-  });
+  // the rain's bolts (Twin Echoes doubles them) land together, a beat after the ring
+  later(0.08, () => alive(tg).forEach((m) => damage(m, r.dmg, { noFx: true, hits: shotCount(r) })));
 }
 
 /** Where Ember Rain's bolts land: a flare at each struck enemy's feet, and on
@@ -209,9 +198,9 @@ function tempest(r: SkillRank): void {
   game.fx.push({ type: look, x: player.x, y: player.y + player.h, t: FX_DUR[look], face: player.face, follow: true });
   netShot(mx, my, player.face, P.TEMPEST_R);
   // each enemy the storm passes takes the full hit count (8, doubled by Twin
-  // Echoes), not one: the first lands as the bolt reaches it, the rest follow
-  tg.forEach((m) => eachShot(shotCount(r), Math.abs(m.x - mx) / P.ARROW_V, (more, h) => {
-    if (game.mobs.includes(m)) damage(m, r.dmg, { fx: 'tempestHit', more, first: h === 0, fervor });
+  // Echoes), once the bolt reaches it
+  tg.forEach((m) => later(Math.abs(m.x - mx) / P.ARROW_V, () => {
+    if (game.mobs.includes(m)) damage(m, r.dmg, { fx: 'tempestHit', hits: shotCount(r), fervor });
   }));
 }
 
@@ -225,9 +214,8 @@ function midairSpin(r: SkillRank): void {
   sfx.cyclone();
   game.fx.push({ type: 'spin', x: player.x, y: player.y + player.h, t: FX_DUR.spin, follow: true });
   const tg = hitbox(player.x, player.y + player.h / 2, P.SPIN_R * 2, P.SPIN_R * 2).slice(0, r.targets);
-  eachShot(shotCount(r), 0, (more, h) => {
-    alive(tg).forEach((m) => damage(m, r.dmg, { fx: 'spinHit', more, first: h === 0 }));
-  });
+  // the sweep cuts each enemy once per hit (Twin Echoes doubles the cuts)
+  alive(tg).forEach((m) => damage(m, r.dmg, { fx: 'spinHit', hits: shotCount(r) }));
 }
 
 /** Rising Arrows (W's ground form): a volley that rains on the enemies Q's
@@ -244,9 +232,7 @@ function skyfallVolley(r: SkillRank): void {
   // the volley rains onto each target, or onto the ground just ahead if there are none
   fxUnder('rain', tg, player.x + face * 40, player.y + player.h, 0.4);
   // the volley rains on each target where it stands (only the Q tosses)
-  tg.forEach((m) => eachShot(shotCount(r), 0, (more, h) => {
-    if (game.mobs.includes(m)) damage(m, r.dmg, { more, first: h === 0, fx: 'rainHit' });
-  }));
+  tg.forEach((m) => damage(m, r.dmg, { hits: shotCount(r), fx: 'rainHit' }));
 }
 
 /** How far ahead of its origin the assaultRise sheet's visible middle sits. */
@@ -270,21 +256,19 @@ function skyAssault(r: SkillRank): void {
   player.hang.t = useTime('skyward-assault');
   // Twin Echoes adds arrows, not beats: the animation is the skill's own
   // `r.hits` strikes, one per 1/8s beat, and the extra hits only add numbers
-  const shots = shotCount(r);
+  const echo = shotCount(r) / r.hits; // 1, or 2 with Twin Echoes
   const tg = barrageTargets().slice(0, r.targets);
-  eachShot(shots, 0, (more, h) => {
+  eachShot(r.hits, 0, (h) => {
     const hit = alive(tg);
     // the animation is the skill's own strikes: Twin Echoes' extra arrows add a
     // damage number, not another bang. The last strike slashes back down.
-    if (h < r.hits) {
-      if (hit.length) for (const m of hit) game.fx.push({ type: 'assaultStrike', x: m.x, y: m.y + m.h / 2, t: FX_DUR.assaultStrike });
-      else game.fx.push({ type: 'assaultBang', x: player.x, y: player.y + player.h / 2, t: FX_DUR.assaultBang });
-      if (h === r.hits - 1) {
-        game.fx.push({ type: 'assaultDrop', x: player.x + player.face * DROP_BACK, y: player.y + player.h + P.BARRAGE_UP, t: FX_DUR.assaultDrop, face: player.face });
-        sfx.assaultSlam();
-      } else sfx.assaultBang();
-    }
-    hit.forEach((m) => damage(m, r.dmg, { airborne: true, fx: 'assaultHit', more, first: h === 0, line: h }));
+    if (hit.length) for (const m of hit) game.fx.push({ type: 'assaultStrike', x: m.x, y: m.y + m.h / 2, t: FX_DUR.assaultStrike });
+    else game.fx.push({ type: 'assaultBang', x: player.x, y: player.y + player.h / 2, t: FX_DUR.assaultBang });
+    if (h === r.hits - 1) {
+      game.fx.push({ type: 'assaultDrop', x: player.x + player.face * DROP_BACK, y: player.y + player.h + P.BARRAGE_UP, t: FX_DUR.assaultDrop, face: player.face });
+      sfx.assaultSlam();
+    } else sfx.assaultBang();
+    hit.forEach((m) => damage(m, r.dmg, { airborne: true, fx: 'assaultHit', hits: echo }));
   });
 }
 
@@ -301,20 +285,15 @@ function shellBarrage(r: SkillRank): void {
   // it keeps its bottom 3/4, so the top quarter is cut off
   const tg = hitbox(player.x + player.face * 64, player.y + player.h / 2 + 9, 128, 54).slice(0, r.targets);
   const x0 = player.x + player.face * 8, y0 = player.y + 13;
-  const shots = shotCount(r), perVolley = r.hits, volleys = Math.ceil(shots / perVolley);
+  // Twin Echoes fires a second volley of the same size behind the first
+  const volleys = Math.ceil(shotCount(r) / r.hits);
   const aim = tg.length ? tg[0].x : x0 + player.face * 200;
   for (let v = 0; v < volleys; v++) {
-    // the volley's hits land one after another, every target taking each one
-    const onHit = tg.length ? (): void => {
-      for (let h = v * perVolley; h < Math.min(shots, (v + 1) * perVolley); h++) {
-        later((h - v * perVolley) * NUM_GAP, () => {
-          for (const t of alive(tg)) damage(t, r.dmg, { stun: true, fx: 'stunHit', more: h < shots - 1, first: h === 0 });
-        });
-      }
-    } : undefined;
+    // the volley's bolts all land on the target its arrow reaches, and stun
+    const onHit = tg.length ? (): void => alive(tg).forEach((t) => damage(t, r.dmg, { stun: true, fx: 'stunHit', hits: r.hits })) : undefined;
     // the echo trails the first volley (half a volley behind), a little lower so both show
     spawnArrow(x0, y0 + v * 4, aim, tg.length > 0, onHit,
-      { speed: P.BOLT_V, sprite: 'flurry', dir: player.face, delay: (v * perVolley * NUM_GAP) / 2 });
+      { speed: P.BOLT_V, sprite: 'flurry', dir: player.face, delay: (v * r.hits * NUM_GAP) / 2 });
   }
 }
 

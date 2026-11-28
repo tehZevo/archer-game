@@ -160,9 +160,6 @@ export interface Spawn {
 }
 
 export interface Mob {
-  /** Damage-number stack: when its latest number shows (game time) and its height in the stack. */
-  numAt?: number;
-  numK?: number;
   x: number;
   y: number;
   w: number;
@@ -431,16 +428,11 @@ export interface DamageOpts {
   airborne?: boolean;
   stun?: boolean;
   launch?: boolean;
-  /** More hits of the same attack are still to land on this target: if this
-   *  one kills it, its death waits for them (see Mob.dying). */
-  more?: boolean;
-  /** The first hit of a cast: its number starts a fresh stack at the bottom
-   *  (each cast owns its stack, so skills don't merge into one column). */
-  first?: boolean;
-  /** Which line of this cast's stack the hit sits on (0 is the bottom). Name it
-   *  when the cast's hits are staggered by less than the stack's own cadence, so
-   *  a cast already under way keeps its lines when the next one starts. */
-  line?: number;
+  /** How many hits this cast lands on the target (the skill's own count,
+   *  doubled by Twin Echoes — see shotCount). They all land at once and the
+   *  mob dies after the last of them; their numbers rise one per NUM_GAP.
+   *  Defaults to 1. */
+  hits?: number;
   /** The Fervor stacks this hit counts, when not the ones you carry now
    *  (Trefoil Tempest hits with the stacks it had before spending them). */
   fervor?: number;
