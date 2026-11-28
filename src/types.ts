@@ -45,6 +45,8 @@ export interface SkillDef {
   delay?: number;
   /** The skills a press during this one's cast links into (see links.ts). */
   linksInto?: SkillKey[];
+  /** Not listed on the skills screen's job tab (the starter attack). */
+  hidden?: boolean;
   /** A skill is single-rank: these are its stats once acquired. */
   mp1: number;
   dmg1: number;

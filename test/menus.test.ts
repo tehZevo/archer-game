@@ -9,7 +9,7 @@ import { clearPressed, REPEAT_DELAY, REPEAT_RATE, setKey } from '../src/input';
 import { textWidth } from '../src/font';
 import { tinyable, tinyWidth } from '../src/tinyfont';
 import { tick } from '../src/loop';
-import { expBar, isLearned, JOBS, MAX_LEVEL } from '../src/progress';
+import { activeSkill, expBar, isLearned, JOBS, MAX_LEVEL } from '../src/progress';
 import {
   cleanSettings, DEFAULT_SETTINGS, openSettings, SET_ROW, SET_TOP, SET_W, settings, settingsBox, settingsKey,
   settingsTap, settingsUi, SETTING_ROWS, VOLUME_MAX,
@@ -400,8 +400,14 @@ describe('skills screen', () => {
     expect(tabLabel(0)).toBe('1-10');
     expect(tabLabel(3)).toBe('60-100');
     const all = JOBS.flatMap((_, i) => tabSkills(i));
-    expect(all.length).toBe(Object.keys(SKILLS).length);
+    // Quick Shot is hidden from the tabs (it is the Z key, not a listed skill)
+    expect(all.length).toBe(Object.keys(SKILLS).length - 1);
     expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('the Archer tab lists the skills you buy, not the starter attack', () => {
+    openSkillScreen();
+    expect(tabSkills(0)).toEqual(['double-shot', 'feather-step']);
   });
 
   it('the Fleetfoot tab lists its actives first, then its passives', () => {
@@ -572,6 +578,16 @@ describe('settings', () => {
 });
 
 
+describe('the starter attack', () => {
+  it('Quick Shot links into nothing; the Double Shot on Z carries the aerial kit', () => {
+    arena(1);
+    expect(SKILLS['quick-shot'].linksInto).toEqual([]);
+    player.ranks['double-shot'] = true;
+    expect(activeSkill('quick-shot').id).toBe('double-shot');
+    expect(SKILLS['double-shot'].linksInto).toEqual(['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest']);
+  });
+});
+
 describe('the skill bar', () => {
   it('shows only the skills you\'ve learned', () => {
     arena(1);
@@ -579,7 +595,7 @@ describe('the skill bar', () => {
     player.ranks['quick-shot'] = true;
     player.ranks['rising-arrows'] = true;
     const keys = barIcons().map((i) => i.key);
-    expect(keys).toEqual(['quick-shot', 'rising-arrows']);
+    expect(keys).toEqual(['rising-arrows']);
   });
 
   it('an air form shows only once it\'s learned, over its ground form', () => {
@@ -589,7 +605,7 @@ describe('the skill bar', () => {
     player.ranks['rush-toss'] = true;
     player.ranks['talon-dive'] = true;
     const keys = barIcons().map((i) => i.key);
-    expect(keys).toEqual(['quick-shot', 'talon-dive', 'rush-toss']);
+    expect(keys).toEqual(['talon-dive', 'rush-toss']);
   });
 });
 
