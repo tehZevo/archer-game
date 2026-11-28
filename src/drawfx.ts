@@ -43,9 +43,10 @@ export const drawFxFrame = (name: string, x: number, y: number, k: number, face 
  *  its light, added over it. */
 const SOLID_FX: Record<string, string> = { 'crystal-tide': 'crystal-tide-glow' };
 
-/** Effects rising out of the ground, drawn behind the floor's tiles: their
- *  roots run deep below the ground line, so on a slope the ground hides
- *  what's under it and the rest still reaches down to meet it (Crystal Tide). */
+/** Effects rising out of the ground, drawn behind the floor's tiles but in
+ *  front of its scenery and the enemies: their roots run deep below the
+ *  ground line, so on a slope the ground hides what's under it and the rest
+ *  still reaches down to meet it (Crystal Tide). */
 export const UNDER_FX: ReadonlySet<string> = new Set(['crystal-tide']);
 
 function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: FxAnim = fx(name)): void {

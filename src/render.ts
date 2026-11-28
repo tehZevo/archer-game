@@ -2,7 +2,7 @@ import { WORLD } from './config';
 import { corpses } from './deaths';
 import { ctx } from './canvas';
 import { game } from './state';
-import { drawDecorLive, drawTopsLive, floorLayer } from './floorlayer';
+import { drawDecorLive, drawTopsLive, floorLayers } from './floorlayer';
 import { quakes } from './boss';
 import { drawHUD } from './hud';
 import { drawCoins, drawGearDrops, drawNpcs } from './economydraw';
@@ -40,14 +40,17 @@ export function render(): void {
   drawBackground(ts);
   ctx.save();
   ctx.translate(-Math.round(game.cam.x), -Math.round(game.cam.y));
-  game.fx.filter((f) => UNDER_FX.has(f.type)).forEach(drawFx); // behind the ground they rise from
-  ctx.drawImage(floorLayer(ts), 0, 0); // everything static, baked once per floor
+  const layers = floorLayers(ts); // the static scenery and tiles, baked once per floor
+  ctx.drawImage(layers.scenery, 0, 0);
   drawDecorLive(ctx, performance.now() / 1000); // ...and the town decor that moves
   drawTopsLive(ctx, ts, performance.now() / 1000, game.cam.x, game.cam.y, game.cam.x + game.view.w, game.cam.y + game.view.h); // ...and swaying plants
   game.floor.portals.forEach(drawPortal);
   drawNpcs();
   corpses.forEach(drawCorpse);
   game.mobs.forEach(drawMob);
+  // in front of the enemies, behind the tiles they rise out of
+  game.fx.filter((f) => UNDER_FX.has(f.type)).forEach(drawFx);
+  ctx.drawImage(layers.tiles, 0, 0);
   quakes.forEach(drawQuake);
   game.shots.forEach(drawShot);
   drawGhosts();
