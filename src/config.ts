@@ -59,7 +59,7 @@ export const P = {
   FERVOR_MAX: 30,      // Fervor stacks at full (one per link)
   FERVOR_DMG: 0.05,    // final damage each Fervor stack adds
   FERVOR_T: 10,        // s without a link before every stack is lost
-  TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Bubble only holds above this many
+  TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Aqua Barrier only holds above this many
   RUSH_HOLD: 0.34,    // s a rush's slide and strike: movement stays locked through it (links off it wait out the whole use time)
   BLITZ_SLIDE_V: 420,  // px/s (a faster, longer rush than Rush Toss)
   BLITZ_DIST: 96,      // px the blitz travels
@@ -195,10 +195,10 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   ni: { key: 'ni', name: 'Nimble', tag: 'Passive', job: 2, minLevel: 10, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Move speed up 40%, jump height up 20%' },
-  // A defensive passive: a bubble that blunts every hit.
-  bu: { key: 'bu', name: 'Bubble', tag: 'Passive', job: 3, minLevel: 30, passive: true,
+  // A defensive passive: a shell of water that blunts every hit.
+  bu: { key: 'bu', name: 'Aqua Barrier', tag: 'Passive', job: 3, minLevel: 30, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
-        desc: 'Above 10 Fervor, a bubble shields you: damage taken down 30%' },
+        desc: 'Above 10 Fervor, an aqua barrier shields you: damage taken down 30%' },
 };
 
 /** Skills you start with at rank 1 (Lv.1 skills, except those bought with SP). */

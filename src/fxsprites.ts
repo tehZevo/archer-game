@@ -361,7 +361,7 @@ function levelUpAnim(): FxSheet {
   });
 }
 
-/** Bubble (passive): a glossy shield bubble around the archer that gently
+/** Aqua Barrier (passive): a glossy shield bubble around the archer that gently
  *  wobbles, a gloss arc and glint up on its left. Loops; origin at her feet. */
 function bubbleAnim(): FxSheet {
   // room on every side for the rim at its widest wobble (it dips a few px below her feet)
