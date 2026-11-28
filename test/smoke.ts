@@ -23,7 +23,7 @@ import { setKey } from '../src/input';
 import { tick } from '../src/loop';
 import { GLYPH, ICON_GLYPHS } from '../src/icons';
 import { SKILLS } from '../src/config';
-import { advanceJob, canAdvance, rank, spendSp, expToNext, isLearned, skillRows } from '../src/progress';
+import { advanceJob, canAdvance, rank, spendSp, expToNext, isLearned, rootOf, skillRows } from '../src/progress';
 import { skillScreen, tabSkills, visibleTabs } from '../src/skillscreen';
 
 let failures = 0;
@@ -163,8 +163,8 @@ check('attack keys are Z, Q, W, E, R, all bound',
 reset();
 check('Jump is movement, not a skill', !('C' in SKILLS));
 check('every skill has an icon glyph', (Object.keys(SKILLS) as (keyof typeof ICON_GLYPHS)[]).every((k) => ICON_GLYPHS[k]?.length === GLYPH));
-check('every upgrade names a keyed base slot', (Object.keys(SKILLS) as (keyof typeof SKILLS)[])
-  .every((k) => !SKILLS[k].upgrades || SKILLS[SKILLS[k].upgrades!].keyed));
+check('every upgrade chain ends at a keyed base slot', (Object.keys(SKILLS) as (keyof typeof SKILLS)[])
+  .every((k) => !SKILLS[k].upgrades || SKILLS[rootOf(k)].keyed));
 check('the skill bar is the keyed attack slots, Z Q W E R', SKILL_BAR.every((s) => SKILLS[s.skill].keyed));
 // Use times are authored in 100ms steps (the default is P.USE_TIME).
 const offGrid = (Object.keys(SKILLS) as (keyof typeof SKILLS)[])
