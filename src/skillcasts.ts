@@ -210,6 +210,9 @@ function tempest(r: SkillRank): void {
   player.skillPose = 'vanish';
   player.invuln = player.castT; // you're untouchable while the storm sweeps out
   sfx.tempest();
+  // the storm hits with the full count, then spends its 10 stacks
+  const fervor = player.fervor;
+  player.fervor -= P.TEMPEST_FERVOR;
   const mx = player.x + player.face * 8, my = player.y + 13;
   // the sweep leans 1/4 of its width into where she's facing
   const tg = nearest(player.x + player.face * (P.TEMPEST_R / 2), player.y + player.h / 2, P.TEMPEST_R * 2, P.TEMPEST_R * 2, r.targets);
@@ -220,7 +223,7 @@ function tempest(r: SkillRank): void {
   // each enemy the storm passes takes the full hit count (8, doubled by Twin
   // Echoes), not one: the first lands as the bolt reaches it, the rest follow
   tg.forEach((m) => eachShot(shotCount(r), Math.abs(m.x - mx) / P.ARROW_V, (more, h) => {
-    if (game.mobs.includes(m)) damage(m, r.dmg, { fx: 'tempestHit', more, first: h === 0 });
+    if (game.mobs.includes(m)) damage(m, r.dmg, { fx: 'tempestHit', more, first: h === 0, fervor });
   }));
 }
 

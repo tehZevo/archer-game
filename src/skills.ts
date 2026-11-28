@@ -122,7 +122,6 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   player.skillPose = null; // the spin / vanish of the last cast is over
   startLinks(kind); // presses now link off this cast (so one link ends the last one's combo)
   armRapid(kind); // a Z shot with Z still held streams on (see rapid.ts)
-  if (kind === 'r') player.fervor -= P.TEMPEST_FERVOR;
   if (!linked) return;
   // Fervor (once learned): each link adds a stack of final damage and restarts
   // the fade timer. A link also shaves the long cooldowns and refills a Blitz,
