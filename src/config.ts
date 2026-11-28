@@ -8,9 +8,9 @@ import type { Fx, MobType, SkillDef, SkillKey } from './types';
    ============================================================ */
 export const P = {
   WAVE_EVERY: 10,      // s between enemy waves (each tops spawn zones up to their cap; was 8)
-  WATT_BASE: 10,       // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
+  WATT_BASE: 5,        // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
   WATT_MAX: 100,       // ...and a Lv.100 weapon's, scaling exponentially between the two
-  STAT_START: 10,      // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
+  STAT_START: 5,       // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
   HEAT_HOT: 3,         // kills on one platform (cooling by half each wave) before its enemies start turning up elsewhere
   HEAT_EXTRA: 2,       // ...how many over its cap another platform can hold meanwhile
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333

@@ -91,7 +91,7 @@ export function statsForLevel(level: number): { hpMax: number; mpMax: number; de
   return {
     hpMax: Math.round(100 * 1.05 ** n), // ~100 HP / 50 MP at Lv.1, +5% per level
     mpMax: Math.round(50 * 1.05 ** n),
-    dex: P.STAT_START, // starts at 10 to every stat; AP is the only growth (see AP_PER_LEVEL)
+    dex: P.STAT_START, // starts at 5 to every stat; AP is the only growth (see AP_PER_LEVEL)
   };
 }
 

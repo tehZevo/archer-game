@@ -112,15 +112,15 @@ describe('equipment', () => {
   it('starts empty, and an empty slot changes nothing', () => {
     expect(gear.weapon).toBeNull();
     expect(gear.armor).toBeNull();
-    expect(baseWatt()).toBe(10);
+    expect(baseWatt()).toBe(5);
     expect(gearSoak()).toBe(0);
   });
 
 
-  it('a Lv.10 bow is a 12-watt bow: its watt is your attack', () => {
+  it('a Lv.10 bow is a 6-watt bow: its watt is your attack', () => {
     expect(equip(gearFor('weapon', 10))).toBe(true);
-    expect(baseWatt()).toBeCloseTo(12.33, 2);
-    expect(player.war).toBeCloseTo(123.3, 1); // the bow's watt × 10 DEX
+    expect(baseWatt()).toBeCloseTo(6.57, 2);
+    expect(player.war).toBeCloseTo(32.83, 1); // the bow's watt × 5 DEX
 
     dummy(140);
     game.dmgNums.length = 0;
@@ -311,7 +311,8 @@ describe('saving and loading', () => {
     arena(1);
     load();
     expect(player.hp).toBe(player.hpMax);
-    expect(player.war).toBeGreaterThan(14 + 33);
+    expect(player.level).toBe(35);
+    expect(player.war).toBe(25); // a bare 5-watt bow × 5 DEX, rebuilt from the loaded level
   });
 
   it('a corrupt save is ignored', () => {
@@ -385,20 +386,20 @@ describe('stats', () => {
   it('attack grows with your weapon\'s watt, not your level', () => {
     arena(1);
     clearGear();
-    const plain = player.war; // a bare 10-watt bow × 10 DEX
+    const plain = player.war; // a bare 5-watt bow × 5 DEX
     equip(gearFor('weapon', 40));
     expect(player.war).toBeGreaterThan(plain);
-    expect(player.war).toBeCloseTo(24.77 * 10, 0); // a Lv.40 bow's watt × 10 DEX
+    expect(player.war).toBeCloseTo(16.27 * 5, 0); // a Lv.40 bow's watt × 5 DEX
   });
 
   it('each DEX point adds one watt of attack, at any level', () => {
     arena(40);
     clearGear();
-    const base = player.war; // a bare 10-watt bow × 10 DEX
+    const base = player.war; // a bare 5-watt bow × 5 DEX
     player.stats.dex = 10;
     recalcStats();
     expect(STAT_GAIN.dex).toBe(1);
-    expect(player.war / base).toBeCloseTo(2, 9); // the same bow now × 20 DEX
+    expect(player.war / base).toBeCloseTo(3, 9); // the same bow now × 15 DEX
   });
 
   it('each VIT point is +5% max HP', () => {

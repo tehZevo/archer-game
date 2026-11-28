@@ -71,7 +71,7 @@ export const player: Player = {
   ap: 0,
   stats: { dex: 0, vit: 0, spi: 0, luk: 0 },
   dex: start.dex,
-  war: baseWatt() * start.dex, // the starting bow is a 10-watt bow: 10 × 10 DEX
+  war: baseWatt() * start.dex, // the starting bow is a 5-watt bow: 5 × 5 DEX
   job: jobForLevel(1),
   ranks,
   effects: [],
