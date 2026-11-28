@@ -2,7 +2,7 @@ import { FX_DUR, P, WORLD } from './config';
 import { game, player } from './state';
 import { held, pressed } from './input';
 import { catchClimbable, collideGround, integrate, surfaceAt, surfaceBetween } from './physics';
-import { nimbleJump, nimbleSpeed, passiveBonus } from './progress';
+import { nimbleJump, nimbleSpeed } from './progress';
 import { sfx } from './audio';
 import { grip } from './floormods';
 import { slowFactor } from './status';
@@ -47,7 +47,7 @@ function climb(dt: number, locked: boolean): void {
   const r = player.climb!;
   if (!locked && pressed('c') && held('up') && player.ranks['acrobatics']) { player.climbRush = true; sfx.jump(); }
   if (player.climbRush) {
-    player.y -= P.CLIMB_RUSH * (1 + passiveBonus('acrobatics')) * dt;
+    player.y -= P.CLIMB_RUSH * dt;
     // green streaks shoot up past her as she rushes
     climbFxT -= dt;
     if (climbFxT <= 0) { climbFxT = 0.1; game.fx.push({ type: 'climbRise', x: player.x, y: player.y + player.h, t: FX_DUR.climbRise }); }
