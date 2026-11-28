@@ -52,7 +52,17 @@ type Rgb = [number, number, number];
 type Pt = [number, number];
 interface TideCrystal { d: number; back: boolean; h: number; w: number; ang: number; tip: number }
 
-/** Paint a convex polygon (source-over, solid) onto a frame, keeping to above the ground line. */
+/** How opaque a crystal is: the ones behind show through the ones in front. */
+const CRYSTAL_ALPHA = 0.75;
+
+/** Lay colour c over a frame's pixel at CRYSTAL_ALPHA (source-over). */
+function blend(g: Grid, x: number, y: number, c: Rgb): void {
+  const o = (y * g.w + x) * 4, da = g.px[o + 3] / 255, sa = CRYSTAL_ALPHA, oa = sa + da * (1 - sa);
+  for (let k = 0; k < 3; k++) g.px[o + k] = (c[k] * sa + g.px[o + k] * da * (1 - sa)) / oa;
+  g.px[o + 3] = Math.round(oa * 255);
+}
+
+/** Paint a convex polygon (see-through, at CRYSTAL_ALPHA) onto a frame, keeping to above the ground line. */
 function fillPoly(g: Grid, pts: Pt[], c: Rgb, by: number): void {
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(g.w - 1, Math.ceil(Math.max(...xs)));
@@ -69,8 +79,7 @@ function fillPoly(g: Grid, pts: Pt[], c: Rgb, by: number): void {
       if (((bx - ax) * (py - ay) - (by2 - ay) * (px - ax)) * sign < 0) inside = false;
     }
     if (!inside) continue;
-    const o = (y * g.w + x) * 4;
-    g.px[o] = c[0]; g.px[o + 1] = c[1]; g.px[o + 2] = c[2]; g.px[o + 3] = 255;
+    blend(g, x, y, c);
   }
 }
 
@@ -80,8 +89,7 @@ function edge(g: Grid, a: Pt, b: Pt, c: Rgb, by: number): void {
   for (let i = 0; i <= n; i++) {
     const x = Math.floor(a[0] + (b[0] - a[0]) * i / n), y = Math.floor(a[1] + (b[1] - a[1]) * i / n);
     if (x < 0 || y < 0 || x >= g.w || y > by || y >= g.h) continue;
-    const o = (y * g.w + x) * 4;
-    g.px[o] = c[0]; g.px[o + 1] = c[1]; g.px[o + 2] = c[2]; g.px[o + 3] = 255;
+    blend(g, x, y, c);
   }
 }
 
