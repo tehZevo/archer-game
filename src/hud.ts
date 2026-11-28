@@ -23,6 +23,7 @@ import { ICON, skillIcon } from './icons';
 import { activeSkill, expBar, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
+import { bubbleUp } from './combat';
 import { stylist } from './stylist';
 import { drawStylist } from './stylistdraw';
 import { settingsUi } from './settings';
@@ -234,26 +235,33 @@ function drawBottomBars(pad: number): number {
   return y;
 }
 
-/** Fervor at the start of the status row: its icon with the stack count
- *  overlapping its corner, and a dark overlay that creeps down over the icon
- *  as the stacks fade (the reverse of a cooldown filling up). Hidden with no
- *  stacks. Returns the x the next status starts at. */
-function drawFervor(x: number, y: number): number {
-  if (player.fervor <= 0) return x;
+/** Fervor's buff icon: the stack count overlapping its corner, and a dark
+ *  overlay that creeps down over it as the stacks fade (the reverse of a
+ *  cooldown filling up). Returns the x the next buff starts at. */
+function fervorBuff(x: number, y: number): number {
   ctx.drawImage(skillIcon('ir'), x, y);
   const faded = 1 - player.fervorT / P.FERVOR_T;
   if (faded > 0) { ctx.fillStyle = '#000a'; ctx.fillRect(x, y, ICON, Math.ceil(ICON * faded)); }
   const count = String(player.fervor);
   tinyText(ctx, count, x + ICON - 2, y + ICON - TINY_H + 1, '#ffd166');
-  return x + ICON - 2 + tinyWidth(count) + 5;
+  return x + ICON - 2 + tinyWidth(count) + BUFF_GAP;
 }
 
-/** Fervor and the status effects on you, over the HP bar: a coloured pip and
- *  "POISON x2 4s" each. Returns the y the chat log sits at. */
+const BUFF_GAP = 3;
+
+/** The buffs row, top left under the info lines: Fervor while you carry
+ *  stacks, and Bubble while it's up. Each icon shows only while it's active. */
+function drawBuffs(x: number, y: number): void {
+  if (player.fervor > 0) x = fervorBuff(x, y);
+  if (bubbleUp()) { ctx.drawImage(skillIcon('bu'), x, y); x += ICON + BUFF_GAP; }
+}
+
+/** Status effects on you, over the HP bar: a coloured pip and "POISON x2 4s"
+ *  each. Returns the y the chat log sits at. */
 function drawStatusEffects(pad: number, y: number): number {
-  if (!player.effects.length && player.fervor <= 0) return y;
+  if (!player.effects.length) return y;
   const ey = y - 10;
-  let ex = drawFervor(pad, ey - 1);
+  let ex = pad;
   for (const e of player.effects) {
     const st = STATUS[e.kind];
     ctx.fillStyle = st.col; ctx.fillRect(ex, ey + 2, 3, 3);
@@ -294,7 +302,7 @@ function drawHUDItems(): void {
   if (menu.open) { hudShadow(false); drawMenu(); return; } // the title menu replaces the HUD
   const pad = 6;
 
-  drawTopLeft(pad);
+  drawBuffs(pad, drawTopLeft(pad) + 2);
   drawBossBar(w, h);
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
