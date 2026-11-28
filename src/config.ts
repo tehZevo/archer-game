@@ -162,7 +162,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   eb: { key: 'eb', linksInto: ['ground-w', 'ab', 'ground-q', 'eb', 'z', 's', 'ground-e', 'r'], upgrades: 'ground-q', name: 'Electric Blitz', tag: 'Launcher', job: 4,
        cd: 0, use: 0.5, delay: 0.5, mp1: 320, dmg1: 380, hits1: 2, targets1: 10, rushHits: 2,
        desc: 'A charged rush that carries enemies with you (2 charges)' },
-  ab: { key: 'ab', linksInto: ['air-w', 'air-q', 'r', 'z', 's', 'ground-q', 'air-e'], upgrades: 'ground-w', name: 'Skyward Assault', tag: 'Link', job: 3,
+  ab: { key: 'ab', linksInto: ['air-w', 'air-q', 'r', 'z', 's', 'ground-q', 'air-e', 'd'], upgrades: 'ground-w', name: 'Skyward Assault', tag: 'Link', job: 3,
        cd: 0, use: 0.6, delay: 0.2, mp1: 40, dmg1: 140, hits1: 4, targets1: 6, requires: 'ground-w',
        desc: 'After Rush Toss: leap up to launched enemies' },
   // Fired by holding Z: after a Double Shot / Bolt Flurry, keep Z held to stream

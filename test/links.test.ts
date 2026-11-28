@@ -273,15 +273,19 @@ describe('Skyward Assault', () => {
   });
 
   describe('off its hover', () => {
-    it('Glide pressed during the hover is dropped (it is not a link off the assault)', () => {
+    it('Glide links off it, firing as the hover ends', () => {
       learn('ground-q', 'ground-w', 'ab', 'd');
       dummy(130);
       intoAssaultHover();
       expect(player.hang.t).toBeGreaterThan(0);
       expect(player.onGround).toBe(false);
       tap('d');
-      expect(player.casting.queued).toBe(null);
-      expect(player.hang.t).toBeGreaterThan(0);
+      expect(linkable('d')).toBe(true);
+      expect(player.linkFrom).toBe('ab');
+      const hoverFrames = untilQueuedFires();
+      expect(hoverFrames).toBeGreaterThanOrEqual(0);
+      expect(player.cast).toBe('jump');
+      expect(player.casting.useT).toBeGreaterThan(0);
     });
 
     it('Bolt Flurry linked off it brings you back down, like Double Shot', () => {
