@@ -24,6 +24,14 @@ A slope must always rise from, and fall into, a flat horizontal tile:
 
 In profile terms: every slope has at least one flat column on both sides, and slopes never sit at a block's edge (e.g. stair: 2, up, 3, up, 4; hill: 2, up, 3, 3, down, 2).
 
+## Gaps
+
+An area floor never has a wide gap in it that is hard to reach. The open space between two consecutive platforms stays short in both directions — the climb is the rope or ladder's job, and the walk onto it is a step, not a leap.
+
+- The vertical gap from one block's summit to the base of the next is a fixed 3 tiles (the ground to the first block matches the rest), plus at most one tile of jitter so the floors don't all read the same.
+- Each block is placed near the one below it (the zigzag layout hugs alternate sides of the map), so a block's edge and the summit it is reached from are never far apart horizontally.
+- No floor leaves an empty band wider than the platforms it separates: from the summit you stand on, the next block's foot is within a normal jump, and the ground to the first block is no harder than any later climb.
+
 The rope/ladder between platforms is centred on a flat summit tile of the upper platform (x at the tile centre, snapped to the 16px grid) and hangs down from that tile's surface, through its own platform, to the first walkable surface beneath it on another platform or the ground.
 
 ## Connectors
