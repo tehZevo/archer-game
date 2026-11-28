@@ -229,13 +229,13 @@ export const LEGACY_KEYS: Record<string, SkillKey> = {
 
 /* ---------------- mobs ---------------- */
 export const MOB_TYPES: MobType[] = [
-  { n: 'Garden Snail', lvl: 1,  hp: 150,  w: 17, h: 14, spd: 52,  dmg: 3,  col: '#5fb8f0', areas: ['Sunlit Shore'] },
+  { n: 'Garden Snail', lvl: 1,  hp: 150,  w: 17, h: 14, spd: 52,  dmg: 3,  col: '#5fb8f0', areas: ['Whispering Woods'] },
   { n: 'Enemy Crab',   lvl: 2,  hp: 180,  w: 20, h: 13, spd: 70,  dmg: 3,  col: '#e8643c', areas: ['Tide Pools', 'Sunlit Shore'] },
   { n: 'Hermit Crab',  lvl: 3,  hp: 240,  w: 18, h: 16, spd: 40,  dmg: 3,  col: '#e8b48a', areas: ['Sunlit Shore'] },
   { n: 'Gull',         lvl: 4,  hp: 140,  w: 18, h: 12, spd: 90,  dmg: 2,  col: '#f4f7fc', fly: true, areas: ['Sunlit Shore', 'Endless Sky'] },
   { n: 'Boar',   lvl: 8,  hp: 260,  w: 23, h: 18, spd: 78,  dmg: 4,  col: '#e79ac4', areas: ['Whispering Woods', '*'] },
   { n: 'Wisp',       lvl: 14, hp: 220,  w: 16, h: 17, spd: 96,  dmg: 3,  col: '#b98cf5', fly: true, areas: ['Murky Swamp', '*'] },
-  { n: 'Iron Hog',   lvl: 28, hp: 320,  w: 26, h: 21, spd: 60,  dmg: 5,  col: '#8fa2b8' },
+  { n: 'Iron Hog',   lvl: 28, hp: 320,  w: 26, h: 21, spd: 60,  dmg: 5,  col: '#8fa2b8', areas: ['Old Keep'] },
   // each area's own pair (art in mobart.ts; '*' also joins the pool for areas without a set)
   { n: 'Beetle',         lvl: 6,  hp: 200, ...mobSize('Beetle'),         spd: 55,  dmg: 3, col: '#3a7a4a', areas: ['Whispering Woods'] },
   { n: 'Rabbit',         lvl: 6,  hp: 160, ...mobSize('Rabbit'),         spd: 95,  dmg: 3, col: '#f4eee4', areas: ['Sunny Meadows'] },
@@ -310,6 +310,10 @@ export const MOB_TYPES: MobType[] = [
 ];
 // a variant without its own areas lives wherever its base does
 for (const m of MOB_TYPES) if (m.of && !m.areas) m.areas = MOB_TYPES.find((b) => b.n === m.of)?.areas;
+
+/** How many base enemy types an area fields (variants replace their base, so
+ *  they don't count). Areas with fewer keep what they have. */
+export const AREA_MOB_CAP = 3;
 
 /** How often a spawning enemy turns up as one of its variants instead (if it has any here). */
 export const VARIANT_CHANCE = 0.3;
