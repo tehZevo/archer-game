@@ -155,6 +155,13 @@ export function townFloor(town: string, rng: Rng): Floor {
     return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true };
   });
   if (down.length) deco('sign', downAt.x - 30, downAt.y);
+  // A way up or down you cannot reach because someone is standing in it is the
+  // worst kind of town furniture, and the plans place their people by eye. The
+  // way down's spot is the plan's own return value, so this settles it once
+  // every portal is known: anyone standing in one steps to the side of it.
+  for (const n of npcs)
+    for (const p of [...ups, ...down])
+      if (n.y === p.y && Math.abs(n.x - p.x) < p.w / 2) n.x = p.x + p.w / 2;
   // the training dummy's perch against the right wall, high over the way up
   // under it; its ladder stands on a one-tile step you hop onto, so climbing
   // down never drops you into that portal
