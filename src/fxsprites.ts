@@ -10,11 +10,12 @@
 import { anim, arc, rng, type FxSheet, type Light, type RampName } from './fxlight';
 import {
   AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES,
-  glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, zap,
+  glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, TOSS_FADE_FRAMES, TOSS_GROW_FRAMES,
+  TOSS_H, TOSS_THICK, TOSS_W, TOSS_X, TOSS_Y, zap,
 } from './fxprims';
 
 // the frame counts and sizes the game reads from here (move.ts: DROP_BACK)
-export { CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES, RUSH_AURA_FRAMES } from './fxprims';
+export { CYCLONE_FRAMES, DROP_BACK, DROP_UP, FLURRY_FRAMES, RUSH_AURA_FRAMES, TOSS_GROW_FRAMES } from './fxprims';
 import { P } from './config';
 import type { Grid } from './grid';
 
@@ -579,6 +580,42 @@ function rushAnim(hue: RampName = 'cyan', rim: RampName = 'teal'): FxSheet {
   }, 0.4);
 }
 
+/** Rush Toss's strike: the streak slams in and erupts upward as a white-hot
+ *  horn with a blue body, flaring sideways along the ground. Origin at the ground. */
+function tossStrikeAnim(): FxSheet {
+  const W = 44, H = 64, bx = W / 2, by = H - 4;
+  return anim(W, H, bx, by, 8, (L, f) => {
+    const R = rng(13 + f);
+    const fade = f < 4 ? 1 : 1 - (f - 3) / 5;
+    // the flare along the ground: the streak's heat spilling both ways
+    const flare = Math.max(0, 1 - f / 4);
+    if (flare > 0) {
+      L.line('cyan', bx - 6 - f * 4, by - 2, bx, by - 3, 0.3, 4 * flare + 1, 1.3);
+      L.line('cyan', bx, by - 3, bx + 8 + f * 5, by - 2, 4 * flare + 1, 0.3, 1.3);
+    }
+    if (f === 0) {
+      L.line('cyan', bx, by - 2, bx, 8, 5, 1.5, 1.35); // the pillar shoots up first
+      return;
+    }
+    // the horn: white-hot spine, blue body, tapering to a point that rises
+    const tip = 4 + Math.max(0, 3 - f) * 4, base = by - 4, half = TOSS_THICK / 2 * (f < 3 ? 1 : 0.85);
+    L.line('cyan', bx, tip, bx, base, 0.5, half, 1.4 * fade);
+    // spiral bands winding up it
+    for (let k = 0; k < 4; k++) {
+      const yy = base - ((k * 12 + f * 4) % (base - tip)), w = half * (yy - tip) / (base - tip);
+      L.line('sky', bx - w, yy + 2, bx + w, yy - 2, 0.6, 0.6, 1.0 * fade);
+    }
+    // swept-back wings at the hilt
+    L.ring('cyan', bx - 7, base - 1, 6, 5, 1.3, 1.0 * fade, -0.4, 1.6);
+    L.ring('cyan', bx + 7, base - 1, 6, 5, 1.3, 1.0 * fade, 1.5, 3.14);
+    // embers thrown up with the toss
+    for (let i = 0; i < 5; i++) L.spark('cyan', bx + (R() * 2 - 1) * 14, base - 6 - R() * (base - tip) * (0.4 + f / 10), 1.1 * fade, i < 2);
+    // dust spreading at the base
+    const spread = 6 + f * 2.5, dfade = Math.max(0, 1 - f / 7);
+    for (let i = 0; i < 7; i++) L.disc('dust', bx + (R() * 2 - 1) * spread, by - R() * 3, 1.5 + R() * 1.5, 0.9 * dfade);
+  }, 0.5);
+}
+
 /** Skyward Assault strike: a white-blue crescent swoosh that sweeps and thins. Faces right. */
 function swooshAnim(rp: RampName = 'cyan'): FxSheet {
   const W = 30, H = 30, c = W / 2;
@@ -728,13 +765,38 @@ function rainAnim(): FxSheet {
    the same family, heavier, with lightning crackling round her. Auras face
    right with the origin at her feet, the streaks trailing behind. */
 
+/** Rush Toss's streak: a white-hot, blue-bodied comet tail, thickest at her
+ *  body and tapering back along the way she came, `len` px long (0..1 `fx`
+ *  of the way to fading out). `f` flickers the wisps round it. */
+function tossStreak(L: Light, f: number, len: number, fade: number): void {
+  const R = rng(61 + f), y = TOSS_Y - 11, nose = TOSS_X + 5, I = 1 - fade;
+  const thick = TOSS_THICK / 2 * (1 - fade * 0.6);
+  // the body: tapering from her back to a point at the tail
+  L.line('cyan', nose - 4 - len, y + 1, nose - 4, y, 0.4, thick, 1.35 * I);
+  L.disc('cyan', nose - 4, y, thick, 1.35 * I);
+  // wisps peeling off above and below, streaming back
+  [-thick - 1, thick + 1, -thick * 0.5, thick * 0.6].forEach((dy, i) => {
+    const l = len * (0.35 + ((i * 3 + f) % 4) * 0.12), x1 = nose - 6 - ((i + f) % 3) * 3;
+    L.line(i < 2 ? 'sky' : 'cyan', x1 - l, y + dy * 1.2, x1, y + dy, 0.2, 1, 0.95 * I);
+  });
+  // embers shed off the tail
+  for (let i = 0; i < 4; i++) L.spark('cyan', nose - 8 - R() * len, y + (R() * 2 - 1) * thick, 1.05 * I, i === 0);
+  // dust kicked up behind her heels
+  for (let i = 0; i < 4; i++) L.disc('dust', TOSS_X - 6 - R() * 16, TOSS_Y - R() * 3, 1.5, 0.7 * I);
+}
+
 function tossRushAnim(): FxSheet {
-  return anim(AURA_W, AURA_H, AURA_X, AURA_Y, RUSH_AURA_FRAMES, (L, f) => {
-    const R = rng(61 + f);
-    rushStreaks(L, f, 'cyan', 'teal', false);
-    // dust kicked up behind her heels
-    for (let i = 0; i < 4; i++) L.disc('dust', AURA_X - 6 - R() * 16, AURA_Y - R() * 4, 1.5, 0.7);
-  }, 0.35);
+  return anim(TOSS_W, TOSS_H, TOSS_X, TOSS_Y, TOSS_GROW_FRAMES, (L, f, n) => {
+    tossStreak(L, f, 12 + (P.RUSH_DIST - 12) * f / (n - 1), 0);
+  }, 0.5);
+}
+
+/** The streak left where the slide stopped: it thins and pulls in after her. */
+function tossFadeAnim(): FxSheet {
+  return anim(TOSS_W, TOSS_H, TOSS_X, TOSS_Y, TOSS_FADE_FRAMES, (L, f, n) => {
+    const g = (f + 1) / (n + 1);
+    tossStreak(L, f, P.RUSH_DIST * (1 - g * 0.7), g);
+  }, 0.5);
 }
 
 function blitzRushAnim(): FxSheet {
@@ -1008,7 +1070,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   cyclone: () => cycloneAnim(),
   levelUp: () => levelUpAnim(),
   bubble: () => bubbleAnim(),
-  rush: () => rushAnim(),
+  rush: () => tossStrikeAnim(),
   diveLand: () => rushAnim('yellow', 'gold'),
   swoosh: () => swooshAnim(),
   skySwoosh: () => swooshAnim('sky'),
@@ -1028,6 +1090,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   rainHit: () => hitAnim(false, 'gold'),
   flurry: () => flurryAnim(),
   tossRush: () => tossRushAnim(),
+  tossFade: () => tossFadeAnim(),
   blitzRush: () => blitzRushAnim(),
   tossTrail: () => tossTrailAnim(),
   blitzTrail: () => blitzTrailAnim(),
