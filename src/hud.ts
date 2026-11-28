@@ -19,7 +19,7 @@ import { menu } from './menu';
 import { drawMenu } from './menudraw';
 import { drawMinimap } from './minimapdraw';
 import { boost, waveRate } from './boost';
-import { ICON, skillIcon } from './icons';
+import { ICON, shadeIcon, skillIcon } from './icons';
 import { activeSkill, expBar, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
@@ -135,7 +135,7 @@ function skillSlot(k: SkillKey, cs: string, x: number, y: number): void {
   ctx.drawImage(skillIcon(s.key), x, y); // 1:1, the one icon size
   ctx.globalAlpha = 1;
   if (!usable) return;
-  if (frac > 0) { ctx.fillStyle = '#000a'; ctx.fillRect(x, y, ICON, Math.ceil(ICON * frac)); }
+  shadeIcon(ctx, x, y, frac);
   // ...and how many are in the bank (a lit pip each), with the next one
   // filling in as a thin line under them
   if (s.key === 'eb') {
@@ -268,7 +268,7 @@ function drawBottomBars(): number {
 function fervorBuff(x: number, y: number): number {
   ctx.drawImage(skillIcon('ir'), x, y);
   const faded = 1 - player.fervorT / P.FERVOR_T;
-  if (faded > 0) { ctx.fillStyle = '#000a'; ctx.fillRect(x, y, ICON, Math.ceil(ICON * faded)); }
+  shadeIcon(ctx, x, y, faded);
   const count = String(player.fervor);
   tinyText(ctx, count, x + ICON - 2, y + ICON - TINY_H + 1, '#ffd166');
   return x + ICON - 2 + tinyWidth(count) + BUFF_GAP;

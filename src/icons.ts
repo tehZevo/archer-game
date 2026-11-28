@@ -6,9 +6,10 @@ import { PASSIVE_GLYPHS } from './iconpassive';
 /* ============================================================
    SKILL ICONS
    One 10x10 icon per skill (upgrades and passives included),
-   authored as 10x10 glyph grids over a shared dark tile and baked
-   once at boot. '.' is transparent (shows the tile). Icons have this
-   one size and are always drawn 1:1, never scaled.
+   authored as 10x10 glyph grids and baked once at boot onto a shared
+   frame: a white tile in a 1px black border with its corners cut out.
+   '.' is transparent (shows the frame). Icons have this one size and
+   are always drawn 1:1, never scaled.
    Glyphs: iconactive.ts / iconpassive.ts; colours: iconpal.ts.
    ============================================================ */
 
@@ -20,20 +21,41 @@ export const ICON_KEYS = Object.keys(GLYPHS) as SkillKey[];
 /** The raw glyphs (for tests). */
 export const ICON_GLYPHS = GLYPHS;
 
-/** Icon size in px, the one and only (drawn 1:1 everywhere): the glyph grid is the icon. */
-export const ICON = 10;
-export const GLYPH = ICON;
+/** A glyph grid's size in px. */
+export const GLYPH = 10;
+/** The frame's border round the glyph, px. */
+const BORDER = 1;
+/** Icon size in px, the one and only (drawn 1:1 everywhere): the glyph in its frame. */
+export const ICON = GLYPH + 2 * BORDER;
+
+/** Fill the icon's shape at (x, y), `rows` rows down from its top: the
+ *  square with its corner pixels cut out. */
+function iconShape(x: CanvasRenderingContext2D, ox: number, oy: number, rows = ICON): void {
+  for (let r = 0; r < Math.min(rows, ICON); r++) {
+    const corner = r === 0 || r === ICON - 1 ? 1 : 0;
+    x.fillRect(ox + corner, oy + r, ICON - 2 * corner, 1);
+  }
+}
+
+/** Darken the top `frac` of an icon drawn at (x, y): a cooldown still running,
+ *  in the icon's own shape. */
+export function shadeIcon(x: CanvasRenderingContext2D, ox: number, oy: number, frac: number): void {
+  if (frac <= 0) return;
+  x.fillStyle = '#000a';
+  iconShape(x, ox, oy, Math.ceil(ICON * frac));
+}
 
 function bake(glyph: string[]): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = ICON; c.height = ICON;
   const x = c.getContext('2d') as CanvasRenderingContext2D;
-  // the shared tile: a dark fill under the glyph
-  x.fillStyle = '#14203a'; x.fillRect(0, 0, ICON, ICON);
+  // the shared frame: a black border with the corners cut, a white tile inside
+  x.fillStyle = '#000'; iconShape(x, 0, 0);
+  x.fillStyle = '#fff'; x.fillRect(BORDER, BORDER, GLYPH, GLYPH);
   glyph.forEach((row, gy) => {
     for (let gx = 0; gx < GLYPH; gx++) {
       const col = PAL[row[gx]];
-      if (col) { x.fillStyle = col; x.fillRect(gx, gy, 1, 1); }
+      if (col) { x.fillStyle = col; x.fillRect(BORDER + gx, BORDER + gy, 1, 1); }
     }
   });
   return c;
