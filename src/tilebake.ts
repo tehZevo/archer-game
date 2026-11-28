@@ -4,6 +4,7 @@ import { make, px, Sprite } from './sprites';
 import { BLOCK_VARIANTS, BOT_H, TOP_H, TOP_W, TOP_Y, painter, type Tileset } from './tileset';
 import { canvasGrid, hexRgb, newGrid, type Grid } from './grid';
 import { BAKED_TILES } from './baked';
+import type { SlopeRun } from './types';
 
 /* Turns a tileset's pieces (tileset.ts) into cached 16px sprites:
    block tiles autotiled by their neighbours, slope halves, the band under
@@ -45,9 +46,9 @@ function cut(sheet: Grid, c: { w: number; h: number }, i: number): Sprite {
 export function pieces(ts: Tileset): [string, () => Sprite | null][] {
   const out: [string, () => Sprite | null][] = [];
   for (let nb = 0; nb < 256; nb++) for (let v = 0; v < BLOCK_VARIANTS; v++) out.push([K.block(ts, nb, v), () => block(ts, nb, v)]);
-  for (const dir of [1, -1] as const) {
-    for (const part of [0, 1] as const) out.push([K.slope(ts, dir, part), () => slope(ts, dir, part)]);
-    out.push([K.foot(ts, dir), () => slopeFoot(ts, dir)]);
+  for (const dir of [1, -1] as const) for (const run of SLOPE_RUNS) for (let part = 0; part < run; part++) {
+    out.push([K.slope(ts, dir, run, part), () => slope(ts, dir, run, part)]);
+    if (hasFoot(run, part)) out.push([K.foot(ts, dir, run, part), () => slopeFoot(ts, dir, run, part)]);
   }
   for (let v = 0; v < 4; v++) {
     for (const w of [false, true]) for (const e of [false, true]) {
@@ -80,8 +81,8 @@ export function loadTileSheets(tilesets: Tileset[]): void {
 /** Cache keys, one per piece. */
 const K = {
   block: (ts: Tileset, nb: number, v: number) => `${ts.name}|b|${nb}|${v}`,
-  slope: (ts: Tileset, dir: number, part: number) => `${ts.name}|s|${dir}|${part}`,
-  foot: (ts: Tileset, dir: number) => `${ts.name}|f|${dir}`,
+  slope: (ts: Tileset, dir: number, run: number, part: number) => `${ts.name}|s|${dir}|${run}|${part}`,
+  foot: (ts: Tileset, dir: number, run: number, part: number) => `${ts.name}|f|${dir}|${run}|${part}`,
   top: (ts: Tileset, v: number, w: boolean, e: boolean) => `${ts.name}|t|${v}|${+w}${+e}`,
   bottom: (ts: Tileset, v: number) => `${ts.name}|u|${v}`,
   rope: (ts: Tileset) => `${ts.name}|rope`,
@@ -153,26 +154,37 @@ export function block(ts: Tileset, nb: number, v: number): Sprite {
   });
 }
 
-/** Height (px) of a 2:1 slope half at column x: part 0 rises 0-8px, part 1 8-16px. */
-const slopeH = (dir: 1 | -1, part: 0 | 1, x: number): number => part * 8 + Math.ceil((dir === 1 ? x + 1 : 16 - x) / 2);
+/** Every slope length: 2:1 and 4:1 (see Platform.run). */
+const SLOPE_RUNS: SlopeRun[] = [2, 4];
 
-/** One half of a 2:1 slope: the surface layer follows the slope, the fill shows below it. */
-export function slope(ts: Tileset, dir: 1 | -1, part: 0 | 1): Sprite {
-  return cached(ts, K.slope(ts, dir, part), 16, 16, (s) => {
+/** Height (px) of a slope part at column x. Each part rises 16 / run px
+ *  across the tile, a pixel every `run` columns, from part * 16 / run px. */
+const slopeH = (dir: 1 | -1, run: SlopeRun, part: number, x: number): number => {
+  const step = 16 / run, fromLow = dir === 1 ? x + 1 : 16 - x;
+  return part * step + Math.ceil(fromLow / run);
+};
+
+/** Whether a slope part starts low enough that its surface layer can't fit
+ *  above the tile under it, so that tile needs a foot overlay. */
+export const hasFoot = (run: SlopeRun, part: number): boolean => part * (16 / run) < 8;
+
+/** One part of a slope: the surface layer follows the slope, the fill shows below it. */
+export function slope(ts: Tileset, dir: 1 | -1, run: SlopeRun, part: number): Sprite {
+  return cached(ts, K.slope(ts, dir, run, part), 16, 16, (s) => {
     for (let x = 0; x < 16; x++) {
-      const top = 16 - slopeH(dir, part, x);
+      const top = 16 - slopeH(dir, run, part, x);
       for (let y = top; y < 16; y++) px(s, x, y, ts.surface(x, y - top, 0) ?? ts.fill(x, y, 0));
     }
   });
 }
 
-/** Overlay for the tile under a slope's lower half: near the low end the slope
- *  is only a few px tall, so its surface layer carries on into this tile to
- *  meet the neighbouring flat top. */
-export function slopeFoot(ts: Tileset, dir: 1 | -1): Sprite {
-  return cached(ts, K.foot(ts, dir), 16, 16, (s) => {
+/** Overlay for the tile under a slope's low parts: there the slope is only a
+ *  few px tall, so its surface layer carries on into this tile to meet the
+ *  neighbouring flat top. */
+export function slopeFoot(ts: Tileset, dir: 1 | -1, run: SlopeRun, part: number): Sprite {
+  return cached(ts, K.foot(ts, dir, run, part), 16, 16, (s) => {
     for (let x = 0; x < 16; x++) {
-      const h = slopeH(dir, 0, x);
+      const h = slopeH(dir, run, part, x);
       for (let r = 0; r < 16; r++) {
         const c = ts.surface(x, h + r, 0);
         if (!c) break;

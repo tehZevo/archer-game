@@ -247,6 +247,15 @@ describe('lying flat (Down)', () => {
 });
 
 describe('slopes', () => {
+  it('a 4:1 slope tile rises 4px across its width', () => {
+    // the second of four tiles in a ramp rising to the right
+    const tile: Platform = { x: 0, y: 0, w: 16, h: 16, slope: true, dir: 1, run: 4, part: 1 };
+    const leftEdge = surfaceYAt(tile, 0);
+    const rightEdge = surfaceYAt(tile, 16);
+    expect(leftEdge).toBe(12);
+    expect(rightEdge).toBe(8);
+  });
+
   // Rush Toss's slide (~10px a frame) once outran the 4px ground stick on 2:1 ramps,
   // and the player dropped into the slope. Cast it both ways from every ramp tile.
   it('Rush Toss never sinks into a slope', () => {

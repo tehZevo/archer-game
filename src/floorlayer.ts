@@ -54,8 +54,10 @@ function eachTile(f: (x: number, y: number, nb: number) => void): void {
 function drawPlatforms(g: Ctx, ts: Tileset): void {
   eachTile((x, y, nb) => g.drawImage(TB.block(ts, nb, variantAt(x / TS, y / TS, 0, BLOCK_VARIANTS)).c, x, y));
   for (const p of game.floor.platforms) {
-    if (p.slope) g.drawImage(TB.slope(ts, p.dir ?? 1, p.part ?? 0).c, p.x, p.y);
-    else if (p.foot) g.drawImage(TB.slopeFoot(ts, p.foot).c, p.x, p.y);
+    if (!p.slope) continue;
+    const dir = p.dir ?? 1, run = p.run ?? 2, part = p.part ?? 0;
+    g.drawImage(TB.slope(ts, dir, run, part).c, p.x, p.y);
+    if (TB.hasFoot(run, part)) g.drawImage(TB.slopeFoot(ts, dir, run, part).c, p.x, p.y + TS);
   }
 }
 
