@@ -130,9 +130,8 @@ describe('Double Shot', () => {
     expect(near.hp).toBe(1e6); // nothing lands during the draw
     expect(mid.hp).toBe(1e6);
 
-    step(Math.ceil(P.Z_WINDUP / P.STEP));
-    // the whole volley lands on the release frame: two arrows per target,
-    // each one's own hit and its own number
+    step(Math.ceil((P.Z_WINDUP + 0.2) / P.STEP)); // the draw, then the arrows' flight
+    // one arrow per target, each carrying its own two arrows and their numbers
     const hit = [near, mid, far].filter((m) => m.hp < 1e6).length;
     expect(hit).toBe(3);
     expect(game.dmgNums.length).toBe(rank('double-shot').hits * hit);
@@ -140,6 +139,20 @@ describe('Double Shot', () => {
     expect(1e6 - mid.hp).toBeGreaterThan(0);
     expect(far.hp).toBeLessThan(1e6);
     expect(player.castTotal).toBeCloseTo(useTime('double-shot'), 9); // the animation lasts its use time
+  });
+
+  it('the arrow flies to its target, so the hit lands when the bolt arrives', () => {
+    arena();
+    const m = dummy(160);
+    game.shots.length = 0;
+    game.dmgNums.length = 0;
+    tap('z');
+    step(Math.ceil(P.Z_WINDUP / P.STEP)); // the release frame
+    expect(game.shots.length).toBe(1); // one arrow for the one target
+    expect(m.hp).toBe(1e6); // ...in the air, so nothing has landed yet
+    step(Math.ceil(0.1 / P.STEP)); // the bolt covers the 52px to the snail
+    expect(game.shots.length).toBe(0);
+    expect(m.hp).toBeLessThan(1e6);
   });
 });
 
@@ -965,14 +978,13 @@ describe('a Double Shot at nothing', () => {
   it('still fires its volley at nothing', () => {
     arena(1);
     game.fx.length = 0;
-    const tracers = new Set<object>();
+    game.shots.length = 0;
     tap('z');
-    for (let i = 0; i < Math.ceil((P.Z_WINDUP + 0.3) / P.STEP); i++) {
-      step(1);
-      for (const fx of game.fx) if (fx.type === 'tracer') tracers.add(fx);
-    }
-    // the volley's arrows all fly together: one tracer, whether or not it hits
-    expect(tracers.size).toBe(1);
+    step(Math.ceil(P.Z_WINDUP / P.STEP)); // the release
+    // a whiff is a single arrow flying out across the range, not a volley
+    expect(game.shots.length).toBe(1);
+    expect(game.shots[0].t).toBeGreaterThan(0); // and it has the range to fly
+    expect(game.fx.some((f) => f.type === 'muzzle')).toBe(true);
   });
 });
 

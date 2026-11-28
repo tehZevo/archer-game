@@ -12,7 +12,7 @@ import { useTime } from './castrules';
 import { applyStatus } from './status';
 import { barrageTargets } from './skills';
 import { DROP_BACK, TIDE_FRAMES, tideArrives } from './fxsprites';
-import { alive, eachShot, fxUnder, nearest, pose, setPose, tracers } from './skillfx';
+import { alive, eachShot, fxUnder, nearest, pose, setPose } from './skillfx';
 
 import type { Mob, SkillKey, SkillRank } from './types';
 
@@ -24,9 +24,10 @@ import type { Mob, SkillKey, SkillRank } from './types';
  */
 type Cast = (r: SkillRank) => void;
 
-/** Quick Shot / Double Shot: draw the bow (a short windup), release a volley that whips
- *  out to the closest enemies (no projectile), then follow through. Off a
- *  Skyward Assault hover it's a ground link, so it drops you (see links.ts). */
+/** Quick Shot / Double Shot: draw the bow (a short windup), release a volley of
+ *  real arrows at the closest enemies (one per target, flying out at ARROW_V),
+ *  then follow through. Off a Skyward Assault hover it's a ground link, so it
+ *  drops you (see links.ts). */
 function twinShot(r: SkillRank): void {
   endHover();
   pose('shoot', 'double-shot');
@@ -36,35 +37,39 @@ function twinShot(r: SkillRank): void {
     sfx.shoot();
     const mx = player.x + face * 8, my = player.y + 13;
     game.fx.push({ type: 'muzzle', x: mx, y: my, t: 0.18, face });
+    const live = alive(tg);
     // other players see the shot reach the first target (or whiff across the range)
-    const near = alive(tg)[0];
+    const near = live[0];
     const shots = shotCount(r);
     netShot(mx, my, face, near ? Math.abs(near.x - mx) : 96, shots);
-    // the volley fires one tracer (a miss shows as many arrows as a hit) and
-    // lands all its arrows at once, their numbers rising one per NUM_GAP
-    const live = alive(tg);
-    tracers(live, mx, my, face);
-    live.forEach((m) => damage(m, r.dmg, { hits: shots }));
+    // The volley fires one arrow per target (a lone arrow across the range on
+    // a whiff), each flying out at ARROW_V and landing its own arrows when it
+    // arrives, their numbers rising one per NUM_GAP. A Double Shot's four
+    // bolts reach their four targets at four times, nearest first.
+    const ends: (Mob | undefined)[] = live.length ? live : [undefined];
+    for (const m of ends)
+      spawnArrow(mx, my, m ? m.x : mx + face * 96, !!m,
+        m ? () => damage(m, r.dmg, { hits: shots }) : undefined, { speed: P.ARROW_V });
   });
 }
 
-/** One Gale Stream shot (Z held after a shot, see rapid.ts): a quick
- *  green bolt into the closest enemy ahead, hitting it twice (more with
- *  Twin Echoes). It fires the way the stream faces, not the way you walk. */
+/** One Gale Stream shot (Z held after a shot, see rapid.ts): a quick arrow into
+ *  the closest enemy ahead, hitting it twice (more with Twin Echoes). It fires
+ *  the way the stream faces, not the way you walk. */
 function galeShot(r: SkillRank): void {
   const face = player.rapid.face;
   setPose('shoot', 1 / P.GALE_RATE);
-  const [m] = nearest(player.x + face * P.GALE_RANGE / 2, player.y + player.h / 2, P.GALE_RANGE, 56, 1);
+  const [m] = alive(nearest(player.x + face * P.GALE_RANGE / 2, player.y + player.h / 2, P.GALE_RANGE, 56, 1));
   const mx = player.x + face * 8, my = player.y + 13;
   sfx.gale();
   game.fx.push({ type: 'galeMuzzle', x: mx, y: my, t: FX_DUR.galeMuzzle, face });
   const len = m ? Math.max(12, Math.abs(m.x - mx)) : P.GALE_RANGE * 0.7;
-  game.fx.push({ type: 'galeShot', x: mx, y: my, t: FX_DUR.galeShot, face, len });
   netShot(mx, my, face, len, 1);
-  if (!m) return;
-  // the cast's arrows (Twin Echoes doubles them) all land at once, their
-  // numbers rising one per NUM_GAP as a stack of the skill's hits
-  if (alive([m]).length) damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' });
+  // the bolt flies out at ARROW_V and lands its arrows (Twin Echoes doubles
+  // them, their numbers rising one per NUM_GAP) when it arrives, not on the
+  // frame it is fired; a shot at nothing flies the same length
+  spawnArrow(mx, my, m ? m.x : mx + face * len, !!m,
+    m ? () => damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' }) : undefined, { speed: P.ARROW_V });
 }
 
 /** Feather Step: acrobatic forward tumble; usable repeatedly in the air. Off a Sky
