@@ -12,7 +12,7 @@ Link skills can only be used right after Sky Toss, once per Sky Toss: W, or the 
 
 Skills have at most 3 ranks, and each rank is a big, readable jump (more damage, an extra hit or an extra target) rather than a small percentage. Jump and Feather Step are unranked. New skills, slot upgrades and ranks are all bought with SP, earned every 5 levels and spent from the pause menu (see progression); an upgrade replaces the base skill on its key and keeps its rank, so it's never a step back. There are about 20 SP by the level cap, a few short of maxing everything, so players make some real choices without facing a long list.
 
-Passives have no key and are learned and ranked through the same picks: Precision raises crit chance, and Fervor makes each Fervor stack worth more.
+Passives have no key and are learned and ranked through the same picks: Fervor makes each Fervor stack worth more.
 
 Attack skills have a short use time during which no other skill or movement input works; a link skill bypasses it. Jump and Feather Step have no use time.
 

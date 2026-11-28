@@ -181,9 +181,6 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'twin-echoes': { id: 'twin-echoes', name: 'Twin Echoes', tag: 'Passive', job: 3, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 2,
         desc: 'A shadow archer shoots with you, doubling the arrows your attacks fire. Each arrow deals 60% damage' },
-  'precision': { id: 'precision', name: 'Precision', tag: 'Passive', job: 1, passive: true, learn: true,
-        cd: 0, mp1: 0, dmg1: 0, bonus1: 0.21,
-        desc: 'Crit chance up' },
   'fervor': { id: 'fervor', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
@@ -226,11 +223,11 @@ export const LEGACY_KEYS: Record<string, SkillKey> = {
   // the terse codes of the first saves
   Z: 'quick-shot', AC: 'acrobatics', D: 'feather-step', Q: 'rush-toss', W: 'rising-arrows', E: 'crystal-tide', R: 'trefoil-tempest',
   AB: 'skyward-assault', S: 'bolt-flurry', EB: 'electric-blitz', AD: 'talon-dive', PV: 'ember-rain', MS: 'cyclone-sweep', ES: 'twin-echoes',
-  SA: 'precision', IR: 'fervor', HA: 'haste', NI: 'nimble', RA: 'quick-shot',
+  IR: 'fervor', HA: 'haste', NI: 'nimble', RA: 'quick-shot',
   // the ids before the slugs (save v4 and earlier)
   z: 'quick-shot', d: 'feather-step', ac: 'acrobatics', 'ground-q': 'rush-toss', 'ground-w': 'rising-arrows', 'ground-e': 'crystal-tide',
   s: 'bolt-flurry', 'air-q': 'talon-dive', 'air-w': 'cyclone-sweep', 'air-e': 'ember-rain', r: 'trefoil-tempest', eb: 'electric-blitz',
-  ab: 'skyward-assault', 'held-z': 'gale-stream', es: 'twin-echoes', sa: 'precision', ir: 'fervor', ha: 'haste',
+  ab: 'skyward-assault', 'held-z': 'gale-stream', es: 'twin-echoes', ir: 'fervor', ha: 'haste',
   ni: 'nimble', bu: 'aqua-barrier',
 };
 

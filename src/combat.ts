@@ -23,14 +23,14 @@ const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 export const fervorMult = (stacks = game.player.fervor): number => 1 + P.FERVOR_DMG * stacks;
 /** The Aqua Barrier passive only holds while you carry more Fervor than a Tempest spends. */
 export const bubbleUp = (): boolean => isLearned('aqua-barrier') && game.player.fervor > P.TEMPEST_FERVOR;
-/** Base 15% crit, raised 2% a point by LUK and the Precision passive. */
+/** Base 15% crit, raised 2% a point by LUK. */
 export const CRIT_PER_POINT = 0.02;
 export const critChance = (): number =>
-  Math.min(1, 0.15 + game.player.stats.luk * CRIT_PER_POINT + passiveBonus('precision'));
+  Math.min(1, 0.15 + game.player.stats.luk * CRIT_PER_POINT);
 /** LUK points spent past the 100% crit chance cap (the base 15% counts
  *  toward it, so the cap is reached well before 50 points). */
 export const critOverflowPoints = (): number =>
-  Math.max(0, game.player.stats.luk - Math.ceil((1 - 0.15 - passiveBonus('precision')) / CRIT_PER_POINT));
+  Math.max(0, game.player.stats.luk - Math.ceil((1 - 0.15) / CRIT_PER_POINT));
 /** Crits hit for 1.5x, plus 2% for every LUK point past the cap. */
 export const CRIT_BASE = 1.5;
 export const critMult = (): number => CRIT_BASE + critOverflowPoints() * 0.02;
