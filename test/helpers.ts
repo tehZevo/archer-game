@@ -55,11 +55,6 @@ export function climb(n: number): Place {
   return place;
 }
 
-/** Let a Piercing Leap rise, hang and land (gives up after 90 frames). */
-export function landLeap(): void {
-  for (let i = 0; i < 90 && (player.liftT > 0 || !player.onGround); i++) step(1);
-}
-
 /** A clean test floor: Beach 1 with no enemies, and the player standing on the
  *  ground at `x`, at `level`, with full MP, nothing on cooldown, and only the
  *  basic skills learned (plus Arrow Blitz's ground skills), and Electric

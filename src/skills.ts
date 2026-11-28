@@ -118,7 +118,6 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   player.casting.recoverT = delayTime(kind);
   player.casting.freeze = FREEZE_CAST.has(kind);
   player.combatT = P.COMBAT_TIME;
-  player.liftT = 0; // any other skill ends a Piercing Leap's push (Piercing Leap starts a new one)
   player.skillPose = null; // the spin / vanish of the last cast is over
   startLinks(kind); // presses now link off this cast (so one link ends the last one's combo)
   armRapid(kind); // a Z shot with Z still held streams on (see rapid.ts)

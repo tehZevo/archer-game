@@ -84,8 +84,6 @@ export const P = {
   SPIKE_CD: 8,         // s (a long cooldown, shortened by linked skills)
   SPIKE_DMG: 200,      // dmg driven into each enemy caught in the burst
   SPIKE_REACH: 72,     // px: the spikes rain down from just ahead of you out to this far in front
-  SPIKE_RISE_V: 118,   // px/s: the spikes push you up at this steady speed (slower than a jump's pop)...
-  SPIKE_LIFT_H: 40,    // ...to this height off the floor (a jump's), where you hold for the rest of the cast (see spikeLift)
   SPIN_R: 44,          // Cyclone Sweep: reach of the sweep around you, px
   SPIN_RISE_V: 22.5,   // px/s: the midair sweep lifts you at this steady speed (was a slow fall)
   SPIN_CD: 8,          // ...and its cooldown, s (so one jump gets one sweep)
@@ -129,7 +127,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // Every skill is a single rank: its stats are the (former) max-level form.
   // `use` is the use time (see SkillDef); Double Shot and its upgrades have no
   // cooldown, so their pace is their use time alone (which Haste speeds up).
-  z: { key: 'z', linksInto: ['ground-q', 'eb', 'air-q'], keyed: true, bar: true, name: 'Double Shot', tag: 'Main Attack', job: 1, minLevel: 1,
+  z: { key: 'z', linksInto: ['ground-q', 'eb', 'air-q', 'r'], keyed: true, bar: true, name: 'Double Shot', tag: 'Main Attack', job: 1, minLevel: 1,
        cd: 0, use: 0.2, delay: 0.4, mp1: 5, dmg1: 120, hits1: 2, targets1: 4,
        desc: 'Hits the closest enemies in range twice' },
   ac: { key: 'ac', name: 'Acrobatics', tag: 'Passive', job: 2, minLevel: 10, passive: true,
@@ -138,15 +136,15 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   d: { key: 'd', linksInto: ['air-q', 'air-e', 'z', 's'], keyed: true, name: 'Feather Step', tag: 'Movement', job: 1, minLevel: 1, learn: true,
        cd: 0, use: 0.2, delay: 0.1, mp1: 10, dmg1: 0,
        desc: 'A mid-air second jump that launches you forward' },
-  'ground-q': { key: 'ground-q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'ground-q'), 'z', 's'], keyed: true, bar: true, name: 'Rush Toss', tag: 'Launcher', job: 2, minLevel: 10,
+  'ground-q': { key: 'ground-q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'ground-q'), 'z', 's', 'ground-e', 'r'], keyed: true, bar: true, name: 'Rush Toss', tag: 'Launcher', job: 2, minLevel: 10,
        cd: 3, use: 0.5, delay: 0.5, mp1: 80, dmg1: 400, targets1: 6,
        desc: 'Launch enemies airborne, linking into the aerial kit' },
   'ground-w': { key: 'ground-w', keyed: true, bar: true, name: 'Rising Arrows', tag: 'Link', job: 2, minLevel: 10,
        cd: 0, use: 0.4, delay: 0.2, mp1: 60, dmg1: 110, hits1: 4, targets1: 4,
        desc: 'Airborne-only volley after Rush Toss' },
-  'ground-e': { key: 'ground-e', linksInto: [...LAUNCHER_LINKS, 'air-e', 'd', 'z', 's'], keyed: true, bar: true, name: 'Piercing Leap', tag: 'Launcher', job: 4, minLevel: 60,
-       cd: P.SPIKE_CD, use: 0.5, delay: 0.4, mp1: 300, dmg1: 400, hits1: 2, targets1: 4,
-       desc: 'Ground: spikes erupt around you, launching enemies ahead' },
+  'ground-e': { key: 'ground-e', linksInto: ['ground-q', 'eb', 'r'], keyed: true, bar: true, name: 'Piercing Leap', tag: 'Launcher', job: 4, minLevel: 60,
+       cd: P.SPIKE_CD, use: 0.6, delay: 0.4, mp1: 300, dmg1: 400, hits1: 2, targets1: 4,
+       desc: 'Ground: spikes erupt along the ground ahead of you' },
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'air-q': { key: 'air-q', linksInto: [...LAUNCHER_LINKS, 'd', 'ground-e', 'z', 's'], name: 'Talon Dive', tag: 'Aerial', job: 3, minLevel: 30,
@@ -158,10 +156,10 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'air-e': { key: 'air-e', linksInto: ['air-w', 'air-q', 'r', 'air-e'], name: 'Ember Rain', tag: 'Aerial', job: 3, minLevel: 30,
        cd: 0, use: 0.4, delay: 0.2, mp1: 140, dmg1: 240, hits1: 2, targets1: 10, requires: 'ground-e',
        desc: 'Mid-air E: rain burning bolts down onto enemies beneath you, setting them alight' },
-  r: { key: 'r', linksInto: ['ground-q', 'eb', 'air-q', 'air-e', 'z', 's'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4, minLevel: 60,
+  r: { key: 'r', linksInto: ['ground-q', 'eb', 'air-q', 'air-e', 'z', 's', 'd', 'ground-e', 'air-w', 'r'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4, minLevel: 60,
        cd: 0, use: 0.6, mp1: 400, dmg1: 300, hits1: 6, targets1: 12,
        desc: 'Spends 10 Fervor: a storm sweeps up and around you, striking every enemy it passes' },
-  eb: { key: 'eb', linksInto: [...LAUNCHER_LINKS, 'z', 's'], upgrades: 'ground-q', name: 'Electric Blitz', tag: 'Launcher', job: 4, minLevel: 60,
+  eb: { key: 'eb', linksInto: ['ground-w', 'ab', 'ground-q', 'eb', 'z', 's', 'ground-e', 'r'], upgrades: 'ground-q', name: 'Electric Blitz', tag: 'Launcher', job: 4, minLevel: 60,
        cd: 0, use: 0.5, delay: 0.5, mp1: 320, dmg1: 460, hits1: 2, targets1: 10, rushHits: 2,
        desc: 'A charged rush that carries enemies with you (2 charges)' },
   ab: { key: 'ab', linksInto: ['air-w', 'air-q', 'r', 'z', 's', 'ground-q', 'air-e'], upgrades: 'ground-w', name: 'Skyward Assault', tag: 'Link', job: 3, minLevel: 30,
@@ -172,7 +170,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'held-z': { key: 'held-z', name: 'Gale Stream', tag: 'Hold Z', job: 4, minLevel: 60,
        cd: 0, use: 0.1, mp1: 50, dmg1: 110, hits1: 2, targets1: 1,
        desc: 'Hold Z after a shot: a stream of arrows into the closest enemy, and you can walk while firing' },
-  s: { key: 's', linksInto: ['ground-q', 'eb', 'air-q'], upgrades: 'z', name: 'Bolt Flurry', tag: 'Burst', job: 3, minLevel: 30,
+  s: { key: 's', linksInto: ['ground-q', 'eb', 'air-q', 'r'], upgrades: 'z', name: 'Bolt Flurry', tag: 'Burst', job: 3, minLevel: 30,
        cd: 0, use: 0.2, delay: 0.4, mp1: 120, dmg1: 220, hits1: 4, targets1: 6,
        desc: 'Multi-arrow burst that stuns' },
   // Passives: no key; their effect is `bonus` (0 until learned).
