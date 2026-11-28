@@ -109,6 +109,12 @@ export function arena(level = 1, x = 100): void {
   closeLinks();
 }
 
+/** Carry the Fervor one Trefoil Tempest spends. */
+export function stockFervor(n = P.TEMPEST_FERVOR): void {
+  player.fervor = n;
+  player.fervorT = P.FERVOR_T;
+}
+
 /** A practice target: a Garden Snail at `x` on the ground that doesn't move,
  *  with `hp` health (a million by default, so it survives most tests). */
 export function dummy(x: number, hp = 1e6): Mob {

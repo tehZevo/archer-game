@@ -135,7 +135,7 @@ function tickCasting(dt: number): void {
     // Recovery starts once the use animation ends, not in parallel with it.
     player.casting.recoverT -= dt;
   }
-  if (player.fervorT > 0) { player.fervorT -= dt; if (player.fervorT <= 0) player.fervor = 0; }
+  if (player.fervorT > 0) { player.fervorT = Math.max(0, player.fervorT - dt); if (player.fervorT === 0) player.fervor = 0; }
   if (game.banner) { game.banner.t -= dt; if (game.banner.t <= 0) game.banner = null; }
 }
 

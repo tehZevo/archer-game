@@ -112,10 +112,12 @@ function skillSlot(k: SkillKey, cs: string, x: number, y: number): void {
   // Electric Blitz banks charges rather than cooling down: with none left,
   // the recharge shows like a cooldown
   if (s.key === 'eb' && player.blitz.charges <= 0) frac = 1 - player.blitz.t / P.BLITZ_CHARGE_T;
-  ctx.globalAlpha = learned ? 1 : 0.4;
+  // Trefoil Tempest without the Fervor to spend shows disabled, like an unlearned skill
+  const usable = learned && !(s.key === 'r' && player.fervor < P.TEMPEST_FERVOR);
+  ctx.globalAlpha = usable ? 1 : 0.4;
   ctx.drawImage(skillIcon(s.key), x, y); // 1:1, the one icon size
   ctx.globalAlpha = 1;
-  if (!learned) return;
+  if (!usable) return;
   if (frac > 0) { ctx.fillStyle = '#000a'; ctx.fillRect(x, y, ICON, Math.ceil(ICON * frac)); }
   // ...and how many are in the bank (a lit pip each), with the next one
   // filling in as a thin line under them

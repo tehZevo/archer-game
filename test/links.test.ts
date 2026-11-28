@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { arena, dummy, linksOpen, release, step, tap } from './helpers';
+import { arena, dummy, linksOpen, release, step, stockFervor, tap } from './helpers';
+import { bubbleUp, fervorMult } from '../src/combat';
 import { useTime } from '../src/castrules';
 import { P, SKILLS } from '../src/config';
 import { PLAYER_DEATH_T } from '../src/deaths';
@@ -52,7 +53,7 @@ describe('every active skill has a cast', () => {
 });
 
 describe('links read off the cast you are in, and nothing else', () => {
-  beforeEach(() => learn('r'));
+  beforeEach(() => { learn('r'); stockFervor(); });
 
   it('no cast, no links', () => {
     expect(player.linkFrom).toBe(null);
@@ -319,7 +320,7 @@ describe('Skyward Assault', () => {
     });
 
     it('Cyclone Sweep fires out of the hover with no extra lag, ending it and stacking Fervor', () => {
-      learn('ground-q', 'ground-w', 'ab', 'air-w');
+      learn('ground-q', 'ground-w', 'ab', 'air-w', 'ir');
       const m = dummy(130);
       tap('q');
       step(14);
@@ -370,6 +371,7 @@ describe('Skyward Assault', () => {
 describe('Trefoil Tempest', () => {
   it('links into Talon Dive, which fires out of the storm as it ends', () => {
     learn('r', 'ground-q', 'air-q');
+    stockFervor();
     jump(7); // airborne, where Q is the Talon Dive
     tap('r');
     expect(linkable('air-q')).toBe(true);
@@ -383,36 +385,89 @@ describe('Trefoil Tempest', () => {
 
   it('links into the Q slot only, not the whole aerial kit', () => {
     learn('r');
+    stockFervor();
     tap('r');
     expect(linkable('air-q')).toBe(true);
     expect(linkable('ground-w')).toBe(false);
   });
 
-  it('a Rising Arrows after it isn\'t a link (the storm is no launcher), so it pays its own cooldown', () => {
-    learn('r');
+  it('a Rising Arrows after it isn\'t a link (the storm is no launcher), so it builds no Fervor', () => {
+    learn('r', 'ir');
+    stockFervor();
     tap('r');
-    player.cd.r = 10;
     tap('w');
     step(1);
     expect(player.cast).toBe('shoot');
-    expect(player.cd.r).toBeGreaterThan(9);
+    expect(player.fervor).toBe(0);
   });
 });
 
 describe('more links', () => {
-  it('a Trefoil Tempest linked off the Assault hover still pays its cooldown (less the 1s a link shaves)', () => {
-    learn('ground-q', 'ab', 'r');
+  it('a Trefoil Tempest linked off the Assault hover spends 10 Fervor, and the link adds one back', () => {
+    learn('ground-q', 'ab', 'r', 'ir');
     dummy(130);
     intoAssaultHover();
+    stockFervor();
     tap('r');
     untilQueuedFires(); // fires as the hover ends
     expect(player.cast).toBe('shoot');
-    expect(player.cd.r).toBeGreaterThan(8);
-    expect(player.cd.r).toBeLessThan(10);
-    // so a second cast right away is spent
-    tap('r');
-    expect(player.cd.r).toBeGreaterThan(8);
-    expect(player.castT).toBeGreaterThan(0);
+    expect(player.fervor).toBe(1);
+  });
+});
+
+describe('Fervor', () => {
+  it('builds no stacks until the passive is learned', () => {
+    learn('ground-q', 'ab');
+    dummy(130);
+    intoAssaultHover();
+    expect(player.fervor).toBe(0);
+  });
+
+  it('a link adds one stack', () => {
+    learn('ground-q', 'ab', 'ir');
+    dummy(130);
+    intoAssaultHover();
+    expect(player.fervor).toBe(1);
+  });
+
+  it('stops at 30 stacks', () => {
+    learn('ground-q', 'ab', 'ir');
+    dummy(130);
+    stockFervor(P.FERVOR_MAX);
+    intoAssaultHover();
+    expect(player.fervor).toBe(30);
+  });
+
+  it('each stack adds 5% damage', () => {
+    learn('ir');
+    stockFervor(10);
+    expect(fervorMult()).toBeCloseTo(1.5, 9);
+  });
+
+  it('keeps every stack until 5s after the last link', () => {
+    learn('ir');
+    stockFervor(12);
+    step(Math.floor(P.FERVOR_T / P.STEP) - 2);
+    expect(player.fervor).toBe(12);
+  });
+
+  it('loses every stack 5s after the last link', () => {
+    learn('ir');
+    stockFervor(12);
+    step(Math.ceil(P.FERVOR_T / P.STEP) + 1);
+    expect(player.fervor).toBe(0);
+  });
+
+  it('Bubble is up above 10 stacks', () => {
+    learn('ir', 'bu');
+    stockFervor(11);
+    expect(bubbleUp()).toBe(true);
+  });
+
+  it('Bubble is down at 10 stacks', () => {
+    learn('ir', 'bu');
+    stockFervor(10);
+    expect(bubbleUp()).toBe(false);
   });
 
   it('a Glide pressed mid-sweep is buffered, and fires as the sweep ends', () => {
