@@ -501,6 +501,17 @@ describe('Electric Blitz (Q upgrade)', () => {
     expect(player.readyT['ground-q']).toBe(0); // no ready flash: nothing came off cooldown
   });
 
+  it('stands still while the bolt builds, then is fired the blitz\'s distance along it', () => {
+    setup();
+    const x0 = player.x;
+    tap('q');
+    step(Math.floor(P.BLITZ_BUILD * 30) - 2); // still building
+    expect(player.x).toBe(x0);
+    expect(player.rush.t).toBe(0);
+    step(SLIDE_FRAMES);
+    expect(player.x - x0).toBeGreaterThanOrEqual(P.BLITZ_DIST - 4);
+  });
+
   it('recharges one charge every 4 seconds, flashing the icon', () => {
     setup();
     player.blitz.charges = 0;
