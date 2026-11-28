@@ -236,12 +236,12 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
   }
   afterEach(() => gotoPlace(START));
 
-  it('a Lv.1 archer starts at 25 attack: a 5-watt bow × 5 DEX', () => {
+  it('a Lv.1 archer starts at 50 attack: a 5-watt bow × 10 DEX', () => {
     arena(1);
-    expect(player.war).toBeCloseTo(25, 9);
+    expect(player.war).toBeCloseTo(50, 9);
     // the bow's watt is the level term: a Lv.21 bow is worth ~9.16
     equip(gearFor('weapon', 21));
-    expect(player.war).toBeCloseTo(9.16 * 5, 0);
+    expect(player.war).toBeCloseTo(9.16 * 10, 0);
   });
 
   it('a Lv.1 enemy hits for 50-100% of its base damage', () => {

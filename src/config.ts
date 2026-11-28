@@ -10,7 +10,7 @@ export const P = {
   WAVE_EVERY: 10,      // s between enemy waves (each tops spawn zones up to their cap; was 8)
   WATT_BASE: 5,        // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
   WATT_MAX: 100,       // ...and a Lv.100 weapon's, scaling exponentially between the two
-  STAT_START: 5,       // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
+  STAT_START: 10,      // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
   HEAT_HOT: 3,         // kills on one platform (cooling by half each wave) before its enemies start turning up elsewhere
   HEAT_EXTRA: 2,       // ...how many over its cap another platform can hold meanwhile
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333
@@ -169,7 +169,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'held-z': { key: 'held-z', name: 'Gale Stream', tag: 'Hold Z', job: 4, minLevel: 60,
        cd: 0, use: 0.1, mp1: 50, dmg1: 110, hits1: 2, targets1: 1,
        desc: 'Hold Z after a shot: a stream of arrows into the closest enemy, and you can walk while firing' },
-  s: { key: 's', linksInto: ['ground-q', 'eb', 'air-q', 'r'], upgrades: 'z', name: 'Bolt Flurry', tag: 'Burst', job: 3, minLevel: 30,
+  s: { key: 's', linksInto: ['ground-q', 'eb', 'air-q', 'r'], upgrades: 'z', name: 'Bolt Flurry', tag: 'Burst', job: 4, minLevel: 60,
        cd: 0, use: 0.2, delay: 0.4, mp1: 120, dmg1: 220, hits1: 4, targets1: 6,
        desc: 'Multi-arrow burst that stuns' },
   // Passives: no key; their effect is `bonus` (0 until learned).

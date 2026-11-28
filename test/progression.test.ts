@@ -15,7 +15,7 @@ import { activeSkill, advanceJob, canAdvance, JOBS, nextJob, recalcStats, STAT_G
 
 describe('skill upgrades', () => {
   it('are offered only once their base skill is learned', () => {
-    arena(30);
+    arena(60);
     player.sp = 1;
     player.ranks.z = false;
     expect(skillRows().some((r) => r.key === 's')).toBe(false);
@@ -26,7 +26,7 @@ describe('skill upgrades', () => {
   });
 
   it('take one SP, and replace the base skill on its key', () => {
-    arena(30);
+    arena(60);
     player.ranks.z = true;
     player.sp = 1;
     expect(spendSkill('s')).toBe(true); // Double Shot -> Bolt Flurry
@@ -69,7 +69,7 @@ describe('the skill tree', () => {
   });
 
   it('offers Bolt Flurry as the one upgrade on Z, and none of the retired ones', () => {
-    arena(30);
+    arena(60);
     player.ranks.z = true;
     player.sp = 2;
     const offered = skillRows().map((r) => r.key);
@@ -120,7 +120,7 @@ describe('equipment', () => {
   it('a Lv.10 bow is a 6-watt bow: its watt is your attack', () => {
     expect(equip(gearFor('weapon', 10))).toBe(true);
     expect(baseWatt()).toBeCloseTo(6.57, 2);
-    expect(player.war).toBeCloseTo(32.83, 1); // the bow's watt × 5 DEX
+    expect(player.war).toBeCloseTo(65.65, 1); // the bow's watt × 10 DEX
 
     dummy(140);
     game.dmgNums.length = 0;
@@ -312,7 +312,7 @@ describe('saving and loading', () => {
     load();
     expect(player.hp).toBe(player.hpMax);
     expect(player.level).toBe(35);
-    expect(player.war).toBe(25); // a bare 5-watt bow × 5 DEX, rebuilt from the loaded level
+    expect(player.war).toBe(50); // a bare 5-watt bow × 10 DEX, rebuilt from the loaded level
   });
 
   it('a corrupt save is ignored', () => {
@@ -386,20 +386,20 @@ describe('stats', () => {
   it('attack grows with your weapon\'s watt, not your level', () => {
     arena(1);
     clearGear();
-    const plain = player.war; // a bare 5-watt bow × 5 DEX
+    const plain = player.war; // a bare 5-watt bow × 10 DEX
     equip(gearFor('weapon', 40));
     expect(player.war).toBeGreaterThan(plain);
-    expect(player.war).toBeCloseTo(16.27 * 5, 0); // a Lv.40 bow's watt × 5 DEX
+    expect(player.war).toBeCloseTo(16.27 * 10, 0); // a Lv.40 bow's watt × 10 DEX
   });
 
   it('each DEX point adds one watt of attack, at any level', () => {
     arena(40);
     clearGear();
-    const base = player.war; // a bare 5-watt bow × 5 DEX
+    const base = player.war; // a bare 5-watt bow × 10 DEX
     player.stats.dex = 10;
     recalcStats();
     expect(STAT_GAIN.dex).toBe(1);
-    expect(player.war / base).toBeCloseTo(3, 9); // the same bow now × 15 DEX
+    expect(player.war / base).toBeCloseTo(2, 9); // the same bow now × 20 DEX
   });
 
   it('each VIT point is +5% max HP', () => {
