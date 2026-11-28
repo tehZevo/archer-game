@@ -38,6 +38,18 @@ export function resetWallet(): void { wallet.coins = 0; wallet.hp = START_POTION
 /** A pile of coins on the floor. */
 export interface Coin { x: number; y: number; vy: number; v: number; t: number; landed: boolean }
 export const drops: Coin[] = [];
+
+/** Something dropped on the floor (a coin pile, a piece of gear): it pops up,
+ *  falls, and lands on the first surface under it, `lift` px above it. */
+export interface Dropped { x: number; y: number; vy: number; landed: boolean }
+export function fallDrop(o: Dropped, dt: number, lift = 0): void {
+  if (o.landed) return;
+  const prev = o.y + lift;
+  o.vy = Math.min(o.vy + P.GRAVITY * dt, P.TERMINAL);
+  o.y += o.vy * dt;
+  const s = o.vy > 0 ? surfaceBetween(o.x, 6, prev - 2, o.y + lift + 2) : null;
+  if (s) { o.y = surfaceYAt(s, o.x) - lift; o.vy = 0; o.landed = true; }
+}
 /** Piles just picked up, flying into you (already in the wallet): t counts up to FLY_T. */
 export interface Flying { x: number; y: number; v: number; t: number }
 export const flying: Flying[] = [];
@@ -76,12 +88,7 @@ export function updateEconomy(dt: number): void {
     const c = drops[i];
     c.t -= dt;
     if (c.t <= 0) { drops.splice(i, 1); continue; }
-    if (c.landed) continue;
-    const prev = c.y;
-    c.vy = Math.min(c.vy + P.GRAVITY * dt, P.TERMINAL);
-    c.y += c.vy * dt;
-    const s = c.vy > 0 ? surfaceBetween(c.x, 6, prev - 2, c.y + 2) : null;
-    if (s) { c.y = surfaceYAt(s, c.x); c.vy = 0; c.landed = true; }
+    fallDrop(c, dt);
   }
 
   if (pressed('x')) pickUp();
