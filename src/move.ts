@@ -218,15 +218,6 @@ function skillForces(dt: number): void {
     const feet = player.y + player.h, nx = player.x + player.vx * dt;
     if (!surfaceBetween(nx, 1, feet - 12, feet + 12)) player.vx = 0;
   }
-  // Piercing Leap: the spikes push you up steadily, against gravity, until you
-  // reach the top; then you hold there (vy cancels gravity) until the cast ends
-  if (player.liftT > 0) {
-    player.liftT -= dt;
-    const left = Math.max(0, player.y + player.h - player.liftTop);
-    // half a step of gravity: integrate() moves on the average of the pre- and
-    // post-gravity speeds, so this moves you exactly `rise` px/s this step
-    player.vy = -Math.min(P.SPIKE_RISE_V, left / dt) - P.GRAVITY * dt / 2;
-  }
   // Cyclone Sweep: the sweep lifts you gently, so you rise slowly through the animation
   if (player.cast === 'shoot' && player.skillPose === 'spin' && !player.onGround) {
     // half a step of gravity: integrate() moves on the average of the pre- and
@@ -242,7 +233,6 @@ function grabClimbable(): boolean {
   if (!c) return false;
   player.climb = c;
   player.dropBlock = null;
-  player.liftT = 0;
   // Grabbing the climb ends a movement skill's commitment: the rope takes
   // over from the Feather Step's tumble rather than waiting it out.
   player.casting.useT = 0;

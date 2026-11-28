@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { arena, climb, dummy, ground, landLeap, linksOpen, release, step, stockFervor, tap } from './helpers';
+import { arena, climb, dummy, ground, linksOpen, release, step, stockFervor, tap } from './helpers';
 import { FX_DUR, P } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
@@ -550,12 +550,10 @@ describe('E: Piercing Leap on the ground, Ember Rain in the air', () => {
     player.ranks['air-e'] = true;
   }
 
-  it('Piercing Leap throws you up, then its spikes spear the enemies in front as they land', () => {
+  it('Piercing Leap\'s spikes spear the enemies in front as they land', () => {
     setup();
     const ahead = dummy(140), behind = dummy(60);
     tap('e');
-    expect(player.onGround).toBe(false);
-    expect(player.vy).toBeLessThan(0);
     expect(ahead.hp).toBe(1e6); // the spikes are still falling
 
     step(Math.ceil(0.3 / P.STEP));
@@ -620,8 +618,11 @@ describe('E: Piercing Leap on the ground, Ember Rain in the air', () => {
     expect(player.cdMax['ground-e']).toBe(P.SPIKE_CD);
     expect(player.cd['ground-e.air']).toBe(0);
 
-    // still in the air from the leap: Ember Rain fires despite the leap's cooldown
+    // jump: in the air, Ember Rain fires despite the leap's cooldown
     player.casting.useT = 0;
+    player.casting.recoverT = 0;
+    tap('c');
+    step(8);
     const y = player.y;
     tap('e');
     step(1);
@@ -1082,68 +1083,20 @@ describe('Glide', () => {
 });
 
 describe('Piercing Leap', () => {
-  /** The highest the archer gets over the next n frames, in px above `from`. */
-  function peak(from: number, n: number): number {
-    let best = from;
-    for (let i = 0; i < n; i++) {
-      step(1);
-      best = Math.min(best, player.y);
-    }
-    return from - best;
-  }
-
-  it('leaps off a raised platform too, not just the ground slab', () => {
+  it('keeps you on the ground', () => {
     arena(20);
     player.ranks['ground-e'] = true;
-    const deck = { x: player.x - 40, y: ground().y - 60, w: 80, h: 16 };
-    game.floor.platforms.push(deck);
-    player.y = deck.y - player.h;
-    player.vy = 0;
-    step(2);
-    const top = player.y;
+    const feet = player.y;
     tap('e');
-    expect(peak(top, 40)).toBeGreaterThan(35);
+    step(Math.ceil(useTime('ground-e') / P.STEP));
+    expect(player.y).toBe(feet);
   });
 
-  it('cast a frame into a jump, it still measures from the floor, so it does not stack on the jump', () => {
-    arena(20);
-    player.ranks['ground-e'] = true;
-    const g = ground().y - player.h;
-    tap('e');
-    const flat = peak(g, 40);
-    tap('c');
-    step(1);
-    tap('e');
-    step(1);
-    expect(Math.abs(g + player.h - P.SPIKE_LIFT_H - player.liftTop)).toBeLessThan(8);
-    expect(peak(g, 40)).toBeLessThan(flat + 4);
-  });
-
-  it('rises to its height, holds there for the whole cast, then falls', () => {
-    arena(20);
-    player.ranks['ground-e'] = true;
-    const g = ground().y - player.h;
-    const riseTime = P.SPIKE_LIFT_H / P.SPIKE_RISE_V;
-    tap('e');
-    step(Math.ceil((riseTime + 0.1) / P.STEP));
-    const top = g - player.y;
-    expect(Math.abs(top - P.SPIKE_LIFT_H)).toBeLessThan(3);
-
-    step(Math.floor((useTime('ground-e') - riseTime - 0.3) / P.STEP));
-    expect(Math.abs(g - player.y - top)).toBeLessThan(1);
-    expect(player.casting.useT).toBeGreaterThan(0);
-
-    step(Math.ceil(0.4 / P.STEP));
-    expect(g - player.y).toBeLessThan(top - 2);
-  });
-
-  it('stops your run, so you rise straight up', () => {
+  it('stops your run, so you stay in place', () => {
     arena(20);
     player.ranks['ground-e'] = true;
     player.vx = 200;
     tap('e');
-    expect(player.vx).toBe(0);
-    expect(player.vy).toBeLessThan(0);
     const x = player.x;
     step(6);
     expect(Math.abs(player.x - x)).toBeLessThan(1);
