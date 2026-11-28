@@ -18,6 +18,7 @@ import { closeSkillScreen, openSkillScreen, skillScreen, skillStatus, statLines,
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
 import { START } from '../src/world';
+import { barIcons } from '../src/hud';
 import { sfx } from '../src/audio';
 import { editableSkills, linkTargets, openSkillEditor, resetSkill, skillEditor, skillEditorInput } from '../src/skilleditor';
 
@@ -557,6 +558,27 @@ describe('settings', () => {
   });
 });
 
+
+describe('the skill bar', () => {
+  it('shows only the skills you\'ve learned', () => {
+    arena(1);
+    for (const k of Object.keys(player.ranks) as SkillKey[]) player.ranks[k] = false;
+    player.ranks.z = true;
+    player.ranks['ground-w'] = true;
+    const keys = barIcons().map((i) => i.key);
+    expect(keys).toEqual(['z', 'ground-w']);
+  });
+
+  it('an air form shows only once it\'s learned, over its ground form', () => {
+    arena(1);
+    for (const k of Object.keys(player.ranks) as SkillKey[]) player.ranks[k] = false;
+    player.ranks.z = true;
+    player.ranks['ground-q'] = true;
+    player.ranks['air-q'] = true;
+    const keys = barIcons().map((i) => i.key);
+    expect(keys).toEqual(['z', 'air-q', 'ground-q']);
+  });
+});
 
 describe('the EXP bar', () => {
   beforeEach(() => {
