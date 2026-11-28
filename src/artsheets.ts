@@ -1,3 +1,4 @@
+import { loadGroup, loadImage } from './loading';
 import { BACKDROPS, LAYER, wrapPaint } from './backdrop';
 import { DECOR_FRAMES, DECOR_SIZE, paintDecor, paintSmoke, SMOKE, TOWN_PALS } from './towndecor';
 import { PROPS, propSize } from './props';
@@ -62,14 +63,10 @@ const canvases = new Map<string, HTMLCanvasElement>();
 /** Start decoding every baked piece of scenery (no-op headless). */
 export function loadArtSheets(): void {
   if (typeof Image === 'undefined') return;
-  for (const [key, { src }] of Object.entries(BAKED_ART)) {
-    const img = new Image();
-    img.onload = () => {
-      loaded.set(key, canvasGrid(img, img.width, img.height));
-      for (const k of [key, key + '|flip']) canvases.delete(k); // redraw from the PNG
-    };
-    img.src = src;
-  }
+  loadGroup('scenery', Object.entries(BAKED_ART).map(([key, { src }]) => loadImage(src).then((img) => {
+    loaded.set(key, canvasGrid(img, img.width, img.height));
+    for (const k of [key, key + '|flip']) canvases.delete(k); // redraw from the PNG
+  })));
 }
 
 /** A piece of scenery's pixels: the baked PNG, or its painter's until that loads. */

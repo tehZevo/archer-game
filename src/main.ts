@@ -1,7 +1,8 @@
 import { keepAliveWhileHidden } from './background';
 import { bannerMsg, game, gainExp, gotoPlace, logMsg } from './state';
 import { isTown, START } from './world';
-import { bindMusicUnlock, playMusic } from './music';
+import { bindMusicUnlock, loadMusic, playMusic } from './music';
+import { bootReady } from './loading';
 import { rank, spendSp } from './progress';
 import { advance, blend, MAX_DT } from './loop';
 import { drawBlended } from './interp';
@@ -84,6 +85,8 @@ loadDeathSheets(); // and their deaths (see deathsheet.ts)
 loadTileSheets(Object.values(TILESETS)); // and tilesets (see tilebake.ts)
 loadArtSheets(); // and the scenery: props, town decor, backdrops (see artsheets.ts)
 loadArcherSheets(); // and the archer (see archer.ts)
+loadMusic(); // and the music, decoded ahead
+bootReady(); // the loading screen goes once they're all in (see loading.ts)
 // a background tab has no frames: keep publishing our (still) position anyway
 keepAliveWhileHidden(sync);
 bindMusicUnlock();

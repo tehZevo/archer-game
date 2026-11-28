@@ -1,3 +1,4 @@
+import { loadGroup, loadImage } from './loading';
 import { bitFly, DEATH_T, deathBits, type Corpse, type DeathRecipe } from './deaths';
 import { deathPainter } from './deathdrawn';
 import { shade, Sprite } from './sprites';
@@ -111,13 +112,9 @@ const loaded = new Map<string, DeathSheet>();
 /** Start decoding every baked death strip (no-op headless). */
 export function loadDeathSheets(): void {
   if (typeof Image === 'undefined') return;
-  for (const [name, s] of Object.entries(BAKED_DEATHS)) {
-    const img = new Image();
-    img.onload = () => {
-      loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => canvasGrid(img, s.w, s.h, f * s.w)), cx: s.x, cy: s.y });
-    };
-    img.src = s.src;
-  }
+  loadGroup('enemies', Object.entries(BAKED_DEATHS).map(([name, s]) => loadImage(s.src).then((img) => {
+    loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => canvasGrid(img, s.w, s.h, f * s.w)), cx: s.x, cy: s.y });
+  })));
 }
 
 /** An enemy's baked death sheet, once its PNG has loaded. */
