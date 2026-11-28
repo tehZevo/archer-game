@@ -37,8 +37,8 @@ function spikeHitAnim(): FxSheet {
 /* ---- Crystal Tide: big faceted amethyst crystals burst out of the ground
    in a wave rolling out in front of you (as far as Double Shot reaches), at
    mixed angles, a back row behind the front one; they hold, then shatter
-   about a second later. The three looks share the timing below, so the
-   hits land as the wave reaches each enemy. ---- */
+   about a second later. The hits share the timing below, so they land as
+   the wave reaches each enemy. ---- */
 
 /** Frames in a Crystal Tide sheet. */
 export const TIDE_FRAMES = 14;
@@ -115,37 +115,35 @@ function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
 /** How far out of the ground a crystal is, `t` frames after the wave reached it. */
 const lift = (t: number): number => t < 0 ? 0 : t < 1 ? 0.45 : t < 2 ? 0.85 : 1;
 
-/** Lay out a row of crystals over the reach. */
+/** Lay out a row of crystals over the reach, leaning anywhere in `ang`, but
+ *  never back over you: a crystal may only lean back (negative) in step with
+ *  how far out it stands, so the nearest point up or away. */
 function tideRow(seed: number, n: number, back: boolean, h: [number, number], w: [number, number], ang: [number, number]): TideCrystal[] {
   const R = rng(seed);
-  return Array.from({ length: n }, (_, i) => ({
-    d: 8 + (i + (back ? 0.5 : 0)) * (120 / n) + (R() * 6 - 3), back,
-    h: h[0] + R() * (h[1] - h[0]) + (i / n) * 6, w: w[0] + R() * (w[1] - w[0]),
-    ang: ang[0] + R() * (ang[1] - ang[0]), tip: R() * 0.6 - 0.3,
-  }));
+  return Array.from({ length: n }, (_, i) => {
+    const d = 8 + (i + (back ? 0.5 : 0)) * (120 / n) + (R() * 6 - 3);
+    const lean = ang[0] + R() * (ang[1] - ang[0]);
+    return {
+      d, back,
+      h: h[0] + R() * (h[1] - h[0]) + (i / n) * 6, w: w[0] + R() * (w[1] - w[0]),
+      ang: Math.max(lean, ang[0] * d / P.SPIKE_REACH), tip: R() * 0.6 - 0.3,
+    };
+  });
 }
 
 const DEG = Math.PI / 180;
-/** The three looks to review (?ct=A / B / C): their crystals, back row first. */
-const TIDE_LOOKS: Record<'A' | 'B' | 'C', TideCrystal[]> = {
-  // A: a forward fan, every crystal leaning out the way the wave runs
-  A: [...tideRow(401, 8, true, [26, 40], [4, 6], [10 * DEG, 40 * DEG]), ...tideRow(402, 9, false, [20, 34], [4, 6.5], [8 * DEG, 35 * DEG])],
-  // B: a splayed thicket, angles both ways
-  B: [...tideRow(411, 10, true, [24, 40], [3.5, 5.5], [-40 * DEG, 40 * DEG]), ...tideRow(412, 11, false, [18, 34], [3.5, 6], [-35 * DEG, 35 * DEG])],
-  // C: a few giants in front, a row of smaller ones behind
-  C: [...tideRow(421, 9, true, [20, 30], [3.5, 5], [-15 * DEG, 35 * DEG]), ...tideRow(422, 5, false, [38, 54], [7, 9.5], [10 * DEG, 30 * DEG])],
-};
-
-const tideLook = (): 'A' | 'B' | 'C' => {
-  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ct')?.toUpperCase() : null;
-  return q === 'B' || q === 'C' ? q : 'A';
-};
+/** The crystals, back row first: mostly leaning out the way the wave runs,
+ *  a few further out tipping back. */
+const TIDE_CRYSTALS: TideCrystal[] = [
+  ...tideRow(441, 7, true, [26, 40], [4, 6], [-25 * DEG, 40 * DEG]),
+  ...tideRow(442, 7, false, [20, 34], [4, 6.5], [-20 * DEG, 38 * DEG]),
+];
 
 /** Crystal Tide: faces right; origin at your feet, so the wave runs from just
  *  ahead of you out to SPIKE_REACH. The glow (dust, flashes, the shatter's
  *  glints) is light; the crystals are solid facets painted over it. */
 function crystalTideAnim(): FxSheet {
-  const crystals = TIDE_LOOKS[tideLook()];
+  const crystals = TIDE_CRYSTALS;
   const breakAt = (c: TideCrystal): number => TIDE_BREAK + (c.d / P.SPIKE_REACH) * 1.5;
   const sheet = anim(TIDE_W, TIDE_H, TIDE_OX, TIDE_BY, TIDE_FRAMES, (L, f) => {
     const R = rng(431 + f);
