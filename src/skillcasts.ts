@@ -294,8 +294,13 @@ function shellBarrage(r: SkillRank): void {
   const volleys = Math.ceil(shotCount(r) / r.hits);
   const aim = tg.length ? tg[0].x : x0 + player.face * 200;
   for (let v = 0; v < volleys; v++) {
-    // the volley's bolts all land on the target its arrow reaches, and stun
-    const onHit = tg.length ? (): void => alive(tg).forEach((t) => damage(t, r.dmg, { stun: true, fx: 'stunHit', hits: r.hits })) : undefined;
+    // the volley's bolts all land on the target its arrow reaches, and stun.
+    // The cast's whole hit count (its own 4, doubled by Twin Echoes) rides on
+    // the first volley, so the echo's bolts are animation and the cast's
+    // numbers rise as the single stack they are (see the skills spec).
+    const onHit = v === 0 && tg.length
+      ? (): void => alive(tg).forEach((t) => damage(t, r.dmg, { stun: true, fx: 'stunHit', hits: shotCount(r) }))
+      : undefined;
     // the echo trails the first volley (half a volley behind), a little lower so both show
     spawnArrow(x0, y0 + v * 4, aim, tg.length > 0, onHit,
       { speed: P.BOLT_V, sprite: 'flurry', dir: player.face, delay: (v * r.hits * NUM_GAP) / 2 });

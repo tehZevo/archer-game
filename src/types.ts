@@ -436,9 +436,8 @@ export interface DamageOpts {
   stun?: boolean;
   launch?: boolean;
   /** How many hits this cast lands on the target (the skill's own count,
-   *  doubled by Twin Echoes — see shotCount). They all land at once and the
-   *  mob dies after the last of them; their numbers rise one per NUM_GAP.
-   *  Defaults to 1. */
+   *  doubled by Twin Echoes — see shotCount). They land one per NUM_GAP and
+   *  the mob dies after the last of them. Defaults to 1. */
   hits?: number;
   /** The Fervor stacks this hit counts, when not the ones you carry now
    *  (Trefoil Tempest hits with the stacks it had before spending them). */

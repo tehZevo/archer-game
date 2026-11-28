@@ -3,7 +3,7 @@ import { arena, climb, dummy, ground, linksOpen, release, step, stockFervor, tap
 import { FX_DUR, MOB_TYPES, P } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
-import { NUM_GAP } from '../src/combat';
+import { NUM_GAP, NUM_LINE } from '../src/combat';
 import { cdSlot, delayTime, useTime } from '../src/castrules';
 import { activeSkill, rank, shotCount } from '../src/progress';
 import { localPose } from '../src/net';
@@ -1158,6 +1158,26 @@ describe('Bolt Flurry', () => {
     expect(shotCount(rank('double-shot'))).toBe(8);
     expect(numbersOverASecond().size).toBe(8);
     expect(m.hp).toBeLessThan(1e6);
+  });
+
+  it('with Twin Echoes, its 8 hits form one 8-high stack, not two 4-high ones', () => {
+    arena(70);
+    player.ranks['bolt-flurry'] = true;
+    player.ranks['twin-echoes'] = true;
+    dummy(160);
+    game.dmgNums.length = 0;
+    tap('z');
+    // each number's height above the enemy, taken on the frame it appears
+    const seen = new Map<(typeof game.dmgNums)[number], number>();
+    for (let i = 0; i < 60; i++) {
+      step(1);
+      for (const d of game.dmgNums) if (!seen.has(d)) seen.set(d, d.y);
+    }
+    const lines = [...seen.values()].sort((a, b) => b - a); // the bottom line first
+    expect(lines.length).toBe(8);
+    // one column: eight lines, each NUM_LINE above the one below it
+    const gaps = lines.slice(1).map((y, i) => Math.round(lines[i] - y));
+    expect(gaps).toEqual(new Array(7).fill(NUM_LINE));
   });
 });
 
