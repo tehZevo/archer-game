@@ -35,15 +35,26 @@ interface Fire { linked: boolean; chained: boolean }
 const linkQueued = (kind: SkillKey): boolean => linkable(kind) && linkHeld(kind);
 
 /**
+ * The air form a key fires right now, if any. In the air the key fires its own
+ * skill (Talon Dive, Cyclone Sweep, Ember Rain), with its own rank, MP cost and
+ * use time. Skyward Assault is W's ground-only upgrade: W in the air is always
+ * Cyclone Sweep. A cast that holds you airborne but links only into the ground
+ * form (Talon Dive into Crystal Tide) queues the ground form instead: it
+ * fires once the cast lands you.
+ */
+function airForm(key: SkillKey, airborne: boolean): SkillKey | undefined {
+  const air = airborne ? AIR_FORM[key] : undefined;
+  if (air && !linkable(air) && linkQueued(activeSkill(key).key)) return undefined;
+  return air;
+}
+
+/**
  * Press a skill key. `chained`: fired off the end of a Q rush (see gate), so
  * the rush's use time doesn't hold it.
  */
 export function cast(key: SkillKey, chained = false): void {
   const airborne = !player.onGround && !player.climb;
-  // In the air the key fires its own skill (Talon Dive, Cyclone Sweep, Plunging
-  // Volley), with its own rank, MP cost and use time. Skyward Assault is W's
-  // ground-only upgrade: W in the air is always Cyclone Sweep.
-  const airKey = airborne ? AIR_FORM[key] : undefined;
+  const airKey = airForm(key, airborne);
   const kind = airKey ?? activeSkill(key).key;
   if (!isLearned(kind)) return;
   // no Feather Step out of a dodge roll: the roll is its own evasive move

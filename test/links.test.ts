@@ -132,6 +132,22 @@ describe('Electric Blitz', () => {
   });
 });
 
+describe('Talon Dive into Crystal Tide', () => {
+  it('E pressed mid-dive queues Crystal Tide, which fires once the dive lands', () => {
+    learn('ground-q', 'air-q', 'ground-e', 'air-e');
+    jump();
+    tap('q');
+    step(4); // still in the air, coiling or plunging
+    expect(player.onGround).toBe(false);
+    tap('e');
+    expect(player.casting.queued).toBe('ground-e');
+    untilQueuedFires();
+    expect(player.onGround).toBe(true);
+    expect(player.casting.key).toBe('ground-e');
+    expect(player.linkFrom).toBe('ground-e');
+  });
+});
+
 describe('a chained Q carries instead of tossing', () => {
   /** Rush Toss into a buffered Electric Blitz, with the enemy just ahead. */
   function rushIntoBlitz(): ReturnType<typeof dummy> {
