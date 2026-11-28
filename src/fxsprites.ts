@@ -102,7 +102,7 @@ const RIDGE: Rgb = [242, 218, 255], RIM: Rgb = [178, 121, 244];
 
 /** One crystal, `lift` (0..1) of the way out of the ground, at brightness k:
  *  a six-sided column ending in a point, its near faces split by a ridge. */
-function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
+function crystalPoints(c: TideCrystal, lift: number): Record<string, Pt> {
   const bx = TIDE_OX + c.d, by = TIDE_BY, sink = c.h * (1 - lift);
   const sh = c.h * 0.6; // where the body meets the point
   const local: Record<string, Pt> = {
@@ -112,13 +112,20 @@ function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
   };
   const cos = Math.cos(c.ang), sin = Math.sin(c.ang);
   const at = (p: Pt): Pt => [bx + p[0] * cos - p[1] * sin, by + sink + p[0] * sin + p[1] * cos];
-  const P2 = Object.fromEntries(Object.entries(local).map(([n, p]) => [n, at(p)])) as Record<string, Pt>;
+  return Object.fromEntries(Object.entries(local).map(([n, p]) => [n, at(p)])) as Record<string, Pt>;
+}
+
+/** The ridges down a crystal's near faces: the cross its facets meet in. */
+const RIDGES = [['m0', 'v'], ['v', 't'], ['sl', 'v'], ['v', 'sr']] as const;
+
+function paintCrystal(g: Grid, c: TideCrystal, lift: number, k: number): void {
+  const by = TIDE_BY, P2 = crystalPoints(c, lift);
   fillPoly(g, [P2.bl, P2.m0, P2.v, P2.sl], dim(FACE_BODY_L, k), by);
   fillPoly(g, [P2.m0, P2.br, P2.sr, P2.v], dim(FACE_BODY_R, k), by);
   fillPoly(g, [P2.sl, P2.v, P2.t], dim(FACE_TIP_L, k), by);
   fillPoly(g, [P2.v, P2.sr, P2.t], dim(FACE_TIP_R, k), by);
   for (const [a, b] of [['bl', 'sl'], ['sl', 't'], ['t', 'sr'], ['sr', 'br']] as const) edge(g, P2[a], P2[b], dim(RIM, k), by);
-  for (const [a, b] of [['m0', 'v'], ['v', 't'], ['sl', 'v'], ['v', 'sr']] as const) edge(g, P2[a], P2[b], dim(RIDGE, k), by);
+  for (const [a, b] of RIDGES) edge(g, P2[a], P2[b], dim(RIDGE, k), by);
 }
 
 /** How far out of the ground a crystal is, `t` frames after the wave reached it. */
@@ -153,26 +160,46 @@ const TIDE_CRYSTALS: TideCrystal[] = [
   ...tideRow(TIDE_SEED + 1, 7, false, [24, 36], [4.5, 6.5]),
 ];
 
-/** Crystal Tide: faces right; origin at your feet, so the wave runs from just
- *  ahead of you out to SPIKE_REACH. The glow (dust, flashes, the shatter's
- *  glints) is light; the crystals are solid facets painted over it. */
+const tideBreakAt = (c: TideCrystal): number => TIDE_BREAK + (c.d / P.SPIKE_REACH) * 1.5;
+/** A crystal's growth on frame f, or null while it isn't standing. */
+const standing = (c: TideCrystal, f: number): number | null => {
+  const t = f - tideArrives(c.d);
+  return t < 0 || f >= tideBreakAt(c) ? null : lift(t);
+};
+
+/** Crystal Tide's crystals: faces right; origin at your feet, so the wave
+ *  runs from just ahead of you out to SPIKE_REACH. Solid, see-through facets,
+ *  drawn normally (not added as light, see drawfx SOLID_FX); its light lives
+ *  in crystalTideGlow, drawn additively over it. */
 function crystalTideAnim(): FxSheet {
-  const crystals = TIDE_CRYSTALS;
-  const breakAt = (c: TideCrystal): number => TIDE_BREAK + (c.d / P.SPIKE_REACH) * 1.5;
+  const sheet = anim(TIDE_W, TIDE_H, TIDE_OX, TIDE_BY, TIDE_FRAMES, () => undefined);
+  sheet.frames.forEach((g, f) => {
+    for (const c of TIDE_CRYSTALS) {
+      const up = standing(c, f);
+      if (up !== null) paintCrystal(g, c, up, c.back ? 0.7 : 1);
+    }
+  });
+  return sheet;
+}
+
+/** Crystal Tide's light, added over the crystals: the ridge cross on each
+ *  crystal glowing, the flash and dust as each bursts out, and the glints it
+ *  shatters into. */
+function crystalTideGlowAnim(): FxSheet {
   const sheet = anim(TIDE_W, TIDE_H, TIDE_OX, TIDE_BY, TIDE_FRAMES, (L, f) => {
     const R = rng(431 + f);
-    for (const c of crystals) {
-      const x = TIDE_OX + c.d, t = f - tideArrives(c.d), b = f - breakAt(c);
+    for (const c of TIDE_CRYSTALS) {
+      const x = TIDE_OX + c.d, t = f - tideArrives(c.d), b = f - tideBreakAt(c);
       // bursting out: a flash and a kick of dust at the base
       if (t >= 0 && t < 2) {
         L.disc(t < 1 ? 'pink' : 'purple', x, TIDE_BY - 2, 8 - t * 3, c.back ? 0.8 : 1.2);
         for (let k = 0; k < 3; k++) L.disc('dust', x + (R() * 2 - 1) * 8, TIDE_BY - R() * 3, 1.5 + R(), 0.8);
       }
-      // a soft amethyst aura around each standing crystal, glowing through it
-      if (t >= 0 && b < 0) {
-        const up = c.h * lift(t), sink = c.h - up, cos = Math.cos(c.ang), sin = Math.sin(c.ang);
-        const tipX = x + c.tip * c.w * cos + c.h * sin, tipY = TIDE_BY + sink + c.tip * c.w * sin - c.h * cos;
-        L.line('purple', x, TIDE_BY, tipX, tipY, c.w * 2.2, c.w * 0.9, c.back ? 0.4 : 0.55);
+      // standing: its ridges glow
+      const up = standing(c, f);
+      if (up !== null) {
+        const P2 = crystalPoints(c, up);
+        for (const [p, q] of RIDGES) L.line('purple', P2[p][0], P2[p][1], P2[q][0], P2[q][1], 1.3, 1.3, c.back ? 0.7 : 0.95);
       }
       // shattering: glints fly up and out from where it stood
       if (b >= 0 && b < 4) {
@@ -184,13 +211,8 @@ function crystalTideAnim(): FxSheet {
       }
     }
   });
-  sheet.frames.forEach((g, f) => {
-    for (const c of crystals) {
-      const t = f - tideArrives(c.d), b = f - breakAt(c);
-      if (t < 0 || b >= 0) continue;
-      paintCrystal(g, c, lift(t), c.back ? 0.7 : 1);
-    }
-  });
+  // nothing glows below the ground line (the ridges start under it)
+  for (const g of sheet.frames) g.px.fill(0, (TIDE_BY + 1) * g.w * 4);
   return sheet;
 }
 
@@ -997,6 +1019,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   arrow: () => arrowAnim(),
   spikes: () => spikesAnim(),
   crystalTide: () => crystalTideAnim(),
+  crystalTideGlow: () => crystalTideGlowAnim(),
   tempest: () => tempestAnim(false),
   tempestAir: () => tempestAnim(true),
   spin: () => spinAnim(),

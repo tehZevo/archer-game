@@ -38,10 +38,10 @@ export function drawShot(s: Shot): void {
 /** Draw the frame of a baked effect animation for progress k (0..1), additively. */
 export const drawFxFrame = (name: string, x: number, y: number, k: number, face = 1): void => drawAnim(name, x, y, k, face);
 
-/** Effects drawn solid rather than added as light: their deep colours would
- *  vanish additively (Crystal Tide's dark amethyst facets). Each then gets a
- *  faint additive pass on top, this strong, so it still glows. */
-const SOLID_FX: Record<string, number> = { crystalTide: 0.35 };
+/** Effects drawn solid rather than added as light (their deep colours would
+ *  vanish additively: Crystal Tide's amethyst facets), each with the sheet of
+ *  its light, added over it. */
+const SOLID_FX: Record<string, string> = { crystalTide: 'crystalTideGlow' };
 
 function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: FxAnim = fx(name)): void {
   // clamped both ways: an effect living longer than its animation holds the first frame
@@ -50,13 +50,13 @@ function drawAnim(name: string, x: number, y: number, k: number, face = 1, A: Fx
   const ox = face < 0 ? img.width - A.ox : A.ox;
   ctx.save();
   const glow = SOLID_FX[name];
-  ctx.globalCompositeOperation = glow === undefined ? 'lighter' : 'source-over';
+  ctx.globalCompositeOperation = glow ? 'source-over' : 'lighter';
   // always 1:1, at the sheet's natural resolution
   ctx.drawImage(img, Math.round(x - ox), Math.round(y - A.oy));
-  if (glow !== undefined) {
+  if (glow) {
+    const G = fx(glow), gi = face < 0 ? G.flipped[f] : G.frames[f];
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = glow;
-    ctx.drawImage(img, Math.round(x - ox), Math.round(y - A.oy));
+    ctx.drawImage(gi, Math.round(x - (face < 0 ? gi.width - G.ox : G.ox)), Math.round(y - G.oy));
   }
   ctx.restore();
 }
