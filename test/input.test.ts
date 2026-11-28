@@ -16,6 +16,7 @@ import {
 import { KEY_ROWS, keysUi } from '../src/keys';
 import { openSettings, settingsKey, settingsUi, SETTING_ROWS } from '../src/settings';
 import { advance } from '../src/loop';
+import { drawBlended, noteStep } from '../src/interp';
 import { P } from '../src/config';
 import { player } from '../src/state';
 
@@ -178,6 +179,33 @@ describe('the game loop', () => {
     expect(steps).toBe(3);
     expect(player.casting.queued).toBe(null);
     expect(player.cast).toBe('shoot');
+  });
+
+  describe('drawing between steps', () => {
+    beforeEach(() => {
+      arena(20);
+      player.x = 100;
+      noteStep();
+      player.x = 110; // the step moved her 10px
+    });
+
+    it('draws her the blend of the way from the last step', () => {
+      let drawnX = 0;
+      drawBlended(0.5, () => { drawnX = player.x; });
+      expect(drawnX).toBe(105);
+    });
+
+    it('puts the real position back once drawn', () => {
+      drawBlended(0.5, () => {});
+      expect(player.x).toBe(110);
+    });
+
+    it('draws a jump (a warp) where it landed, not swept across', () => {
+      player.x = 400;
+      let drawnX = 0;
+      drawBlended(0.5, () => { drawnX = player.x; });
+      expect(drawnX).toBe(400);
+    });
   });
 
   it('a frozen world runs no steps, and drops the time', () => {

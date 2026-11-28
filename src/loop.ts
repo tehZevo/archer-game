@@ -1,12 +1,14 @@
 import { P } from './config';
 import { clearPressed } from './input';
 import { update } from './update';
+import { noteStep } from './interp';
 
 /* ============================================================
    The game loop contract, in one place:
 
    1. The world advances in fixed P.STEP (30 Hz) steps, however fast the
-      display refreshes; render runs on requestAnimationFrame.
+      display refreshes; render runs on requestAnimationFrame, every frame,
+      drawing the world blended between the last two steps (interp.ts).
    2. A frame's real time is clamped to MAX_DT first, so a stalled tab
       (or a breakpoint) can't run a burst of catch-up steps.
    3. A key tap is a one-step latch: it is consumed only after a physics
@@ -34,6 +36,10 @@ export function advance(clock: { acc: number }, dt: number, frozen: boolean): nu
   if (frozen) { clock.acc = 0; return 0; }
   clock.acc += Math.min(MAX_DT, dt);
   let steps = 0;
-  while (clock.acc >= P.STEP) { tick(); clock.acc -= P.STEP; steps++; }
+  while (clock.acc >= P.STEP) { noteStep(); tick(); clock.acc -= P.STEP; steps++; }
   return steps;
 }
+
+/** How far the display is between the last step and the next (0..1): what
+ *  a frame blends the world by. Frozen, the world is drawn as it is. */
+export const blend = (clock: { acc: number }, frozen: boolean): number => (frozen ? 1 : clock.acc / P.STEP);
