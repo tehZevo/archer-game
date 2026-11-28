@@ -16,7 +16,7 @@ export const P = {
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333
   GRAVITY: 694.98,     // px/s^2 (10% under 772.2)
   TERMINAL: 670,       // terminalVelocity (enemies, coins)
-  FALL_MAX: 192,       // the player's top falling speed, px/s (12 tiles/s, just over a jump's landing speed): long drops stay readable
+  FALL_MAX: 384,       // the player's top falling speed, px/s (24 tiles/s): long drops feel less floaty
   WALK: 66,            // halved from 131
   JUMP_V: 189,         // 10% under 210
   JUMP_H: 81.25,       // halved from 162.5
