@@ -319,7 +319,7 @@ export function drawPlayer(): void {
   const pose = localPose();
   drawArcher(myLook(), player.x, seated(pose, chair.kind ?? 'stool', player.x, player.y + player.h, player.face), player.face, pose,
     performance.now() / 1000, invulnAlpha(), player.castTotal - player.castT);
-  // Bubble: the shield bubble surrounds her for as long as the passive is learned
+  // Aqua Barrier: the shield bubble surrounds her for as long as the passive is learned
   if (bubbleUp()) drawLoop('bubble', player.x, player.y + player.h, performance.now() / 1000, 6);
   drawBubble(SELF, player.x, player.y + player.h - ARCHER_H - 2, performance.now()); // over the sprite's head
   drawEmote(SELF, player.x, player.y + player.h - ARCHER_H, player.face, performance.now());

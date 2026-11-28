@@ -73,7 +73,7 @@ export const maxOut = (): void => {
 export const DEV_AP = 100;
 
 /** `\` : maxes out (see maxOut) and grants a stack of ability points to spend
- *  on the core stats, plus a full Fervor stack to try Tempest and Bubble with. */
+ *  on the core stats, plus a full Fervor stack to try Tempest and Aqua Barrier with. */
 export const grantAp = (): void => {
   player.ap += DEV_AP;
   player.fervor = P.FERVOR_MAX;

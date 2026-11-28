@@ -21,7 +21,7 @@ const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** Each Fervor stack adds a flat share of final damage. */
 export const fervorMult = (stacks = game.player.fervor): number => 1 + P.FERVOR_DMG * stacks;
-/** The Bubble passive only holds while you carry more Fervor than a Tempest spends. */
+/** The Aqua Barrier passive only holds while you carry more Fervor than a Tempest spends. */
 export const bubbleUp = (): boolean => isLearned('bu') && game.player.fervor > P.TEMPEST_FERVOR;
 /** Base 15% crit, raised 2% a point by LUK and the Precision passive. */
 export const CRIT_PER_POINT = 0.02;

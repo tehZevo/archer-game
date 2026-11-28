@@ -467,13 +467,13 @@ describe('Fervor', () => {
     expect(player.fervor).toBe(0);
   });
 
-  it('Bubble is up above 10 stacks', () => {
+  it('Aqua Barrier is up above 10 stacks', () => {
     learn('ir', 'bu');
     stockFervor(11);
     expect(bubbleUp()).toBe(true);
   });
 
-  it('Bubble is down at 10 stacks', () => {
+  it('Aqua Barrier is down at 10 stacks', () => {
     learn('ir', 'bu');
     stockFervor(10);
     expect(bubbleUp()).toBe(false);

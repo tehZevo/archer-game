@@ -250,7 +250,7 @@ function fervorBuff(x: number, y: number): number {
 const BUFF_GAP = 3;
 
 /** The buffs row, top left under the info lines: Fervor while you carry
- *  stacks, and Bubble while it's up. Each icon shows only while it's active. */
+ *  stacks, and the Aqua Barrier while it's up. Each icon shows only while it's active. */
 function drawBuffs(x: number, y: number): void {
   if (player.fervor > 0) x = fervorBuff(x, y);
   if (bubbleUp()) { ctx.drawImage(skillIcon('bu'), x, y); x += ICON + BUFF_GAP; }

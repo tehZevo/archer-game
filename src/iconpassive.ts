@@ -93,7 +93,7 @@ export const PASSIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
     '.aaaaaaa..',
     '.aaaaaa...',
   ],
-  // Bubble: a round, glossy shield bubble with a highlight
+  // Aqua Barrier: a round, glossy shield bubble with a highlight
   bu: [
     '...aaaa...',
     '..a....a..',
