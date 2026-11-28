@@ -244,7 +244,7 @@
     "prop/Harbor/3": {"file":"art/prop-harbor-3.png","w":24,"h":32,"frames":1,"x":0,"y":0},
     "prop/Tide Pools/0": {"file":"art/prop-tide-pools-0.png","w":24,"h":32,"frames":1,"x":0,"y":0},
     "prop/Tide Pools/1": {"file":"art/prop-tide-pools-1.png","w":24,"h":32,"frames":1,"x":0,"y":0},
-    "prop/Sunlit Shore/0": {"file":"art/prop-sunlit-shore-0.png","w":24,"h":32,"frames":1,"x":0,"y":0},
+    "prop/Sunlit Shore/0": {"file":"art/prop-sunlit-shore-0.png","w":44,"h":54,"frames":1,"x":0,"y":0},
     "prop/Sunlit Shore/1": {"file":"art/prop-sunlit-shore-1.png","w":24,"h":32,"frames":1,"x":0,"y":0},
     "prop/Whispering Woods/0": {"file":"art/prop-whispering-woods-0.png","w":24,"h":32,"frames":1,"x":0,"y":0},
     "prop/Whispering Woods/1": {"file":"art/prop-whispering-woods-1.png","w":24,"h":32,"frames":1,"x":0,"y":0},
