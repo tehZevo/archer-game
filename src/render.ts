@@ -1,7 +1,7 @@
 import { WORLD } from './config';
 import { corpses } from './deaths';
 import { ctx } from './canvas';
-import { game } from './state';
+import { cameraPixel, game } from './state';
 import { drawDecorLive, drawTopsLive, floorLayers } from './floorlayer';
 import { quakes } from './boss';
 import { drawHUD } from './hud';
@@ -37,13 +37,14 @@ export function render(): void {
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, w, h);
   const ts = tileset();
-  drawBackground(ts);
+  const cam = cameraPixel();
+  drawBackground(ts, cam);
   ctx.save();
-  ctx.translate(-Math.round(game.cam.x), -Math.round(game.cam.y));
+  ctx.translate(-cam.x, -cam.y);
   const layers = floorLayers(ts); // the static scenery and tiles, baked once per floor
   ctx.drawImage(layers.scenery, 0, 0);
   drawDecorLive(ctx, performance.now() / 1000); // ...and the town decor that moves
-  drawTopsLive(ctx, ts, performance.now() / 1000, game.cam.x, game.cam.y, game.cam.x + game.view.w, game.cam.y + game.view.h); // ...and swaying plants
+  drawTopsLive(ctx, ts, performance.now() / 1000, cam.x, cam.y, cam.x + game.view.w, cam.y + game.view.h); // ...and swaying plants
   game.floor.portals.forEach(drawPortal);
   drawNpcs();
   corpses.forEach(drawCorpse);

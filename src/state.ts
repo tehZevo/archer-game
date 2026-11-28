@@ -269,6 +269,23 @@ export function cameraTarget(): { x: number; y: number } {
   };
 }
 
+/** The camera's whole-pixel position, as the world is drawn. It moves with
+ *  the player's own drawn pixel: her place on screen (rounded) changes only
+ *  as the camera eases, so while it follows her at a steady speed she holds
+ *  still on screen and the world slides by exactly the whole pixels she
+ *  moves, rather than the two roundings beating against each other. Read
+ *  while drawing, it sees the blended positions (interp.ts). */
+export function cameraPixel(): { x: number; y: number } {
+  const { w, h } = game.view;
+  const feet = player.y + player.h;
+  const x = Math.round(player.x) - Math.round(player.x - game.cam.x);
+  const y = Math.round(feet) - Math.round(feet - game.cam.y);
+  return {
+    x: Math.max(0, Math.min(x, WORLD.w - w)),
+    y: Math.max(0, Math.min(y, WORLD.h - h)),
+  };
+}
+
 /** Map a spawn's stored mob level back to its MobType. */
 function mobTypeFor(name: string | undefined): MobType {
   return MOB_TYPES_BY_NAME[name ?? ''] ?? MOB_TYPES[0];

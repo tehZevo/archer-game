@@ -11,7 +11,8 @@ import { killMob } from '../src/combat';
 import { makeShape, SHAPES } from '../src/floorshape';
 import { setKey } from '../src/input';
 import { seeded } from '../src/rng';
-import { cameraTarget, game, gotoPlace, player, spawnMob, spawnWave } from '../src/state';
+import { cameraPixel, cameraTarget, game, gotoPlace, player, spawnMob, spawnWave } from '../src/state';
+import { drawBlended, noteStep } from '../src/interp';
 import { surfaceYAt } from '../src/surface';
 import type { Platform } from '../src/types';
 import { confirmUi } from '../src/confirm';
@@ -658,6 +659,28 @@ describe('the return portal', () => {
     tap('z');
     expect(game.floor.town).toBeTruthy();
     expect(placeKey(game.floor.place)).toBe('driftwood');
+  });
+});
+
+describe('the camera while running', () => {
+  it('keeps her on the same screen pixel in every drawn frame once it follows her', () => {
+    game.view.w = 240;
+    game.view.h = 180;
+    arena(1);
+    player.x = 60;
+    setKey('right', true);
+    step(45); // run until the camera has caught up and follows her
+    const screenXs = new Set<number>();
+    for (let i = 0; i < 30; i++) {
+      noteStep();
+      step(1);
+      // frames drawn between two steps, as the display does at 60-144Hz
+      for (const alpha of [0.25, 0.5, 0.75, 1]) {
+        drawBlended(alpha, () => { screenXs.add(Math.round(player.x) - cameraPixel().x); });
+      }
+    }
+    setKey('right', false);
+    expect(screenXs.size).toBe(1);
   });
 });
 
