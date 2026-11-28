@@ -84,13 +84,14 @@ export const settingsBox = (w: number, h: number): { x: number; y: number } =>
   ({ x: Math.round((w - SET_W) / 2), y: Math.round((h - setH()) / 2) });
 
 /** A tap (view coords): a row's left half steps back, its right half forward;
- *  DONE (or anywhere outside the window) closes it. */
-export function settingsTap(x: number, y: number, w: number, h: number): void {
+ *  DONE (or anywhere outside the window) closes it. The rows' keys go to
+ *  `key` (the Esc menu's settings page passes its own, see pausemenu.ts). */
+export function settingsTap(x: number, y: number, w: number, h: number, key: (k: string) => void = settingsKey): void {
   if (keysUi.open) { keysTap(x, y, w, h); return; }
   const b = settingsBox(w, h);
   if (x < b.x || x >= b.x + SET_W || y < b.y || y >= b.y + setH()) { settingsUi.open = false; return; }
   const i = Math.floor((y - b.y - SET_TOP + 3) / SET_ROW);
   if (i < 0 || i >= SETTING_ROWS.length) return;
   settingsUi.sel = i;
-  settingsKey(SETTING_ROWS[i] === 'done' || SETTING_ROWS[i] === 'keys' ? 'enter' : x - b.x < SET_W / 2 ? 'left' : 'right');
+  key(SETTING_ROWS[i] === 'done' || SETTING_ROWS[i] === 'keys' ? 'enter' : x - b.x < SET_W / 2 ? 'left' : 'right');
 }

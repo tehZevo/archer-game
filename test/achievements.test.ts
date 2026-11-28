@@ -117,30 +117,24 @@ describe('rewards', () => {
 });
 
 describe('the achievements list', () => {
-  function openFromEscMenu(): void {
+  it('Left from the Esc menu\'s stats page pages round to AWARDS', () => {
     tap('escape');
     tap('left');
-    tap('z');
-  }
-
-  it('Left from the stats column of the Esc menu reaches AWARDS', () => {
-    tap('escape');
-    tap('left');
-    expect(game.pause?.col).toBe(3);
+    expect(game.pause?.page).toBe('awards');
   });
 
-  it('Z opens the list, and Down moves through it', () => {
-    openFromEscMenu();
-    expect(achUi.open).toBe(true);
+  it('Down moves through the list on the AWARDS page', () => {
+    tap('escape');
+    tap('left');
     tap('down');
     expect(achUi.sel).toBe(1);
   });
 
-  it('Esc closes it, still paused', () => {
-    openFromEscMenu();
+  it('Esc on the AWARDS page resumes the game', () => {
     tap('escape');
-    expect(achUi.open).toBe(false);
-    expect(game.pause).toBeTruthy();
+    tap('left');
+    tap('escape');
+    expect(game.pause).toBeFalsy();
   });
 
   it('the main menu has an AWARDS row', () => {

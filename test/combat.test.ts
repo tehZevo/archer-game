@@ -27,7 +27,7 @@ describe('regen', () => {
   it('stops while the pause menu is open', () => {
     arena();
     player.hp = 50;
-    game.pause = { col: 0, row: 0 };
+    game.pause = { page: 'stats', row: 0 };
     const timer = player.regenT;
     step(30);
     expect(player.regenT).toBe(timer);

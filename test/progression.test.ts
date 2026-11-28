@@ -264,7 +264,6 @@ describe('equipment', () => {
     equip(gearFor('weapon', 20));
     equip(gearFor('weapon', 7)); // into the bag
     tap('escape');
-    game.pause!.col = 0;
     game.pause!.row = STAT_KEYS.length + 2; // the bag sits under the stats
 
     tap('z');

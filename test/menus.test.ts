@@ -14,7 +14,8 @@ import {
   cleanSettings, DEFAULT_SETTINGS, openSettings, SET_ROW, SET_TOP, SET_W, settings, settingsBox, settingsKey,
   settingsTap, settingsUi, SETTING_ROWS, VOLUME_MAX,
 } from '../src/settings';
-import { closeSkillScreen, openSkillScreen, skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
+import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
+import { openPause } from '../src/pausemenu';
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
 import { START } from '../src/world';
@@ -312,7 +313,7 @@ describe('HUD numbers', () => {
 describe('Esc menu key repeat', () => {
   beforeEach(() => {
     arena(30);
-    game.pause = { col: 0, row: 0 };
+    game.pause = { page: 'stats', row: 0 };
   });
   afterEach(() => {
     release();
@@ -377,7 +378,7 @@ describe('main menu when playing alone (offline)', () => {
 
 describe('skills screen', () => {
   afterEach(() => {
-    if (skillScreen.open) closeSkillScreen();
+    game.pause = null;
     release();
   });
 
@@ -392,7 +393,7 @@ describe('skills screen', () => {
     arena(10);
     player.job = JOBS[1];
     press('k');
-    expect(skillScreen.open).toBe(true);
+    expect(game.pause?.page).toBe('skills');
     expect(skillScreen.tab).toBe(1);
   });
 
@@ -406,7 +407,7 @@ describe('skills screen', () => {
   });
 
   it('the Archer tab lists the skills you buy, not the starter attack', () => {
-    openSkillScreen();
+    openPause('skills');
     expect(tabSkills(0)).toEqual(['double-shot', 'feather-step']);
   });
 
@@ -431,7 +432,6 @@ describe('skills screen', () => {
     expect(skillStatus('rush-toss').label).toBe('LEARNED');
 
     press('escape');
-    expect(skillScreen.open).toBe(false);
     expect(game.pause).toBeFalsy();
   });
 
@@ -467,7 +467,7 @@ describe('skills screen', () => {
   });
 
   it('a multi-target skill\'s stat lines fit the panel, and still give the target count', () => {
-    openSkillScreen();
+    openPause('skills');
     const columns = Math.floor((game.view.w - (6 + 108 + 6) - 6) / 6); // the panel's width in characters
     const wide = (Object.keys(SKILLS) as SkillKey[]).find((k) => SKILLS[k].targets1 && SKILLS[k].targets1 > 6)!;
     expect(wide).toBeTruthy();
@@ -477,7 +477,7 @@ describe('skills screen', () => {
   });
 
   it('Acrobatics shows no bonus line: the rush speed is the skill', () => {
-    openSkillScreen();
+    openPause('skills');
     expect(statLines('acrobatics')).toEqual([]);
   });
 
@@ -549,29 +549,32 @@ describe('settings', () => {
     expect(menu.open).toBe(true);
   });
 
-  it('in the Esc menu, Right twice reaches SETTINGS, and Z opens them over the paused game', () => {
+  it('in the Esc menu, E twice pages to SETTINGS, with the game still paused', () => {
     arena();
+    const time = game.time;
     tap('escape');
-    tap('right');
-    tap('right');
-    expect(game.pause?.col).toBe(2);
-    tap('z');
-    expect(settingsUi.open).toBe(true);
-    expect(game.pause).toBeTruthy();
+    tap('e');
+    tap('e');
+    expect(game.pause?.page).toBe('settings');
+    expect(game.time).toBe(time);
   });
 
-  it('Esc closes them but the game stays paused; a second Esc resumes', () => {
+  it('on the SETTINGS page, Right changes the selected setting rather than the page', () => {
+    arena();
+    settings.sound = 5;
+    tap('escape');
+    tap('e');
+    tap('e');
+    tap('right');
+    expect(game.pause?.page).toBe('settings');
+    expect(settings.sound).toBe(6);
+  });
+
+  it('Esc on the SETTINGS page resumes the game', () => {
     arena();
     tap('escape');
-    tap('right');
-    tap('right');
-    tap('z');
-    const time = game.time;
-    tap('down');
-    tap('escape');
-    expect(settingsUi.open).toBe(false);
-    expect(game.pause).toBeTruthy();
-    expect(game.time).toBe(time);
+    tap('e');
+    tap('e');
     tap('escape');
     expect(game.pause).toBeFalsy();
   });
