@@ -41,19 +41,6 @@ export const PASSIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
     '..........',
     '..........',
   ],
-  // Power Surge: a lightning bolt
-  'power-surge': [
-    '......rr..',
-    '.....rr...',
-    '....rr....',
-    '...rrrrr..',
-    '.....rr...',
-    '....rr....',
-    '...rr.....',
-    '..rrrrr...',
-    '....rr....',
-    '...r......',
-  ],
   // Acrobatics: a rope ladder
   'acrobatics': [
     '...LLLL...',

@@ -181,9 +181,6 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'precision': { id: 'precision', name: 'Precision', tag: 'Passive', job: 1, passive: true, learn: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.21,
         desc: 'Crit chance up' },
-  'power-surge': { id: 'power-surge', name: 'Power Surge', tag: 'Passive', job: 4, passive: true,
-        cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
-        desc: 'All damage up' },
   'fervor': { id: 'fervor', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
@@ -226,11 +223,11 @@ export const LEGACY_KEYS: Record<string, SkillKey> = {
   // the terse codes of the first saves
   Z: 'double-shot', AC: 'acrobatics', D: 'feather-step', Q: 'rush-toss', W: 'rising-arrows', E: 'crystal-tide', R: 'trefoil-tempest',
   AB: 'skyward-assault', S: 'bolt-flurry', EB: 'electric-blitz', AD: 'talon-dive', PV: 'ember-rain', MS: 'cyclone-sweep', ES: 'twin-echoes',
-  SA: 'precision', PP: 'power-surge', IR: 'fervor', HA: 'haste', NI: 'nimble', RA: 'double-shot',
+  SA: 'precision', IR: 'fervor', HA: 'haste', NI: 'nimble', RA: 'double-shot',
   // the ids before the slugs (save v4 and earlier)
   z: 'double-shot', d: 'feather-step', ac: 'acrobatics', 'ground-q': 'rush-toss', 'ground-w': 'rising-arrows', 'ground-e': 'crystal-tide',
   s: 'bolt-flurry', 'air-q': 'talon-dive', 'air-w': 'cyclone-sweep', 'air-e': 'ember-rain', r: 'trefoil-tempest', eb: 'electric-blitz',
-  ab: 'skyward-assault', 'held-z': 'gale-stream', es: 'twin-echoes', sa: 'precision', pp: 'power-surge', ir: 'fervor', ha: 'haste',
+  ab: 'skyward-assault', 'held-z': 'gale-stream', es: 'twin-echoes', sa: 'precision', ir: 'fervor', ha: 'haste',
   ni: 'nimble', bu: 'aqua-barrier',
 };
 

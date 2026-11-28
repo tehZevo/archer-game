@@ -34,8 +34,8 @@ export const critOverflowPoints = (): number =>
 /** Crits hit for 1.5x, plus 2% for every LUK point past the cap. */
 export const CRIT_BASE = 1.5;
 export const critMult = (): number => CRIT_BASE + critOverflowPoints() * 0.02;
-/** Built-in damage bonus, raised by the Power Surge passive. */
-export const passiveDmg = (): number => 1.20 + passiveBonus('power-surge');
+/** Built-in damage bonus every attack gets. */
+export const passiveDmg = (): number => 1.20;
 /** Twin Echoes doubles your arrows (see shotCount) at the cost of per-hit
  *  damage: each arrow deals 60%, so total damage rises from 100% to ~120%. */
 export const twinEchoMult = (): number => passiveBonus('twin-echoes') > 0 ? 0.6 : 1;
@@ -47,7 +47,7 @@ export const twinEchoMult = (): number => passiveBonus('twin-echoes') > 0 ? 0.6 
 export const baseAttack = (): number => game.player.war;
 
 /** (2) Modifiers: multiplicative buffs stacked on base attack — passives
- *  (Power Surge, Twin Echoes) and stacks (Fervor). Crit, variance and the
+ *  (Twin Echoes) and stacks (Fervor). Crit, variance and the
  *  airborne bonus are per-hit and applied in damage(), not here. */
 export const damageModifiers = (fervor?: number): number => passiveDmg() * twinEchoMult() * fervorMult(fervor);
 

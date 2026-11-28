@@ -89,21 +89,21 @@ describe('dev mode (?dev)', () => {
     dev.on = true;
     player.sp = 1;
     player.ranks['precision'] = false;
-    player.ranks['power-surge'] = false;
+    player.ranks['fervor'] = false;
     spendSkill('precision');
-    spendSkill('power-surge');
+    spendSkill('fervor');
     expect(player.ranks['precision']).toBe(true);
-    expect(player.ranks['power-surge']).toBe(true);
+    expect(player.ranks['fervor']).toBe(true);
     expect(player.sp).toBe(-1);
   });
 
   it('unlearning a skill gives its point back', () => {
     dev.on = true;
     player.sp = 0;
-    player.ranks['power-surge'] = false;
-    spendSkill('power-surge');
-    spendSkill('power-surge');
-    expect(player.ranks['power-surge']).toBe(false);
+    player.ranks['fervor'] = false;
+    spendSkill('fervor');
+    spendSkill('fervor');
+    expect(player.ranks['fervor']).toBe(false);
     expect(player.sp).toBe(0);
   });
 });
