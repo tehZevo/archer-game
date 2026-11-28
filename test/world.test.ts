@@ -83,11 +83,11 @@ describe('physics', () => {
     expect(failures).toEqual([]);
   });
 
-  it('walking over every slope shape, both ways, stays on the surface', () => {
+  it('walking over every slope shape, both ways and mirrored, stays on the surface', () => {
     const failures: string[] = [];
-    for (const kind of SHAPES) for (const dir of ['right', 'left']) {
+    for (const kind of SHAPES) for (const mirror of [false, true]) for (const dir of ['right', 'left']) {
       emptyPlace(2);
-      const shape = makeShape(kind, 64, 400, 10, false, seeded(1));
+      const shape = makeShape(kind, 64, 400, 10, mirror, seeded(1));
       game.floor.platforms = [...shape.tiles];
       const columnAt = (x: number): Platform[] => shape.tiles.filter((t) => t.x <= x && x < t.x + 16);
       const topAt = (x: number): number => Math.min(...columnAt(x).map((t) => surfaceYAt(t, x)));
@@ -103,7 +103,7 @@ describe('physics', () => {
         if (!player.onGround) airborne++;
       }
       setKey(dir, false);
-      if (worst > 0.5 || airborne) failures.push(`${kind} ${dir}: off by ${worst.toFixed(2)}, ${airborne} frames airborne`);
+      if (worst > 0.5 || airborne) failures.push(`${kind}${mirror ? ' mirrored' : ''} ${dir}: off by ${worst.toFixed(2)}, ${airborne} frames airborne`);
     }
     expect(failures).toEqual([]);
   });

@@ -55,8 +55,8 @@ export const groupSize = (tiles: number): number => Math.max(4, Math.min(8, 4 + 
  *    roaming the ground. */
 export const LAYOUTS = {
   stack:  { weight: 5, count: 4, minW: 12, maxW: 24, shapes: SHAPES, groundCap: 4 },
-  zigzag: { weight: 3, count: 5, minW: 7, maxW: 10, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves'], groundCap: 4 },
-  open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill'], groundCap: 6 },
+  zigzag: { weight: 3, count: 5, minW: 7, maxW: 10, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'], groundCap: 4 },
+  open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill', 'ramp', 'swell'], groundCap: 6 },
 };
 export type Layout = keyof typeof LAYOUTS;
 
