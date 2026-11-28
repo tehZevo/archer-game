@@ -102,7 +102,7 @@ export function statsForLevel(level: number): { hpMax: number; mpMax: number; de
 export const AP_PER_LEVEL = 1;
 
 export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
-  dex: { name: 'DEX', desc: 'Attack (your weapon watt × DEX)' },
+  dex: { name: 'DEX', desc: 'Attack: weapon watt times DEX' },
   vit: { name: 'VIT', desc: 'Max HP +5%' },
   spi: { name: 'SPI', desc: 'Max MP' },
   luk: { name: 'LUK', desc: 'Crit chance +2% a point, to 100%; extra points add crit damage' },

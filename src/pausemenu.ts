@@ -1,106 +1,158 @@
 import { critChance, critMult, critOverflowPoints } from './combat';
 import { ctx } from './canvas';
 import { game, player } from './state';
-import { dev } from './dev';
-import { STAT_INFO, STAT_KEYS, statTotal } from './progress';
-import { pauseSpend } from './windows';
-import { armorSoak, bag, gear, weaponWatt } from './gear';
+import { dev, resetStats } from './dev';
+import { spendStat, STAT_INFO, STAT_KEYS, statTotal } from './progress';
+import { armorSoak, bag, gear, unequip, wear, weaponWatt } from './gear';
 import type { GearItem } from './gear';
-import { settingsTap, settingsUi } from './settings';
+import { settingsKey, settingsTap, settingsUi, SETTING_ROWS } from './settings';
+import { drawSettings } from './settingsdraw';
 import { achUi } from './achievements';
+import { drawAchievements } from './achdraw';
+import { closeKeys, keysUi } from './keys';
+import { drawSkillScreen, resetSkillScreen } from './skillscreen';
 import { text } from './font';
 import { fmtNum } from './util';
+import type { PauseMenu, PausePage } from './types';
 
-/* ---------------- pause menu ----------------
-   Drawn over the frozen game by hud.ts; this module also owns the menu's
-   tap/click input, since both share the row layout (ROW, TOP, COLS).
-   Esc opens it. Left column: stats (spend AP). Right: a button opening the skills screen (K). */
-const ROW = 9, TOP = 57;
-const COLS = [{ x: 6, w: 80 }, { x: 92, w: 142 }];
+/* ---------------- the Esc menu ----------------
+   A row of full screens you page through left/right: STATS (spend AP, what
+   you wear and carry), SKILLS (the skill screen, also K), SETTINGS and
+   AWARDS (achievements). A strip along the top names them all and marks the
+   one showing. Drawn over the frozen game by hud.ts; this module also owns
+   the menu's tap/click input, since both share the layout. */
 
-export function drawPause(): void {
-  const m = game.pause!;
-  const { w, h } = game.view;
-  const dim = '#8ea3c2', hi = '#eaf2ff', gold = '#ffd166';
-  ctx.fillStyle = '#050a14e0'; ctx.fillRect(0, 0, w, h);
-  text(ctx, 'PAUSED', w / 2, 4, 2, gold, 'center');
-  // the SETTINGS button, top right (Right from the skills column reaches it)
-  const sb = settingsButton(w);
-  ctx.fillStyle = m.col === 2 ? '#16223a' : '#0d1526'; ctx.fillRect(sb.x, sb.y, sb.w, sb.h);
-  ctx.strokeStyle = m.col === 2 ? gold : '#4a5c7a'; ctx.lineWidth = 1; ctx.strokeRect(sb.x + 0.5, sb.y + 0.5, sb.w - 1, sb.h - 1);
-  text(ctx, 'SETTINGS', sb.x + sb.w / 2, sb.y + 3, 1, m.col === 2 ? gold : dim, 'center');
-  // ...and the AWARDS (achievements) button, top left
-  const ab = awardsButton();
-  ctx.fillStyle = m.col === 3 ? '#16223a' : '#0d1526'; ctx.fillRect(ab.x, ab.y, ab.w, ab.h);
-  ctx.strokeStyle = m.col === 3 ? gold : '#4a5c7a'; ctx.strokeRect(ab.x + 0.5, ab.y + 0.5, ab.w - 1, ab.h - 1);
-  text(ctx, 'AWARDS', ab.x + ab.w / 2, ab.y + 3, 1, m.col === 3 ? gold : dim, 'center');
-  // ...and the dev-only RESET button, which refunds the core stats
-  if (dev.on) {
-    const rb = resetButton(), on = m.col === 4;
-    ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(rb.x, rb.y, rb.w, rb.h);
-    ctx.strokeStyle = on ? gold : '#4a5c7a'; ctx.lineWidth = 1; ctx.strokeRect(rb.x + 0.5, rb.y + 0.5, rb.w - 1, rb.h - 1);
-    text(ctx, 'RESET', rb.x + rb.w / 2, rb.y + 3, 1, on ? gold : dim, 'center');
+/** The screens, in paging order, and their names on the strip. */
+export const PAGES: PausePage[] = ['stats', 'skills', 'settings', 'awards'];
+const PAGE_NAMES: Record<PausePage, string> = { stats: 'STATS', skills: 'SKILLS', settings: 'SETTINGS', awards: 'AWARDS' };
+
+const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', FAINT = '#5d708f', BG = '#0a1120';
+
+/** The page strip's height; each page draws below it. */
+export const STRIP_H = 16;
+/** The strip's page-turn arrows' width, at either end. */
+const ARROW_W = 14;
+
+/** Open the Esc menu on a page. */
+export function openPause(page: PausePage = 'stats'): void {
+  game.pause = { page, row: 0 };
+  enterPage(page);
+}
+
+/** Show `page`, from its top. */
+function enterPage(page: PausePage): void {
+  const m = game.pause;
+  if (!m) return;
+  m.page = page;
+  m.row = 0;
+  if (page === 'skills') resetSkillScreen();
+  if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
+  if (page === 'awards') achUi.sel = 0;
+}
+
+/** Page left (-1) or right (+1), wrapping round. */
+export function turnPage(d: -1 | 1): void {
+  const m = game.pause;
+  if (!m) return;
+  const n = PAGES.length;
+  enterPage(PAGES[(PAGES.indexOf(m.page) + d + n) % n]);
+}
+
+/** A settings key on its page: DONE (or Esc) resumes the game. */
+export function pageSettingsKey(k: string): void {
+  if (!keysUi.open && (k === 'escape' || (k === 'enter' && SETTING_ROWS[settingsUi.sel] === 'done'))) { game.pause = null; return; }
+  settingsKey(k);
+}
+
+/* ---- the stats page ---- */
+
+const ROW = 9, TOP = 52;
+/** The list's column (stats, then gear) and the selected row's notes beside it. */
+const LIST = { x: 6, w: 96 }, NOTE = { x: 108, w: 126 };
+
+/** What each row of the stats page is, top to bottom. */
+type StatRow = { kind: 'stat'; i: number } | { kind: 'worn'; slot: 'weapon' | 'armor' } | { kind: 'bag'; i: number } | { kind: 'reset' };
+
+/** The stats page's rows: the stats, what you wear, the bag of spares, and
+ *  (in dev mode) RESET, which refunds the stats. */
+export function statRows(): StatRow[] {
+  return [
+    ...STAT_KEYS.map((_, i): StatRow => ({ kind: 'stat', i })),
+    { kind: 'worn', slot: 'weapon' }, { kind: 'worn', slot: 'armor' },
+    ...bag.map((_, i): StatRow => ({ kind: 'bag', i })),
+    ...(dev.on ? [{ kind: 'reset' } as StatRow] : []),
+  ];
+}
+
+/** A row's y: the gear sits a little apart from the stats above it. */
+const rowY = (r: number): number => TOP + r * ROW + (r >= STAT_KEYS.length ? 4 : 0);
+
+/** Z on a stats-page row: spend a point, take off what's worn (into the bag),
+ *  put a spare on (swapping it with what's worn), or (dev) reset the stats. */
+export function spendRow(m: PauseMenu): void {
+  const r = statRows()[m.row];
+  if (!r) return;
+  if (r.kind === 'stat') spendStat(STAT_KEYS[r.i]);
+  else if (r.kind === 'worn') unequip(r.slot);
+  else if (r.kind === 'bag') wear(r.i);
+  else resetStats();
+}
+
+/** X on a stats-page row: throw the spare away. */
+export function throwRow(m: PauseMenu): void {
+  const r = statRows()[m.row];
+  if (r?.kind !== 'bag') return;
+  bag.splice(r.i, 1);
+  m.row = Math.min(m.row, statRows().length - 1);
+}
+
+/** Slot and level only (the full name shows in the notes). */
+const short = (i: GearItem): string => `${i.kind === 'weapon' ? 'WEAPON' : 'ARMOR'} LV.${i.lvl}`;
+
+function rowLabel(r: StatRow): { label: string; col: string; value?: string } {
+  if (r.kind === 'stat') return { label: STAT_INFO[STAT_KEYS[r.i]].name, col: DIM, value: `${statTotal(STAT_KEYS[r.i])}` };
+  if (r.kind === 'worn') {
+    const it = gear[r.slot];
+    return { label: it ? short(it) : r.slot === 'weapon' ? 'NO WEAPON' : 'NO ARMOR', col: it ? HI : DIM };
   }
-  text(ctx, `LV ${player.level}  HP ${fmtNum(player.hp)}/${fmtNum(player.hpMax)}  MP ${fmtNum(player.mp)}/${fmtNum(player.mpMax)}`, w / 2, 23, 1, hi, 'center');
+  if (r.kind === 'bag') return { label: `- ${short(bag[r.i])}`, col: DIM };
+  return { label: 'RESET STATS', col: GOLD };
+}
+
+/** The notes on the selected row. */
+function rowNote(r: StatRow | undefined): string {
+  if (!r) return '';
+  if (r.kind === 'stat') return `${STAT_INFO[STAT_KEYS[r.i]].name}: ${STAT_INFO[STAT_KEYS[r.i]].desc}${player.ap ? '. Z: spend a point' : ''}`;
+  if (r.kind === 'reset') return 'Reset your stats: every point spent comes back as AP';
+  const it = r.kind === 'worn' ? gear[r.slot] : bag[r.i];
+  if (!it) return 'Nothing worn';
+  const what = it.kind === 'weapon' ? `${it.name} Lv.${it.lvl}: ${Math.round(weaponWatt(it))} attack` : `${it.name} Lv.${it.lvl}: soaks ${Math.round(armorSoak(it) * 100)}% damage`;
+  return r.kind === 'worn' ? `${what}. Z: into the bag` : `${what}. Z: wear. X: throw away`;
+}
+
+function drawStats(m: PauseMenu): void {
+  const { w, h } = game.view;
+  text(ctx, `LV ${player.level}  HP ${fmtNum(player.hp)}/${fmtNum(player.hpMax)}  MP ${fmtNum(player.mp)}/${fmtNum(player.mpMax)}`, w / 2, STRIP_H + 5, 1, HI, 'center');
   // past the 100% cap, LUK's overflow shows as the crit damage it converts to
   const crit = `${Math.round(critChance() * 100)}%${critOverflowPoints() ? ` x${critMult().toFixed(2)}` : ''}`;
-  text(ctx, `ATT ${Math.round(player.war)}  CRIT ${crit}  EXP ${fmtNum(player.exp)}/${fmtNum(player.expNext)}`, w / 2, 32, 1, hi, 'center');
+  text(ctx, `ATT ${Math.round(player.war)}  CRIT ${crit}  EXP ${fmtNum(player.exp)}/${fmtNum(player.expNext)}`, w / 2, STRIP_H + 14, 1, HI, 'center');
 
-  text(ctx, `STATS`, COLS[0].x + 2, 46, 1, gold, 'left');
-  text(ctx, `AP ${player.ap}`, COLS[0].x + COLS[0].w - 2, 46, 1, player.ap ? gold : dim, 'right');
-  text(ctx, `SKILLS`, COLS[1].x + 2, 46, 1, gold, 'left');
-  text(ctx, `SP ${player.sp}`, COLS[1].x + COLS[1].w - 2, 46, 1, player.sp ? gold : dim, 'right');
-
-  const sel = (col: number, i: number): void => {
-    if (m.col !== col || m.row !== i) return;
-    ctx.strokeStyle = gold; ctx.lineWidth = 1;
-    ctx.strokeRect(COLS[col].x + 0.5, TOP + i * ROW - 1.5, COLS[col].w - 1, ROW);
-  };
-  STAT_KEYS.forEach((k, i) => {
-    const y = TOP + i * ROW, x = COLS[0].x;
-    sel(0, i);
-    text(ctx, STAT_INFO[k].name, x + 2, y, 1, dim, 'left');
-    text(ctx, `${statTotal(k)}`, x + 40, y, 1, hi, 'left');
-    if (player.ap) text(ctx, '+', x + COLS[0].w - 3, y, 1, gold, 'right');
+  text(ctx, 'STATS', LIST.x + 2, TOP - 11, 1, GOLD, 'left');
+  text(ctx, `AP ${player.ap}`, LIST.x + LIST.w - 2, TOP - 11, 1, player.ap ? GOLD : DIM, 'right');
+  statRows().forEach((r, i) => {
+    const y = rowY(i), { label, col, value } = rowLabel(r);
+    if (m.row === i) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(LIST.x + 0.5, y - 1.5, LIST.w - 1, ROW); }
+    text(ctx, label, LIST.x + 2, y, 1, col, 'left');
+    if (value) text(ctx, value, LIST.x + 46, y, 1, HI, 'left');
+    if (r.kind === 'stat' && player.ap) text(ctx, '+', LIST.x + LIST.w - 3, y, 1, GOLD, 'right');
   });
-  // what you're wearing, then the bag of spares (rows after the stats)
-  const gy = TOP + STAT_KEYS.length * ROW + 4;
-  const gearRow = (i: number, label: string, color: string): void => {
-    const y = gy + i * ROW, r = STAT_KEYS.length + i;
-    if (m.col === 0 && m.row === r) { ctx.strokeStyle = gold; ctx.lineWidth = 1; ctx.strokeRect(COLS[0].x + 0.5, y - 1.5, COLS[0].w - 1, ROW); }
-    text(ctx, label, COLS[0].x + 2, y, 1, color, 'left');
-  };
-  // slot and level only (names run into the skills column); the selected
-  // piece's full name shows in the description below
-  const short = (i: GearItem): string => `${i.kind === 'weapon' ? 'WEAPON' : 'ARMOR'} LV.${i.lvl}`;
-  gearRow(0, gear.weapon ? short(gear.weapon) : 'NO WEAPON', gear.weapon ? hi : dim);
-  gearRow(1, gear.armor ? short(gear.armor) : 'NO ARMOR', gear.armor ? hi : dim);
-  bag.forEach((it, i) => gearRow(2 + i, `- ${short(it)}`, dim));
-  // the skills live on their own screen (K): here, a button that opens it
-  const kb = skillsButton(), on = m.col === 1;
-  ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(kb.x, kb.y, kb.w, kb.h);
-  ctx.strokeStyle = on ? gold : '#4a5c7a'; ctx.lineWidth = 1; ctx.strokeRect(kb.x + 0.5, kb.y + 0.5, kb.w - 1, kb.h - 1);
-  text(ctx, 'OPEN SKILLS (K)', kb.x + kb.w / 2, kb.y + 4, 1, on ? gold : player.sp > 0 ? hi : dim, 'center');
-  if (player.sp > 0) text(ctx, `${player.sp} SP TO SPEND`, kb.x + kb.w / 2, kb.y + kb.h + 5, 1, gold, 'center');
 
-  // description of the selected row
-  let desc = '';
-  if (m.col === 2) desc = 'Sound, damage numbers and keys';
-  else if (m.col === 3) desc = 'Achievements and their rewards';
-  else if (m.col === 4) desc = 'Reset your stats: every point spent comes back as AP';
-  else if (m.col === 0 && m.row >= STAT_KEYS.length) {
-    const g = m.row - STAT_KEYS.length;
-    const it = g === 0 ? gear.weapon : g === 1 ? gear.armor : bag[g - 2];
-    const what = !it ? 'Nothing worn' : it.kind === 'weapon' ? `${it.name} Lv.${it.lvl}: ${Math.round(weaponWatt(it))} attack` : `${it.name} Lv.${it.lvl}: soaks ${Math.round(armorSoak(it) * 100)}% damage`;
-    desc = g < 2 ? (it ? `${what}. Z: into the bag` : what) : `${what}. Z: wear  X: throw away`;
-  } else if (m.col === 0) desc = `${STAT_INFO[STAT_KEYS[m.row]].name}: ${STAT_INFO[STAT_KEYS[m.row]].desc}`;
-  else desc = 'Learn and view your skills. Also K';
-  desc = desc.replace(/[^A-Za-z0-9 .\/:+%-]/g, ' ').replace(/ +/g, ' ').trim();
-  // long descriptions (e.g. a branch upgrade's lock-out note) wrap to two lines
-  const lines = wrap(desc, 32).slice(0, 2);
-  // a second line takes the help footer's place (the rows above leave no room)
-  lines.forEach((ln, i) => text(ctx, ln, w / 2, h - 22 + i * 12, 1, dim, 'center'));
-  if (lines.length < 2) text(ctx, 'ARROWS  Z SPEND  K SKILLS  ESC RESUME', w / 2, h - 10, 1, '#5d708f', 'center');
+  // the selected row's notes, in a panel beside the list
+  ctx.strokeStyle = '#4a5c7a'; ctx.lineWidth = 1;
+  ctx.strokeRect(NOTE.x + 0.5, TOP - 3.5, NOTE.w - 1, h - TOP - 14);
+  const note = rowNote(statRows()[m.row]).replace(/[^A-Za-z0-9 .\/:+%-]/g, ' ').replace(/ +/g, ' ').trim();
+  wrap(note.toUpperCase(), Math.floor((NOTE.w - 8) / 6)).forEach((ln, i) => text(ctx, ln, NOTE.x + 4, TOP + i * ROW, 1, DIM, 'left'));
+  text(ctx, 'Z SPEND  LEFT/RIGHT PAGE  ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
 }
 
 /** Greedy word wrap to lines of at most n characters. */
@@ -115,42 +167,69 @@ function wrap(s: string, n: number): string[] {
   return out;
 }
 
-/** The Esc menu's button opening the skills screen (screen space). */
-export const skillsButton = (): { x: number; y: number; w: number; h: number } => ({ x: COLS[1].x, y: TOP - 2, w: COLS[1].w, h: 15 });
+/* ---- the strip and the whole menu ---- */
 
-/** The Esc menu's SETTINGS button (screen space). */
-export const settingsButton = (w: number): { x: number; y: number; w: number; h: number } => ({ x: w - 58, y: 4, w: 52, h: 13 });
+/** Each page's tab on the strip (screen space). */
+function tabRect(i: number): { x: number; y: number; w: number; h: number } {
+  const tw = Math.floor((game.view.w - 2 * ARROW_W) / PAGES.length);
+  return { x: ARROW_W + i * tw, y: 2, w: tw - 2, h: STRIP_H - 4 };
+}
 
-/** The Esc menu's AWARDS button (screen space). */
-export const awardsButton = (): { x: number; y: number; w: number; h: number } => ({ x: 6, y: 4, w: 44, h: 13 });
+/** What a tap at (x, y) on the strip hits: a page-turn arrow or a page's tab. */
+function stripAt(x: number, y: number): -1 | 1 | PausePage | null {
+  if (y >= STRIP_H) return null;
+  if (x < ARROW_W) return -1;
+  if (x >= game.view.w - ARROW_W) return 1;
+  const i = PAGES.findIndex((_, j) => { const r = tabRect(j); return x >= r.x && x < r.x + r.w + 2; });
+  return i >= 0 ? PAGES[i] : null;
+}
 
-/** The Esc menu's dev-only RESET button, stacked under AWARDS (screen space). */
-export const resetButton = (): { x: number; y: number; w: number; h: number } => ({ x: 6, y: 20, w: 44, h: 13 });
+/** The strip: a tab per page (the one showing lit) between page-turn arrows. */
+function drawStrip(m: PauseMenu): void {
+  const { w } = game.view;
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, w, STRIP_H);
+  PAGES.forEach((p, i) => {
+    const r = tabRect(i), on = p === m.page;
+    ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeStyle = on ? GOLD : '#2e3d57'; ctx.lineWidth = 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+    text(ctx, PAGE_NAMES[p], r.x + r.w / 2, r.y + 3, 1, on ? GOLD : DIM, 'center');
+  });
+  // a point waiting to be spent: a gold pip on its page's tab
+  const pip = (p: PausePage): void => { const r = tabRect(PAGES.indexOf(p)); ctx.fillStyle = GOLD; ctx.fillRect(r.x + r.w - 4, r.y + 2, 2, 2); };
+  if (player.ap && m.page !== 'stats') pip('stats');
+  if (player.sp && m.page !== 'skills') pip('skills');
+  text(ctx, '<', ARROW_W / 2, 5, 1, HI, 'center');
+  text(ctx, '>', w - ARROW_W / 2, 5, 1, HI, 'center');
+}
 
-/** Tap/click on a pause-menu row selects it; tapping the selected row spends. */
+export function drawPause(): void {
+  const m = game.pause!;
+  const { w, h } = game.view;
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
+  if (m.page === 'stats') drawStats(m);
+  else if (m.page === 'skills') drawSkillScreen();
+  else if (m.page === 'settings') drawSettings(w, h, true);
+  else drawAchievements(w, h, STRIP_H);
+  drawStrip(m); // last, over the pages' own dimming
+}
+
+/** Tap/click: the strip turns pages; on the stats page a tap selects a row and
+ *  tapping the selected row spends; the settings page takes taps as it does
+ *  on its own. */
 export function bindMenuClicks(canvas: HTMLCanvasElement): void {
   canvas.addEventListener('pointerdown', (e) => {
     const m = game.pause;
     if (!m) return;
     const b = canvas.getBoundingClientRect();
     const x = (e.clientX - b.left) / b.width * game.view.w, y = (e.clientY - b.top) / b.height * game.view.h;
-    if (settingsUi.open) { settingsTap(x, y, game.view.w, game.view.h); return; }
-    if (achUi.open) { achUi.open = false; return; }
-    const ab = awardsButton();
-    if (x >= ab.x && x < ab.x + ab.w && y >= ab.y && y < ab.y + ab.h) { m.col = 3; m.row = 0; pauseSpend(m); return; }
-    if (dev.on) {
-      const rb = resetButton();
-      if (x >= rb.x && x < rb.x + rb.w && y >= rb.y && y < rb.y + rb.h) { m.col = 4; m.row = 0; pauseSpend(m); return; }
-    }
-    const sb = settingsButton(game.view.w);
-    if (x >= sb.x && x < sb.x + sb.w && y >= sb.y && y < sb.y + sb.h) { m.col = 2; m.row = 0; pauseSpend(m); return; }
-    const kb = skillsButton();
-    if (x >= kb.x && x < kb.x + kb.w && y >= kb.y && y < kb.y + kb.h) { m.col = 1; m.row = 0; pauseSpend(m); return; }
-    const col = COLS.findIndex((c) => x >= c.x && x < c.x + c.w);
-    if (col !== 0) return;
-    const n = STAT_KEYS.length, row = Math.floor((y - TOP + 1.5) / ROW);
-    if (row < 0 || row >= n) return;
-    if (m.col === col && m.row === row) pauseSpend(m);
-    else { m.col = col as 0 | 1; m.row = row; }
+    const hit = stripAt(x, y);
+    if (hit === -1 || hit === 1) { turnPage(hit); return; }
+    if (hit) { enterPage(hit); return; }
+    if (m.page === 'settings') { settingsTap(x, y, game.view.w, game.view.h, pageSettingsKey); return; }
+    if (m.page !== 'stats' || x < LIST.x || x >= LIST.x + LIST.w) return;
+    const row = statRows().findIndex((_, i) => y >= rowY(i) - 1.5 && y < rowY(i) - 1.5 + ROW);
+    if (row < 0) return;
+    if (m.row === row) spendRow(m);
+    else m.row = row;
   });
 }

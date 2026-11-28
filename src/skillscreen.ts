@@ -18,7 +18,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 export const skillScreen = {
-  open: false, tab: 0, sel: 0,
+  tab: 0, sel: 0,
   /** The skill just learned, and when (performance.now ms), for its burst. */
   learned: null as SkillKey | null, learnedAt: 0,
 };
@@ -34,13 +34,12 @@ function learn(key: SkillKey): void {
   skillScreen.learnedAt = performance.now();
 }
 
-export const openSkillScreen = (): void => {
-  skillScreen.open = true;
-  // start on the tier you're in now
+/** Show the skills from the top of the tier you're in now (it's opened as a
+ *  page of the Esc menu, see pausemenu.ts). */
+export const resetSkillScreen = (): void => {
   skillScreen.tab = Math.max(0, JOBS.findIndex((j) => j.job === player.job.job));
   skillScreen.sel = 0;
 };
-export const closeSkillScreen = (): void => { skillScreen.open = false; };
 
 /** The tabs you can see (indexes into JOBS): your job's tier and the ones before it (all in dev mode). */
 export const visibleTabs = (): number[] => JOBS.map((_, i) => i).filter((i) => dev.on || JOBS[i].job <= player.job.job);
@@ -64,8 +63,9 @@ export function skillStatus(k: SkillKey): { label: string; col: string; action: 
   return { label: needs ? `NEEDS ${SKILLS[needs].name}` : 'LOCKED', col: '#8ea3c2', action: '' };
 }
 
-/** Left/Right change tier, Up/Down pick a skill, Z learns it, Esc / K / X close. */
-export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter' | 'escape'): void {
+/** Left/Right change tier, Up/Down pick a skill, Z learns it (the Esc menu
+ *  handles closing, see windows.ts). */
+export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter'): void {
   const n = tabSkills(skillScreen.tab).length;
   if (k === 'left' || k === 'right') {
     const tabs = visibleTabs(), at = Math.max(0, tabs.indexOf(skillScreen.tab));
@@ -75,7 +75,6 @@ export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter' | '
   if (k === 'up' && n) skillScreen.sel = (skillScreen.sel + n - 1) % n;
   if (k === 'down' && n) skillScreen.sel = (skillScreen.sel + 1) % n;
   if (k === 'enter') { const key = tabSkills(skillScreen.tab)[skillScreen.sel]; if (key) learn(key); }
-  if (k === 'escape') closeSkillScreen();
 }
 
 const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', FAINT = '#5d708f', LEARNED = '#9be89b';
@@ -124,12 +123,10 @@ function drawLearnBurst(y: number): void {
   ctx.globalAlpha = 1;
 }
 
-/** Draw the skills screen over the frozen game. */
+/** Draw the skills screen, a page of the Esc menu under its strip (which
+ *  stands in for a title). */
 export function drawSkillScreen(): void {
   const { w, h } = game.view;
-  ctx.fillStyle = '#050a14f0'; ctx.fillRect(0, 0, w, h);
-  text(ctx, 'SKILLS', 6, 5, 1, GOLD, 'left');
-  text(ctx, `SP ${player.sp}`, w - 6, 5, 1, player.sp ? GOLD : DIM, 'right');
   // the tier tabs
   const tabs = visibleTabs(), tw = Math.floor((w - 12) / JOBS.length);
   tabs.forEach((i, ti) => {
@@ -184,5 +181,6 @@ export function drawSkillScreen(): void {
       });
     }
   }
-  text(ctx, 'LEFT/RIGHT TIER  Z LEARN  K ESC CLOSE', w / 2, h - 8, 1, FAINT, 'center');
+  text(ctx, `SP ${player.sp}`, 6, h - 8, 1, player.sp ? GOLD : DIM, 'left');
+  text(ctx, 'Z LEARN  Q/E PAGE', w - 6, h - 8, 1, FAINT, 'right');
 }

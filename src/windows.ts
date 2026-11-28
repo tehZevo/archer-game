@@ -1,27 +1,27 @@
 import { game, gotoPlace } from './state';
 import { pressed, repeated } from './input';
-import { achKey, achUi, openAchievements } from './achievements';
-import { spendStat, STAT_KEYS } from './progress';
+import { achKey, achUi } from './achievements';
 import { shop, shopInput, trainer, trainerInput } from './economy';
 import { petShop, petShopInput } from './pets';
 import { chairShop, chairShopInput } from './chairs';
-import { bag, unequip, wear } from './gear';
-import { dev, devStops, resetStats } from './dev';
+import { dev, devStops } from './dev';
 import { stylist, stylistKey } from './stylist';
 import { board, boardInput } from './quests';
 import { confirmInput, confirmUi } from './confirm';
 import { deathInput, deathUi } from './deathui';
-import { openSettings, settingsKey, settingsUi } from './settings';
+import { settingsKey, settingsUi } from './settings';
+import { keysUi } from './keys';
 import { closeLinkHelp, linkHelp, linkHelpKey, openLinkHelp } from './linkhelp';
 import { openSkillEditor, skillEditor, skillEditorInput } from './skilleditor';
-import { closeSkillScreen, openSkillScreen, skillScreen, skillScreenKey } from './skillscreen';
+import { skillScreenKey } from './skillscreen';
+import { openPause, pageSettingsKey, spendRow, statRows, throwRow, turnPage } from './pausemenu';
 import type { PauseMenu } from './types';
 
 /**
  * In-game windows that hold the world still while open: the shop, trainer, pet keeper, chair merchant,
- * stylist, quest board, settings and achievements, the dev menu and the Esc
- * pause menu. Returns true when one took this frame's input (the world
- * doesn't step).
+ * stylist, quest board, settings and achievements (from the title menu), the
+ * dev menu and the Esc menu (its pages: stats, skills, settings, awards).
+ * Returns true when one took this frame's input (the world doesn't step).
  */
 export function windowInput(dt: number): boolean {
   if (shop.open) { shopInput(); return true; }
@@ -32,23 +32,27 @@ export function windowInput(dt: number): boolean {
   if (board.open) { boardInput(); return true; }
   if (confirmUi.open) { confirmInput(); return true; }
   if (deathUi.open) { deathInput(); return true; }
-  // the settings window (from the Esc menu) sits over the paused game
+  // the settings window (from the title menu)
   if (settingsUi.open) { settingsInput(); return true; }
   if (achUi.open) { achInput(); return true; }
   // the skill-links help screen (H): shows each skill and what it links into
   if (linkHelp.open) { linkHelpInput(); return true; }
   if (pressed('h')) { openLinkHelp(); return true; }
-  // the skills screen (K, also from the Esc menu): a tab per job tier
-  if (skillScreen.open) { skillScreenInput(); return true; }
-  if (pressed('k')) { openSkillScreen(); return true; }
+  // K opens the Esc menu on its skills page (and closes it again from there)
+  if (pressed('k')) {
+    if (game.pause?.page === 'skills') game.pause = null; else openPause('skills');
+    return true;
+  }
   // dev menu (?dev only): ` opens it; it freezes the game like the pause menu
   if (dev.on && pressed('`')) dev.open = !dev.open;
   if (dev.open) { devInput(dt); return true; }
   // the skill timing & link editor (?dev only): T opens it over the frozen game
   if (dev.on && pressed('t')) { openSkillEditor(); return true; }
   if (skillEditor.open) { skillEditorInput(dt); return true; }
-  // Esc pause menu: arrows move, Z/Enter spends AP or SP
-  if (pressed('escape')) game.pause = game.pause ? null : { col: 0, row: 0 };
+  // the Esc menu: Esc opens it on the stats page and resumes from any page
+  // (the key editor on the settings page takes its own Esc)
+  if (game.pause?.page === 'settings' && keysUi.open) { pageSettingsInput(); return true; }
+  if (pressed('escape')) { if (game.pause) game.pause = null; else openPause(); return true; }
   if (game.pause) { pauseInput(game.pause, dt); return true; }
   return false;
 }
@@ -56,7 +60,7 @@ export function windowInput(dt: number): boolean {
 /** True while any of those windows is open (so Enter belongs to it, not the chat line). */
 export function windowOpen(): boolean {
   return shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open
-    || deathUi.open || settingsUi.open || achUi.open || linkHelp.open || skillScreen.open || dev.open || skillEditor.open || !!game.pause;
+    || deathUi.open || settingsUi.open || achUi.open || linkHelp.open || dev.open || skillEditor.open || !!game.pause;
 }
 
 /** Z, Enter or Space: confirm in any window. */
@@ -76,6 +80,9 @@ function settingsInput(): void {
   if (pressed('x')) settingsKey('escape');
 }
 
+/** The arrow keys, as the windows' key handlers name them. */
+const NAV = ['up', 'down', 'left', 'right'] as const;
+
 /** The achievements list: Up/Down scrolls, Esc / X / Z closes. */
 function achInput(): void {
   for (const k of ['up', 'down', 'escape'] as const) if (pressed(k)) achKey(k);
@@ -88,12 +95,6 @@ function linkHelpInput(): void {
   if (pressed('h') || pressed('x')) closeLinkHelp();
 }
 
-/** The skills screen: arrows move, Z learns, Esc / K / X close. */
-function skillScreenInput(): void {
-  for (const k of ['up', 'down', 'left', 'right', 'escape'] as const) if (pressed(k)) skillScreenKey(k);
-  if (confirmed()) skillScreenKey('enter');
-  if (pressed('k') || pressed('x')) closeSkillScreen();
-}
 
 /** Dev menu: Up/Down picks a stop, Z/Enter warps there, Esc or ` closes. */
 export function devInput(dt: number): void {
@@ -104,35 +105,39 @@ export function devInput(dt: number): void {
   if (confirmed()) { dev.open = false; gotoPlace(devStops()[dev.sel].place); }
 }
 
+/** The Esc menu's pages. Q / E turn the page from anywhere; Left / Right do
+ *  too, except where the page uses them itself (the skills page's tiers, the
+ *  settings' values). X resumes, except on the stats page (where it throws a
+ *  spare away). */
 function pauseInput(m: PauseMenu, dt: number): void {
-  // the stats column runs on into what you wear and the bag of spares
-  const n = m.col === 0 ? STAT_KEYS.length + 2 + bag.length : 1;
-  // holding Up/Down keeps moving (key repeat)
-  if (repeated('up', dt)) m.row = (m.row + n - 1) % n;
-  if (repeated('down', dt)) m.row = (m.row + 1) % n;
-  // Left/Right steps stats -> skills -> the SETTINGS button -> the AWARDS
-  // button (-> the dev RESET button, in dev mode)
-  const cols = dev.on ? 5 : 4;
-  if (pressed('left')) { m.col = ((m.col + cols - 1) % cols) as PauseMenu['col']; m.row = 0; }
-  if (pressed('right')) { m.col = ((m.col + 1) % cols) as PauseMenu['col']; m.row = 0; }
-  if (confirmed()) pauseSpend(m);
-  // X throws away the spare under the cursor
-  const b = m.col === 0 ? m.row - STAT_KEYS.length - 2 : -1;
-  if (pressed('x') && b >= 0 && bag[b]) { bag.splice(b, 1); m.row = Math.min(m.row, STAT_KEYS.length + 1 + bag.length); }
+  if (pressed('q')) { turnPage(-1); return; }
+  if (pressed('e')) { turnPage(1); return; }
+  if (m.page === 'stats') { statsInput(m, dt); return; }
+  if (pressed('x')) { game.pause = null; return; }
+  if (m.page === 'skills') {
+    for (const k of NAV) if (pressed(k)) skillScreenKey(k);
+    if (confirmed()) skillScreenKey('enter');
+  } else if (m.page === 'settings') pageSettingsInput();
+  else {
+    if (pressed('left')) { turnPage(-1); return; }
+    if (pressed('right')) { turnPage(1); return; }
+    for (const k of ['up', 'down'] as const) if (pressed(k)) achKey(k);
+  }
 }
 
-/** Spend a point on the selected stat, or press the selected button (skills, settings, awards). */
-export function pauseSpend(m: PauseMenu): void {
-  if (m.col === 2) openSettings();
-  else if (m.col === 3) openAchievements();
-  else if (m.col === 4) resetStats(); // the dev-only RESET button
-  else if (m.col === 0) {
-    // stats, then WEAPON / ARMOR (take it off into the bag), then the bag
-    // (put that piece on, swapping it with what is worn)
-    const g = m.row - STAT_KEYS.length;
-    if (g < 0) spendStat(STAT_KEYS[m.row]);
-    else if (g < 2) unequip(g === 0 ? 'weapon' : 'armor');
-    else wear(g - 2);
-  }
-  else openSkillScreen(); // the skills column is a button: it opens the skills screen
+/** The settings page: its keys as in the settings window, but DONE resumes. */
+function pageSettingsInput(): void {
+  for (const k of [...NAV, 'escape'] as const) if (pressed(k)) pageSettingsKey(k);
+  if (confirmed()) pageSettingsKey('enter');
+}
+
+/** The stats page: Up/Down (held, repeating) moves, Left/Right pages, Z spends, X throws a spare away. */
+function statsInput(m: PauseMenu, dt: number): void {
+  const n = statRows().length;
+  if (repeated('up', dt)) m.row = (m.row + n - 1) % n;
+  if (repeated('down', dt)) m.row = (m.row + 1) % n;
+  if (pressed('left')) { turnPage(-1); return; }
+  if (pressed('right')) { turnPage(1); return; }
+  if (confirmed()) spendRow(m);
+  if (pressed('x')) throwRow(m);
 }

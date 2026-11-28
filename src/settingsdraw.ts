@@ -13,10 +13,11 @@ export function settingValue(row: SettingRow): string {
   return '';
 }
 
-/** The settings window (screen space, over a dimmed view). */
-export function drawSettings(w: number, h: number): void {
+/** The settings window (screen space, over a dimmed view; or as a page of
+ *  the Esc menu, `paged`, whose screen is already its own). */
+export function drawSettings(w: number, h: number, paged = false): void {
   const b = settingsBox(w, h), H = setH();
-  ctx.fillStyle = '#050a14c8'; ctx.fillRect(0, 0, w, h);
+  if (!paged) { ctx.fillStyle = '#050a14c8'; ctx.fillRect(0, 0, w, h); }
   ctx.fillStyle = '#101a2e'; ctx.fillRect(b.x, b.y, SET_W, H);
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, SET_W - 1, H - 1);
   text(ctx, 'SETTINGS', b.x + SET_W / 2, b.y + 6, 1, GOLD, 'center');
@@ -31,7 +32,7 @@ export function drawSettings(w: number, h: number): void {
     text(ctx, '>', R, y, 1, sel ? GOLD : DIM, 'right');
     text(ctx, settingValue(row), R - 20, y, 1, HI, 'center');
   });
-  text(ctx, 'ARROWS CHANGE  ESC DONE', b.x + SET_W / 2, b.y + H - 11, 1, DIM, 'center');
+  text(ctx, paged ? 'ARROWS CHANGE  Q/E PAGE' : 'ARROWS CHANGE  ESC DONE', b.x + SET_W / 2, b.y + H - 11, 1, DIM, 'center');
   if (keysUi.open) drawKeys(w, h);
 }
 

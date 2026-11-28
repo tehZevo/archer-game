@@ -141,14 +141,14 @@ check('esc pauses the game', !!game.pause && game.waveT === wave0 && player.rege
 const vit0 = player.stats.vit, hp0 = player.hpMax;
 tap('down'); tap('z'); // VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);
-tap('right'); tap('z'); // the SKILLS button
-check('the pause menu SKILLS button opens the skills screen on your job tab', skillScreen.open && skillScreen.tab === 1 && visibleTabs().join() === '0,1');
+tap('right'); // the next page
+check('Right from the Esc menu\'s stats page pages to SKILLS, on your job tab', game.pause?.page === 'skills' && skillScreen.tab === 1 && visibleTabs().join() === '0,1');
 const wRow = tabSkills(1).indexOf('rising-arrows');
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
 check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 1);
-tap('escape');
-check('closing the skills screen returns to the pause menu', !skillScreen.open && !!game.pause);
+tap('q');
+check('Q pages back to the stats page', game.pause?.page === 'stats');
 tap('escape');
 check('esc resumes', !game.pause);
 
