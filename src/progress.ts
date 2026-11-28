@@ -167,21 +167,21 @@ export function rank(key: SkillKey): SkillRank {
 /** How many arrows an attack fires: its own shots, doubled by the Twin Echoes
  *  passive's shadow archer. The shadow always procs (a minimum of one lot),
  *  and its arrows are counted here rather than folded into `hits`. */
-export const shotCount = (r: SkillRank): number => r.hits * Math.max(1, Math.round(passiveBonus('es')));
+export const shotCount = (r: SkillRank): number => r.hits * Math.max(1, Math.round(passiveBonus('twin-echoes')));
 
 /** A passive's current bonus: 0 until learned, then its authored value. */
 export function passiveBonus(key: SkillKey): number {
   return player.ranks[key] ? (SKILLS[key].bonus1 ?? 0) : 0;
 }
 
-export const isLearned = (key: SkillKey): boolean => player.ranks[activeSkill(key).key];
+export const isLearned = (key: SkillKey): boolean => player.ranks[activeSkill(key).id];
 
 /* ---------------- Nimble ----------------
    A passive that makes the archer quicker on her feet: +40% move speed and
    +20% jump height once learned. These two multipliers are applied where the
    base walk speed and jump velocity are read (see move.ts). */
-export const nimbleSpeed = (): number => isLearned('ni') ? 1.4 : 1;
-export const nimbleJump = (): number => isLearned('ni') ? 1.2 : 1;
+export const nimbleSpeed = (): number => isLearned('nimble') ? 1.4 : 1;
+export const nimbleJump = (): number => isLearned('nimble') ? 1.2 : 1;
 
 /**
  * The skill currently bound to a bar slot. The Z slot starts as Double Shot
@@ -205,7 +205,7 @@ export const branchLocked = (key: SkillKey): boolean => {
 };
 
 /** Spend one SP on the skill in a bar slot (its upgrade, if taken). */
-export const spendSp = (key: SkillKey): boolean => spendSkill(activeSkill(key).key);
+export const spendSp = (key: SkillKey): boolean => spendSkill(activeSkill(key).id);
 
 /* ---------------- skill picks ----------------
    Every level grants 1 AP; every 5th level also grants a skill point (SP).
@@ -217,7 +217,7 @@ export const SKILL_PICK_EVERY = 5;
 // The air forms of Q, W and E (Talon Dive, Cyclone Sweep, Ember Rain) are
 // their own skills, but on the list they show the key they're used on, not
 // their own abbreviation.
-const AIR_FORM_KEY: Partial<Record<SkillKey, string>> = { 'air-q': 'ground-q', 'air-w': 'ground-w', 'air-e': 'ground-e' };
+const AIR_FORM_KEY: Partial<Record<SkillKey, string>> = { 'talon-dive': 'rush-toss', 'cyclone-sweep': 'rising-arrows', 'ember-rain': 'crystal-tide' };
 
 /** One line of the pause menu's skill list. */
 export interface SkillRow {

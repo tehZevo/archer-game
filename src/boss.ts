@@ -152,7 +152,7 @@ export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0): boolea
     player.onGround = false;
   }
   // armor soaks a share of the hit, then the Aqua Barrier (while it's up) a flat share of the rest
-  const bubble = bubbleUp() ? passiveBonus('bu') : 0;
+  const bubble = bubbleUp() ? passiveBonus('aqua-barrier') : 0;
   dmg = Math.max(1, Math.round(dmg * (1 - gearSoak()) * (1 - bubble)));
   player.hp = Math.max(0, player.hp - dmg);
   player.combatT = P.COMBAT_TIME;

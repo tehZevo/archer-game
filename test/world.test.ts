@@ -117,7 +117,7 @@ describe('physics', () => {
         release();
         player.x = top.x + 8; player.y = top.y - player.h; player.vx = 0; player.vy = 0;
         player.onGround = true; player.climb = null; player.dropBlock = null;
-        player.casting.useT = 0; player.mp = 999; player.cd.d = 0;
+        player.casting.useT = 0; player.mp = 999; player.cd['feather-step'] = 0;
         step();
         setKey('down', true); setKey('c', true); // down-jump
         step();

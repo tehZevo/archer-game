@@ -188,7 +188,7 @@ export const RESPEC_PRICES = { swap: 100, reset: 500 };
 
 /** The slots the trainer can respec, and the label the menu gives each. */
 export const TRAINER_SLOTS: { slot: SkillKey; label: string }[] = [
-  { slot: 'z', label: 'MAIN' }, { slot: 'ground-q', label: 'LAUNCH' }, { slot: 'ground-w', label: 'LINK' },
+  { slot: 'double-shot', label: 'MAIN' }, { slot: 'rush-toss', label: 'LAUNCH' }, { slot: 'rising-arrows', label: 'LINK' },
 ];
 
 /** Every skill the slot can be: its base first, then each competing branch. */
@@ -198,7 +198,7 @@ export const slotBranches = (slot: SkillKey): SkillKey[] => [slot, ...upgradesOf
  *  what the new skill can take). False if you can't afford it. */
 export function swapBranch(slot: SkillKey): boolean {
   if (wallet.coins < RESPEC_PRICES.swap) return false;
-  const list = slotBranches(slot), cur = activeSkill(slot).key;
+  const list = slotBranches(slot), cur = activeSkill(slot).id;
   const next = list[(list.indexOf(cur) + 1) % list.length];
   const keep = player.ranks[cur];
   list.forEach((k) => { player.ranks[k] = k === next ? keep : false; });

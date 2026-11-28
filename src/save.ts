@@ -24,7 +24,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 const KEY = 'archer-game:save';
-const VERSION = 4; // 4: the starting kit (3 HP + 3 MP potions)
+const VERSION = 5; // 4: the starting kit (3 HP + 3 MP potions); 5: skill ids are named slugs
 export const SAVE_EVERY = 5; // s between autosaves
 
 export interface SaveData {
@@ -109,6 +109,7 @@ export function migrate(d: SaveData): SaveData {
   // v2 and earlier saved a global stage number; v3 replaced it with a town id
   if (v < 3 && !d.town) d.town = 'mossgate';
   // v3 had no starting kit; v4 gives you potions, so an old save keeps what it stored
+  // v4 stored the old skill ids: LEGACY_KEYS maps them to the slugs (above)
   d.v = VERSION;
   return d;
 }

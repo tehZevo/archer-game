@@ -127,7 +127,7 @@ export const setLayout = (m: Record<string, string>): void => { layout.clear(); 
 /* The skill slug each action slot drives (the bar's letters). Slots without a
    skill (jump, pick up, potions) fall through to their own letter. */
 const SLOT_SKILL: Record<string, string> = {
-  z: 'z', d: 'd', q: 'ground-q', w: 'ground-w', e: 'ground-e', r: 'r', s: 's',
+  z: 'z', d: 'd', q: 'rush-toss', w: 'rising-arrows', e: 'crystal-tide', r: 'r', s: 's',
 };
 /** The slot letter a skill key is bound to (the ground/air prefix is dropped). */
 const slot = (k: string): string => (k.includes('-') ? k.split('-')[1] : k);

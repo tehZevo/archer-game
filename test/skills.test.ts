@@ -22,8 +22,8 @@ function rushToss(): void {
 describe('Skyward Assault', () => {
   it('slashes up as she leaps, bangs on enemies in the air, then slashes back down', () => {
     arena(20);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
     dummy(125);
     rushToss(); // so there's something in the air to hit
     step(12);
@@ -47,8 +47,8 @@ describe('Skyward Assault', () => {
 
   it('bangs full size in the air ahead when a strike finds nobody', () => {
     arena(20);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
     rushToss(); // no enemy anywhere this time
     step(12);
     game.fx = [];
@@ -62,8 +62,8 @@ describe('Skyward Assault', () => {
 
   it('never plays the small strike when a strike finds nobody', () => {
     arena(20);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
     rushToss();
     step(12);
     game.fx = [];
@@ -93,7 +93,7 @@ describe('Double Shot', () => {
     expect(1e6 - near.hp).toBeGreaterThan(firstNear * 1.5); // a second hit each
     expect(1e6 - mid.hp).toBeGreaterThan(firstMid * 1.5);
     expect(far.hp).toBeLessThan(1e6);
-    expect(player.castTotal).toBeCloseTo(useTime('z'), 9); // the animation lasts its use time
+    expect(player.castTotal).toBeCloseTo(useTime('double-shot'), 9); // the animation lasts its use time
   });
 });
 
@@ -101,8 +101,8 @@ describe('cast timing', () => {
   it('recovery only starts counting down once the use animation ends', () => {
     arena(20);
     dummy(150);
-    cast('z');
-    const use = useTime('z'), delay = delayTime('z');
+    cast('double-shot');
+    const use = useTime('double-shot'), delay = delayTime('double-shot');
     expect(player.casting.useT).toBeCloseTo(use, 9);
     expect(player.casting.recoverT).toBeCloseTo(delay, 9);
 
@@ -122,8 +122,8 @@ describe('links after Rush Toss', () => {
     const name = upgraded ? 'Skyward Assault' : 'Rising Arrows';
     it(`${name} only works right after a Rush Toss, once per toss`, () => {
       arena(level);
-      player.ranks['ground-w'] = true;
-      if (upgraded) player.ranks.ab = true;
+      player.ranks['rising-arrows'] = true;
+      if (upgraded) player.ranks['skyward-assault'] = true;
       const m = dummy(125);
 
       const mp = player.mp;
@@ -139,7 +139,7 @@ describe('links after Rush Toss', () => {
       expect(m.hp).toBeLessThan(hp);
 
       step(15);
-      player.cd['ground-w'] = 0;
+      player.cd['rising-arrows'] = 0;
       const hpAfter = m.hp;
       tap('w');
       step(20);
@@ -149,7 +149,7 @@ describe('links after Rush Toss', () => {
 
   it('Z during a Rush Toss casts Double Shot', () => {
     arena(12);
-    player.ranks['ground-w'] = true;
+    player.ranks['rising-arrows'] = true;
     const m = dummy(125);
     rushToss();
     linksOpen();
@@ -158,13 +158,13 @@ describe('links after Rush Toss', () => {
     tap('z');
     step(15);
     expect(m.hp).toBeLessThan(hp);
-    expect(player.linkFrom).toBe('z');
+    expect(player.linkFrom).toBe('double-shot');
   });
 
   it('Skyward Assault warps straight up a fixed height, hits, hovers its use time, then lands', () => {
     arena(20);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
     const m = dummy(125);
     rushToss();
     linksOpen();
@@ -188,18 +188,18 @@ describe('links after Rush Toss', () => {
 
   it('after Skyward Assault, links read off the Assault, so a second one waits for a fresh Rush Toss', () => {
     arena(20);
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
     dummy(125);
     rushToss();
     linksOpen();
-    expect(linkable('ab')).toBe(true);
+    expect(linkable('skyward-assault')).toBe(true);
 
     tap('w');
     expect(player.cast).toBe('barrage');
     expect(player.hang.t).toBeGreaterThan(0);
-    expect(player.linkFrom).toBe('ab');
-    expect(linkable('ab')).toBe(false);
+    expect(player.linkFrom).toBe('skyward-assault');
+    expect(linkable('skyward-assault')).toBe(false);
 
     player.hang.t = 0; player.cast = null; player.castT = 0; player.casting.useT = 0;
     tap('w');
@@ -237,7 +237,7 @@ describe('Rush Toss', () => {
 
   it('with Twin Echoes, the strike launches its target only once', () => {
     arena(1);
-    player.ranks.es = true;
+    player.ranks['twin-echoes'] = true;
     const m = dummy(130);
     tap('q');
     let launches = 0, air = m.airTime;
@@ -280,7 +280,7 @@ describe('Rush Toss', () => {
 describe('Bolt Flurry', () => {
   it('fires a burst at the enemy ahead', () => {
     arena(30);
-    player.ranks.s = true;
+    player.ranks['bolt-flurry'] = true;
     const m = dummy(140);
     tap('z');
     step(10);
@@ -292,8 +292,8 @@ describe('Bolt Flurry', () => {
 describe('Rush Toss and W', () => {
   it('Rush Toss strikes the enemy ahead and stuns it, then W launches and shoots it', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['ground-w'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['rising-arrows'] = true;
     const m = dummy(140);
     tap('q');
     linksOpen();
@@ -313,8 +313,8 @@ describe('Talon Dive (Q in the air)', () => {
   /** Level 20 with Rush Toss and Talon Dive learned. */
   function setup(): void {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['air-q'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['talon-dive'] = true;
   }
 
   it('plunges you down and forward, then lands and rolls into the ground rush', () => {
@@ -350,9 +350,9 @@ describe('Talon Dive (Q in the air)', () => {
 
     linksOpen();
     expect(m.hp).toBeLessThan(1e6);
-    expect(player.linkFrom).toBe('air-q');
-    expect(linkable('ground-w')).toBe(true);
-    expect(linkHeld('ground-w')).toBe(false);
+    expect(player.linkFrom).toBe('talon-dive');
+    expect(linkable('rising-arrows')).toBe(true);
+    expect(linkHeld('rising-arrows')).toBe(false);
   });
 
   it('from high up, runs out in the air after Rush Toss\'s distance and just drops, with no roll or strike', () => {
@@ -399,9 +399,9 @@ describe('Talon Dive (Q in the air)', () => {
 describe('Cyclone Sweep (W in the air)', () => {
   it('hits the enemies around you without launching them', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['ground-w'] = true;
-    player.ranks['air-w'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['cyclone-sweep'] = true;
     const m = dummy(140);
     tap('c');
     step(8);
@@ -417,13 +417,13 @@ describe('queued presses', () => {
 
   it('Z pressed mid-rush waits, then fires the moment the slide ends', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['ground-w'] = false;
+    player.ranks['rush-toss'] = true;
+    player.ranks['rising-arrows'] = false;
     dummy(200);
     tap('q');
     step(2);
     tap('z');
-    expect(player.casting.queued).toBe('z');
+    expect(player.casting.queued).toBe('double-shot');
     expect(player.cast).toBe('rush');
 
     let firedAfter = -1;
@@ -437,8 +437,8 @@ describe('queued presses', () => {
 
   it('Z pressed during a rush fires as its use time ends', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['ground-w'] = false;
+    player.ranks['rush-toss'] = true;
+    player.ranks['rising-arrows'] = false;
     tap('q');
     step(1);
     tap('z');
@@ -450,14 +450,14 @@ describe('queued presses', () => {
 
   it('the Z chained off a rush ends its links, and a second Z is a fresh shot', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['ground-w'] = false;
+    player.ranks['rush-toss'] = true;
+    player.ranks['rising-arrows'] = false;
     dummy(200);
     tap('q');
     for (let i = 0; i < 30 && (player.rush.t > 0 || player.cast === 'rush'); i++) step(1);
     tap('z');
     step(1);
-    expect(player.linkFrom).toBe('z');
+    expect(player.linkFrom).toBe('double-shot');
     expect(player.cast).toBe('shoot');
     tap('z');
     expect(player.cast).toBe('shoot');
@@ -470,13 +470,13 @@ describe('Electric Blitz (Q upgrade)', () => {
 
   function setup(): void {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks.eb = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['electric-blitz'] = true;
   }
 
   it('replaces Rush Toss on Q and starts with two charges', () => {
     setup();
-    expect(activeSkill('ground-q').key).toBe('eb');
+    expect(activeSkill('rush-toss').id).toBe('electric-blitz');
     expect(player.blitz.charges).toBe(P.BLITZ_MAX);
     expect(P.BLITZ_MAX).toBe(2);
     expect(P.BLITZ_CHARGE_T).toBe(4);
@@ -498,7 +498,7 @@ describe('Electric Blitz (Q upgrade)', () => {
     tap('q');
     step(1);
     expect(player.rush.t).toBe(0);
-    expect(player.readyT['ground-q']).toBe(0); // no ready flash: nothing came off cooldown
+    expect(player.readyT['rush-toss']).toBe(0); // no ready flash: nothing came off cooldown
   });
 
   it('stands still while the bolt builds, then is fired the blitz\'s distance along it', () => {
@@ -518,17 +518,17 @@ describe('Electric Blitz (Q upgrade)', () => {
     player.blitz.t = 0;
     for (let i = 0; i < P.BLITZ_CHARGE_T * 30 + 2 && player.blitz.charges === 0; i++) step(1);
     expect(player.blitz.charges).toBe(1);
-    expect(player.readyT['ground-q']).toBeGreaterThan(0);
+    expect(player.readyT['rush-toss']).toBeGreaterThan(0);
   });
 
   it('a linked skill fills the recharging charge at once', () => {
     setup();
     player.blitz.charges = 1;
     player.blitz.t = 3;
-    player.linkFrom = 'ground-q';
-    player.ranks['ground-w'] = true;
+    player.linkFrom = 'rush-toss';
+    player.ranks['rising-arrows'] = true;
     player.casting.useT = 0;
-    cast('ground-w');
+    cast('rising-arrows');
     expect(player.blitz.t).toBe(4);
   });
 });
@@ -536,7 +536,7 @@ describe('Electric Blitz (Q upgrade)', () => {
 describe('rush carry', () => {
   it('an enemy the slide would kill rides along alive, then dies when the carry ends', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
+    player.ranks['rush-toss'] = true;
     const m = dummy(player.x + 24);
     m.hp = 1;
     const x0 = m.x;
@@ -555,7 +555,7 @@ describe('rush carry', () => {
 
   it('an enemy you carry can\'t hurt you, even held right against you', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
+    player.ranks['rush-toss'] = true;
     spawnMob({ x: player.x + 24, y: ground().y, types: [MOB_TYPES[0].name] } as never, MOB_TYPES[0]);
     const m = game.mobs[game.mobs.length - 1];
     m.hp = m.hpMax = 1e9;
@@ -576,8 +576,8 @@ describe('rush carry', () => {
 describe('E: Crystal Tide on the ground, Ember Rain in the air', () => {
   function setup(): void {
     arena(10);
-    player.ranks['ground-e'] = true;
-    player.ranks['air-e'] = true;
+    player.ranks['crystal-tide'] = true;
+    player.ranks['ember-rain'] = true;
   }
 
   it('Crystal Tide strikes the enemies in front as its wave reaches them', () => {
@@ -589,7 +589,7 @@ describe('E: Crystal Tide on the ground, Ember Rain in the air', () => {
     step(Math.ceil(0.3 / P.STEP));
     expect(ahead.hp).toBeLessThan(1e6);
     expect(behind.hp).toBe(1e6);
-    expect(player.cd['ground-e']).toBeGreaterThan(4); // a long cooldown
+    expect(player.cd['crystal-tide']).toBeGreaterThan(4); // a long cooldown
   });
 
   it('Ember Rain hops you up without freezing you, and hits only the enemy beneath', () => {
@@ -644,9 +644,9 @@ describe('E: Crystal Tide on the ground, Ember Rain in the air', () => {
     setup();
     tap('e');
     step(6);
-    expect(player.cd['ground-e']).toBeGreaterThan(4);
-    expect(player.cdMax['ground-e']).toBe(P.TIDE_CD);
-    expect(player.cd['ground-e.air']).toBe(0);
+    expect(player.cd['crystal-tide']).toBeGreaterThan(4);
+    expect(player.cdMax['crystal-tide']).toBe(P.TIDE_CD);
+    expect(player.cd['crystal-tide.air']).toBe(0);
 
     // jump: in the air, Ember Rain fires despite the leap's cooldown
     player.casting.useT = 0;
@@ -658,8 +658,8 @@ describe('E: Crystal Tide on the ground, Ember Rain in the air', () => {
     step(1);
     expect(player.y).toBeLessThan(y);
     expect(player.cast).toBe('barrage');
-    expect(cdSlot('ground-e')).toBe('ground-e.air');
-    expect(cdSlot('ground-e', false)).toBe('ground-e');
+    expect(cdSlot('crystal-tide')).toBe('crystal-tide.air');
+    expect(cdSlot('crystal-tide', false)).toBe('crystal-tide');
   });
 });
 
@@ -668,18 +668,18 @@ describe('E: Crystal Tide on the ground, Ember Rain in the air', () => {
 describe('Talon Dive follow-ups', () => {
   it('fire off its landing, not its coil, and a Double Shot pressed mid-plunge waits out the landing roll', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['air-q'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['talon-dive'] = true;
     dummy(150);
     tap('c');
     step(8);
     tap('q');
-    expect(linkable('ground-w')).toBe(true);
-    expect(linkHeld('ground-w')).toBe(true); // held until the landing
+    expect(linkable('rising-arrows')).toBe(true);
+    expect(linkHeld('rising-arrows')).toBe(true); // held until the landing
 
     step(4);
     tap('z');
-    expect(player.casting.queued).toBe('z');
+    expect(player.casting.queued).toBe('double-shot');
     let rolled = false, firedWhileRolling = false;
     for (let i = 0; i < 40 && player.casting.queued; i++) {
       step(1);
@@ -697,7 +697,7 @@ describe('Trefoil Tempest (R)', () => {
 
   it('hits every enemy caught in the sweep', () => {
     arena(25);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     const a = dummy(130), b = dummy(170);
     stockFervor();
     tap('r');
@@ -708,7 +708,7 @@ describe('Trefoil Tempest (R)', () => {
 
   it('spends 10 Fervor', () => {
     arena(25);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     stockFervor(12);
     tap('r');
     expect(player.fervor).toBe(2);
@@ -718,7 +718,7 @@ describe('Trefoil Tempest (R)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5); // no crit, no variance
     const stormDamage = (stacks: number): number => {
       arena(25);
-      player.ranks.r = true;
+      player.ranks['trefoil-tempest'] = true;
       const m = dummy(130);
       stockFervor(stacks);
       tap('r');
@@ -733,15 +733,15 @@ describe('Trefoil Tempest (R)', () => {
 
   it('has no cooldown', () => {
     arena(25);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     stockFervor();
     tap('r');
-    expect(player.cd.r).toBe(0);
+    expect(player.cd['trefoil-tempest']).toBe(0);
   });
 
   it('does nothing with fewer than 10 Fervor', () => {
     arena(25);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     stockFervor(9);
     tap('r');
     expect(player.cast).toBe(null);
@@ -752,26 +752,26 @@ describe('Haste (passive)', () => {
   it('makes use times 20% shorter at rank 3, but leaves cooldowns alone', () => {
     arena(25);
     dummy(130);
-    player.ranks.r = true;
-    const castFresh = (key: 'z' | 'r'): void => {
+    player.ranks['trefoil-tempest'] = true;
+    const castFresh = (key: 'double-shot' | 'trefoil-tempest'): void => {
       player.casting.useT = 0;
       player.casting.recoverT = 0;
-      player.cd.r = 0;
+      player.cd['trefoil-tempest'] = 0;
       cast(key);
     };
 
-    castFresh('z');
+    castFresh('double-shot');
     const shotUse = player.casting.useT;
     expect(shotUse).toBeGreaterThan(0.1);
-    expect(player.cd.z).toBe(0); // Double Shot is paced by its use time alone
-    castFresh('r');
-    const tempestUse = player.casting.useT, tempestCd = player.cd.r;
+    expect(player.cd['double-shot']).toBe(0); // Double Shot is paced by its use time alone
+    castFresh('trefoil-tempest');
+    const tempestUse = player.casting.useT, tempestCd = player.cd['trefoil-tempest'];
 
-    player.ranks.ha = true;
-    castFresh('r');
+    player.ranks['haste'] = true;
+    castFresh('trefoil-tempest');
     expect(player.casting.useT).toBeCloseTo(tempestUse / 1.2, 6);
-    expect(player.cd.r).toBe(tempestCd);
-    castFresh('z');
+    expect(player.cd['trefoil-tempest']).toBe(tempestCd);
+    castFresh('double-shot');
     expect(player.casting.useT).toBeCloseTo(shotUse / 1.2, 6);
   });
 });
@@ -801,8 +801,8 @@ describe('Rush Toss carrying enemies', () => {
           if (!m) continue;
           player.invuln = 1e9;
           player.mp = 999;
-          player.ranks['ground-q'] = true;
-          player.cd['ground-q'] = 0;
+          player.ranks['rush-toss'] = true;
+          player.cd['rush-toss'] = 0;
           player.casting.useT = 0;
           // stand just beside the enemy, facing it
           player.x = m.x - face * 14;
@@ -844,7 +844,7 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
 
   it('without Acrobatics, Up + Jump on a rope does not rush', () => {
     arena(10);
-    player.ranks.ac = false;
+    player.ranks['acrobatics'] = false;
     hangOnRope();
     setKey('up', true);
     tap('c');
@@ -853,7 +853,7 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
 
   it('with it, Up + Jump rushes up the rope, trailing green rising streaks', () => {
     arena(10);
-    player.ranks.ac = true;
+    player.ranks['acrobatics'] = true;
     hangOnRope();
     setKey('up', true);
     tap('c');
@@ -863,9 +863,9 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
 
   it('the rush pops you off the top high enough for Talon Dive', () => {
     arena(30);
-    player.ranks.ac = true;
-    player.ranks['ground-q'] = true;
-    player.ranks['air-q'] = true;
+    player.ranks['acrobatics'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['talon-dive'] = true;
     hangOnRope();
     setKey('up', true);
     tap('c');
@@ -880,7 +880,7 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
   it('Acrobatics does not speed up a plain climb (it only gives the rush)', () => {
     const climbOneFrame = (acrobatics: boolean): number => {
       arena(10);
-      player.ranks.ac = acrobatics;
+      player.ranks['acrobatics'] = acrobatics;
       hangOnRope();
       const y = player.y;
       setKey('up', true);
@@ -902,7 +902,7 @@ describe('a Double Shot at nothing', () => {
       step(1);
       for (const fx of game.fx) if (fx.type === 'tracer') tracers.add(fx);
     }
-    expect(tracers.size).toBe(rank('z').hits);
+    expect(tracers.size).toBe(rank('double-shot').hits);
   });
 });
 
@@ -910,7 +910,7 @@ describe('a Double Shot at nothing', () => {
 describe('Trefoil Tempest is a committed cast', () => {
   it('locks you in place, invulnerable for the whole cast', () => {
     arena(20);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     dummy(140);
     stockFervor();
     tap('r');
@@ -922,7 +922,7 @@ describe('Trefoil Tempest is a committed cast', () => {
 
   it('the invulnerability ends with the storm', () => {
     arena(20);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     dummy(140);
     player.invuln = 0;
     stockFervor();
@@ -933,7 +933,7 @@ describe('Trefoil Tempest is a committed cast', () => {
 
   it('in midair it pins you completely (no falling, no drift), then you fall', () => {
     arena(20);
-    player.ranks.r = true;
+    player.ranks['trefoil-tempest'] = true;
     stockFervor();
     tap('c');
     step(7); // near the jump's top
@@ -954,26 +954,26 @@ describe('recovery (delay) after the Q rushes', () => {
   it('Rush Toss ends in its own recovery, which outlasts the slide', () => {
     arena(20);
     dummy(150);
-    const recovery = delayTime('ground-q');
+    const recovery = delayTime('rush-toss');
     expect(recovery).toBeLessThanOrEqual(0.6 + 1e-9);
-    cast('ground-q');
+    cast('rush-toss');
     expect(player.casting.recoverT).toBe(recovery);
     expect(player.casting.useT).toBeGreaterThan(0);
   });
 
   it('Electric Blitz carries the same recovery', () => {
     arena(20);
-    const recovery = delayTime('ground-q');
-    player.ranks['ground-q'] = false;
-    player.ranks.eb = true;
-    expect(delayTime('eb')).toBe(recovery);
+    const recovery = delayTime('rush-toss');
+    player.ranks['rush-toss'] = false;
+    player.ranks['electric-blitz'] = true;
+    expect(delayTime('electric-blitz')).toBe(recovery);
   });
 
   it('Haste (rank 3) makes it 20% shorter', () => {
     arena(20);
-    player.ranks.eb = true;
-    player.ranks.ha = true;
-    expect(delayTime('eb')).toBeCloseTo(0.5 / 1.2, 6);
+    player.ranks['electric-blitz'] = true;
+    player.ranks['haste'] = true;
+    expect(delayTime('electric-blitz')).toBeCloseTo(0.5 / 1.2, 6);
   });
 });
 
@@ -981,7 +981,7 @@ describe('the kit\'s hits and damage', () => {
 
   it('a Blitz rush strikes the enemy it carries', () => {
     arena(20);
-    player.ranks.eb = true;
+    player.ranks['electric-blitz'] = true;
     const m = dummy(140);
     tap('q');
     step(24); // the slide ends and both strikes land
@@ -993,7 +993,7 @@ describe('Ember Rain', () => {
   /** In the air, 120px above the ground at x = 140. */
   function highUp(): void {
     arena(30);
-    player.ranks['air-e'] = true;
+    player.ranks['ember-rain'] = true;
     player.y = ground().y - player.h - 120;
     player.onGround = false;
     player.x = 140;
@@ -1019,7 +1019,7 @@ describe('Twin Echoes\' shadow arrows', () => {
   /** Fire a full Double Shot (with the shadow) at one enemy; returns its damage numbers. */
   function volley() {
     arena(20);
-    player.ranks.es = true;
+    player.ranks['twin-echoes'] = true;
     const m = dummy(140);
     player.x = m.x - 40;
     game.dmgNums.length = 0;
@@ -1051,7 +1051,7 @@ describe('Bolt Flurry', () => {
 
   it('lands its 4 hits on every target, not split between them', () => {
     arena(70);
-    player.ranks.s = true;
+    player.ranks['bolt-flurry'] = true;
     const a = dummy(150), b = dummy(170);
     game.dmgNums.length = 0;
     tap('z');
@@ -1064,8 +1064,8 @@ describe('Bolt Flurry', () => {
 
   it('with Twin Echoes, flies two volleys a little apart (so both show), and lands all 8 hits', () => {
     arena(70);
-    player.ranks.s = true;
-    player.ranks.es = true;
+    player.ranks['bolt-flurry'] = true;
+    player.ranks['twin-echoes'] = true;
     const m = dummy(160);
     game.shots.length = 0;
     game.dmgNums.length = 0;
@@ -1073,7 +1073,7 @@ describe('Bolt Flurry', () => {
     expect(game.shots.length).toBe(2);
     for (const s of game.shots) expect(s.sprite).toBe('flurry');
     expect(new Set(game.shots.map((s) => Math.round(s.y))).size).toBe(2);
-    expect(shotCount(rank('z'))).toBe(8);
+    expect(shotCount(rank('double-shot'))).toBe(8);
     expect(numbersOverASecond().size).toBe(8);
     expect(m.hp).toBeLessThan(1e6);
   });
@@ -1082,13 +1082,13 @@ describe('Bolt Flurry', () => {
 describe('Glide', () => {
   it('you can turn round mid-Glide, and the tumble keeps its momentum', () => {
     arena(20);
-    player.ranks.d = true;
+    player.ranks['feather-step'] = true;
     player.face = 1;
     tap('c');
     step(8);
     tap('d');
     step(1);
-    expect(player.casting.key).toBe('d');
+    expect(player.casting.key).toBe('feather-step');
     expect(player.casting.useT).toBeGreaterThan(0);
     expect(player.vx).toBeGreaterThan(0);
     setKey('left', true);
@@ -1131,16 +1131,16 @@ describe('Glide', () => {
 describe('Crystal Tide', () => {
   it('keeps you on the ground', () => {
     arena(20);
-    player.ranks['ground-e'] = true;
+    player.ranks['crystal-tide'] = true;
     const feet = player.y;
     tap('e');
-    step(Math.ceil(useTime('ground-e') / P.STEP));
+    step(Math.ceil(useTime('crystal-tide') / P.STEP));
     expect(player.y).toBe(feet);
   });
 
   it('stops your run, so you stay in place', () => {
     arena(20);
-    player.ranks['ground-e'] = true;
+    player.ranks['crystal-tide'] = true;
     player.vx = 200;
     tap('e');
     const x = player.x;
@@ -1152,8 +1152,8 @@ describe('Crystal Tide', () => {
 describe('the aerial kit plants you (momentum from a run or jump is dropped)', () => {
   it('Cyclone Sweep holds its spot', () => {
     arena(30);
-    player.ranks['ground-w'] = true;
-    player.ranks['air-w'] = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['cyclone-sweep'] = true;
     tap('c');
     step(6);
     player.vx = 180;
@@ -1168,8 +1168,8 @@ describe('the aerial kit plants you (momentum from a run or jump is dropped)', (
 
   it('Talon Dive hangs frozen through its coil, then plunges down and forward at 45 degrees', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['air-q'] = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['talon-dive'] = true;
     tap('c');
     step(6);
     player.vx = 180;
@@ -1191,14 +1191,14 @@ describe('the aerial kit plants you (momentum from a run or jump is dropped)', (
 describe('Rising Arrows and Skyward Assault', () => {
   it('carry no cooldown: the next Rush Toss can fire the Volley again at once', () => {
     arena(20);
-    player.ranks['ground-q'] = true;
-    player.ranks['ground-w'] = true;
-    player.ranks.ab = true;
+    player.ranks['rush-toss'] = true;
+    player.ranks['rising-arrows'] = true;
+    player.ranks['skyward-assault'] = true;
     tap('q');
     linksOpen();
     tap('w');
     expect(player.cast).toBe('barrage');
-    expect(player.cd['ground-w']).toBe(0);
+    expect(player.cd['rising-arrows']).toBe(0);
 
     while (!player.onGround) step(1); // back on the ground, so Q is Rush Toss again
     step(60); // Rush Toss's 3s cooldown runs out
@@ -1206,7 +1206,7 @@ describe('Rising Arrows and Skyward Assault', () => {
     linksOpen();
     tap('w');
     expect(player.cast).toBe('barrage');
-    expect(player.cd['ground-w']).toBe(0);
+    expect(player.cd['rising-arrows']).toBe(0);
   });
 });
 

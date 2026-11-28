@@ -22,7 +22,7 @@ export function step(n = 1): void {
 
 /** Step until the current cast lets links through (a rush's whole use time). */
 export function linksOpen(): void {
-  for (let i = 0; i < 90 && linkHeld('z'); i++) step(1);
+  for (let i = 0; i < 90 && linkHeld('double-shot'); i++) step(1);
 }
 
 /** Every key the tests press. */
@@ -73,7 +73,7 @@ export function arena(level = 1, x = 100): void {
   player.stats = { dex: 0, vit: 0, spi: 0, luk: 0 };
   recalcStats();
   for (const k of Object.keys(player.ranks) as (keyof typeof player.ranks)[]) {
-    player.ranks[k] = ['z', 'd', 'ground-q', 'ground-w', 'sa'].includes(k);
+    player.ranks[k] = ['double-shot', 'feather-step', 'rush-toss', 'rising-arrows', 'precision'].includes(k);
   }
   for (const k of Object.keys(player.cd) as (keyof typeof player.cd)[]) player.cd[k] = 0;
   for (const k of Object.keys(player.readyT) as (keyof typeof player.readyT)[]) player.readyT[k] = 0;

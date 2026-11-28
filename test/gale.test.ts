@@ -13,7 +13,7 @@ const UNTIL_STREAMING = Math.ceil(0.6 / P.STEP) + 2;
 /** A Lv.60 archer with Gale Stream, holding Z until the stream is running. */
 function startStream(): void {
   arena(60);
-  player.ranks['held-z'] = true;
+  player.ranks['gale-stream'] = true;
   setKey('z', true);
   step(UNTIL_STREAMING);
 }
@@ -41,7 +41,7 @@ describe('Gale Stream', () => {
 
   it('a held Z shot arms the stream, which starts once the shot\'s cast is over', () => {
     arena(60);
-    player.ranks['held-z'] = true;
+    player.ranks['gale-stream'] = true;
     dummy(150);
     setKey('z', true);
     step(1);
@@ -53,7 +53,7 @@ describe('Gale Stream', () => {
 
   it('keeps hitting the closest enemy only, about GALE_RATE shots a second (1 MP each)', () => {
     arena(60);
-    player.ranks['held-z'] = true;
+    player.ranks['gale-stream'] = true;
     const near = dummy(150);
     const far = dummy(220);
     setKey('z', true);
@@ -120,7 +120,7 @@ describe('the dodge roll (a Jump while streaming)', () => {
 
   it('you can\'t Glide out of it', () => {
     startStream();
-    player.ranks.d = true;
+    player.ranks['feather-step'] = true;
     jump();
     const mp = player.mp;
     tap('d');
@@ -160,7 +160,7 @@ describe('which way the dodge roll goes', () => {
    *  (1 right, -1 left), which way the stream fires, and its shots in each tenth of a second. */
   function roll(hold: 'left' | 'right' | null): { rolled: number; fires: number; shots: number[] } {
     arena(60);
-    player.ranks['held-z'] = true;
+    player.ranks['gale-stream'] = true;
     setKey('left', true); // face (and shoot) left
     step(1);
     setKey('left', false);

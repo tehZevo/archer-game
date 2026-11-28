@@ -128,17 +128,17 @@ function skillSlot(k: SkillKey, cs: string, x: number, y: number): void {
   let frac = Math.min(1, (player.cd[cs] || 0) / (player.cdMax[cs] || 1));
   // Electric Blitz banks charges rather than cooling down: with none left,
   // the recharge shows like a cooldown
-  if (s.key === 'eb' && player.blitz.charges <= 0) frac = 1 - player.blitz.t / P.BLITZ_CHARGE_T;
+  if (s.id === 'electric-blitz' && player.blitz.charges <= 0) frac = 1 - player.blitz.t / P.BLITZ_CHARGE_T;
   // Trefoil Tempest without the Fervor to spend shows dimmed
-  const usable = !(s.key === 'r' && player.fervor < P.TEMPEST_FERVOR);
+  const usable = !(s.id === 'trefoil-tempest' && player.fervor < P.TEMPEST_FERVOR);
   ctx.globalAlpha = usable ? 1 : 0.4;
-  ctx.drawImage(skillIcon(s.key), x, y); // 1:1, the one icon size
+  ctx.drawImage(skillIcon(s.id), x, y); // 1:1, the one icon size
   ctx.globalAlpha = 1;
   if (!usable) return;
   shadeIcon(ctx, x, y, frac);
   // ...and how many are in the bank (a lit pip each), with the next one
   // filling in as a thin line under them
-  if (s.key === 'eb') {
+  if (s.id === 'electric-blitz') {
     for (let c = 0; c < P.BLITZ_MAX; c++) {
       ctx.fillStyle = c < player.blitz.charges ? '#6fd3ff' : '#0007';
       ctx.fillRect(x + 1 + c * 3, y + ICON - 3, 2, 2);
@@ -266,7 +266,7 @@ function drawBottomBars(): number {
  *  overlay that creeps down over it as the stacks fade (the reverse of a
  *  cooldown filling up). Returns the x the next buff starts at. */
 function fervorBuff(x: number, y: number): number {
-  ctx.drawImage(skillIcon('ir'), x, y);
+  ctx.drawImage(skillIcon('fervor'), x, y);
   const faded = 1 - player.fervorT / P.FERVOR_T;
   shadeIcon(ctx, x, y, faded);
   const count = String(player.fervor);
@@ -280,7 +280,7 @@ const BUFF_GAP = 3;
  *  stacks, and the Aqua Barrier while it's up. Each icon shows only while it's active. */
 function drawBuffs(x: number, y: number): void {
   if (player.fervor > 0) x = fervorBuff(x, y);
-  if (bubbleUp()) { ctx.drawImage(skillIcon('bu'), x, y); x += ICON + BUFF_GAP; }
+  if (bubbleUp()) { ctx.drawImage(skillIcon('aqua-barrier'), x, y); x += ICON + BUFF_GAP; }
 }
 
 /** Status effects on you, over the HP bar: a coloured pip and "POISON x2 4s"

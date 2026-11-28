@@ -172,7 +172,7 @@ describe('the game loop', () => {
   it('a frame can run several catch-up steps, but a tap fires once, not on each', () => {
     arena(20);
     dummy(150);
-    player.cdMax.z = 0;
+    player.cdMax['double-shot'] = 0;
     setKey('z', true);
     const steps = advance({ acc: 0 }, P.STEP * 3 + 1e-6, false);
     setKey('z', false);

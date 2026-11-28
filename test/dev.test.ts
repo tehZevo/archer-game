@@ -88,22 +88,22 @@ describe('dev mode (?dev)', () => {
   it('spends SP on skills as usual, but lets SP go below zero', () => {
     dev.on = true;
     player.sp = 1;
-    player.ranks.sa = false;
-    player.ranks.pp = false;
-    spendSkill('sa');
-    spendSkill('pp');
-    expect(player.ranks.sa).toBe(true);
-    expect(player.ranks.pp).toBe(true);
+    player.ranks['precision'] = false;
+    player.ranks['power-surge'] = false;
+    spendSkill('precision');
+    spendSkill('power-surge');
+    expect(player.ranks['precision']).toBe(true);
+    expect(player.ranks['power-surge']).toBe(true);
     expect(player.sp).toBe(-1);
   });
 
   it('unlearning a skill gives its point back', () => {
     dev.on = true;
     player.sp = 0;
-    player.ranks.pp = false;
-    spendSkill('pp');
-    spendSkill('pp');
-    expect(player.ranks.pp).toBe(false);
+    player.ranks['power-surge'] = false;
+    spendSkill('power-surge');
+    spendSkill('power-surge');
+    expect(player.ranks['power-surge']).toBe(false);
     expect(player.sp).toBe(0);
   });
 });

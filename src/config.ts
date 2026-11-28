@@ -122,80 +122,80 @@ export const TILE = 16;
 /** What a launcher (Rush Toss, Electric Blitz, Crystal Tide, Ember Rain, the
  *  Talon Dive's landing) links into: the link skills, the Q slot (Talon
  *  Dive in the air) and W's air form, the Cyclone Sweep. */
-const LAUNCHER_LINKS: SkillKey[] = ['ground-w', 'ab', 'ground-q', 'eb', 'air-q', 'air-w'];
+const LAUNCHER_LINKS: SkillKey[] = ['rising-arrows', 'skyward-assault', 'rush-toss', 'electric-blitz', 'talon-dive', 'cyclone-sweep'];
 
 export const SKILLS: Record<SkillKey, SkillDef> = {
   // Every skill is a single rank: its stats are the (former) max-level form.
   // `use` is the use time (see SkillDef); Double Shot and its upgrades have no
   // cooldown, so their pace is their use time alone (which Haste speeds up).
-  z: { key: 'z', linksInto: ['ground-q', 'eb', 'air-q', 'r'], keyed: true, bar: true, name: 'Double Shot', tag: 'Main Attack', job: 1,
+  'double-shot': { id: 'double-shot', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest'], keyed: true, bar: true, name: 'Double Shot', tag: 'Main Attack', job: 1,
        cd: 0, use: 0.2, delay: 0.4, mp1: 5, dmg1: 80, hits1: 2, targets1: 4,
        desc: 'Hits the closest enemies in range twice' },
-  ac: { key: 'ac', name: 'Acrobatics', tag: 'Passive', job: 2, passive: true,
+  'acrobatics': { id: 'acrobatics', name: 'Acrobatics', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.6,
         desc: 'Up + Jump rushes up ropes and ladders' },
-  d: { key: 'd', linksInto: ['air-q', 'air-e', 'z', 's'], keyed: true, name: 'Feather Step', tag: 'Movement', job: 1, learn: true,
+  'feather-step': { id: 'feather-step', key: 'd', linksInto: ['talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, name: 'Feather Step', tag: 'Movement', job: 1, learn: true,
        cd: 0, use: 0.2, delay: 0.1, mp1: 10, dmg1: 0,
        desc: 'A mid-air second jump that launches you forward' },
-  'ground-q': { key: 'ground-q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'ground-q'), 'z', 's', 'ground-e', 'r'], keyed: true, bar: true, name: 'Rush Toss', tag: 'Launcher', job: 2,
+  'rush-toss': { id: 'rush-toss', key: 'q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'rush-toss'), 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], keyed: true, bar: true, name: 'Rush Toss', tag: 'Launcher', job: 2,
        cd: 3, use: 0.5, delay: 0.5, mp1: 20, dmg1: 200, targets1: 6,
        desc: 'Launch enemies airborne, linking into the aerial kit' },
-  'ground-w': { key: 'ground-w', keyed: true, bar: true, name: 'Rising Arrows', tag: 'Link', job: 2,
+  'rising-arrows': { id: 'rising-arrows', key: 'w', keyed: true, bar: true, name: 'Rising Arrows', tag: 'Link', job: 2,
        cd: 0, use: 0.4, delay: 0.2, mp1: 30, dmg1: 80, hits1: 4, targets1: 4,
        desc: 'Airborne-only volley after Rush Toss' },
-  'ground-e': { key: 'ground-e', linksInto: ['ground-q', 'eb', 'r'], keyed: true, bar: true, name: 'Crystal Tide', tag: 'Launcher', job: 4,
+  'crystal-tide': { id: 'crystal-tide', key: 'e', linksInto: ['rush-toss', 'electric-blitz', 'trefoil-tempest'], keyed: true, bar: true, name: 'Crystal Tide', tag: 'Launcher', job: 4,
        cd: P.TIDE_CD, use: 0.4, delay: 0.6, mp1: 300, dmg1: 400, hits1: 2, targets1: 4,
        desc: 'Amethyst crystals erupt in a wave along the ground ahead of you' },
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
-  'air-q': { key: 'air-q', linksInto: [...LAUNCHER_LINKS, 'd', 'ground-e', 'z', 's'], name: 'Talon Dive', tag: 'Aerial', job: 3,
-       cd: 3, use: 0.5, delay: 0.5, mp1: 40, dmg1: 300, hits1: 1, requires: 'ground-q',
+  'talon-dive': { id: 'talon-dive', key: 'q', linksInto: [...LAUNCHER_LINKS, 'feather-step', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', tag: 'Aerial', job: 3,
+       cd: 3, use: 0.5, delay: 0.5, mp1: 40, dmg1: 300, hits1: 1, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
-  'air-w': { key: 'air-w', linksInto: ['d', 'air-e', 'z', 's'], name: 'Cyclone Sweep', tag: 'Link', job: 4,
-       cd: P.SPIN_CD, use: 0.6, delay: 0.4, mp1: 280, dmg1: 200, hits1: 4, targets1: 8, requires: 'ab',
+  'cyclone-sweep': { id: 'cyclone-sweep', key: 'w', linksInto: ['feather-step', 'ember-rain', 'double-shot', 'bolt-flurry'], name: 'Cyclone Sweep', tag: 'Link', job: 4,
+       cd: P.SPIN_CD, use: 0.6, delay: 0.4, mp1: 280, dmg1: 200, hits1: 4, targets1: 8, requires: 'skyward-assault',
        desc: 'Mid-air W: a 360-degree sweep around you' },
-  'air-e': { key: 'air-e', linksInto: ['air-w', 'air-q', 'r', 'air-e'], name: 'Ember Rain', tag: 'Aerial', job: 3,
+  'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', tag: 'Aerial', job: 3,
        cd: 0, use: 0.4, delay: 0.2, mp1: 30, dmg1: 200, hits1: 2, targets1: 10,
        desc: 'Mid-air E: rain burning bolts down onto enemies beneath you, setting them alight' },
-  r: { key: 'r', linksInto: ['ground-q', 'eb', 'air-q', 'air-e', 'z', 's', 'd', 'ground-e', 'air-w', 'r'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4,
+  'trefoil-tempest': { id: 'trefoil-tempest', key: 'r', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry', 'feather-step', 'crystal-tide', 'cyclone-sweep', 'trefoil-tempest'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4,
        cd: 0, use: 0.6, mp1: 400, dmg1: 300, hits1: 6, targets1: 12,
        desc: 'Spends 10 Fervor: a storm sweeps up and around you, striking every enemy it passes' },
-  eb: { key: 'eb', linksInto: ['ground-w', 'ab', 'ground-q', 'eb', 'z', 's', 'ground-e', 'r'], upgrades: 'ground-q', name: 'Electric Blitz', tag: 'Launcher', job: 4,
+  'electric-blitz': { id: 'electric-blitz', key: 'q', linksInto: ['rising-arrows', 'skyward-assault', 'rush-toss', 'electric-blitz', 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], upgrades: 'rush-toss', name: 'Electric Blitz', tag: 'Launcher', job: 4,
        cd: 0, use: 0.5, delay: 0.5, mp1: 320, dmg1: 380, hits1: 2, targets1: 10, rushHits: 2,
        desc: 'A charged rush that carries enemies with you (2 charges)' },
-  ab: { key: 'ab', linksInto: ['air-w', 'air-q', 'r', 'z', 's', 'ground-q', 'air-e', 'd'], upgrades: 'ground-w', name: 'Skyward Assault', tag: 'Link', job: 3,
-       cd: 0, use: 0.6, delay: 0.2, mp1: 40, dmg1: 140, hits1: 4, targets1: 6, requires: 'ground-w',
+  'skyward-assault': { id: 'skyward-assault', key: 'w', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'double-shot', 'bolt-flurry', 'rush-toss', 'ember-rain', 'feather-step'], upgrades: 'rising-arrows', name: 'Skyward Assault', tag: 'Link', job: 3,
+       cd: 0, use: 0.6, delay: 0.2, mp1: 40, dmg1: 140, hits1: 4, targets1: 6, requires: 'rising-arrows',
        desc: 'After Rush Toss: leap up to launched enemies' },
   // Fired by holding Z: after a Double Shot / Bolt Flurry, keep Z held to stream
   // arrows into the closest enemy ahead (see rapid.ts). mp1 is per shot.
-  'held-z': { key: 'held-z', name: 'Gale Stream', tag: 'Hold Z', job: 4,
+  'gale-stream': { id: 'gale-stream', key: 'z', name: 'Gale Stream', tag: 'Hold Z', job: 4,
        cd: 0, use: 0.1, mp1: 50, dmg1: 110, hits1: 2, targets1: 1,
        desc: 'Hold Z after a shot: a stream of arrows into the closest enemy, and you can walk while firing' },
-  s: { key: 's', linksInto: ['ground-q', 'eb', 'air-q', 'r'], upgrades: 'z', name: 'Bolt Flurry', tag: 'Burst', job: 4,
+  'bolt-flurry': { id: 'bolt-flurry', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest'], upgrades: 'double-shot', name: 'Bolt Flurry', tag: 'Burst', job: 4,
        cd: 0, use: 0.2, delay: 0.4, mp1: 120, dmg1: 220, hits1: 4, targets1: 6,
        desc: 'Multi-arrow burst that stuns' },
   // Passives: no key; their effect is `bonus` (0 until learned).
-  es: { key: 'es', name: 'Twin Echoes', tag: 'Passive', job: 4, passive: true,
+  'twin-echoes': { id: 'twin-echoes', name: 'Twin Echoes', tag: 'Passive', job: 4, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 2,
         desc: 'A shadow archer shoots with you, doubling the arrows your attacks fire. Each arrow deals 60% damage' },
-  sa: { key: 'sa', name: 'Precision', tag: 'Passive', job: 1, passive: true, learn: true,
+  'precision': { id: 'precision', name: 'Precision', tag: 'Passive', job: 1, passive: true, learn: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.21,
         desc: 'Crit chance up' },
-  pp: { key: 'pp', name: 'Power Surge', tag: 'Passive', job: 4, passive: true,
+  'power-surge': { id: 'power-surge', name: 'Power Surge', tag: 'Passive', job: 4, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
         desc: 'All damage up' },
-  ir: { key: 'ir', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
+  'fervor': { id: 'fervor', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
-  ha: { key: 'ha', name: 'Haste', tag: 'Passive', job: 4, passive: true,
+  'haste': { id: 'haste', name: 'Haste', tag: 'Passive', job: 4, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.2,
         desc: 'Attack speed up (shorter use time, not cooldowns)' },
   // A movement passive: faster and higher jumps.
-  ni: { key: 'ni', name: 'Nimble', tag: 'Passive', job: 2, passive: true,
+  'nimble': { id: 'nimble', name: 'Nimble', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Move speed up 40%, jump height up 20%' },
   // A defensive passive: a shell of water that blunts every hit.
-  bu: { key: 'bu', name: 'Aqua Barrier', tag: 'Passive', job: 3, passive: true,
+  'aqua-barrier': { id: 'aqua-barrier', name: 'Aqua Barrier', tag: 'Passive', job: 3, passive: true,
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
         desc: 'Above 10 Fervor, an aqua barrier shields you: damage taken down 30%' },
 };
@@ -207,25 +207,31 @@ export const startsLearned = (k: SkillKey): boolean => SKILLS[k].job === 1 && !S
  *  an air form from its ground form's: see castrules.AIR_FORM). */
 export const SKILL_ORDER: SkillKey[] = (Object.keys(SKILLS) as SkillKey[]).filter((k) => SKILLS[k].keyed);
 
-/** The keyboard binding id (the slot letter) a skill key is bound to: the
- *  ground/air prefix is dropped, so ground-q and air-q both use the Q key. */
-export const slotOf = (k: SkillKey): string => (k.includes('-') ? k.split('-')[1] : k);
+/** The action (input binding id) a skill fires from: Rush Toss, its Electric
+ *  Blitz upgrade and its Talon Dive air form all ride the Q action. */
+export const slotOf = (k: SkillKey): string => SKILLS[k].key ?? '';
 
 /** The buttons shown in the on-canvas skill bar: the attack keys Z (main), Q,
  *  W, E, R. Slots upgrade in place (Double Shot to Bolt Flurry at Lv.30). */
 export const SKILL_BAR: { label: string; skill: SkillKey }[] = SKILL_ORDER
   .filter((k) => SKILLS[k].bar)
-  .map((k) => ({ label: k, skill: k }));
+  .map((k) => ({ label: slotOf(k), skill: k }));
 
 /** Skills that only work as a link (off Rush Toss and the other launchers). */
-export const LINKED_SKILLS: SkillKey[] = ['ground-w', 'ab'];
+export const LINKED_SKILLS: SkillKey[] = ['rising-arrows', 'skyward-assault'];
 
 /** The old terse key codes (pre-slug), mapped to their current slug, so saves
  *  written before the rename load correctly. RA (Rising Arrow) is retired. */
 export const LEGACY_KEYS: Record<string, SkillKey> = {
-  Z: 'z', AC: 'ac', D: 'd', Q: 'ground-q', W: 'ground-w', E: 'ground-e', R: 'r',
-  AB: 'ab', S: 's', EB: 'eb', AD: 'air-q', PV: 'air-e', MS: 'air-w', ES: 'es',
-  SA: 'sa', PP: 'pp', IR: 'ir', HA: 'ha', NI: 'ni', RA: 'z',
+  // the terse codes of the first saves
+  Z: 'double-shot', AC: 'acrobatics', D: 'feather-step', Q: 'rush-toss', W: 'rising-arrows', E: 'crystal-tide', R: 'trefoil-tempest',
+  AB: 'skyward-assault', S: 'bolt-flurry', EB: 'electric-blitz', AD: 'talon-dive', PV: 'ember-rain', MS: 'cyclone-sweep', ES: 'twin-echoes',
+  SA: 'precision', PP: 'power-surge', IR: 'fervor', HA: 'haste', NI: 'nimble', RA: 'double-shot',
+  // the ids before the slugs (save v4 and earlier)
+  z: 'double-shot', d: 'feather-step', ac: 'acrobatics', 'ground-q': 'rush-toss', 'ground-w': 'rising-arrows', 'ground-e': 'crystal-tide',
+  s: 'bolt-flurry', 'air-q': 'talon-dive', 'air-w': 'cyclone-sweep', 'air-e': 'ember-rain', r: 'trefoil-tempest', eb: 'electric-blitz',
+  ab: 'skyward-assault', 'held-z': 'gale-stream', es: 'twin-echoes', sa: 'precision', pp: 'power-surge', ir: 'fervor', ha: 'haste',
+  ni: 'nimble', bu: 'aqua-barrier',
 };
 
 /* ---------------- mobs ---------------- */
@@ -327,7 +333,7 @@ export const ELITE = { CHANCE: 1 / 25, SCALE: 1.5, HP: 8, DMG: 1.6, EXP: 6, COIN
 /** Animation length of each effect; an effect's lifetime t must not exceed it. */
 export const FX_DUR: Record<Fx['type'], number> = {
   tracer: 0.14, levelUp: 0.9,
-  crystalTide: 1.1, tempest: 0.8, tempestAir: 0.8, spin: SKILLS['air-w'].use ?? P.USE_TIME,
+  'crystal-tide': 1.1, 'trefoil-tempest': 0.8, 'trefoil-tempest-air': 0.8, spin: SKILLS['cyclone-sweep'].use ?? P.USE_TIME,
   muzzle: 0.18, hit: 0.24, crit: 0.28, rush: 0.4, swoosh: 0.2,
   rain: 0.4, rainHit: 0.24, stunHit: 0.3, spirit: 0.3,
   skySwoosh: 0.2, diveHit: 0.24, crystalHit: 0.28, tempestHit: 0.24, skyHit: 0.24, spinHit: 0.24,
