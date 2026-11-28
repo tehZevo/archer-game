@@ -85,7 +85,7 @@ export interface SkillRank {
 /** Esc menu cursor. */
 /** col 2 is the SETTINGS button (top right), col 3 the AWARDS button (top left). */
 /** The Esc menu's screens, paged through left/right (see pausemenu.ts). */
-export type PausePage = 'stats' | 'skills' | 'settings' | 'awards';
+export type PausePage = 'stats' | 'skills' | 'settings' | 'awards' | 'help';
 /** The open Esc menu: the screen showing, and (on the stats screen) the selected row. */
 export interface PauseMenu { page: PausePage; row: number; }
 

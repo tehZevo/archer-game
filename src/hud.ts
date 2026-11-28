@@ -26,7 +26,6 @@ import { bossAlive } from './boss';
 import { bubbleUp } from './combat';
 import { stylist } from './stylist';
 import { drawStylist } from './stylistdraw';
-import { drawLinkHelp, linkHelp } from './linkhelp';
 import { drawSkillEditor, skillEditor } from './skilleditor';
 import { chat, logLines, wrap as wrapChat } from './chat';
 import { STATUS } from './status';
@@ -305,7 +304,6 @@ function drawOverlays(w: number, h: number): void {
   if (chairShop.open) { drawChairShop(); return; }
   if (stylist.open) { drawStylist(w, h); return; }
   if (board.open) { drawBoard(); return; }
-  if (linkHelp.open) { drawLinkHelp(); return; }
   if (confirmUi.open) { drawConfirm(); return; }
   if (deathUi.open) { drawDeath(); return; }
   if (game.banner) {
