@@ -24,12 +24,12 @@ export function nearest(cx: number, cy: number, w: number, h: number, n: number)
     .slice(0, n);
 }
 
-/** A multi-hit skill: `fn` runs once per shot `gap` apart from `start` (the
- *  default cadence, `NUM_GAP`), on the targets still alive; `more` is set on
- *  every shot but the last. Pass a `gap` when the volley should fit a fixed
- *  window rather than stretch with the hit count. */
-export function eachShot(shots: number, start: number, fn: (more: boolean, h: number) => void, gap = NUM_GAP): void {
-  for (let h = 0; h < shots; h++) later(start + h * gap, () => fn(h < shots - 1, h));
+/** A cast whose beats are spread over time: `fn` runs once per beat `gap` apart
+ *  from `start` (the default cadence, `NUM_GAP`). Pass a `gap` when the volley
+ *  should fit a fixed window rather than stretch with the beat count. A cast
+ *  that lands all its hits at once doesn't need this — see DamageOpts.hits. */
+export function eachShot(beats: number, start: number, fn: (h: number) => void, gap = NUM_GAP): void {
+  for (let h = 0; h < beats; h++) later(start + h * gap, () => fn(h));
 }
 
 /** An effect at each target's feet, or at (x, y) when there are none. */

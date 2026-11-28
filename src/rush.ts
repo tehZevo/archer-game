@@ -5,7 +5,7 @@ import { damage, hitbox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { rank, shotCount } from './progress';
-import { alive, eachShot, fxUnder, pose, setPose } from './skillfx';
+import { alive, fxUnder, pose, setPose } from './skillfx';
 import { rushHolding } from './castrules';
 
 /** The pending Rush Toss strike: armed by the rush, it tosses the carried
@@ -101,11 +101,8 @@ function grab(face: number, key: SkillKey): void {
     if (player.rush.carry.some((c) => c.m === m) || m.training) continue; // (the dummy's bolted down)
     player.rush.carry.push({ m, off: Math.max(10, (m.x - player.x) * face) });
     // a carried enemy can't die mid-carry: its death waits for the strike (see mobai)
-    // the scoop lands the skill's own rush hits (Blitz twice), doubled by Twin
-    // Echoes; `more` keeps the stack open so the toss lands on the next line
-    const shots = shotCount({ ...r, hits: SKILLS[key].rushHits ?? 1 });
-    eachShot(shots, 0, (more, h) =>
-      damage(m, r.dmg * P.RUSH_HIT, { more: h === shots - 1 ? true : more, first: h === 0 }));
+    // the scoop lands the skill's own rush hits (Blitz twice), doubled by Twin Echoes
+    damage(m, r.dmg * P.RUSH_HIT, { hits: shotCount({ ...r, hits: SKILLS[key].rushHits ?? 1 }) });
   }
 }
 
@@ -192,11 +189,7 @@ function strike(face: number, fx: FxKind, key: SkillKey): void {
   fxUnder(fx, tg, cx, player.y + player.h, FX_DUR[fx]);
   // the rush carries and hits (a Blitz strikes twice), tossing the targets
   // skyward; it lands as the chain ends, just before the skill that ends it
-  eachShot(shotCount(r), 0, (more, h) => {
-    alive(tg).forEach((m) => {
-      damage(m, r.dmg, { more, launch: h === 0, first: h === 0 }); // only the first hit pops it up
-    });
-  });
+  alive(tg).forEach((m) => damage(m, r.dmg, { launch: true, hits: shotCount(r) }));
 }
 
 /** The Talon Dive's plunge moved `d` px (on the fixed step, after the move).

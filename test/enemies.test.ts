@@ -284,7 +284,7 @@ describe('elites (rare, bigger, tougher, worth more)', () => {
   });
 });
 
-describe('dying (a multi-hit overkill waits for the last hit)', () => {
+describe('dying (a cast lands its whole hit count before the mob dies)', () => {
   function weakEnemy(): Mob {
     arena(1);
     game.dmgNums.length = 0;
@@ -292,23 +292,10 @@ describe('dying (a multi-hit overkill waits for the last hit)', () => {
   }
   afterEach(() => { game.mobs.length = 0; });
 
-  it('an overkill hit with more to come leaves the enemy dying, in place', () => {
-    const m = weakEnemy(), kills = game.kills;
-    damage(m, 1, { more: true });
-    expect(game.mobs).toContain(m);
-    expect(m.dying).not.toBe(undefined);
-    expect(game.kills).toBe(kills);
-    step(2);
-    expect(game.mobs).toContain(m);
-    expect(m.vx).toBe(0); // frozen between hits
-  });
-
   it('every hit shows its number, and the last one kills it', () => {
     const m = weakEnemy(), kills = game.kills;
-    damage(m, 1, { more: true });
-    damage(m, 1, { more: true });
-    damage(m, 1);
-    expect(game.dmgNums.length).toBe(3);
+    damage(m, 1, { hits: 3 });
+    expect(game.dmgNums.length).toBe(3); // all three land, and all three show
     expect(game.mobs).not.toContain(m);
     expect(game.kills).toBe(kills + 1);
   });
@@ -317,14 +304,6 @@ describe('dying (a multi-hit overkill waits for the last hit)', () => {
     const m = weakEnemy(), kills = game.kills;
     damage(m, 1);
     killMob(m);
-    expect(game.kills).toBe(kills + 1);
-  });
-
-  it('a dying enemy dies anyway if the last hit never comes', () => {
-    const m = weakEnemy(), kills = game.kills;
-    damage(m, 1, { more: true });
-    step(Math.ceil(DYING_MAX / P.STEP) + 2);
-    expect(game.mobs).not.toContain(m);
     expect(game.kills).toBe(kills + 1);
   });
 });
