@@ -42,14 +42,31 @@ import { clamp, fmtNum } from './util';
 import type { SkillKey } from './types';
 import { drawPause } from './pausemenu';
 import { art } from './artsheets';
-import { BAR_GAP, BAR_H, BAR_W, PANEL } from './hudart';
+import { BAR_BOTTOM, BAR_GAP, BAR_H, BAR_W, PANEL } from './hudart';
 
 function bar(x: number, y: number, w: number, label: string, value: string, pct: number, col: string): void {
+  ctx.save();
+  // the HUD's canvas drop shadow is solid black; the bars paint their own
+  // at 50%, 1px down and right of the border and the text
+  ctx.shadowColor = 'transparent';
+  const SHADE = '#00000080';
+  // border's corner pixels cut (rounded): two overlapping rects, whose
+  // overlap (doubly dark) lands under the bar and its border
+  const outline = (ox: number): void => {
+    ctx.fillRect(x + ox, y - 1 + ox, w, BAR_H + 2); ctx.fillRect(x - 1 + ox, y + ox, w + 2, BAR_H);
+  };
+  ctx.fillStyle = SHADE; outline(1);
+  ctx.fillStyle = '#000'; outline(0);
   ctx.fillStyle = '#0a1120'; ctx.fillRect(x, y, w, BAR_H);
-  ctx.fillStyle = col; ctx.fillRect(x, y, w * clamp(pct, 0, 1), BAR_H);
-  ctx.strokeStyle = '#0006'; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, BAR_H);
-  tinyText(ctx, label, x + 2, y + 2, '#eaf2ff', 'left');
-  tinyText(ctx, value, x + w - 2, y + 2, '#eaf2ff', 'right');
+  ctx.fillStyle = col; ctx.fillRect(x, y, Math.round(w * clamp(pct, 0, 1)), BAR_H);
+  // a 50% black inner shadow along the top and left, as on the panel
+  ctx.fillStyle = SHADE;
+  ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + 1, 1, BAR_H - 1);
+  for (const [s, tx, align] of [[label, x + 2, 'left'], [value, x + w - 2, 'right']] as const) {
+    tinyText(ctx, s, tx + 1, y + 2, SHADE, align);
+    tinyText(ctx, s, tx, y + 1, '#eaf2ff', align);
+  }
+  ctx.restore();
 }
 
 /** Connection icon: three rising signal bars on a dark chip, struck through in red when offline. */
@@ -221,17 +238,19 @@ function drawSkillBar(pad: number): void {
 }
 
 /** The HP | MP | EXP bars across the bottom. Returns their y. */
-function drawBottomBars(pad: number): number {
+function drawBottomBars(): number {
   const { h } = game.view;
-  const bw = BAR_W, bgap = BAR_GAP, y = h - 14;
+  const bw = BAR_W, bgap = BAR_GAP, y = h - BAR_BOTTOM - BAR_H;
+  const x0 = (game.view.w - (3 * bw + 2 * bgap)) / 2; // centred on the panel
   // the baked panel behind them (crisp pixels, no canvas strokes)
-  ctx.drawImage(art('hud/panel'), pad - PANEL.margin, y - PANEL.margin);
+  ctx.drawImage(art('hud/panel'), 0, h - PANEL.h); // edge to edge, down to the bottom
+  // HP and EXP sit 1px further out than the even spacing, MP centred
   // HP / MP read the current value (500, 1.5K); the bar shows how full it is
-  bar(pad, y, bw, 'HP', fmtNum(player.hp), player.hp / player.hpMax, '#3fbf72');
-  bar(pad + bw + bgap, y, bw, 'MP', fmtNum(player.mp), player.mp / player.mpMax, '#3f8fd6');
+  bar(x0 - 1, y, bw, 'HP', fmtNum(player.hp), player.hp / player.hpMax, '#3fbf72');
+  bar(x0 + bw + bgap, y, bw, 'MP', fmtNum(player.mp), player.mp / player.mpMax, '#3f8fd6');
   // the EXP bar carries the current level as its label; at the cap it's full
   // and shows no percentage
-  bar(pad + 2 * (bw + bgap), y, bw, `LV.${player.level}`, expBar().text, expBar().pct, '#ffd166');
+  bar(x0 + 2 * (bw + bgap) + 1, y, bw, `LV.${player.level}`, expBar().text, expBar().pct, '#ffd166');
   return y;
 }
 
@@ -306,7 +325,7 @@ function drawHUDItems(): void {
   drawBossBar(w, h);
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
-  const ey = drawStatusEffects(pad, drawBottomBars(pad));
+  const ey = drawStatusEffects(pad, drawBottomBars());
   drawChatLog(ey);
   if (dev.open || game.pause || shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open) hudShadow(false); // full-screen panels have their own backdrops
   drawOverlays(w, h);

@@ -127,7 +127,7 @@ describe('equipment', () => {
     tap('z');
     step(12);
     const hit = game.dmgNums[game.dmgNums.length - 1];
-    expect(hit.v).toBeGreaterThan(player.war * 0.9);
+    expect(hit.v).toBeGreaterThan(player.war * 0.6 * 0.9); // Double Shot's 60%, less variance
   });
 
   it('a weaker piece goes in the bag; a stronger one goes on, putting the old one in the bag', () => {
