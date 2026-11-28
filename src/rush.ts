@@ -6,13 +6,41 @@ import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { rank, shotCount } from './progress';
 import { alive, eachShot, fxUnder, pose, setPose } from './skillfx';
+import { rushHolding } from './castrules';
 
-/** The pending Rush Toss strike, fired when the slide ends. */
+/** The pending Rush Toss strike: armed by the rush, it tosses the carried
+ *  enemies once the chain ends (see holdCarry and chainToss). */
 let rushStrike: (() => void) | null = null;
+/** The way the last slide pushed its carry, so a held carry stays in front. */
+let carryFace = 1;
 
 /** Drop a strike left over from an earlier rush, so it can't land later. */
 export function clearRushStrike(): void {
   rushStrike = null;
+  player.rush.hold = false;
+}
+
+/** The skills a held carry chains into: the next ground rush picks it up. */
+const CARRIES = new Set<SkillKey>(['ground-q', 'eb']);
+
+/**
+ * A cast fires while a rush's toss is held. Another ground rush keeps the
+ * carry: no pop, no spike, no toss damage (its own slide scoops the enemies
+ * up again). Anything else ends the chain, so the toss lands first, and the
+ * enemies are airborne for it (Rising Arrows, Skyward Assault).
+ */
+export function chainToss(kind: SkillKey): void {
+  if (!player.rush.hold) return;
+  if (CARRIES.has(kind)) clearRushStrike();
+  else rushStrike?.();
+}
+
+/** A finished slide holds its carry in front of you until the chain's next
+ *  move is known: nothing pressed by the time a link would fire, it tosses.
+ *  (A buffered press fires on a later step, and chainToss settles it then.) */
+function holdCarry(): void {
+  push(carryFace);
+  if (!player.casting.queued && !rushHolding() && player.casting.useT <= 0) rushStrike?.();
 }
 
 /** Start a slide (or the Talon Dive's plunge) that scoops up enemies for `t` seconds. */
@@ -46,11 +74,13 @@ function scuff(dx: number): void {
  * strike when the slide ends (time up, slowed down, or left the ground).
  */
 export function updateRush(dt: number): void {
+  if (player.rush.hold) holdCarry();
   if (player.rush.t <= 0) return;
   player.rush.t -= dt;
   player.rush.dist += Math.abs(player.vx) * dt;
   scuff(Math.abs(player.vx) * dt);
   const face = Math.sign(player.vx) || player.face;
+  carryFace = face;
   grab(face, player.rush.key ?? 'ground-q');
   push(face);
   // the slide covers its fixed distance: contact with an enemy slows you, but
@@ -89,10 +119,10 @@ function push(face: number): void {
   }
 }
 
-/** End a Rush Toss slide now and land its strike. */
+/** End a Rush Toss slide now; its strike waits on the chain (see holdCarry). */
 export function endRush(): void {
   player.rush.t = 0;
-  rushStrike?.();
+  player.rush.hold = rushStrike !== null;
 }
 
 /**
@@ -112,12 +142,12 @@ export function groundRush(inPlace: boolean, blitz: boolean): void {
   }
 }
 
-/** Set up the strike that lands when the slide ends (see endRush), and return it. */
+/** Set up the strike that tosses the carry when the chain ends, and return it. */
 function armStrike(inPlace: boolean, key: SkillKey, fx: FxKind = 'rush'): () => void {
   if (key === 'eb') sfx.blitz(); else sfx.rushToss();
   const face = player.face;
   rushStrike = (): void => {
-    rushStrike = null;
+    clearRushStrike();
     strike(inPlace, face, fx, key);
   };
   return rushStrike;
@@ -144,8 +174,7 @@ function strike(inPlace: boolean, face: number, fx: FxKind, key: SkillKey): void
   // a horn of light erupts under each target (or ahead, if none)
   fxUnder(fx, tg, cx, player.y + player.h, FX_DUR[fx]);
   // the rush carries and hits (a Blitz strikes twice), tossing the targets
-  // skyward; a link fires off this strike, so chaining out of the rush cuts
-  // the toss short (the next cast picks the enemy up where it lies)
+  // skyward; it lands as the chain ends, just before the skill that ends it
   eachShot(shotCount(r), 0, (more, h) => {
     alive(tg).forEach((m) => {
       damage(m, r.dmg, { more, launch: h === 0, first: h === 0 }); // only the first hit pops it up

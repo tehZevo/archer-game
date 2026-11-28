@@ -131,6 +131,56 @@ describe('Electric Blitz', () => {
   });
 });
 
+describe('a chained Q carries instead of tossing', () => {
+  /** Rush Toss into a buffered Electric Blitz, with the enemy just ahead. */
+  function rushIntoBlitz(): ReturnType<typeof dummy> {
+    learn('ground-q', 'eb');
+    player.blitz.charges = P.BLITZ_MAX;
+    const m = dummy(130);
+    tap('q');
+    tap('q'); // buffered: the blitz chains off the rush
+    return m;
+  }
+
+  it('the first rush does not toss the enemy', () => {
+    const m = rushIntoBlitz();
+    untilQueuedFires();
+    expect(m.airTime).toBe(0);
+  });
+
+  it('the chained rush carries the enemy on', () => {
+    const m = rushIntoBlitz();
+    untilQueuedFires();
+    const carried = player.rush.carry.map((c) => c.m);
+    expect(carried).toContain(m);
+  });
+
+  it('the chained rush hits the carried enemy', () => {
+    const m = rushIntoBlitz();
+    step(5); // the first rush is mid-slide, its scoop already landed
+    const hp = m.hp;
+    untilQueuedFires();
+    expect(m.hp).toBeLessThan(hp);
+  });
+
+  it('when the chain ends with nothing, the last rush tosses', () => {
+    const m = rushIntoBlitz();
+    untilQueuedFires();
+    linksOpen();
+    step(1);
+    expect(m.airTime).toBeGreaterThan(0);
+  });
+
+  it('ending the chain into Skyward Assault tosses first', () => {
+    learn('ground-q', 'ground-w', 'ab');
+    const m = dummy(130);
+    tap('q');
+    tap('w'); // buffered: the Assault links off the rush
+    untilQueuedFires();
+    expect(m.airTime).toBeGreaterThan(0);
+  });
+});
+
 describe('aerial links', () => {
   it('Ember Rain links into Cyclone Sweep: W pressed mid-volley fires as the volley ends', () => {
     learn('d', 'ground-e', 'air-e', 'air-w');

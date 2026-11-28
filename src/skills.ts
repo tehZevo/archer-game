@@ -9,6 +9,7 @@ import { chainsZ, linkable, linkHeld, startLinks } from './links';
 import { AIR_FORM, AIR_MIN_H, FREEZE_CAST, cdSlot, delayTime, rushHolding, useTime } from './castrules';
 import { CASTS } from './skillcasts';
 import { armRapid } from './rapid';
+import { chainToss } from './rush';
 import { heldDir } from './move';
 
 /** Airborne enemies Skyward Assault can reach: around and below the player. */
@@ -57,6 +58,7 @@ export function cast(key: SkillKey, chained = false): void {
   const fire = gate(key, kind, airborne, chained, r);
   if (!fire) return;
   pay(key, kind, airborne, r, fire.linked);
+  chainToss(kind); // a held rush carry: another rush keeps it, anything else tosses it
   CASTS[kind]?.(r);
 }
 
