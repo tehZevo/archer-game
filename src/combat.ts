@@ -6,7 +6,7 @@ import { dev } from './dev';
 import { localKill } from './boost';
 import { dropGear } from './gear';
 import { dropCoins } from './economy';
-import { game, gainExp, gotoPlace, logMsg, player } from './state';
+import { game, gainExp, gotoPlace, later, logMsg, player } from './state';
 import { lastTown, townById } from './world';
 import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
@@ -72,7 +72,7 @@ export const HITSTUN = 0.35, DYING_MAX = 0.6;
  *  enemy in the air for the aerial follow-up. */
 export const HIT_FLOAT_VY = -60;
 /** px/s a launcher pops the enemy up at. */
-export const LAUNCH_VY = -304;
+export const LAUNCH_VY = -243;
 /** Brief i-frames a missed attack grants (see the miss branch of damage). */
 export const MISS_IFRAMES = 0.35;
 
@@ -92,16 +92,21 @@ export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
   // always matches your level, so it never dodges
   if (target.training) target.level = game.player.level;
   else target.aggro = true;
-  // A cast's whole hit count (its own, doubled by Twin Echoes — see shotCount)
-  // lands in one frame; its numbers still rise one per NUM_GAP, so the stack
-  // reads as the volley it is.
+  // A cast's hits (its own, doubled by Twin Echoes — see shotCount) land one
+  // per NUM_GAP, the way its numbers always have. Spreading the hits over
+  // frames is what lets an airborne enemy take a separate pop from each of
+  // them (see applyHit), so a four-hit sweep lifts it in four visible steps.
   const hits = opts.hits ?? 1;
-  for (let h = 0; h < hits; h++) applyHit(target, mult, opts, h);
-  // The mob dies after the last of them. One the rush is carrying stays on its
-  // feet, riding along, until the carry ends (see mobai).
-  if (target.hp <= 0) {
-    if (carried(target)) target.dying = DYING_MAX;
-    else killMob(target);
+  for (let h = 0; h < hits; h++) {
+    const last = h === hits - 1;
+    later(h * NUM_GAP, () => {
+      applyHit(target, mult, opts, h);
+      // The mob dies once the last of them lands. One the rush is carrying
+      // stays on its feet, riding along, until the carry ends (see mobai).
+      if (!last || target.hp > 0) return;
+      if (carried(target)) target.dying = DYING_MAX;
+      else killMob(target);
+    });
   }
 }
 
@@ -150,17 +155,20 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   // A launcher pops the enemy straight up: cancel its horizontal drift so it
   // rises in place (and is there for the aerial follow-up). The enemy stays
   // airborne until it lands, so airTime is a flag rather than a countdown.
-  if (opts.launch) { target.airTime = Infinity; target.vx = 0; target.vy = LAUNCH_VY; }
+  // The launch is the cast's, not each hit's: the first beat puts the enemy in
+  // the air, and the beats after it pop it like the midair hits they are.
+  if (opts.launch && k === 0) { target.airTime = Infinity; target.vx = 0; target.vy = LAUNCH_VY; }
   // Struck midair (and not relaunched): cancel the fall and its drift with a
   // small pop, so the exchange keeps the enemy in place rather than beating it
-  // earthward.
-  else if (target.airTime > 0) { target.vx = 0; target.vy = HIT_FLOAT_VY; }
+  // earthward. Take the stronger of the two upward speeds, so a pop landing
+  // while the launch's own rise is still going doesn't cut it short.
+  else if (target.airTime > 0) { target.vx = 0; target.vy = Math.min(target.vy, HIT_FLOAT_VY); }
 }
 
 /** Multi-hit numbers stack: a cast's `hits` numbers stack one line higher each,
- *  staggered NUM_GAP apart, so a volley reads as a column rising over the enemy.
- *  The stack is the cast's own — the next cast starts again at line 0. There's
- *  no height cap. */
+ *  and each one goes up as its own hit lands (one per NUM_GAP — see damage), so
+ *  a volley reads as a column rising over the enemy. The stack is the cast's
+ *  own — the next cast starts again at line 0. There's no height cap. */
 export const NUM_GAP = 0.125, NUM_LINE = 11;
 /** Each line wobbles up to NUM_JITTER px sideways, and leans NUM_LEAN px per
  *  line toward the way the hit was thrown, so a volley fans out. */
@@ -173,9 +181,8 @@ export function stackedNum(m: Mob, v: number, crit: boolean, txt?: string, k = 0
     // a slow drift (it was 70px/s): fast enough to feel alive, slow enough that
     // a number doesn't rise into the line the next one appears on
     x: m.x + jitter + player.face * NUM_LEAN * k, y: m.y - 8 - k * NUM_LINE, v, t: 1, crit,
-    // the cast's later numbers wait their turn above the ones already up
-    delay: k * NUM_GAP, txt,
-    vy: -12, col: crit ? '#ff4d4d' : '#ffb347',
+    // the hit that owns this number lands on its own beat, so it shows right away
+    delay: 0, txt, vy: -12, col: crit ? '#ff4d4d' : '#ffb347',
   };
 }
 

@@ -157,9 +157,9 @@ function plungingVolley(r: SkillRank): void {
   pose('barrage', 'ember-rain');
   sfx.emberRain();
   const feet = player.y + player.h;
-  // the column keeps its bottom 3/4: the top quarter is cut off, so it reaches
-  // less far above your feet
-  const tg = hitbox(player.x, feet + P.PLUNGE_DEPTH / 8, P.PLUNGE_W, P.PLUNGE_DEPTH * 0.75)
+  // the column keeps its bottom 15/16 (a quarter of its height added upward),
+  // so it reaches above your feet as well as below them
+  const tg = hitbox(player.x, feet + P.PLUNGE_DEPTH / 32, P.PLUNGE_W, P.PLUNGE_DEPTH * 15 / 16)
     .sort((a, b) => a.y - b.y)
     .slice(0, r.targets);
   // leave a faster existing upward speed untouched; otherwise add the hop, capped at -PLUNGE_MAX

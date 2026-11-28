@@ -376,6 +376,7 @@ describe('training dummy', () => {
     game.dmgNums.length = 0;
     player.level = 50;
     for (let i = 0; i < 40; i++) damage(d, 1e6, { more: i < 39, first: i === 0, launch: true });
+    step(1); // every cast's hit lands on its own beat
     const shown = game.dmgNums.length, missed = game.dmgNums.some((n) => n.txt === 'MISS');
     step(120);
     player.level = 1;

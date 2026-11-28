@@ -30,6 +30,7 @@ afterEach(() => {
 describe('counting', () => {
   it('a kill counts, and unlocks FIRST BLOOD', () => {
     damage(dummy(100, 1), 10);
+    step(1); // the hit lands on its own beat
     expect(record.stats.kills).toBe(1);
     expect(isDone('kill1')).toBe(true);
     expect(game.banner?.sub).toBe('FIRST BLOOD');
@@ -39,6 +40,7 @@ describe('counting', () => {
     const e = dummy(100, 1);
     e.elite = true;
     damage(e, 10);
+    step(1); // the hit lands on its own beat
     expect(record.stats.kills).toBe(1);
     expect(record.stats.elites).toBe(1);
     expect(isDone('elite1')).toBe(true);
