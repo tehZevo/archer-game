@@ -1,6 +1,5 @@
 import { LINKED_SKILLS, P, SKILLS } from './config';
 import { game, player, USE_FLASH } from './state';
-import { held } from './input';
 import { airborneInBox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { activeSkill, isLearned, rank } from './progress';
@@ -102,8 +101,8 @@ function gate(key: SkillKey, kind: SkillKey, airborne: boolean, chained: boolean
 
   // A link doesn't skip the skill's cooldown.
   if (player.cd[cdSlot(key, airborne)] > 0) return null;
-  // Electric Blitz spends a banked charge (Down + Q, the strike in place, needs none).
-  if (kind === 'electric-blitz' && !airborne && !held('down') && player.blitz.charges <= 0) return null;
+  // Electric Blitz spends a banked charge.
+  if (kind === 'electric-blitz' && !airborne && player.blitz.charges <= 0) return null;
   if (player.mp < r.mp) return null;
   // Trefoil Tempest has no cooldown: it spends Fervor instead
   if (kind === 'trefoil-tempest' && player.fervor < P.TEMPEST_FERVOR) return null;

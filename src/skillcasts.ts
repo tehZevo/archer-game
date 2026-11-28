@@ -1,6 +1,5 @@
 import { FX_DUR, P } from './config';
 import { game, later, player } from './state';
-import { held } from './input';
 import { airborneInBox, damage, hitbox, NUM_GAP, spawnArrow } from './combat';
 import { surfaceBetween } from './physics';
 import { surfaceYAt } from './surface';
@@ -119,13 +118,13 @@ function airDive(r: SkillRank): void {
  *  Assault hover it's a ground link, so it drops you (see links.ts). */
 function skyToss(): void {
   endHover();
-  groundRush(held('down'), false);
+  groundRush(false);
 }
 
 /** Electric Blitz: the charged rush. It links into the next blitz (with a
  *  charge banked), skipping this one's ending lag. */
 function electricBlitz(): void {
-  groundRush(held('down'), true);
+  groundRush(true);
 }
 
 /** Seconds until Crystal Tide's wave reaches this far in front of you
