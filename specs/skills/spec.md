@@ -26,6 +26,10 @@ Three clocks decide how a skill feels. They are independent: changing one must n
 2. **The numbers** — every hit's damage number comes out at the same cadence, one every 1/8s, whatever the skill and whatever the hit count. They may outlast the lock.
 3. **The animation** — the skill's own animation, fixed, and unaffected by any passive. Twin Echoes doubling a skill's arrows adds more numbers, not a longer or busier animation.
 
+## Twin Echoes' numbers
+
+Twin Echoes fires a second arrow for every arrow the skill shoots, at 60% damage. Each of those extra hits is its own damage number, so the cast's stack grows with the arrows: a doubled skill throws a stack **twice as high**, one line per arrow, at the same 1/8s cadence. The stack is the whole cast's — the shadow archer's arrows ride on top of the skill's own, not in a parallel column beside them — so the height you read off the mob is the number of arrows that landed, and a crit in the second half of the stack is gold among the orange.
+
 Every active skill costs MP, scaled by job tier: **1st Job 10–50 MP, 2nd Job 50–100 MP, 3rd Job 100–200 MP, 4th Job 200–400 MP**. Within a tier's band, cost scales with impact: longer cooldown and more power/damage cost more MP (Trefoil Tempest's 10s cooldown and 6-hit sweep sits near the top of its band, the no-cooldown main attacks near the bottom). Passives cost no MP.
 
 Using a skill doesn't announce its name on screen.
