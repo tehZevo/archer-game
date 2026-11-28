@@ -89,12 +89,14 @@ export function playMusic(track: TrackName | null): void {
   }
 }
 
-/** Decode every track at boot (a suspended context still decodes), so the
- *  loading screen covers it and the first fade-in isn't held up. */
+/** Decode every track at boot (a suspended context still decodes). The
+ *  decode runs alongside the other groups without gating the loading screen,
+ *  so the menu appears while the 865 KB town track is still coming in;
+ *  playMusic() starts it with its FADE_IN once the decode settles. */
 export function loadMusic(): void {
   const a = audioContext();
   if (!a) return;
-  loadGroup('music', (Object.keys(URLS) as TrackName[]).map((t) => buffer(a, t)));
+  loadGroup('music', (Object.keys(URLS) as TrackName[]).map((t) => buffer(a, t)), true);
 }
 
 /** Browsers start audio suspended until the page is interacted with. */
