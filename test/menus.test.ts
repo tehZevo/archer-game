@@ -408,6 +408,10 @@ describe('skills screen', () => {
     expect(tabSkills(1)).toEqual(['rush-toss', 'rising-arrows', 'acrobatics', 'fervor', 'nimble']);
   });
 
+  it('the Stormcaller tab lists its upgrades and actives ahead of its passive', () => {
+    expect(tabSkills(3)).toEqual(['bolt-flurry', 'electric-blitz', 'cyclone-sweep', 'crystal-tide', 'trefoil-tempest', 'gale-stream', 'haste']);
+  });
+
   it('Z on a learnable skill spends the SP and learns it; Esc closes the screen', () => {
     arena(10);
     player.job = JOBS[1];
