@@ -137,6 +137,16 @@ describe('the skill tree', () => {
     expect(row('cyclone-sweep')?.action).toMatch(/^Learn/);
   });
 
+  it('locks Aqua Barrier until Fervor is learned', () => {
+    arena(30);
+    player.ranks['fervor'] = false;
+    expect(row('aqua-barrier')?.action).toBe('');
+    expect(row('aqua-barrier')?.need).toContain('Fervor');
+
+    player.ranks['fervor'] = true;
+    expect(row('aqua-barrier')?.action).toMatch(/^Learn/);
+  });
+
   it('offers Bolt Flurry as the one upgrade on Z, and none of the retired ones', () => {
     arena(60);
     player.ranks['double-shot'] = true;
