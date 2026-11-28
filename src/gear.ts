@@ -1,6 +1,6 @@
 import { P } from './config';
 import { MAX_LEVEL, recalcStats } from './progress';
-import { COIN_LIFE } from './economy';
+import { COIN_LIFE, fallDrop } from './economy';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
 import type { Floor, Mob } from './types';
@@ -105,12 +105,14 @@ export function clearGear(): void {
 
 /* ---------------- Drops ----------------
  * A defeated enemy sometimes leaves a piece behind, scaled to its own
- * level. It lands where it fell and sits there until you walk over it;
+ * level. It falls to the floor under it and sits there until you walk over it;
  * an upgrade goes straight on (see equip), a lesser piece into the bag. */
 
 export interface GearDrop {
   item: GearItem;
   x: number; y: number;
+  /** It pops up and falls like a coin pile until it lands. */
+  vy: number; landed: boolean;
   /** s left before it fades (same lifetime as a coin pile). */
   t: number;
 }
@@ -119,13 +121,15 @@ export interface GearDrop {
 export const GEAR_CHANCE = 1 / 12;
 
 export const gearDrops: GearDrop[] = [];
+/** A piece rests this many px above the floor (its tile's footing). */
+const GEAR_LIFT = 4;
 /** The floor the drops lie on: they are left behind with it, like coins. */
 let onFloor: Floor | null = null;
 
 export function dropGear(m: Mob): void {
   if (Math.random() > (m.boss ? 1 : GEAR_CHANCE)) return;
   const kind: GearKind = Math.random() < 0.5 ? 'weapon' : 'armor';
-  gearDrops.push({ item: gearFor(kind, m.level), x: m.x, y: m.y + m.h - 4, t: COIN_LIFE });
+  gearDrops.push({ item: gearFor(kind, m.level), x: m.x, y: m.y + m.h - GEAR_LIFT, vy: -150, landed: false, t: COIN_LIFE });
 }
 
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
@@ -136,6 +140,7 @@ export function updateGear(dt: number): void {
     const d = gearDrops[i];
     d.t -= dt;
     if (d.t <= 0) { gearDrops.splice(i, 1); continue; }
+    fallDrop(d, dt, GEAR_LIFT);
     if (!picking) continue;
     if (Math.abs(d.x - player.x) > 14) continue;
     if (Math.abs(d.y - (player.y + player.h)) > 16) continue;

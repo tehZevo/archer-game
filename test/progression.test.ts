@@ -209,11 +209,30 @@ describe('equipment', () => {
       }
       return m;
     }
+    /** The same, for an enemy you've already placed. */
+    function killUntilGearDropsFrom(m: Mob): void {
+      for (let i = 0; i < 80 && gearDrops.length === 0; i++) {
+        m.dead = false;
+        killMob(m);
+        m.hp = 1e6;
+      }
+    }
 
     it('an enemy can leave gear of its level where it fell', () => {
       const m = killUntilGearDrops();
       expect(gearDrops.length).toBeGreaterThan(0);
       expect(gearDrops[0].item.lvl).toBe(m.level);
+    });
+
+    it('a piece dropped in mid-air falls and lands on the floor', () => {
+      step(1); // (gear from an earlier floor clears on the first frame)
+      const m = dummy(100);
+      m.y -= 60; // a flying enemy, well above the floor
+      killUntilGearDropsFrom(m);
+      const drop = gearDrops[0];
+      step(60);
+      expect(drop.landed).toBe(true);
+      expect(drop.y).toBe(ground().y - 4);
     });
 
     it('walking over it leaves it lying; X picks it up', () => {
