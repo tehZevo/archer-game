@@ -1,4 +1,5 @@
 import index from '../assets/music/music.json';
+import { loadGroup } from './loading';
 import town from '../assets/music/town.opus';
 import { audioContext } from './synth';
 import { settings, VOLUME_MAX } from './settings';
@@ -86,6 +87,14 @@ export function playMusic(track: TrackName | null): void {
     level = volume();
     now.gain.gain.setTargetAtTime(level, a.currentTime, 0.05);
   }
+}
+
+/** Decode every track at boot (a suspended context still decodes), so the
+ *  loading screen covers it and the first fade-in isn't held up. */
+export function loadMusic(): void {
+  const a = audioContext();
+  if (!a) return;
+  loadGroup('music', (Object.keys(URLS) as TrackName[]).map((t) => buffer(a, t)));
 }
 
 /** Browsers start audio suspended until the page is interacted with. */

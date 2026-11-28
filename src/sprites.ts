@@ -2,6 +2,7 @@
 // grids (so they run headless: the bake writes them to PNG, see
 // scripts/bake.ts), and turned into canvases when first drawn.
 
+import { loadGroup, loadImage } from './loading';
 import { FRAMES, HURT, MOB_ART, mobSize, paintMob } from './mobart';
 import { VARIANT_ART } from './variantart';
 import { canvasGrid, fillRect, gridCanvas, newGrid, type Grid } from './grid';
@@ -354,14 +355,10 @@ const generated = new Map<string, MobAnim>();
 /** Start decoding every baked enemy sheet (no-op headless). */
 export function loadMobSheets(): void {
   if (typeof Image === 'undefined') return;
-  for (const [name, s] of Object.entries(BAKED_MOBS)) {
-    const img = new Image();
-    img.onload = () => {
-      const cut = (f: number): Sprite => new Sprite(s.w, s.h, canvasGrid(img, s.w, s.h, f * s.w));
-      loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => cut(f)), fps: s.fps, hurt: cut(s.frames) });
-    };
-    img.src = s.src;
-  }
+  loadGroup('enemies', Object.entries(BAKED_MOBS).map(([name, s]) => loadImage(s.src).then((img) => {
+    const cut = (f: number): Sprite => new Sprite(s.w, s.h, canvasGrid(img, s.w, s.h, f * s.w));
+    loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => cut(f)), fps: s.fps, hurt: cut(s.frames) });
+  })));
 }
 
 /** An enemy's animation: its baked sheet, or its painter's until that loads (undefined: no art). */

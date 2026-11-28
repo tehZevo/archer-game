@@ -1,4 +1,5 @@
 import { FX_GEN, FX_SIZED } from './fxsprites';
+import { loadGroup, loadImage } from './loading';
 import { makeCanvas, sheetAnim, type FxAnim } from './fxlight';
 import { BAKED_FX, type BakedSprite } from './baked';
 
@@ -37,11 +38,8 @@ function cut(img: HTMLImageElement, s: BakedSprite): FxAnim {
 /** Start decoding every baked sheet (no-op headless). */
 export function loadFxSheets(): void {
   if (typeof Image === 'undefined') return;
-  for (const [name, s] of Object.entries(BAKED_FX)) {
-    const img = new Image();
-    img.onload = () => loaded.set(name, cut(img, s));
-    img.src = s.src;
-  }
+  loadGroup('effects', Object.entries(BAKED_FX).map(([name, s]) =>
+    loadImage(s.src).then((img) => loaded.set(name, cut(img, s)))));
 }
 
 /** An effect, ready to draw: its baked sheet, or its generator's output until then. */

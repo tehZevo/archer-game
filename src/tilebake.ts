@@ -1,3 +1,4 @@
+import { loadGroup, loadImage } from './loading';
 import { NB } from './nb';
 import { make, px, Sprite } from './sprites';
 import { BLOCK_VARIANTS, BOT_H, TOP_H, TOP_W, TOP_Y, painter, type Tileset } from './tileset';
@@ -62,22 +63,18 @@ export function pieces(ts: Tileset): [string, () => Sprite | null][] {
 /** Start decoding every baked tileset's atlases (no-op headless). */
 export function loadTileSheets(tilesets: Tileset[]): void {
   if (typeof Image === 'undefined') return;
+  const loads: Promise<unknown>[] = [];
   for (const ts of tilesets) {
     const b = BAKED_TILES[ts.name];
     if (!b) continue;
-    const sheets: Grid[] = [];
-    let left = b.sheets.length;
-    b.sheets.forEach((s, i) => {
-      const img = new Image();
-      img.onload = () => {
-        sheets[i] = canvasGrid(img, img.width, img.height);
-        if (--left) return;
-        const at = new Map(pieces(ts).map(([k], j) => [k, b.at[j]]));
-        atlases.set(ts.name, { sheets, cell: b.sheets.map((c) => ({ w: c.w, h: c.h })), at });
-      };
-      img.src = s.src;
+    const sheets = b.sheets.map((s) => loadImage(s.src).then((img) => canvasGrid(img, img.width, img.height)));
+    loads.push(...sheets);
+    void Promise.all(sheets).then((grids: Grid[]) => {
+      const at = new Map(pieces(ts).map(([k], j) => [k, b.at[j]]));
+      atlases.set(ts.name, { sheets: grids, cell: b.sheets.map((c) => ({ w: c.w, h: c.h })), at });
     });
   }
+  loadGroup('tiles', loads);
 }
 
 /** Cache keys, one per piece. */

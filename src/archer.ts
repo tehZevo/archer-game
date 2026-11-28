@@ -1,3 +1,4 @@
+import { loadGroup, loadImage } from './loading';
 import { P } from './config';
 import { DEFAULT_LOOK, LOOK_COUNTS, lookKey, lookPalette, type Look } from './look';
 import { canvasGrid, flipGrid, gridCanvas, hexRgb, newGrid, type Grid } from './grid';
@@ -450,22 +451,18 @@ const loaded = new Map<string, Record<ArcherPose, Grid[]>>();
 /** Start decoding the archer's sheets (no-op headless). */
 export function loadArcherSheets(): void {
   if (typeof Image === 'undefined') return;
-  for (const [key, { src }] of Object.entries(BAKED_ARCHER.sheets)) {
-    const img = new Image();
-    img.onload = () => {
-      const all = canvasGrid(img, img.width, img.height), out = {} as Record<ArcherPose, Grid[]>;
-      for (const [p, r] of Object.entries(BAKED_ARCHER.rows) as [ArcherPose, SheetRow][]) {
-        out[p] = Array.from({ length: r.n }, (_, f) => {
-          const g = newGrid(r.w, r.h);
-          for (let y = 0; y < r.h; y++) g.px.set(all.px.subarray(((r.y + y) * all.w + f * r.w) * 4, ((r.y + y) * all.w + (f + 1) * r.w) * 4), y * r.w * 4);
-          return g;
-        });
-      }
-      loaded.set(key, out);
-      baked.clear(); // re-bake looks from the sheets
-    };
-    img.src = src;
-  }
+  loadGroup('the archer', Object.entries(BAKED_ARCHER.sheets).map(([key, { src }]) => loadImage(src).then((img) => {
+    const all = canvasGrid(img, img.width, img.height), out = {} as Record<ArcherPose, Grid[]>;
+    for (const [p, r] of Object.entries(BAKED_ARCHER.rows) as [ArcherPose, SheetRow][]) {
+      out[p] = Array.from({ length: r.n }, (_, f) => {
+        const g = newGrid(r.w, r.h);
+        for (let y = 0; y < r.h; y++) g.px.set(all.px.subarray(((r.y + y) * all.w + f * r.w) * 4, ((r.y + y) * all.w + (f + 1) * r.w) * 4), y * r.w * 4);
+        return g;
+      });
+    }
+    loaded.set(key, out);
+    baked.clear(); // re-bake looks from the sheets
+  })));
 }
 
 /** Frames for a look, facing right; climb's second step is its mirror. */
