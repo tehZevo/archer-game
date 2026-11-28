@@ -3,7 +3,8 @@ import { bannerMsg, game, gainExp, gotoPlace, logMsg } from './state';
 import { isTown, START } from './world';
 import { bindMusicUnlock, playMusic } from './music';
 import { rank, spendSp } from './progress';
-import { advance, MAX_DT } from './loop';
+import { advance, blend, MAX_DT } from './loop';
+import { drawBlended } from './interp';
 import { render, resize } from './render';
 import { bindMenuClicks } from './pausemenu';
 import { cv } from './canvas';
@@ -40,13 +41,12 @@ function frame(now: number): void {
   const dt = Math.min(MAX_DT, (now - game.last) / 1000);
   game.last = now;
   // the world stays frozen behind the main menu
-  const steps = advance(game, dt, menu.open);
+  advance(game, dt, menu.open);
   if (!menu.open) tickSave(dt); // autosave every few seconds while playing
   sync(); // publish our position to the current channel (once started)
   playMusic(!menu.open && isTown(game.floor.place) ? 'town' : null); // the town theme in every town
-  // in play the picture only changes on a game step, so a frame without one
-  // would redraw the same picture (the title menu, frozen, still draws every frame)
-  if (steps || menu.open) render();
+  // every frame draws, the world blended between its last two steps
+  drawBlended(blend(game, menu.open), render);
   requestAnimationFrame(frame);
 }
 
