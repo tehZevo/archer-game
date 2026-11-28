@@ -4,7 +4,7 @@ The tower is a run of areas, each 10 floors tall, with a named town between one 
 
 A floor is a single screen-wide tower level: a full-width ground slab at the bottom and 4 floating platforms stacked to the summit, each with 2-3 tiles of headroom above whatever is below it (the gap from the ground to the first platform matches the rest), each joined to the next by a rope or ladder, with a portal on top that advances to the next floor. The ground slab is 4 tiles thick. A floor is only as tall as its content: from the ground up to the portal plus 2-3 tiles of open sky (so heights vary a little between floors, and the minimap shows no empty band). After each area's 10th floor comes a town: a designed layout (not random), flat and wide with little climbing, and no enemies (skills still work; arriving doesn't refill HP/MP). Two portals at the ends of the ground lead up into the next areas, one each: the left one to one area (route A), the right one to the other (route B). The floors above a town come in those two versions (their own layouts and their own rooms) until the next town, where both routes meet again. A floating plaza deck in the middle (a ladder on one side, a rope on the other) holds a portal back down to the floor below. Each portal is labelled with where it goes ("Forest 1", "Cave 1", "Beach 10"; the portal on an area's 10th floor shows the town's name); the way down glows a different colour.
 
-All geometry is tile based on a 16px grid. A platform is a solid, contiguous block built from a per-column height profile: dirt tiles inside, a grass-capped tile on top of each column, and slope tiles where the surface changes height. All slopes are 2:1 (there are no 1:1 slopes): two tiles side by side that together rise one tile, the lower half rising 0–8px and the upper half 8–16px.
+All geometry is tile based on a 16px grid. A platform is a solid, contiguous block built from a per-column height profile: dirt tiles inside, a grass-capped tile on top of each column, and slope tiles where the surface changes height. Slopes are 2:1 or 4:1 (there are no 1:1 slopes): a 2:1 slope is two tiles side by side that together rise one tile, the lower half rising 0–8px and the upper half 8–16px; a gentler 4:1 slope is four tiles rising one tile, 4px each. Some blocks are long wedges, rising two tiles over a run of ramps.
 
 Slope collision follows the drawn ramp surface, not the tile's top edge.
 
@@ -22,7 +22,7 @@ A slope must always rise from, and fall into, a flat horizontal tile:
 - The bottom of a slope tile — the tile to the left of a slope angling down to the left, or to the right of a slope angling down to the right — is never blocked by a wall; the foot of the ramp is open, walkable surface.
 - The top of a slope tile always has a solid flat tile on the side it rises toward, so the ramp terminates in a flat horizontal surface rather than an edge or a wall.
 
-In profile terms: every slope has at least one flat column on both sides, and slopes never sit at a block's edge (e.g. stair: 2, up, 3, up, 4; hill: 2, up, 3, 3, down, 2).
+In profile terms: every slope has at least one flat column on both sides, and slopes never sit at a block's edge (e.g. stair: 2, up, 3, up, 4; hill: 2, up, 3, 3, down, 2; wedge: 2, gentle up, 3, gentle up, 4).
 
 ## Gaps
 
