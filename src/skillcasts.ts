@@ -12,7 +12,7 @@ import { clearRushStrike, groundRush, startSlide } from './rush';
 import { useTime } from './castrules';
 import { applyStatus } from './status';
 import { barrageTargets } from './skills';
-import { DROP_BACK } from './fxsprites';
+import { DROP_BACK, TIDE_FRAMES, tideArrives } from './fxsprites';
 import { alive, eachShot, fxUnder, nearest, pose, setPose, tracers } from './skillfx';
 
 import type { Mob, SkillKey, SkillRank } from './types';
@@ -131,7 +131,7 @@ function electricBlitz(): void {
 /** Seconds until Piercing Leap's spike lands this far in front of you
  *  (matching the effect: the first drops at once, the farthest last). */
 export const spikeLands = (d: number): number =>
-  (2 + 3.2 * Math.min(1, d / P.SPIKE_REACH)) * FX_DUR.spikes / 10;
+  tideArrives(d) * FX_DUR.crystalTide / TIDE_FRAMES;
 
 /** Piercing Leap (E's ground form): spikes rain out of the sky onto the
  *  ground in front of you, nearest first, and throw you into the air. Each
@@ -140,7 +140,7 @@ function spikeLift(r: SkillRank): void {
   pose('barrage', 'ground-e');
   sfx.piercingLeap();
   const face = player.face, x0 = player.x;
-  game.fx.push({ type: 'spikes', x: x0, y: player.y + player.h, t: FX_DUR.spikes, face });
+  game.fx.push({ type: 'crystalTide', x: x0, y: player.y + player.h, t: FX_DUR.crystalTide, face });
   hitbox(x0 + face * P.SPIKE_REACH / 2, player.y + player.h / 2, P.SPIKE_REACH, 64)
     .slice(0, r.targets)
     .forEach((m) => later(spikeLands(Math.abs(m.x - x0)), () => {

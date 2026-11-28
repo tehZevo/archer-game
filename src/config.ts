@@ -142,9 +142,9 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'ground-w': { key: 'ground-w', keyed: true, bar: true, name: 'Rising Arrows', tag: 'Link', job: 2, minLevel: 10,
        cd: 0, use: 0.4, delay: 0.2, mp1: 60, dmg1: 110, hits1: 4, targets1: 4,
        desc: 'Airborne-only volley after Rush Toss' },
-  'ground-e': { key: 'ground-e', linksInto: ['ground-q', 'eb', 'r'], keyed: true, bar: true, name: 'Piercing Leap', tag: 'Launcher', job: 4, minLevel: 60,
+  'ground-e': { key: 'ground-e', linksInto: ['ground-q', 'eb', 'r'], keyed: true, bar: true, name: 'Crystal Tide', tag: 'Launcher', job: 4, minLevel: 60,
        cd: P.SPIKE_CD, use: 0.6, delay: 0.4, mp1: 300, dmg1: 400, hits1: 2, targets1: 4,
-       desc: 'Ground: spikes erupt along the ground ahead of you' },
+       desc: 'Amethyst crystals erupt in a wave along the ground ahead of you' },
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'air-q': { key: 'air-q', linksInto: [...LAUNCHER_LINKS, 'd', 'ground-e', 'z', 's'], name: 'Talon Dive', tag: 'Aerial', job: 3, minLevel: 30,
@@ -322,7 +322,7 @@ export const ELITE = { CHANCE: 1 / 25, SCALE: 1.5, HP: 8, DMG: 1.6, EXP: 6, COIN
 /** Animation length of each effect; an effect's lifetime t must not exceed it. */
 export const FX_DUR: Record<Fx['type'], number> = {
   tracer: 0.14, levelUp: 0.9,
-  spikes: 0.55, tempest: 0.8, tempestAir: 0.8, spin: SKILLS['air-w'].use ?? P.USE_TIME,
+  spikes: 0.55, crystalTide: 1.1, tempest: 0.8, tempestAir: 0.8, spin: SKILLS['air-w'].use ?? P.USE_TIME,
   muzzle: 0.18, hit: 0.24, crit: 0.28, rush: 0.4, swoosh: 0.2,
   rain: 0.4, rainHit: 0.24, stunHit: 0.3, spirit: 0.3,
   skySwoosh: 0.2, diveHit: 0.24, spikeHit: 0.24, tempestHit: 0.24, skyHit: 0.24, spinHit: 0.24,

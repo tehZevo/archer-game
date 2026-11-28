@@ -10,7 +10,7 @@
 import { anim, arc, rng, type FxSheet, type Light, type RampName } from './fxlight';
 import {
   AURA_H, AURA_W, AURA_X, AURA_Y, burst, crescent, CYCLONE_FRAMES, DROP_BACK, DROP_UP, fallingSpike, FLURRY_FRAMES,
-  glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, zap,
+  crystal, glint, groundSpray, lance, RUSH_AURA_FRAMES, rushStreaks, zap,
 } from './fxprims';
 
 // the frame counts and sizes the game reads from here (move.ts: DROP_BACK)
@@ -31,6 +31,109 @@ function spikeHitAnim(): FxSheet {
     if (f < 2) fallingSpike(L, c, f === 0 ? cy - 14 : cy, 16, 1);
     if (f >= 1) burst(L, f - 1, c, cy, false, f === 1 ? 'pink' : 'purple');
   });
+}
+
+/* ---- Crystal Tide: amethyst crystals erupt in a wave rolling out in front
+   of you, hold, then break away about a second later. All three looks share
+   the timing below, so the hits land as the wave reaches each enemy. ---- */
+
+/** Frames in a Crystal Tide sheet. */
+export const TIDE_FRAMES = 14;
+/** The frame the wave front reaches `d` px out (0..SPIKE_REACH). */
+export const tideArrives = (d: number): number => 0.5 + 3.5 * Math.min(1, d / P.SPIKE_REACH);
+/** The frame the crystals start to break away. */
+const TIDE_BREAK = 9;
+
+type TideLook = 'A' | 'B' | 'C';
+const TIDE_W = 72 + 24, TIDE_H = 64, TIDE_OX = 4, TIDE_BY = TIDE_H - 4;
+
+/** How far grown a crystal is `t` frames after the wave reached it (0..1, a quick overshoot). */
+const grow = (t: number): number => t < 0 ? 0 : t < 1 ? 0.6 : t < 2 ? 1.12 : 1;
+
+/** A: a rolling wave of shards, small near you and tallest at the far edge,
+ *  each leaning forward; then they shatter into a spray of glints. */
+function tideRolling(L: Light, f: number): void {
+  const R = rng(301), by = TIDE_BY, N = 9;
+  for (let i = 0; i < N; i++) {
+    const d = 6 + i * (P.SPIKE_REACH - 4) / (N - 1) + (R() * 4 - 2);
+    const h = 14 + 22 * (i / (N - 1)) + R() * 6, lean = 3 + R() * 4, w = 2.4 + i * 0.25;
+    const t = f - tideArrives(d), g = grow(t);
+    if (g <= 0) continue;
+    const x = TIDE_OX + d;
+    if (t < 1) for (let k = 0; k < 3; k++) L.disc('dust', x + (R() * 2 - 1) * 6, by - R() * 3, 1.5 + R(), 0.8);
+    if (f < TIDE_BREAK + i * 0.25) { crystal(L, x, by + 1, x + lean * g, by - h * g, w, 1); continue; }
+    // shattered: fragments fly up and out, fading
+    const k = f - (TIDE_BREAK + i * 0.25), fade = Math.max(0, 1 - k / 4);
+    for (let s = 0; s < 4; s++) {
+      const fx = x + (R() * 2 - 1) * (4 + k * 4), fy = by - h * (0.3 + R() * 0.6) - k * 3;
+      L.spark(s ? 'purple' : 'pink', fx, fy, 1.1 * fade, s === 0 && k < 2);
+    }
+  }
+}
+
+/** B: a breaking tide: the crystals rise as one crest that leans further
+ *  forward the further out it gets, like a wave curling over; it breaks from
+ *  the far end back toward you, sinking into a glowing fault. */
+function tideCrest(L: Light, f: number): void {
+  const R = rng(311), by = TIDE_BY, N = 12;
+  // the glowing fault the crystals burst from, running out with the wave
+  const front = Math.min(P.SPIKE_REACH + 6, P.SPIKE_REACH * (f + 0.5) / 4);
+  const faultFade = f < TIDE_BREAK ? 1 : Math.max(0, 1 - (f - TIDE_BREAK) / 5);
+  L.line('purple', TIDE_OX + 2, by + 1, TIDE_OX + front, by + 1, 1.4, 1.0, 0.9 * faultFade);
+  L.line('pink', TIDE_OX + 2, by + 1, TIDE_OX + front, by + 1, 0.5, 0.4, 0.9 * faultFade);
+  for (let i = 0; i < N; i++) {
+    const d = 4 + i * (P.SPIKE_REACH + 2) / (N - 1) + (R() * 3 - 1.5);
+    const u = i / (N - 1), h = 10 + 30 * Math.sin(u * Math.PI * 0.85) + R() * 5;
+    const lean = 2 + 12 * u * u, w = 2 + 1.6 * Math.sin(u * Math.PI);
+    const g = grow(f - tideArrives(d));
+    if (g <= 0) continue;
+    const x = TIDE_OX + d;
+    // it breaks far end first, each one sinking back into the fault
+    const sink = Math.max(0, Math.min(1, (f - (TIDE_BREAK + (1 - u) * 2)) / 3));
+    if (sink >= 1) continue;
+    const s = g * (1 - sink);
+    crystal(L, x, by + 1, x + lean * s, by - h * s, w, 1 - sink * 0.4);
+    if (sink > 0 && sink < 0.7) L.spark('pink', x + lean * s, by - h * s - 2, 1.0, false);
+  }
+}
+
+/** C: a few great amethyst clusters (a tall spire flanked by two shorter
+ *  shards) burst up one after another, ringed by a flash; then they crumble
+ *  into glinting dust from the top down. */
+function tideClusters(L: Light, f: number): void {
+  const R = rng(321), by = TIDE_BY, N = 5;
+  for (let i = 0; i < N; i++) {
+    const d = 10 + i * (P.SPIKE_REACH - 10) / (N - 1);
+    const h = 26 + 10 * (i / (N - 1)) + R() * 6, t = f - tideArrives(d), g = grow(t);
+    if (g <= 0) continue;
+    const x = TIDE_OX + d;
+    if (t < 2) {
+      L.disc(t < 1 ? 'pink' : 'purple', x, by - 2, 7 - t * 2, 1.2);
+      L.ring('purple', x, by, 4 + t * 5, 1.5 + t, 1.0, 0.9);
+    }
+    const crumble = Math.max(0, Math.min(1, (f - TIDE_BREAK - i * 0.3) / 4));
+    if (crumble >= 1) continue;
+    const s = g * (1 - crumble);
+    crystal(L, x, by + 1, x + 2 * s, by - h * s, 4, 1);
+    crystal(L, x - 4, by + 1, x - 9 * s, by - h * 0.55 * s, 2.4, 0.95);
+    crystal(L, x + 4, by + 1, x + 10 * s, by - h * 0.5 * s, 2.4, 0.95);
+    if (crumble > 0) for (let k = 0; k < 5; k++) L.spark(k ? 'purple' : 'pink', x + (R() * 2 - 1) * 10, by - h * s - R() * 8 + crumble * 6, 1.0 * (1 - crumble), k === 0);
+  }
+}
+
+const TIDE_LOOKS: Record<TideLook, (L: Light, f: number) => void> = { A: tideRolling, B: tideCrest, C: tideClusters };
+
+/** Which Crystal Tide look to draw: ?ct=A / B / C picks one for review (A by default). */
+const tideLook = (): TideLook => {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ct')?.toUpperCase() : null;
+  return q === 'B' || q === 'C' ? q : 'A';
+};
+
+/** Crystal Tide: faces right; origin at your feet, so the wave runs from just
+ *  ahead of you out to SPIKE_REACH. */
+function crystalTideAnim(): FxSheet {
+  const look = TIDE_LOOKS[tideLook()];
+  return anim(TIDE_W, TIDE_H, TIDE_OX, TIDE_BY, TIDE_FRAMES, (L, f) => look(L, f), 0.45);
 }
 
 /** Double Shot muzzle: a bright streak with teal crescents curling round the tip. Faces right. */
@@ -835,6 +938,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   muzzle: () => muzzleAnim(),
   arrow: () => arrowAnim(),
   spikes: () => spikesAnim(),
+  crystalTide: () => crystalTideAnim(),
   tempest: () => tempestAnim(false),
   tempestAir: () => tempestAnim(true),
   spin: () => spinAnim(),
