@@ -45,9 +45,11 @@ import { art } from './artsheets';
 import { BAR_GAP, BAR_H, BAR_W, PANEL } from './hudart';
 
 function bar(x: number, y: number, w: number, label: string, value: string, pct: number, col: string): void {
-  ctx.fillStyle = '#0a1120'; ctx.fillRect(x, y, w, BAR_H);
-  ctx.fillStyle = col; ctx.fillRect(x, y, w * clamp(pct, 0, 1), BAR_H);
-  ctx.strokeStyle = '#0006'; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, BAR_H);
+  // the bar itself sits 1px in from its slot on every side (more panel shows round it)
+  const bx = x + 1, by = y + 1, bw = w - 2, bh = BAR_H - 2;
+  ctx.fillStyle = '#0a1120'; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = col; ctx.fillRect(bx, by, bw * clamp(pct, 0, 1), bh);
+  ctx.strokeStyle = '#0006'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, bh);
   tinyText(ctx, label, x + 2, y + 2, '#eaf2ff', 'left');
   tinyText(ctx, value, x + w - 2, y + 2, '#eaf2ff', 'right');
 }

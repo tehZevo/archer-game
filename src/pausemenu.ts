@@ -2,7 +2,7 @@ import { critChance, critMult, critOverflowPoints } from './combat';
 import { ctx } from './canvas';
 import { game, player } from './state';
 import { dev } from './dev';
-import { STAT_INFO, STAT_KEYS } from './progress';
+import { STAT_INFO, STAT_KEYS, statTotal } from './progress';
 import { pauseSpend } from './windows';
 import { armorSoak, bag, gear, weaponWatt } from './gear';
 import type { GearItem } from './gear';
@@ -60,7 +60,7 @@ export function drawPause(): void {
     const y = TOP + i * ROW, x = COLS[0].x;
     sel(0, i);
     text(ctx, STAT_INFO[k].name, x + 2, y, 1, dim, 'left');
-    text(ctx, `${player.stats[k]}`, x + 40, y, 1, hi, 'left');
+    text(ctx, `${statTotal(k)}`, x + 40, y, 1, hi, 'left');
     if (player.ap) text(ctx, '+', x + COLS[0].w - 3, y, 1, gold, 'right');
   });
   // what you're wearing, then the bag of spares (rows after the stats)

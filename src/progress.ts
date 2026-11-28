@@ -109,6 +109,11 @@ export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
 
 export const STAT_KEYS = Object.keys(STAT_INFO) as StatKey[];
 
+/** A stat as you see it: the STAT_START every character begins with, plus
+ *  every AP spent on it (the pool in `player.stats`, and what the pause menu
+ *  shows). DEX's share of this is the multiplier in recalcStats. */
+export const statTotal = (key: StatKey): number => P.STAT_START + player.stats[key];
+
 /** Per-point contribution of each stat. DEX is the raw attack multiplier, so
  *  a point buys a full point of it (see recalcStats). */
 export const STAT_GAIN: Record<StatKey, number> = { dex: 1, vit: 0.05, spi: 4, luk: 0.4 };
