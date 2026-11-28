@@ -191,8 +191,10 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'nimble': { id: 'nimble', name: 'Nimble', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp1: 0, dmg1: 0,
         desc: 'Move speed up 40%, jump height up 20%' },
-  // A defensive passive: a shell of water that blunts every hit.
+  // A defensive passive: a shell of water that blunts every hit. It only
+  // raises a shield while Fervor is high, so it asks for the Fleetfoot skill.
   'aqua-barrier': { id: 'aqua-barrier', name: 'Aqua Barrier', tag: 'Passive', job: 3, passive: true,
+        requires: 'fervor',
         cd: 0, mp1: 0, dmg1: 0, bonus1: 0.3,
         desc: 'Above 10 Fervor, an aqua barrier shields you: damage taken down 30%' },
 };
