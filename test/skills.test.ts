@@ -130,7 +130,7 @@ describe('Double Shot', () => {
     expect(near.hp).toBe(1e6); // nothing lands during the draw
     expect(mid.hp).toBe(1e6);
 
-    step(Math.ceil((P.Z_WINDUP + 0.2) / P.STEP)); // the draw, then the arrows' flight
+    step(Math.ceil((P.Z_WINDUP + 0.2) / P.STEP) + 4); // the draw, the flight, and the second hit's beat
     // one arrow per target, each carrying its own two arrows and their numbers
     const hit = [near, mid, far].filter((m) => m.hp < 1e6).length;
     expect(hit).toBe(3);
@@ -410,8 +410,8 @@ describe('Talon Dive (Q in the air)', () => {
     player.vy = 0;
     game.dmgNums.length = 0;
     tap('q');
-    step(4); // the rake, after the coil and before the rush it lands into
-    expect(game.dmgNums.filter((d) => d.txt !== 'MISS').length).toBe(2); // 1 hit x 2 for the Echo
+    step(8); // the rake's two hits, one per beat (the rush it lands into adds its own)
+    expect(game.dmgNums.length).toBe(3); // 1 hit x 2 for the Echo, plus the rush's
   });
 
   it('starts the rush on the very frame it lands, and the rush strikes and opens the links', () => {
@@ -1088,7 +1088,7 @@ describe('Ember Rain', () => {
     const far = dummy(140); // on the ground, about 100px down
     player.x = 140;
     tap('e');
-    step(2);
+    step(3); // the strike lands a beat after the cast
     expect(near.hp).toBeLessThan(1e6);
     expect(far.hp).toBe(1e6);
   });

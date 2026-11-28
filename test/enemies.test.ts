@@ -295,6 +295,7 @@ describe('dying (a cast lands its whole hit count before the mob dies)', () => {
   it('every hit shows its number, and the last one kills it', () => {
     const m = weakEnemy(), kills = game.kills;
     damage(m, 1, { hits: 3 });
+    step(8); // the three hits land one per NUM_GAP beat, the last one for all
     expect(game.dmgNums.length).toBe(3); // all three land, and all three show
     expect(game.mobs).not.toContain(m);
     expect(game.kills).toBe(kills + 1);
@@ -316,6 +317,7 @@ describe('hitstun', () => {
     m.aggro = true;
     m.vx = 60;
     damage(m, 1);
+    step(1); // the hit lands on its own beat
     expect(m.hurt ?? 0).toBeGreaterThan(0);
     expect(m.hurt).toBeLessThanOrEqual(HITSTUN);
     step(3);

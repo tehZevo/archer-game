@@ -3,7 +3,7 @@ import { arena, dummy, ground, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { capAdd, hurtPlayer } from '../src/boss';
 import { clearGear, equip, gearFor } from '../src/gear';
-import { critChance, critMult, critOverflowPoints, damage, MISS_IFRAMES, missChance } from '../src/combat';
+import { critChance, critMult, critOverflowPoints, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
 import { mobLevel, START } from '../src/world';
@@ -56,6 +56,7 @@ describe('misses', () => {
       m.hp = 1e6;
       rollsAre(r);
       damage(m, 1);
+      step(1); // the hit lands on its own beat
       vi.restoreAllMocks();
       return m.hp < 1e6;
     };
@@ -182,8 +183,10 @@ describe('damage numbers', () => {
     step(Math.ceil(0.15 / P.STEP) + 120);
     game.dmgNums.length = 0;
     damage(m, 1);
+    step(1); // the hit lands on its own beat
     expect(game.dmgNums[0].delay).toBe(0);
-    expect(game.dmgNums[0].y).toBe(m.y - 8);
+    // it rises a fraction of a pixel in the frame it appears, hence the tolerance
+    expect(game.dmgNums[0].y).toBeCloseTo(m.y - 8, 0);
   });
 
   describe('a long stack', () => {
@@ -195,16 +198,41 @@ describe('damage numbers', () => {
       player.face = 1;
       for (let i = 0; i < 12; i++) damage(m, 1, { more: true, first: i === 0 });
       damage(m, 1, { more: true, first: true });
+      step(1); // every cast's hits land on their own beat
       return m;
     }
 
     it('a new cast starts its own stack at the bottom, right away, while the last is still open', () => {
       const m = twelveHitsThenANewCast();
       const fresh = game.dmgNums[12];
-      expect(fresh.y).toBe(m.y - 8);
+      expect(fresh.y).toBeCloseTo(m.y - 8, 0); // it rises a fraction in its own frame
       expect(fresh.delay).toBe(0);
     });
 
+  });
+});
+
+describe('a midair cast', () => {
+  // A cast's hits land one per NUM_GAP, so an airborne enemy takes a pop from
+  // each of them rather than one for the whole cast (see damage and applyHit).
+  it('a four-hit volley pops a launched enemy once per hit', () => {
+    arena(10);
+    const m = dummy(150);
+    // launched, and well clear of the floor: it stays up until it lands (mobai)
+    m.y = ground().y - 200;
+    m.airTime = Infinity;
+    m.vy = 0;
+    damage(m, 1, { hits: 4 });
+    const pops: number[] = [];
+    for (let f = 1; f <= 20; f++) {
+      step(1);
+      // a pop is an exact assignment (vy = HIT_FLOAT_VY); gravity moves it off
+      // that value on every frame in between, so this counts the pops
+      if (m.vy === HIT_FLOAT_VY) pops.push(f);
+    }
+    expect(pops.length).toBe(4); // one per hit, on four separate frames
+    expect(pops[3] - pops[0]).toBeGreaterThan(10); // spread over the cast's beats
+    expect(m.airTime).toBeGreaterThan(0); // and it's still up there
   });
 });
 
@@ -335,10 +363,12 @@ describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit dam
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
     player.stats.luk = 0;
     damage(m, 1);
+    step(1); // the hit lands on its own beat
     const plain = 1e6 - m.hp;
     player.stats.luk = 60;
     m.hp = 1e6;
     damage(m, 1);
+    step(1);
     const crit = 1e6 - m.hp;
     expect(crit / plain).toBeGreaterThan(1.84 * 0.99);
     expect(crit / plain).toBeLessThan(1.84 * 1.01);
@@ -357,6 +387,7 @@ describe('a miss against you', () => {
     m.level = 35; // 15 levels above you: a sure miss
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     damage(m, 1);
+    step(1); // the miss lands on its own beat
   }
 
 
