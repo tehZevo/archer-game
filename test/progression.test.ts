@@ -57,6 +57,12 @@ describe('the skill tree', () => {
     expect(row('air-q')?.action).toMatch(/^Learn/);
   });
 
+  it('offers Ember Rain at the 3rd job, without Crystal Tide', () => {
+    arena(30);
+    player.ranks['ground-e'] = false;
+    expect(row('air-e')?.action).toMatch(/^Learn/);
+  });
+
   it('locks Cyclone Sweep until Skyward Assault is mastered', () => {
     arena(60);
     player.ranks['ground-w'] = true;
