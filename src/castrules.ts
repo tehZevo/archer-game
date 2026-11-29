@@ -57,7 +57,7 @@ export const GRAB_THROUGH = new Set<SkillKey>(['feather-step']);
 export const grabCancels = (): boolean =>
   player.casting.useT <= 0 || (player.casting.key !== null && GRAB_THROUGH.has(player.casting.key));
 
-/** Keys with an air form that is its own skill (its own row, rank and
+/** Keys with an air form that is its own skill (its own row, stats and
  *  cooldown): Q (Talon Dive), W (Cyclone Sweep), E (Ember Rain). */
 export const AIR_FORM: Partial<Record<SkillKey, SkillKey>> = { 'rush-toss': 'talon-dive', 'rising-arrows': 'cyclone-sweep', 'crystal-tide': 'ember-rain' };
 

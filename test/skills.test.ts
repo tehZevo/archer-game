@@ -5,7 +5,7 @@ import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { NUM_GAP, NUM_LINE } from '../src/combat';
 import { cdSlot, delayTime, useTime } from '../src/castrules';
-import { activeSkill, rank, shotCount } from '../src/progress';
+import { activeSkill, skillStats, shotCount } from '../src/progress';
 import { localPose } from '../src/net';
 import { cast } from '../src/skills';
 import { game, gotoPlace, player, READY_FLASH, spawnMob, USE_FLASH } from '../src/state';
@@ -134,7 +134,7 @@ describe('Double Shot', () => {
     // one arrow per target, each carrying its own two arrows and their numbers
     const hit = [near, mid, far].filter((m) => m.hp < 1e6).length;
     expect(hit).toBe(3);
-    expect(game.dmgNums.length).toBe(rank('double-shot').hits * hit);
+    expect(game.dmgNums.length).toBe(skillStats('double-shot').hits * hit);
     expect(1e6 - near.hp).toBeGreaterThan(0);
     expect(1e6 - mid.hp).toBeGreaterThan(0);
     expect(far.hp).toBeLessThan(1e6);
@@ -1196,7 +1196,7 @@ describe('Bolt Flurry', () => {
     expect(game.shots.length).toBe(2);
     for (const s of game.shots) expect(s.sprite).toBe('flurry');
     expect(new Set(game.shots.map((s) => Math.round(s.y))).size).toBe(2);
-    expect(shotCount(rank('double-shot'))).toBe(8);
+    expect(shotCount(skillStats('double-shot'))).toBe(8);
     expect(numbersOverASecond().size).toBe(8);
     expect(m.hp).toBeLessThan(1e6);
   });

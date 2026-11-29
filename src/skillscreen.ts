@@ -87,8 +87,8 @@ const TAB_Y = 20, LIST_TOP = 38, ROW = 14, LIST_W = 108;
 export function statLines(k: SkillKey, cols = 99): string[] {
   const s = SKILLS[k];
   if (s.passive) return [];
-  const lines = [`MP ${s.mp1}`];
-  if (s.dmg1) lines.push(`DMG ${s.dmg1}%${s.hits1 && s.hits1 > 1 ? ` X${s.hits1}` : ''}${s.targets1 ? ` / ${s.targets1} FOES` : ''}`);
+  const lines = [`MP ${s.mp}`];
+  if (s.dmg) lines.push(`DMG ${s.dmg}%${s.hits && s.hits > 1 ? ` X${s.hits}` : ''}${s.targets ? ` / ${s.targets} FOES` : ''}`);
   if (s.cd) lines.push(`CD ${s.cd}S`);
   // each line is wrapped to the panel width so the trailing "FOES" never spills
   return lines.flatMap((l) => wrap(l, cols));

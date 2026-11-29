@@ -23,7 +23,7 @@ import { setKey } from '../src/input';
 import { tick } from '../src/loop';
 import { GLYPH, ICON_GLYPHS } from '../src/icons';
 import { SKILLS } from '../src/config';
-import { advanceJob, canAdvance, rank, spendSp, expToNext, isLearned, rootOf, skillRows } from '../src/progress';
+import { advanceJob, canAdvance, skillStats, spendSp, expToNext, isLearned, rootOf, skillRows } from '../src/progress';
 import { skillScreen, tabSkills, visibleTabs } from '../src/skillscreen';
 
 let failures = 0;
@@ -152,10 +152,10 @@ check('Q pages back to the stats page', game.pause?.page === 'stats');
 tap('escape');
 check('esc resumes', !game.pause);
 
-// --- 9. skills are acquired or not (no rank levels): stats are the authored form ---
+// --- 9. a skill's stats are its SKILLS row ---
 reset();
-check('skills are a single rank', rank('double-shot').dmg === SKILLS['double-shot'].dmg1 / 100 && rank('double-shot').hits === (SKILLS['double-shot'].hits1 ?? 1),
-  `dmg ${rank('double-shot').dmg} hits ${rank('double-shot').hits}`);
+check('skill stats come from the table', skillStats('double-shot').dmg === SKILLS['double-shot'].dmg / 100 && skillStats('double-shot').hits === (SKILLS['double-shot'].hits ?? 1),
+  `dmg ${skillStats('double-shot').dmg} hits ${skillStats('double-shot').hits}`);
 
 // --- 10. skill bar exposes the 4 buttons; unlock cadence every 5 levels ---
 // Quick Shot is the Z key itself and shows no bar button (see SKILL_BAR).

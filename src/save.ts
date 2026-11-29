@@ -16,7 +16,7 @@ import type { SkillKey } from './types';
 /* ============================================================
    SAVE / LOAD
    Progress lives in localStorage under one versioned key: level,
-   EXP, unspent AP/SP, core stats, skill ranks (which also records
+   EXP, unspent AP/SP, core stats, learned skills (which also records
    the upgrade branch taken) and the floor. Saved every few seconds
    while playing and when the page is hidden or closed. Loading
    validates every field, so a corrupt or hand-edited save is

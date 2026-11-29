@@ -47,10 +47,11 @@ export interface SkillDef {
   linksInto?: SkillKey[];
   /** Not listed on the skills screen's job tab (the starter attack). */
   hidden?: boolean;
-  /** A skill is single-rank: these are its stats once acquired. */
-  mp1: number;
-  dmg1: number;
-  hits1?: number;
+  /** MP cost per cast, and damage as a percent. */
+  mp: number;
+  dmg: number;
+  /** Shots per target; defaults to 1. */
+  hits?: number;
   /** Hits the rush slide lands on each scooped enemy (see rush.grab);
    *  defaults to 1. Twin Echoes doubles it via shotCount. */
   rushHits?: number;
@@ -68,11 +69,13 @@ export interface SkillDef {
   /** A prerequisite skill that must be acquired before this one can be
    *  learned. The skill list shows it as locked until then. */
   requires?: SkillKey;
-  bonus1?: number;
-  targets1?: number;
+  /** A passive's effect once learned (see passiveBonus). */
+  bonus?: number;
+  /** Enemies hit at once; defaults to 1. */
+  targets?: number;
 }
 
-/** A skill's live stats: a single rank, so just its authored values. */
+/** A skill's live stats, resolved from its SKILLS row (see skillStats). */
 export interface SkillRank {
   mp: number;
   /** Fractional multiplier, e.g. 1.25 for 125%. */
@@ -369,7 +372,7 @@ export interface Player extends Body {
   /** Weapon attack power; the base of every damage calculation. */
   war: number;
   job: JobDef;
-  /** Which skills are acquired (a skill is learned or not; no rank levels). */
+  /** Which skills are learned. */
   ranks: Record<SkillKey, boolean>;
   /** Status effects on you (see status.ts). */
   effects: Status[];
