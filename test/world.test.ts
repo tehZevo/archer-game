@@ -120,7 +120,7 @@ describe('physics', () => {
         player.onGround = true; player.climb = null; player.dropBlock = null;
         player.casting.useT = 0; player.mp = 999; player.cd['feather-step'] = 0;
         step();
-        setKey('down', true); setKey('c', true); // down-jump
+        setKey('down', true); setKey('jump', true); // down-jump
         step();
         release();
         step(glideAfter);

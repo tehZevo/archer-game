@@ -32,13 +32,13 @@ export function openConfirm(title: string, onYes: () => void): void {
 /** The dialog's keys: Up/Down flips, Z/Enter/Space takes, Esc/X drops. */
 export function confirmInput(): void {
   if (pressed('up') || pressed('down')) confirmUi.yes = !confirmUi.yes;
-  if (pressed('z') || pressed('enter') || pressed(' ')) {
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
     const yes = confirmUi.yes;
     closeConfirm();
     if (yes) confirmUi.onYes();
     return;
   }
-  if (pressed('escape') || pressed('x')) closeConfirm();
+  if (pressed('escape') || pressed('pick-up')) closeConfirm();
 }
 
 export function closeConfirm(): void { confirmUi.open = false; }

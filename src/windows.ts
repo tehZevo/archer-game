@@ -62,20 +62,20 @@ export function windowOpen(): boolean {
 }
 
 /** Z, Enter or Space: confirm in any window. */
-const confirmed = (): boolean => pressed('z') || pressed('enter') || pressed(' ');
+const confirmed = (): boolean => pressed('double-shot') || pressed('enter') || pressed(' ');
 
 /** The stylist's window in town: the same keys as from the menu (X closes too). */
 function stylistInput(): void {
   for (const k of ['up', 'down', 'left', 'right', 'escape'] as const) if (pressed(k)) stylistKey(k);
   if (confirmed()) stylistKey('enter');
-  if (pressed('x')) stylistKey('escape');
+  if (pressed('pick-up')) stylistKey('escape');
 }
 
 /** The settings window's keys (X closes too, like the other windows). */
 function settingsInput(): void {
   for (const k of ['up', 'down', 'left', 'right', 'escape'] as const) if (pressed(k)) settingsKey(k);
   if (confirmed()) settingsKey('enter');
-  if (pressed('x')) settingsKey('escape');
+  if (pressed('pick-up')) settingsKey('escape');
 }
 
 /** The arrow keys, as the windows' key handlers name them. */
@@ -84,9 +84,8 @@ const NAV = ['up', 'down', 'left', 'right'] as const;
 /** The achievements list: Up/Down scrolls, Esc / X / Z closes. */
 function achInput(): void {
   for (const k of ['up', 'down', 'escape'] as const) if (pressed(k)) achKey(k);
-  if (confirmed() || pressed('x')) achKey('escape');
+  if (confirmed() || pressed('pick-up')) achKey('escape');
 }
-
 
 /** Dev menu: Up/Down picks a stop, Z/Enter warps there, Esc or ` closes. */
 export function devInput(dt: number): void {
@@ -102,10 +101,10 @@ export function devInput(dt: number): void {
  *  settings' values). X resumes, except on the stats page (where it throws a
  *  spare away). */
 function pauseInput(m: PauseMenu, dt: number): void {
-  if (pressed('q')) { turnPage(-1); return; }
-  if (pressed('e')) { turnPage(1); return; }
+  if (pressed('rush-toss')) { turnPage(-1); return; }
+  if (pressed('crystal-tide')) { turnPage(1); return; }
   if (m.page === 'stats') { statsInput(m, dt); return; }
-  if (pressed('x')) { game.pause = null; return; }
+  if (pressed('pick-up')) { game.pause = null; return; }
   if (m.page === 'skills') {
     for (const k of NAV) if (pressed(k)) skillScreenKey(k);
     if (confirmed()) skillScreenKey('enter');

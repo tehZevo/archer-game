@@ -31,17 +31,23 @@ export function normalize(e: KeyEv): string {
 }
 
 /* ---------------- rebinding ----------------
-   The game reads actions by their default key's id ('z' = attack, 'a' =
-   HP potion, ...). `binds` says which physical key drives each one; the
-   layout is saved in localStorage. A key that's been bound away from its
-   default does nothing (unless another action was moved onto it). */
-export interface Action { id: string; name: string }
+   Each action is named by the skill it drives (the skill table's slug: 'z' is
+   Double Shot's slot, 'q' is Rush Toss's), and `key` is the key it answers to
+   out of the box. `binds` says which physical key drives each one; the layout
+   is saved in localStorage. A key that's been bound away from its default does
+   nothing (unless another action was moved onto it). */
+export interface Action { id: string; name: string; key: string }
 export const ACTIONS: Action[] = [
-  { id: 'z', name: 'MAIN ATTACK' }, { id: 'c', name: 'JUMP' }, { id: 'd', name: 'GLIDE' },
-  { id: 'q', name: 'SKILL Q' }, { id: 'w', name: 'SKILL W' }, { id: 'e', name: 'SKILL E' }, { id: 'r', name: 'SKILL R' },
-  { id: 'x', name: 'PICK UP' }, { id: 'a', name: 'HP POTION' }, { id: 's', name: 'MP POTION' },
+  { id: 'double-shot', name: 'MAIN ATTACK', key: 'z' }, { id: 'jump', name: 'JUMP', key: 'c' }, { id: 'feather-step', name: 'GLIDE', key: 'd' },
+  { id: 'rush-toss', name: 'RUSH TOSS', key: 'q' }, { id: 'rising-arrows', name: 'RISING ARROWS', key: 'w' },
+  { id: 'crystal-tide', name: 'CRYSTAL TIDE', key: 'e' }, { id: 'trefoil-tempest', name: 'TREFOIL TEMPEST', key: 'r' },
+  { id: 'pick-up', name: 'PICK UP', key: 'x' }, { id: 'hp-potion', name: 'HP POTION', key: 'a' }, { id: 'bolt-flurry', name: 'MP POTION', key: 's' },
 ];
 const ACTION_IDS = new Set(ACTIONS.map((a) => a.id));
+/** The keys those actions answer to by default. */
+const DEFAULT_KEYS = new Set(ACTIONS.map((a) => a.key));
+/** The action id for a key: an action's default key is a shorthand for it. */
+const actionId = (k: string): string => ACTIONS.find((a) => a.key === k || a.id === k)?.id ?? k;
 /** Keys an action can be bound to: letters, digits, space and a few marks
  *  (not the arrows, Enter, Esc or the dev keys). */
 export const bindable = (k: string): boolean => /^[a-z0-9]$/.test(k) || [' ', ',', '.', '/', ';', "'", '-', '='].includes(k);
@@ -49,22 +55,24 @@ export const bindable = (k: string): boolean => /^[a-z0-9]$/.test(k) || [' ', ',
 const KEYS_STORE = 'archer-game:keys';
 /** action id -> physical key id. */
 export const binds: Record<string, string> = {};
-export function defaultBinds(): void { for (const a of ACTIONS) binds[a.id] = a.id; }
+const defaults = (): Record<string, string> => Object.fromEntries(ACTIONS.map((a) => [a.id, a.key]));
+export function defaultBinds(): void { Object.assign(binds, defaults()); }
 
 /** Validate a stored layout: each action gets a bindable key, no key twice
- *  (anything else falls back to the defaults). */
+ *  (anything else falls back to the defaults). A layout saved while the actions
+ *  were named by their key (`{ z: 'j', ... }`) reads as the slug's own key. */
 export function cleanBinds(v: unknown): Record<string, string> {
   const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   const out: Record<string, string> = {}, used = new Set<string>();
   for (const a of ACTIONS) {
-    const k = o[a.id];
-    if (typeof k !== 'string' || !bindable(k) || used.has(k)) return Object.fromEntries(ACTIONS.map((x) => [x.id, x.id]));
+    const k = o[a.id] ?? o[a.key];
+    if (typeof k !== 'string' || !bindable(k) || used.has(k)) return defaults();
     out[a.id] = k; used.add(k);
   }
   return out;
 }
 defaultBinds();
-try { Object.assign(binds, cleanBinds(JSON.parse(localStorage.getItem(KEYS_STORE) ?? 'null') ?? Object.fromEntries(ACTIONS.map((a) => [a.id, a.id])))); } catch { /* no storage: defaults */ }
+try { Object.assign(binds, cleanBinds(JSON.parse(localStorage.getItem(KEYS_STORE) ?? 'null') ?? defaults())); } catch { /* no storage: defaults */ }
 function saveBinds(): void {
   try { localStorage.setItem(KEYS_STORE, JSON.stringify(binds)); } catch { /* no storage */ }
 }
@@ -72,10 +80,11 @@ function saveBinds(): void {
 /** Put an action on a physical key. Whatever action had that key takes this
  *  one's old key (a swap), so every action always has exactly one key. */
 export function bindKey(action: string, key: string): boolean {
-  if (!ACTION_IDS.has(action) || !bindable(key)) return false;
-  const other = ACTIONS.find((a) => binds[a.id] === key && a.id !== action);
-  if (other) binds[other.id] = binds[action];
-  binds[action] = key;
+  const id = actionId(action);
+  if (!ACTION_IDS.has(id) || !bindable(key)) return false;
+  const other = ACTIONS.find((a) => binds[a.id] === key && a.id !== id);
+  if (other) binds[other.id] = binds[id];
+  binds[id] = key;
   for (const k in keys) keys[k] = false; // nothing stays held across a rebind
   saveBinds();
   return true;
@@ -86,7 +95,7 @@ export function resetBinds(): void { defaultBinds(); saveBinds(); }
  *  action's default key that was moved away, else the key itself. */
 export function actionFor(phys: string): string {
   for (const a of ACTIONS) if (binds[a.id] === phys) return a.id;
-  return ACTION_IDS.has(phys) ? '' : phys;
+  return ACTION_IDS.has(phys) || DEFAULT_KEYS.has(phys) ? '' : phys;
 }
 
 /** Waiting for a key to bind (the keys window): the next key goes here instead of the game. */
@@ -124,40 +133,32 @@ export async function loadLayout(): Promise<void> {
 }
 /** Teach the layout by hand (tests). */
 export const setLayout = (m: Record<string, string>): void => { layout.clear(); for (const k in m) layout.set(k, m[k]); };
-/* The skill slug each action slot drives (the bar's letters). Slots without a
-   skill (jump, pick up, potions) fall through to their own letter. */
-const SLOT_SKILL: Record<string, string> = {
-  z: 'z', d: 'd', q: 'rush-toss', w: 'rising-arrows', e: 'crystal-tide', r: 'r', s: 's',
-};
-/** The slot letter a skill key is bound to (the ground/air prefix is dropped). */
-const slot = (k: string): string => (k.includes('-') ? k.split('-')[1] : k);
 
-/** The label to show for an input id: the skill slug its key drives, shown as
- *  the letter this layout types on the bound key (upper-case for plain keys). */
+/** The label to show for an action's bound key: the letter this layout types
+ *  on it (upper-case for plain keys, 'SPC' for space). */
 export function keyName(input: string): string {
-  const act = slot(input.toLowerCase());
-  const phys = binds[act] ?? act;
+  const phys = binds[input] ?? input;
   if (phys === ' ') return 'SPC';
   const code = /^[a-z]$/i.test(phys) ? 'Key' + phys.toUpperCase() : /^[0-9]$/.test(phys) ? 'Digit' + phys : '';
   const typed = code ? layout.get(code) : undefined;
-  if (typed) return SLOT_SKILL[typed.toLowerCase()] ?? typed.toUpperCase();
-  return phys === act ? SLOT_SKILL[act] ?? act.toUpperCase() : phys.toUpperCase();
+  return (typed ?? phys).toUpperCase();
 }
 
-/** Drive input programmatically (headless tests, console). */
+/** Drive input programmatically (headless tests, console). An action's default
+ *  key is a shorthand for the action itself, so 'x' and 'pick-up' are the same. */
 export function setKey(id: string, down: boolean): void {
-  const k = KEY_MAP[id.toLowerCase()] || id.toLowerCase();
+  const k = actionId(KEY_MAP[id.toLowerCase()] || id.toLowerCase());
   if (down && !keys[k]) keys[k + '_p'] = true;
   keys[k] = down;
 }
 
 /** True for exactly one physics step after the key goes down. */
 export function pressed(id: string): boolean {
-  return !!keys[id.toLowerCase() + '_p'];
+  return !!keys[actionId(id.toLowerCase()) + '_p'];
 }
 
 export function held(id: string): boolean {
-  return !!keys[id];
+  return !!keys[actionId(id.toLowerCase())];
 }
 
 export function clearPressed(): void {

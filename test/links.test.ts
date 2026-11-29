@@ -121,9 +121,9 @@ describe("the rush's toss phase", () => {
     learn('rush-toss', 'rising-arrows');
     const m = dummy(130);
     tap('q');
-    setKey('w', true); // buffered during the slide
+    setKey('rising-arrows', true); // buffered during the slide
     step(1);
-    setKey('w', false);
+    setKey('rising-arrows', false);
     expect(player.casting.queued).toBe('rising-arrows');
     step(14); // 16 frames in: past the slide's 0.5s use time
     expect(m.airTime).toBeGreaterThan(0); // the toss lands there...

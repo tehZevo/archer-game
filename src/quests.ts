@@ -93,11 +93,11 @@ export function boardInput(): void {
   if (n && pressed('up')) board.sel = (board.sel + n - 1) % n;
   if (n && pressed('down')) board.sel = (board.sel + 1) % n;
   const r = rows[board.sel];
-  if (r && (pressed('z') || pressed('enter') || pressed(' '))) {
+  if (r && (pressed('double-shot') || pressed('enter') || pressed(' '))) {
     const ok = r.active === null ? accept(r.q) : turnIn(r.active);
     if (ok) { sfx.reward(); board.sel = Math.min(board.sel, Math.max(0, boardRows().length - 1)); }
   }
-  if (r && r.active !== null && pressed('x')) { abandon(r.active); board.sel = Math.min(board.sel, Math.max(0, boardRows().length - 1)); }
+  if (r && r.active !== null && pressed('pick-up')) { abandon(r.active); board.sel = Math.min(board.sel, Math.max(0, boardRows().length - 1)); }
   if (pressed('escape')) board.open = false;
 }
 

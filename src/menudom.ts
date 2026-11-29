@@ -44,7 +44,7 @@ export function bindMenu(canvas: HTMLCanvasElement): void {
     if (!menu.open || capture.fn) return; // a key being bound goes to input.ts
     e.stopPropagation(); // the game's input never sees menu keys
     // the attack key (Z unless rebound) confirms, like in the game (see input.ts)
-    const k = !menu.edit && actionFor(normalize(e)) === 'z' ? 'enter' : NAV[e.key];
+    const k = !menu.edit && actionFor(normalize(e)) === 'double-shot' ? 'enter' : NAV[e.key];
     // while typing, letters (z included) go to the field; only Enter, Esc and Up/Down navigate
     if (menu.edit && !['Enter', 'Escape', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     if (!k) return;

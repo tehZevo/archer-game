@@ -261,6 +261,6 @@ export function petShopInput(): void {
   const n = SHOP_ROWS.length;
   if (pressed('up')) petShop.sel = (petShop.sel + n - 1) % n;
   if (pressed('down')) petShop.sel = (petShop.sel + 1) % n;
-  if (pressed('z') || pressed('enter') || pressed(' ')) chooseRow(SHOP_ROWS[petShop.sel]);
-  if (pressed('escape') || pressed('x')) petShop.open = false;
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) chooseRow(SHOP_ROWS[petShop.sel]);
+  if (pressed('escape') || pressed('pick-up')) petShop.open = false;
 }

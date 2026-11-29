@@ -32,7 +32,7 @@ export function closeDeath(): void { deathUi.open = false; }
 export function deathInput(): void {
   const n = dev.on ? 2 : 1;
   if (pressed('up') || pressed('down')) deathUi.sel = (deathUi.sel + 1) % n;
-  if (pressed('z') || pressed('enter') || pressed(' ')) {
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
     if (deathUi.sel === 1) reviveInPlace(); else revive();
     closeDeath();
   }

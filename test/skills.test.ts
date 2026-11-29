@@ -642,7 +642,7 @@ describe('rush carry', () => {
     const m = game.mobs[game.mobs.length - 1];
     m.hp = m.hpMax = 1e9;
     const hp = player.hp;
-    setKey('q', true); // hold Q: keep carrying it
+    setKey('rush-toss', true); // hold Q: keep carrying it
     let framesCarried = 0;
     for (let i = 0; i < 15; i++) { // the length of the carry
       m.atkCd = 0; // always ready to bite,
