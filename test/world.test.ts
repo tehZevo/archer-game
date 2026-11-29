@@ -11,7 +11,7 @@ import { killMob } from '../src/combat';
 import { makeShape, SHAPES } from '../src/floorshape';
 import { setKey } from '../src/input';
 import { seeded } from '../src/rng';
-import { cameraPixel, cameraTarget, game, gotoPlace, player, spawnMob, spawnWave } from '../src/state';
+import { cameraPixel, cameraTarget, game, gotoPlace, player, playerNudgeX, spawnMob, spawnWave } from '../src/state';
 import { drawBlended, noteStep } from '../src/interp';
 import { surfaceYAt } from '../src/surface';
 import type { Platform } from '../src/types';
@@ -676,11 +676,30 @@ describe('the camera while running', () => {
       step(1);
       // frames drawn between two steps, as the display does at 60-144Hz
       for (const alpha of [0.25, 0.5, 0.75, 1]) {
-        drawBlended(alpha, () => { screenXs.add(Math.round(player.x) - cameraPixel().x); });
+        drawBlended(alpha, () => { screenXs.add(Math.round(player.x) + playerNudgeX() - cameraPixel().x); });
       }
     }
     setKey('right', false);
     expect(screenXs.size).toBe(1);
+  });
+
+  it('holds the world still while she walks inside the frame and the camera rests', () => {
+    game.view.w = 240;
+    game.view.h = 180;
+    arena(1);
+    game.cam.x = 7.44; // resting between two whole pixels
+    player.x = game.cam.x + 112; // just inside the camera's dead zone
+    setKey('right', true);
+    const camXs = new Set<number>();
+    for (let i = 0; i < 6; i++) { // she walks a few px, still inside it
+      noteStep();
+      step(1);
+      for (const alpha of [0.25, 0.5, 0.75, 1]) {
+        drawBlended(alpha, () => { camXs.add(cameraPixel().x); });
+      }
+    }
+    setKey('right', false);
+    expect(camXs.size).toBe(1);
   });
 });
 
