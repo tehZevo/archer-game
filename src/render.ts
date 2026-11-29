@@ -41,17 +41,21 @@ export function render(): void {
   drawBackground(ts, cam);
   ctx.save();
   ctx.translate(-cam.x, -cam.y);
-  const layers = floorLayers(ts); // the static scenery and tiles, baked once per floor
+  const layers = floorLayers(ts); // the static scenery, tiles and rigging, baked once per floor
   ctx.drawImage(layers.scenery, 0, 0);
   drawDecorLive(ctx, performance.now() / 1000); // ...and the town decor that moves
   drawTopsLive(ctx, ts, performance.now() / 1000, cam.x, cam.y, cam.x + game.view.w, cam.y + game.view.h); // ...and swaying plants
   game.floor.portals.forEach(drawPortal);
   drawNpcs();
   corpses.forEach(drawCorpse);
-  game.mobs.forEach(drawMob);
+  // grounded enemies stand behind the floor's front edge; airborne ones fly
+  // in front of the floors (and rigging) they pass
+  game.mobs.filter((m) => m.airTime <= 0).forEach(drawMob);
   // in front of the enemies, behind the tiles they rise out of
   game.fx.filter((f) => UNDER_FX.has(f.type)).forEach(drawFx);
   ctx.drawImage(layers.tiles, 0, 0);
+  ctx.drawImage(layers.rigging, 0, 0);
+  game.mobs.filter((m) => m.airTime > 0).forEach(drawMob);
   quakes.forEach(drawQuake);
   game.shots.forEach(drawShot);
   drawGhosts();

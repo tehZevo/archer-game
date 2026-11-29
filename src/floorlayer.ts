@@ -10,18 +10,21 @@ import { NB } from './nb';
 import type { Sprite } from './sprites';
 import type { Climbable, Floor } from './types';
 
-/* The floor's static scenery, painted once per floor into two world-sized
+/* The floor's static scenery, painted once per floor into three world-sized
    canvases, so a frame draws each with a single drawImage instead of
-   hundreds:
-   - the scenery (town buildings, props, street furniture, ropes, ladders and
-     the growth on tile edges), drawn behind the enemies;
-   - the platform tiles, drawn in front of them and of the effects rising out
-     of the ground (UNDER_FX), so those break through the floor. */
+   hundreds (back to front, see render):
+   - the scenery (town buildings, props, street furniture and the growth on
+     tile edges), drawn behind the enemies;
+   - the platform tiles, drawn in front of the grounded enemies (the ground's
+     front edge overlaps their feet) and of the effects rising out of the
+     ground (UNDER_FX), so those break through the floor;
+   - the rigging (ropes and ladders), in front of the platforms they hang
+     from and land on, but behind the airborne enemies. */
 
 type Ctx = CanvasRenderingContext2D;
 
 /** A floor's two baked layers (see above). */
-export interface FloorLayers { scenery: HTMLCanvasElement; tiles: HTMLCanvasElement }
+export interface FloorLayers { scenery: HTMLCanvasElement; tiles: HTMLCanvasElement; rigging: HTMLCanvasElement }
 
 let baked: { floor: Floor; area: string; layers: FloorLayers } | null = null;
 
@@ -43,12 +46,17 @@ export function floorLayers(ts: Tileset): FloorLayers {
     drawDecor(g, true); // buildings stand behind the town's levels...
     drawProps(g, ts);
     drawDecor(g, false); // ...street furniture on them
-    for (const r of game.floor.ropes) drawRope(g, ts, r);
-    for (const l of game.floor.ladders) drawLadder(g, ts, l);
-    drawDecorations(g, ts); // drawn over ropes and ladders, so they look tied on
+    drawDecorations(g, ts, () => true);
   });
   const tiles = bake((g) => drawPlatforms(g, ts));
-  baked = { floor: game.floor, area: ts.name, layers: { scenery, tiles } };
+  const rigging = bake((g) => {
+    const rigs = [...game.floor.ropes, ...game.floor.ladders];
+    for (const r of game.floor.ropes) drawRope(g, ts, r);
+    for (const l of game.floor.ladders) drawLadder(g, ts, l);
+    // the growth where they pass, again over them, so they look tied on
+    drawDecorations(g, ts, (x, y) => rigs.some((c) => rigCrosses(c, x, y)));
+  });
+  baked = { floor: game.floor, area: ts.name, layers: { scenery, tiles, rigging } };
   return baked.layers;
 }
 
@@ -75,10 +83,16 @@ function drawPlatforms(g: Ctx, ts: Tileset): void {
   }
 }
 
-/** What grows on exposed tops and hangs under exposed bottoms (drawn over
- *  ropes and ladders, so they look tied on). */
-function drawDecorations(g: Ctx, ts: Tileset): void {
+/** Whether rope or ladder `c` runs past the tile at (x, y), growth and all. */
+function rigCrosses(c: Climbable, x: number, y: number): boolean {
+  return Math.abs(c.x - (x + TS / 2)) < TS && y + TS * 2 > c.y1 && y - TS < c.y2;
+}
+
+/** What grows on exposed tops and hangs under exposed bottoms, on the tiles
+ *  `only` picks. */
+function drawDecorations(g: Ctx, ts: Tileset, only: (x: number, y: number) => boolean): void {
   eachTile((x, y, nb) => {
+    if (!only(x, y)) return;
     const tx = x / TS, ty = y / TS;
     if (!(nb & NB.N) && !TB.livesTop(ts, variantAt(tx, ty, 1))) {
       const s = TB.topDeco(ts, variantAt(tx, ty, 1), !(nb & NB.W), !(nb & NB.E));
