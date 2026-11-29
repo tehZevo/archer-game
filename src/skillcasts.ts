@@ -7,7 +7,7 @@ import { sfx } from './audio';
 import { netShot } from './net';
 import { shotCount } from './progress';
 import { endHover } from './links';
-import { clearRushStrike, groundRush, startSlide } from './rush';
+import { carryDown, clearRushStrike, groundRush, startSlide } from './rush';
 import { useTime } from './castrules';
 import { applyStatus } from './status';
 import { barrageTargets } from './skills';
@@ -108,8 +108,10 @@ function airDive(r: SkillRank): void {
     player.diving = true;
     player.diveDist = 0; // it travels P.DIVE_DIST in all (see rush.travelDive)
     // the plunge rakes once per shot (Twin Echoes doubles it), each its own hit
-    hitbox(player.x + player.face * 20, player.y + player.h / 2, 96, 140)
-      .slice(0, r.targets).forEach((m) => damage(m, r.dmg, { hits: shotCount(r), fx: 'diveHit' }));
+    const raked = hitbox(player.x + player.face * 20, player.y + player.h / 2, 96, 140).slice(0, r.targets);
+    raked.forEach((m) => damage(m, r.dmg, { hits: shotCount(r), fx: 'diveHit' }));
+    // once the rake's last hit lands, the airborne ones it didn't kill come down with you
+    later((shotCount(r) - 1) * NUM_GAP, () => carryDown(raked));
   });
 }
 

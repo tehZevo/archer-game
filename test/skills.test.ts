@@ -462,6 +462,46 @@ describe('Talon Dive (Q in the air)', () => {
     expect(m.airTime).toBeLessThanOrEqual(0);
   });
 
+  /** A dummy hanging in the air just ahead of you, the way a launch leaves it,
+   *  with you up beside it ready to dive. */
+  function hangingDummy(): ReturnType<typeof dummy> {
+    const m = dummy(player.x + 30);
+    m.y -= 50;
+    m.airTime = Infinity;
+    player.y -= 50;
+    player.onGround = false;
+    player.vy = 0;
+    return m;
+  }
+
+  it('brings the airborne enemy it rakes down to the floor with you', () => {
+    setup();
+    const m = hangingDummy();
+    tap('q');
+    for (let i = 0; i < 40 && !player.onGround; i++) step(1);
+    step(5);
+    expect(m.y + m.h).toBe(ground().y);
+  });
+
+  it('rolls the enemy it brought down along in front of you, for the toss', () => {
+    setup();
+    const m = hangingDummy();
+    tap('q');
+    for (let i = 0; i < 40 && !player.onGround; i++) step(1);
+    step(5);
+    expect(m.x).toBeGreaterThan(player.x);
+  });
+
+  it('leaves an enemy the rake kills where it was struck', () => {
+    setup();
+    const m = hangingDummy();
+    m.hp = 1;
+    tap('q');
+    for (let i = 0; i < 40 && !player.onGround; i++) step(1);
+    expect(game.mobs).not.toContain(m);
+    expect(m.y + m.h).toBeLessThan(ground().y - 30); // not dragged down to the floor
+  });
+
   it('measures its height from the platform under you, not the ground slab', () => {
     setup();
     const deck = { x: player.x - 40, y: ground().y - 140, w: 80, h: 16 };
