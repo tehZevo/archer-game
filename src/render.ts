@@ -2,7 +2,7 @@ import { WORLD } from './config';
 import { BASE_H, BASE_W } from './viewsize';
 import { corpses } from './deaths';
 import { ctx } from './canvas';
-import { cameraPixel, game } from './state';
+import { cameraPixel, game, playerNudgeX } from './state';
 import { drawDecorLive, drawTopsLive, floorLayers } from './floorlayer';
 import { quakes } from './boss';
 import { drawHUD } from './hud';
@@ -55,7 +55,10 @@ export function render(): void {
   quakes.forEach(drawQuake);
   game.shots.forEach(drawShot);
   drawGhosts();
+  ctx.save();
+  ctx.translate(playerNudgeX(), 0); // drawn off the same rounded camera as the world
   drawPlayer();
+  ctx.restore();
   drawPet();
   drawCoins(); // in front of the player, so you can see what you're standing on
   drawGearDrops(); // the same: you want to see what you're about to pick up

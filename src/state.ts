@@ -269,21 +269,28 @@ export function cameraTarget(): { x: number; y: number } {
   };
 }
 
-/** The camera's whole-pixel position, as the world is drawn. It moves with
- *  the player's own drawn pixel: her place on screen (rounded) changes only
- *  as the camera eases, so while it follows her at a steady speed she holds
- *  still on screen and the world slides by exactly the whole pixels she
- *  moves, rather than the two roundings beating against each other. Read
- *  while drawing, it sees the blended positions (interp.ts). */
+/** The camera's whole-pixel position, as the world is drawn: the camera
+ *  rounded once, so the world only moves when the camera does and never
+ *  rocks back and forth a pixel. Read while drawing, it sees the blended
+ *  positions (interp.ts). The archer is drawn off it too (playerNudgeX). */
 export function cameraPixel(): { x: number; y: number } {
   const { w, h } = game.view;
-  const feet = player.y + player.h;
-  const x = Math.round(player.x) - Math.round(player.x - game.cam.x);
-  const y = Math.round(feet) - Math.round(feet - game.cam.y);
+  const x = Math.round(game.cam.x);
+  const y = Math.round(game.cam.y);
   return {
     x: Math.max(0, Math.min(x, WORLD.w - w)),
     y: Math.max(0, Math.min(y, WORLD.h - h)),
   };
+}
+
+/** The px (-1, 0 or 1) to shift the archer sideways as she's drawn, so her
+ *  place on screen comes off the same rounded camera as the world: while the
+ *  camera follows her at a steady run she holds still on screen, rather than
+ *  her pixel and the camera's ticking over at different moments. Only
+ *  sideways: up and down she stays on her own pixel, feet on the tiles. */
+export function playerNudgeX(): number {
+  const onScreen = Math.round(player.x - game.cam.x);
+  return cameraPixel().x + onScreen - Math.round(player.x);
 }
 
 /** Map a spawn's stored mob level back to its MobType. */
