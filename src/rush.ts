@@ -6,7 +6,7 @@ import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { rank, shotCount } from './progress';
 import { alive, fxUnder, setPose } from './skillfx';
-import { castTime, rushHolding } from './castrules';
+import { castTime, useTime } from './castrules';
 
 /** The pending Rush Toss strike: armed by the rush, it tosses the carried
  *  enemies once the chain ends (see holdCarry and chainToss). */
@@ -45,7 +45,17 @@ function holdCarry(): void {
   // slide is over once TOSS_T of it is left. A buffered ground rush is the
   // one thing that keeps the carry going: it scoops the enemies up again.
   const chains = player.casting.queued && CARRIES.has(player.casting.queued);
-  if (!chains && !rushHolding() && player.casting.useT <= P.TOSS_T) rushStrike?.();
+  if (!chains && player.casting.useT <= P.TOSS_T) rushStrike?.();
+  // No toss means no toss phase: the chained rush fires as the slide ends,
+  // rather than waiting out a 0.2s that plays nothing.
+  if (chains && player.rush.t <= 0) endCastForChain();
+}
+
+/** Cut the cast at its slide's end, so the buffered rush that carries the
+ *  enemies on fires on the next step (see update.bufferHeld). */
+function endCastForChain(): void {
+  player.casting.useT = 0;
+  player.castT = 0;
 }
 
 /** Start a slide (or the Talon Dive's plunge) that scoops up enemies for `t` seconds. */
@@ -57,6 +67,7 @@ export function startSlide(t: number, goal = 0, look: RushLook | null = null, ke
   player.rush.look = look;
   player.rush.scuff = 0;
   player.rush.key = key;
+  player.rush.ease = undefined;
 }
 
 /** px between the scuffs a ground rush leaves on the floor. */
@@ -79,29 +90,40 @@ function scuff(dx: number): void {
  * strike when the slide ends (time up, slowed down, or left the ground).
  */
 export function updateRush(dt: number): void {
+  if (player.rush.t > 0) slideStep(dt);
+  // after the slide's step, so the toss lands on the frame the slide ends
   if (player.rush.hold) holdCarry();
-  if (player.rush.t <= 0) return;
+}
+
+/** One fixed step of a slide that is still running. */
+function slideStep(dt: number): void {
   player.rush.t -= dt;
   player.rush.dist += Math.abs(player.vx) * dt;
   scuff(Math.abs(player.vx) * dt);
   const face = Math.sign(player.vx) || player.face;
   carryFace = face;
-  grab(face, player.rush.key ?? 'rush-toss');
+  grab(face, player.rush.key ?? 'rush-toss', Math.abs(player.vx) * dt);
   push(face);
   // the slide covers its fixed distance: contact with an enemy slows you, but
   // the slide keeps going until the distance (or the ground, or the clock) ends
-  if (player.rush.dist >= player.rush.goal || player.rush.t <= 0 || Math.abs(player.vx) < 30 || !player.onGround) endRush();
+  // (an eased ground rush runs its whole clock: it slows to a stop by design)
+  const done = player.rush.ease ? player.rush.t <= 0
+    : player.rush.dist >= player.rush.goal || player.rush.t <= 0 || Math.abs(player.vx) < 30;
+  if (done || !player.onGround) endRush();
 }
 
 /** Scoop up the enemies the slide runs into; the charge hits each one for its
  *  per-skill rush count (Rush Toss once, Electric Blitz twice), doubled by
  *  Twin Echoes, at RUSH_HIT's share of the skill's damage. The count rides
  *  `shotCount`, so each hit is its own application and its own number. */
-function grab(face: number, key: SkillKey): void {
+function grab(face: number, key: SkillKey, moved = 0): void {
   const r = rank(key);
-  // the grab reaches a little behind you too, so an enemy you just passed is still scooped up
-  const grabX = player.x + face * (P.RUSH_GRAB - P.RUSH_GRAB_BACK) / 2;
-  for (const m of hitbox(grabX, player.y + player.h / 2, P.RUSH_GRAB + P.RUSH_GRAB_BACK, 40)) {
+  // the grab reaches a little behind you too, so an enemy you just passed is
+  // still scooped up, and back over the ground this step covered, so a fast
+  // slide can't step past one
+  const back = P.RUSH_GRAB_BACK + moved;
+  const grabX = player.x + face * (P.RUSH_GRAB - back) / 2;
+  for (const m of hitbox(grabX, player.y + player.h / 2, P.RUSH_GRAB + back, 40)) {
     if (player.rush.carry.length >= r.targets) break; // carry only as many as it hits
     if (player.rush.carry.some((c) => c.m === m) || m.training) continue; // (the dummy's bolted down)
     player.rush.carry.push({ m, off: Math.max(10, (m.x - player.x) * face) });
@@ -132,8 +154,12 @@ export function endRush(): void {
     game.fx.push({ type: 'tossFade', x: player.x, y: player.y + player.h, t: FX_DUR.tossFade, face: carryFace });
   }
   player.rush.t = 0;
+  player.rush.ease = undefined;
   player.rush.look = null;
   player.rush.hold = rushStrike !== null;
+  // The Talon Dive runs as long as its fall, not a set use time: its toss
+  // follows the landing roll, so the cast runs on for exactly the toss.
+  if (player.rush.hold && player.casting.key === 'talon-dive') player.casting.useT = P.TOSS_T;
 }
 
 /**
@@ -147,7 +173,7 @@ export function groundRush(blitz: boolean): void {
   const key: SkillKey = blitz ? 'electric-blitz' : 'rush-toss';
   setPose('rush', castTime(key)); // the pose runs through the toss, not just the slide
   if (blitz) blitzBuild();
-  else slide(P.RUSH_SLIDE_V, P.RUSH_MAX, P.RUSH_DIST, key, 'rush', 'tossRush');
+  else easedSlide(useTime(key), P.RUSH_DIST, key, 'tossRush', 'rush', 2); // a quadratic ease
 }
 
 /** Electric Blitz: she stands while the bolt builds ahead of her, then is
@@ -158,7 +184,8 @@ function blitzBuild(): void {
   game.fx.push({ type: 'blitzBolt', x: player.x, y: player.y + player.h, t: FX_DUR.blitzBolt, face: player.face });
   later(P.BLITZ_BUILD, () => {
     if (player.cast !== 'rush' || player.castT <= 0 || !player.onGround) return;
-    slide(P.BLITZ_SLIDE_V, P.RUSH_MAX, P.BLITZ_DIST, 'electric-blitz', 'rush', 'blitzRush');
+    // the build is part of the use time: the slide gets what's left of it
+    easedSlide(Math.max(P.STEP, useTime('electric-blitz') - P.BLITZ_BUILD), P.BLITZ_DIST, 'electric-blitz', 'blitzRush');
   });
 }
 
@@ -181,6 +208,26 @@ function slide(v: number, t: number, dist: number, key: SkillKey, fx: FxKind = '
   startSlide(t, dist, look, key);
 }
 
+/** A ground rush's slide: `dist` px in exactly `t` s (its share of the use
+ *  time), on the curve easeSlide follows. The toss starts as it ends. */
+function easedSlide(t: number, dist: number, key: SkillKey, look: RushLook | null, fx: FxKind = 'rush', power = 3): void {
+  slide((power * dist) / t, t, dist, key, fx, look); // (the curve's opening speed)
+  player.rush.ease = { target: player.x + player.face * dist, power };
+}
+
+/** Steer an eased slide (on the fixed step, before the move): an ease-out
+ *  (quadratic for Rush Toss and the dive's roll, cubic for the Blitz) onto its
+ *  target, fast off the foot and slowing to a stop just as its time runs out. Each step re-solves the curve from where she is over the
+ *  time left (the ease is self-similar, so this is the same curve), which
+ *  keeps it on target from any starting frame. It sets vx, not x, so slopes,
+ *  the platform-edge stop (move.skillForces) and the carry all still apply. */
+export function easeSlide(dt: number): void {
+  const ease = player.rush.ease;
+  if (!ease || player.rush.t <= 0) return;
+  const s = Math.min(1, dt / player.rush.t);
+  player.vx = ((ease.target - player.x) * (1 - (1 - s) ** ease.power)) / dt;
+}
+
 /** The rush's strike: the carried enemies, then the nearest ones ahead. `fx`
  *  is the burst under each target (the dive's landing has its own). `key` is
  *  the skill being cast (Rush Toss or its Electric Blitz upgrade). */
@@ -199,13 +246,13 @@ function strike(face: number, fx: FxKind, key: SkillKey): void {
 }
 
 /** The Talon Dive's plunge moved `d` px (on the fixed step, after the move).
- *  The dive covers P.RUSH_DIST in all, Rush Toss's own distance: still in
+ *  The dive covers P.DIVE_DIST in all: still in
  *  the air as it runs out, it eases off over the last P.DIVE_EASE px, then
  *  the plunge ends and you just drop, with no roll and no toss. */
 export function travelDive(d: number): void {
   player.diveDist += d;
   if (player.onGround) return; // landed: the roll covers what's left (landDive)
-  const left = P.RUSH_DIST - player.diveDist;
+  const left = P.DIVE_DIST - player.diveDist;
   if (left <= 0) {
     player.diving = false;
     player.vx *= 0.3; player.vy = Math.min(player.vy, 60); // the plunge spent: fall from here
@@ -215,8 +262,8 @@ export function travelDive(d: number): void {
 }
 
 /** The Talon Dive touched down: roll out of it with no pause, a slide of its
- *  own (DIVE_ROLL_*, tuned apart from Rush Toss's) that scoops up and strikes
- *  like the rush, for whatever's left of the dive's P.RUSH_DIST. Its links
+ *  own, eased to a stop over what's left of the use time, that scoops up and strikes
+ *  like the rush, for whatever's left of the dive's P.DIVE_DIST. Its links
  *  fire off the landing roll's strike, not off the coil. */
 /** A Gale Stream dodge roll touched down: it just ends, keeping the roll's
  *  sideways momentum to skid out on (no rush slide, no spike, no damage). */
@@ -228,6 +275,12 @@ export function landDive(): void {
   if (!player.diving || !player.onGround) return;
   player.diving = false;
   if (player.rolling) { landRoll(); return; }
-  setPose('dive', P.DIVE_ROLL_MAX); // the roll is the tail of the dive's own animation
-  slide(P.DIVE_ROLL_V, P.DIVE_ROLL_MAX, Math.max(0, P.RUSH_DIST - player.diveDist), 'rush-toss', 'diveLand');
+  // The roll eases to a stop over what's left of the use time (whatever the
+  // coil and the plunge didn't spend), covering what's left of the distance;
+  // the toss follows it (see endRush).
+  // A plunge that landed with the distance spent doesn't roll: it tosses now.
+  const left = Math.max(0, P.DIVE_DIST - player.diveDist);
+  const t = left < 2 ? P.STEP : Math.max(P.STEP, player.casting.useT - P.TOSS_T);
+  setPose('dive', t + P.TOSS_T); // the roll and its toss are the tail of the dive's own animation
+  easedSlide(t, left, 'rush-toss', null, 'diveLand', 2); // a gentler, quadratic ease
 }

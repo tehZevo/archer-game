@@ -263,6 +263,10 @@ export interface RushState {
   /** px of the slide covered, and the px it travels (Rush Toss vs Electric Blitz). */
   dist: number;
   goal: number;
+  /** An eased slide (the ground rushes, the dive's landing roll): the x it
+   *  eases to a stop on, and the ease's power (3 cubic, 2 quadratic). Unset
+   *  for a physics slide (the dive's plunge). */
+  ease?: { target: number; power: number };
   /** Enemies being pushed along, at their distance ahead of the player. */
   carry: { m: Mob; off: number }[];
   /** The slide's own effect on the archer, and the scuffs it leaves (null: none, e.g. the dive). */
@@ -325,7 +329,7 @@ export interface Player extends Body {
   /** True for the duration of a Gale Stream dive roll (see move.jumpRoll). The
    *  roll keeps the dive pose and its landing slide, but shows no speed trail. */
   rolling: boolean;
-  /** px the Talon Dive has travelled so far (plunge plus landing roll: P.RUSH_DIST in all). */
+  /** px the Talon Dive has travelled so far (plunge plus landing roll: P.DIVE_DIST in all). */
   diveDist: number;
   /** Gale Stream (see rapid.ts): `armed` once a Z shot fires with Z held,
    *  `on` while the stream runs, `t` s to its next shot, `face` the way it

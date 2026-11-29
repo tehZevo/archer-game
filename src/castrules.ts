@@ -40,7 +40,10 @@ export const rushHolding = (): boolean => {
   // the Talon Dive holds them through the coil, the plunge and the landing
   // roll: a follow-up pressed during it fires once the roll's strike lands
   if (player.cast === 'dive') return player.diving || player.rush.t > 0 || !player.onGround;
-  return player.cast === 'rush' && player.castTotal - player.castT < P.RUSH_HOLD;
+  // the ground rush holds them through its slide and the toss that ends it, so
+  // the window tracks the skill's use time (see castTime), not a fixed number
+  return player.cast === 'rush'
+    && player.castTotal - player.castT < castTime(player.casting.key ?? 'rush-toss');
 };
 
 
