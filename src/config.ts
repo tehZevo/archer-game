@@ -174,6 +174,11 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         requires: 'fervor',
         cd: 0, mp: 0, dmg: 0, bonus: 0.3,
         desc: 'Above 10 Fervor, an aqua barrier shields you: damage taken down 30%' },
+  // Ties Ember Rain's burn into Fervor: links on burning enemies build faster.
+  'kindling': { id: 'kindling', name: 'Kindling', tag: 'Passive', job: 3, passive: true,
+        requires: 'fervor',
+        cd: 0, mp: 0, dmg: 0,
+        desc: 'Links that hit a burning enemy build 2 Fervor instead of 1' },
   'bolt-flurry': { id: 'bolt-flurry', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest'], upgrades: 'double-shot', name: 'Bolt Flurry', tag: 'Burst', job: 4,
        cd: 0, use: 0.2, delay: 0.4, mp: 120, dmg: 220, hits: 4, targets: 6,
        desc: 'Multi-arrow burst that stuns' },

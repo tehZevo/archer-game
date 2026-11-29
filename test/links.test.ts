@@ -8,6 +8,7 @@ import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { CASTS } from '../src/skillcasts';
 import { player } from '../src/state';
+import { applyStatus } from '../src/status';
 import type { SkillKey } from '../src/types';
 
 // A link: a skill pressed while another's animation plays is kept (buffered)
@@ -571,6 +572,22 @@ describe('Fervor', () => {
     learn('fervor', 'aqua-barrier');
     stockFervor(10);
     expect(bubbleUp()).toBe(false);
+  });
+
+  it('with Kindling, a link on a burning enemy adds two stacks', () => {
+    learn('rush-toss', 'skyward-assault', 'fervor', 'kindling');
+    applyStatus(dummy(130), 'burn');
+    intoAssaultHover();
+    step(20); // the Assault's strikes land
+    expect(player.fervor).toBe(2);
+  });
+
+  it('with Kindling, a link on an enemy that isn\'t burning adds one stack', () => {
+    learn('rush-toss', 'skyward-assault', 'fervor', 'kindling');
+    dummy(130);
+    intoAssaultHover();
+    step(20); // the Assault's strikes land
+    expect(player.fervor).toBe(1);
   });
 
   it('a Glide pressed mid-sweep is buffered, and fires as the sweep ends', () => {
