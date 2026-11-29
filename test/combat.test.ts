@@ -3,12 +3,13 @@ import { arena, dummy, ground, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { capAdd, hurtPlayer } from '../src/boss';
 import { clearGear, equip, gearFor } from '../src/gear';
-import { critChance, critMult, critOverflowPoints, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
+import { critChance, critMult, critOverflow, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
 import { mobLevel, START } from '../src/world';
 import { cast } from '../src/skills';
 import { useTime } from '../src/castrules';
+import { dev } from '../src/dev';
 import { game, player } from '../src/state';
 import type { Mob } from '../src/types';
 
@@ -165,6 +166,20 @@ describe('knockback', () => {
     step(1); // the coil, before the plunge takes over
     hurtPlayer(1, player.x - 20, 200);
     expect(player.vy).toBe(0);
+  });
+});
+
+describe('1 damage mode (dev)', () => {
+  afterEach(() => { dev.oneDamage = false; });
+
+  it('shows no number for a hit you deal', () => {
+    arena(10);
+    const m = dummy(150);
+    dev.oneDamage = true;
+    game.dmgNums.length = 0;
+    damage(m, 1);
+    step(1); // the hit lands on its own beat
+    expect(game.dmgNums.length).toBe(0);
   });
 });
 
@@ -351,13 +366,35 @@ describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit dam
     expect(critChance()).toBe(1);
   });
 
-  it('points past the cap add 2% crit damage each', () => {
-    player.stats.luk = 48;
-    expect(critOverflowPoints()).toBe(5);
-    expect(critMult()).toBeCloseTo(1.5 + 5 * 0.02, 9);
+  it('crits hit for 2x below the cap', () => {
+    player.stats.luk = 10;
+    expect(critMult()).toBe(2);
   });
 
-  it('a crit lands that multiplier: 60 LUK is 17 past the cap, so 1.5 + 17 x 2% = 1.84', () => {
+  it('48 LUK is 11% past the cap', () => {
+    player.stats.luk = 48;
+    expect(critOverflow()).toBeCloseTo(0.11, 9);
+  });
+
+  it('crit chance past the cap turns into crit damage: 48 LUK crits for 2.11x', () => {
+    player.stats.luk = 48;
+    expect(critMult()).toBeCloseTo(2.11, 9);
+  });
+
+  it('Fervor adds 5% crit chance a stack', () => {
+    player.fervor = 4;
+    expect(critChance()).toBeCloseTo(0.35, 9);
+    player.fervor = 0;
+  });
+
+  it('Fervor past the cap turns into crit damage too: 43 LUK and 6 stacks crit for 2.3x', () => {
+    player.stats.luk = 43;
+    player.fervor = 6;
+    expect(critMult()).toBeCloseTo(2.31, 9);
+    player.fervor = 0;
+  });
+
+  it('a crit lands that multiplier: 60 LUK is 35% past the cap, so 2 + 0.35 = 2.35', () => {
     const m = dummy(140);
     m.level = 20;
     // the same roll for both hits: under 15% it is no crit at 0 LUK; at 60 LUK every hit crits
@@ -371,8 +408,8 @@ describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit dam
     damage(m, 1);
     step(1);
     const crit = 1e6 - m.hp;
-    expect(crit / plain).toBeGreaterThan(1.84 * 0.99);
-    expect(crit / plain).toBeLessThan(1.84 * 1.01);
+    expect(crit / plain).toBeGreaterThan(2.35 * 0.99);
+    expect(crit / plain).toBeLessThan(2.35 * 1.01);
   });
 });
 

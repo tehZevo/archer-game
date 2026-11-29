@@ -86,7 +86,7 @@ export function updateStatus(b: Bearer, dt: number, mob?: Mob): void {
         // dev 1 damage mode (/): the tick collapses to a single point, like a hit
         const d = dev.oneDamage ? 1 : Math.max(1, Math.round(player.war * (s.dot ?? rate.mob) * s.stacks));
         mob.hp -= d; mob.barT = Math.max(mob.barT, 1);
-        game.dmgNums.push({ x: mob.x, y: mob.y - 8, v: d, t: 0.8, crit: false, vy: -12, col: DOT_COL[s.kind]! });
+        if (!dev.oneDamage) game.dmgNums.push({ x: mob.x, y: mob.y - 8, v: d, t: 0.8, crit: false, vy: -12, col: DOT_COL[s.kind]! });
         if (mob.hp <= 0) { killMob(mob); return; }
       } else {
         const d = Math.min(Math.max(0, player.hp - 1), Math.max(1, Math.round(player.hpMax * rate.player * s.stacks)));

@@ -653,7 +653,7 @@ describe('the starter attack', () => {
     expect(SKILLS['quick-shot'].linksInto).toEqual([]);
     player.ranks['double-shot'] = true;
     expect(activeSkill('quick-shot').id).toBe('double-shot');
-    expect(SKILLS['double-shot'].linksInto).toEqual(['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest']);
+    expect(SKILLS['double-shot'].linksInto).toEqual(['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest']);
   });
 });
 

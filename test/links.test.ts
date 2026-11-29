@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { arena, dummy, linksOpen, release, step, stockFervor, tap } from './helpers';
-import { bubbleUp, fervorMult } from '../src/combat';
+import { bubbleUp, critChance } from '../src/combat';
 import { useTime } from '../src/castrules';
 import { P, SKILLS } from '../src/config';
 import { PLAYER_DEATH_T } from '../src/deaths';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { CASTS } from '../src/skillcasts';
-import { player } from '../src/state';
+import { game, player } from '../src/state';
 import { applyStatus } from '../src/status';
 import type { SkillKey } from '../src/types';
 
@@ -542,10 +542,10 @@ describe('Fervor', () => {
     expect(player.fervor).toBe(30);
   });
 
-  it('each stack adds 5% damage', () => {
+  it('each stack adds 5% crit chance', () => {
     learn('fervor');
     stockFervor(10);
-    expect(fervorMult()).toBeCloseTo(1.5, 9);
+    expect(critChance()).toBeCloseTo(0.15 + 0.5, 9);
   });
 
   it('keeps every stack until 10s after the last link', () => {
@@ -620,5 +620,106 @@ describe('Fervor', () => {
     expect(fired).toBeGreaterThanOrEqual(0);
     expect(fired).toBeLessThan(16);
     expect(player.linkFrom).toBe('talon-dive');
+  });
+});
+
+describe('Talon Dive off a Skyward Assault hover', () => {
+  /** Q W Q from the ground, with a real (non-dummy) enemy that can be carried. */
+  function diveThroughLaunched(): { start: number; end: number } {
+    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive', 'twin-echoes');
+    const m = dummy(130);
+    m.training = false; // the dummy is bolted down: a real enemy rides the carry
+    m.range = 2000; // a wide platform, so its edge doesn't stop the carry
+    intoAssaultHover();
+    tap('q');
+    while (player.cast !== 'dive') step(1);
+    const start = m.x;
+    step(15); // the plunge, the roll and its toss
+    return { start, end: m.x };
+  }
+
+  it('carries the launched enemy forward, even with Twin Echoes doubling the rake', () => {
+    const { start, end } = diveThroughLaunched();
+    expect(end - start).toBeGreaterThan(40);
+  });
+});
+
+describe('Talon Dive carrying a launched group', () => {
+  it('brings every launched enemy it rakes down with it, not just the closest', () => {
+    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
+    const a = dummy(130);
+    const b = dummy(140);
+    for (const m of [a, b]) { m.training = false; m.range = 2000; }
+    intoAssaultHover();
+    tap('q');
+    while (player.cast !== 'dive') step(1);
+    while (!player.diving) step(1); // the coil ends: the plunge starts
+    const aStart = a.x;
+    const bStart = b.x;
+    step(2); // still mid-plunge, before the landing roll could scoop anyone up
+    expect(a.x - aStart).toBeGreaterThan(4);
+    expect(b.x - bStart).toBeGreaterThan(4);
+  });
+});
+
+describe('the Q toss plays only into W, or into nothing', () => {
+  /** Rush Toss into a real enemy; `link` is pressed mid-slide, if given. */
+  function tossInto(link?: string): number {
+    learn('rush-toss', 'rising-arrows', 'double-shot', 'crystal-tide');
+    const m = dummy(130);
+    m.training = false;
+    tap('q');
+    if (link) tap(link);
+    step(Math.ceil(useTime('rush-toss') / P.STEP) + 1);
+    return m.airTime;
+  }
+
+  it('launches with no link', () => {
+    expect(tossInto()).toBeGreaterThan(0);
+  });
+
+  it('launches into a W link', () => {
+    expect(tossInto('w')).toBeGreaterThan(0);
+  });
+
+  it('stays grounded into a Z link', () => {
+    expect(tossInto('z')).toBe(0);
+  });
+
+  it('stays grounded into an E link', () => {
+    expect(tossInto('e')).toBe(0);
+  });
+
+  it('a Z link plays no toss spike', () => {
+    tossInto('z');
+    expect(game.fx.some((f) => f.type === 'rush')).toBe(false);
+  });
+
+  it('a Z link fires as the slide ends, skipping the toss\'s 0.2s', () => {
+    learn('rush-toss', 'double-shot');
+    dummy(130);
+    tap('q');
+    tap('z');
+    let frames = 0;
+    while (player.casting.key === 'rush-toss' && frames < 60) {
+      step(1);
+      frames++;
+    }
+    expect(frames * P.STEP).toBeLessThan(useTime('rush-toss') + P.STEP);
+  });
+});
+
+describe('Talon Dive pulls the enemies it carries to the ground', () => {
+  it('a carried enemy is on the ground as soon as you land', () => {
+    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
+    const m = dummy(130);
+    m.training = false;
+    m.range = 2000;
+    intoAssaultHover();
+    tap('q');
+    while (player.cast !== 'dive') step(1);
+    while (!player.diving) step(1);
+    while (player.diving) step(1);
+    expect(m.airTime).toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-import { critChance, critMult, critOverflowPoints } from './combat';
+import { critChance, critMult, critOverflow } from './combat';
 import { ctx } from './canvas';
 import { game, player } from './state';
 import { dev, resetStats } from './dev';
@@ -136,7 +136,7 @@ function drawStats(m: PauseMenu): void {
   const { w, h } = game.view;
   text(ctx, `LV ${player.level}  HP ${fmtNum(player.hp)}/${fmtNum(player.hpMax)}  MP ${fmtNum(player.mp)}/${fmtNum(player.mpMax)}`, w / 2, STRIP_H + 5, 1, HI, 'center');
   // past the 100% cap, LUK's overflow shows as the crit damage it converts to
-  const crit = `${Math.round(critChance() * 100)}%${critOverflowPoints() ? ` x${critMult().toFixed(2)}` : ''}`;
+  const crit = `${Math.round(critChance() * 100)}%${critOverflow() ? ` x${critMult().toFixed(2)}` : ''}`;
   text(ctx, `ATT ${Math.round(player.war)}  CRIT ${crit}  EXP ${fmtNum(player.exp)}/${fmtNum(player.expNext)}`, w / 2, STRIP_H + 14, 1, HI, 'center');
 
   text(ctx, 'STATS', LIST.x + 2, TOP - 11, 1, GOLD, 'left');

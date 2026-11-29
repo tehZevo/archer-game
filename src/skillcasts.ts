@@ -110,8 +110,10 @@ function airDive(r: SkillRank): void {
     // the plunge rakes once per shot (Twin Echoes doubles it), each its own hit
     const raked = hitbox(player.x + player.face * 20, player.y + player.h / 2, 96, 140).slice(0, r.targets);
     raked.forEach((m) => damage(m, r.dmg, { hits: shotCount(r), fx: 'diveHit' }));
-    // once the rake's last hit lands, the airborne ones it didn't kill come down with you
-    later((shotCount(r) - 1) * NUM_GAP, () => carryDown(raked));
+    // the airborne ones come down with you from the first hit (queued after it,
+    // so it lands first): waiting on the last (Twin Echoes doubles them) let a
+    // short plunge land before the pick-up
+    later(0, () => carryDown(raked));
   });
 }
 
@@ -194,7 +196,7 @@ function tempest(r: SkillRank): void {
   player.skillPose = 'vanish';
   player.invuln = player.castT; // you're untouchable while the storm sweeps out
   sfx.tempest();
-  // the storm hits with the full count, then spends its 10 stacks
+  // the storm crits with the full count, then spends its stacks
   const fervor = player.fervor;
   player.fervor -= P.TEMPEST_FERVOR;
   const mx = player.x + player.face * 8, my = player.y + 13;

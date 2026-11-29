@@ -837,8 +837,8 @@ describe('Trefoil Tempest (R)', () => {
     expect(player.fervor).toBe(2);
   });
 
-  it('hits with the Fervor it had before spending it', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.5); // no crit, no variance
+  it('crits with the Fervor it had before spending it', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.7); // a 70% roll
     const stormDamage = (stacks: number): number => {
       arena(25);
       player.ranks['trefoil-tempest'] = true;
@@ -848,10 +848,10 @@ describe('Trefoil Tempest (R)', () => {
       step(STORM_FRAMES);
       return 1e6 - m.hp;
     };
-    const at10 = stormDamage(10); // x1.5, not the x1.0 left after spending
-    const at20 = stormDamage(20); // x2.0
+    const at10 = stormDamage(10); // 65% crit chance: the 70% roll misses
+    const at12 = stormDamage(12); // 75% crits, though only 2 stacks (25%) are left after spending
     vi.restoreAllMocks();
-    expect(at20 / at10).toBeCloseTo(2 / 1.5, 2);
+    expect(at12 / at10).toBeCloseTo(2, 2);
   });
 
   it('has no cooldown', () => {
@@ -1380,3 +1380,41 @@ describe('Jump is movement, not a skill', () => {
   });
 });
 
+
+describe('Electric Blitz on a 2:1 slope', () => {
+  /** Blitz from the flat foot of the floor's first steep (2:1) ramp, up it.
+   *  Returns how far the feet rose. */
+  function blitzUpRamp(): number {
+    arena(60);
+    gotoPlace(climb(2));
+    game.mobs = [];
+    game.floor.spawns = [];
+    player.ranks['rush-toss'] = true;
+    player.ranks['electric-blitz'] = true;
+    // a ramp's low end, with a flat tile of the same block at its foot
+    const tiles = game.floor.platforms;
+    const footOf = (r: typeof tiles[number]): typeof tiles[number] | undefined => tiles.find((q) =>
+      !q.slope && !q.inner && q.block === r.block
+      && (r.dir === 1 ? q.x + q.w === r.x : q.x === r.x + r.w)
+      && Math.abs(surfaceYAt(q, q.x + q.w / 2) - surfaceYAt(r, r.dir === 1 ? r.x : r.x + r.w)) < 1);
+    const ramp = tiles.find((p) => p.slope && (p.run ?? 2) === 2 && p.part === 0 && footOf(p))!;
+    const foot = footOf(ramp)!;
+    const dir = ramp.dir!;
+    // stand on the flat foot, just short of the ramp, facing up it
+    player.x = dir === 1 ? ramp.x - 6 : ramp.x + ramp.w + 6;
+    player.y = surfaceYAt(foot, player.x) - player.h;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = true;
+    player.face = dir;
+    step(2);
+    const feet = player.y + player.h;
+    tap('q');
+    step(Math.ceil(useTime('electric-blitz') / P.STEP));
+    return feet - (player.y + player.h);
+  }
+
+  it('climbs the ramp instead of stopping at its foot', () => {
+    expect(blitzUpRamp()).toBeGreaterThan(8);
+  });
+});
