@@ -1,4 +1,5 @@
 import { drawFxFrame, drawLoop } from './drawfx';
+import { atkSpeed } from './castrules';
 import { EMOTE_ART, EMOTE_PAL, emoteFor, emotes } from './emotes';
 import { ELITE, FX_DUR, P } from './config';
 import { TOMB, TOMB_PAL } from './tombart';
@@ -298,6 +299,10 @@ function drawBubble(id: string, x: number, bottom: number, now: number): void {
 /** The Twin Echoes shadow's colour: a cool blue ghost of the archer's own look. */
 const ECHO_TINT = '#7fb8ff';
 
+/** Seconds into the current cast, sped up by Haste (see atkSpeed), so the
+ *  shoot animation's draw, release and follow-through fit a hasted attack. */
+const castSince = (): number => (player.castTotal - player.castT) * atkSpeed();
+
 /** A missed attack's i-frames are invisible (see combat's MISS_IFRAMES). */
 const invulnAlpha = (): number => (player.invuln > 0 && !player.invulnQuiet ? 0.8 : 1);
 
@@ -318,7 +323,7 @@ export function drawPlayer(): void {
     const t = performance.now() / 1000;
     const pose = player.cast ? 'shoot' : localPose();
     drawArcher(myLook(), player.x - player.face * 14, player.y + player.h, player.face, pose, t, 0.45,
-      player.cast ? player.castTotal - player.castT : undefined, ECHO_TINT);
+      player.cast ? castSince() : undefined, ECHO_TINT);
   }
   // Rush Toss's streak grows behind her with the distance slid, its tail where she set off
   if (player.rush.t > 0 && player.rush.look === 'tossRush') {
@@ -326,7 +331,7 @@ export function drawPlayer(): void {
   }
   const pose = localPose();
   drawArcher(myLook(), player.x, seated(pose, chair.kind ?? 'stool', player.x, player.y + player.h, player.face), player.face, pose,
-    performance.now() / 1000, invulnAlpha(), player.castTotal - player.castT);
+    performance.now() / 1000, invulnAlpha(), castSince());
   // Aqua Barrier: the shield bubble surrounds her for as long as the passive is learned
   if (bubbleUp()) drawLoop('bubble', player.x, player.y + player.h, performance.now() / 1000, 6);
   drawBubble(SELF, player.x, player.y + player.h - ARCHER_H - 2, performance.now()); // over the sprite's head
