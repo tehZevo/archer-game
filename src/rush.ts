@@ -1,5 +1,5 @@
 import { FX_DUR, P, SKILLS } from './config';
-import type { FxKind, RushLook, SkillKey } from './types';
+import type { FxKind, Mob, RushLook, SkillKey } from './types';
 import { game, later, mobBounds, player } from './state';
 import { damage, hitbox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
@@ -13,6 +13,18 @@ import { castTime, useTime } from './castrules';
 let rushStrike: (() => void) | null = null;
 /** The way the last slide pushed its carry, so a held carry stays in front. */
 let carryFace = 1;
+
+/** The airborne enemies the Talon Dive's rake hit: they come down with the
+ *  plunge, and the landing roll carries them on (see landDive). */
+let diveCarry: Mob[] = [];
+
+/** Still with us: on the floor and not dying (one the rake killed dies where it was struck). */
+const riding = (m: Mob): boolean => game.mobs.includes(m) && m.dying === undefined;
+
+/** The Talon Dive's rake struck `hit`: the airborne ones come down with you. */
+export function carryDown(hit: Mob[]): void {
+  diveCarry = hit.filter((m) => riding(m) && m.airTime > 0 && !m.training); // (the dummy's bolted down)
+}
 
 /** Drop a strike left over from an earlier rush, so it can't land later. */
 export function clearRushStrike(): void {
@@ -251,10 +263,16 @@ function strike(face: number, fx: FxKind, key: SkillKey): void {
  *  the plunge ends and you just drop, with no roll and no toss. */
 export function travelDive(d: number): void {
   player.diveDist += d;
+  // the raked enemies plunge alongside you, until they land on their own floor
+  diveCarry = diveCarry.filter(riding);
+  for (const m of diveCarry) {
+    if (m.airTime > 0) { m.vx = player.vx; m.vy = player.vy; }
+  }
   if (player.onGround) return; // landed: the roll covers what's left (landDive)
   const left = P.DIVE_DIST - player.diveDist;
   if (left <= 0) {
     player.diving = false;
+    diveCarry = []; // no roll to hand them to: they fall on their own from here
     player.vx *= 0.3; player.vy = Math.min(player.vy, 60); // the plunge spent: fall from here
     return;
   }
@@ -283,4 +301,8 @@ export function landDive(): void {
   const t = left < 2 ? P.STEP : Math.max(P.STEP, player.casting.useT - P.TOSS_T);
   setPose('dive', t + P.TOSS_T); // the roll and its toss are the tail of the dive's own animation
   easedSlide(t, left, 'rush-toss', null, 'diveLand', 2); // a gentler, quadratic ease
+  // the enemies the rake brought down ride the roll in front of you, for its toss
+  const face = player.face;
+  player.rush.carry = diveCarry.filter(riding).map((m) => ({ m, off: Math.max(10, (m.x - player.x) * face) }));
+  diveCarry = [];
 }
