@@ -3,13 +3,18 @@ import { player } from './state';
 import { passiveBonus } from './progress';
 import type { SkillKey } from './types';
 
-/** A skill's use time, shortened by Haste (+N% attack speed: time / (1 + N)). */
-export const useTime = (kind: SkillKey): number => (SKILLS[kind].use ?? P.USE_TIME) / (1 + passiveBonus('haste'));
+/** Attack speed: 1, or more with Haste (+N%: 1 + N). Every timing inside an
+ *  attack divides by it (use time, recovery, windups, the toss, the shoot
+ *  animation's frames), so the whole attack plays faster in proportion. */
+export const atkSpeed = (): number => 1 + passiveBonus('haste');
+
+/** A skill's use time, shortened by Haste (see atkSpeed). */
+export const useTime = (kind: SkillKey): number => (SKILLS[kind].use ?? P.USE_TIME) / atkSpeed();
 
 /** Recovery after the animation ends: movement frees up at useT's end, a new
  *  skill waits out this delay. Links skip it (see cast). Attack speed (Haste)
  *  shortens it, the same way it shortens the use time. */
-export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DELAY_TIME) / (1 + passiveBonus('haste'));
+export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DELAY_TIME) / atkSpeed();
 
 /** Skills that pin you in place for their whole cast (gravity and all),
  *  rather than only locking out movement input. */
@@ -23,7 +28,10 @@ export const RUSHES = new Set<SkillKey>(['rush-toss', 'electric-blitz', 'talon-d
  *  the toss that ends it, which is a phase of the move rather than of the
  *  recovery. Every other skill's cast is just its use time. */
 export const castTime = (kind: SkillKey): number =>
-  useTime(kind) + (RUSHES.has(kind) ? P.TOSS_T : 0);
+  useTime(kind) + (RUSHES.has(kind) ? tossTime() : 0);
+
+/** The toss that ends a rush, shortened by Haste (see atkSpeed). */
+export const tossTime = (): number => P.TOSS_T / atkSpeed();
 
 /** Whether a Q attack is underway: its use time is the slide and its toss (the
  *  Blitz's build, the Dive's coil, plunge and landing roll), and she keeps her

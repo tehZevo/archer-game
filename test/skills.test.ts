@@ -4,7 +4,7 @@ import { FX_DUR, MOB_TYPES, P } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { NUM_GAP, NUM_LINE } from '../src/combat';
-import { cdSlot, delayTime, useTime } from '../src/castrules';
+import { atkSpeed, cdSlot, delayTime, tossTime, useTime } from '../src/castrules';
 import { activeSkill, skillStats, shotCount } from '../src/progress';
 import { localPose } from '../src/net';
 import { cast } from '../src/skills';
@@ -1416,5 +1416,42 @@ describe('Electric Blitz on a 2:1 slope', () => {
 
   it('climbs the ramp instead of stopping at its foot', () => {
     expect(blitzUpRamp()).toBeGreaterThan(8);
+  });
+});
+
+describe('Haste speeds up the whole attack, not just its length', () => {
+  afterEach(() => { player.ranks['haste'] = false; });
+
+  /** Frames after pressing Z until the arrow leaves the bow. */
+  function framesToRelease(): number {
+    game.shots.length = 0;
+    tap('z');
+    let frames = 0;
+    while (game.shots.length === 0 && frames < 30) {
+      step(1);
+      frames++;
+    }
+    return frames;
+  }
+
+  it('the attack speed is 1.2 with Haste', () => {
+    arena();
+    player.ranks['haste'] = true;
+    expect(atkSpeed()).toBeCloseTo(1.2, 9);
+  });
+
+  it('a hasted arrow leaves the bow sooner', () => {
+    arena();
+    dummy(160);
+    const plain = framesToRelease();
+    step(30);
+    player.ranks['haste'] = true;
+    expect(framesToRelease()).toBeLessThan(plain);
+  });
+
+  it('the toss that ends a rush is shorter with Haste', () => {
+    arena();
+    player.ranks['haste'] = true;
+    expect(tossTime()).toBeCloseTo(P.TOSS_T / 1.2, 9);
   });
 });

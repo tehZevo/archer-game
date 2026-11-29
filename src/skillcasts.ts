@@ -8,7 +8,7 @@ import { netShot } from './net';
 import { shotCount } from './progress';
 import { endHover } from './links';
 import { carryDown, clearRushStrike, groundRush, startSlide } from './rush';
-import { useTime } from './castrules';
+import { atkSpeed, useTime } from './castrules';
 import { applyStatus } from './status';
 import { barrageTargets } from './skills';
 import { DROP_BACK, TIDE_FRAMES, tideArrives } from './fxsprites';
@@ -33,7 +33,7 @@ function twinShot(r: SkillRank): void {
   pose('shoot', 'double-shot');
   const face = player.face;
   const tg = nearest(player.x + face * 64, player.y + player.h / 2 + 9, 128, 54, r.targets);
-  later(P.Z_WINDUP, () => {
+  later(P.Z_WINDUP / atkSpeed(), () => {
     sfx.shoot();
     const mx = player.x + face * 8, my = player.y + 13;
     game.fx.push({ type: 'muzzle', x: mx, y: my, t: 0.18, face });
@@ -101,7 +101,7 @@ function airDive(r: SkillRank): void {
   game.fx.push({ type: 'diveWindup', x: player.x, y: player.y + player.h / 2, t: FX_DUR.diveWindup, face: player.face });
   clearRushStrike(); // (a strike left over from an earlier rush must not land now)
   // The plunge starts at the end of the coil, and lands on the enemies below.
-  later(P.DIVE_WINDUP, () => {
+  later(P.DIVE_WINDUP / atkSpeed(), () => {
     player.vx = player.face * P.DIVE_VX; // the diagonal plunge
     player.vy = P.DIVE_VY;
     startSlide(P.DIVE_TIME);

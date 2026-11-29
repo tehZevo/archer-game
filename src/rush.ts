@@ -6,7 +6,7 @@ import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { skillStats, shotCount } from './progress';
 import { alive, fxUnder, setPose } from './skillfx';
-import { castTime, useTime } from './castrules';
+import { atkSpeed, castTime, tossTime, useTime } from './castrules';
 
 /** The pending Rush Toss strike: armed by the rush, it tosses the carried
  *  enemies once the chain ends (see holdCarry and chainToss). */
@@ -69,7 +69,7 @@ function skipToss(next: SkillKey): void {
 function holdCarry(): void {
   push(carryFace);
   // The cast's use time is the slide plus the toss (see castTime), so the
-  // slide is over once TOSS_T of it is left.
+  // slide is over once the toss's time (tossTime) is left.
   const next = player.casting.queued;
   if (next && !tosses(next)) {
     // No toss means no toss phase: the link fires as the slide ends, rather
@@ -77,7 +77,7 @@ function holdCarry(): void {
     if (player.rush.t <= 0) endCastForChain();
     return;
   }
-  if (player.casting.useT <= P.TOSS_T) rushStrike?.();
+  if (player.casting.useT <= tossTime()) rushStrike?.();
 }
 
 /** Cut the cast at its slide's end, so the buffered rush that carries the
@@ -188,7 +188,7 @@ export function endRush(): void {
   player.rush.hold = rushStrike !== null;
   // The Talon Dive runs as long as its fall, not a set use time: its toss
   // follows the landing roll, so the cast runs on for exactly the toss.
-  if (player.rush.hold && player.casting.key === 'talon-dive') player.casting.useT = P.TOSS_T;
+  if (player.rush.hold && player.casting.key === 'talon-dive') player.casting.useT = tossTime();
 }
 
 /**
@@ -211,10 +211,10 @@ function blitzBuild(): void {
   player.blitz.charges--;
   player.vx = 0;
   game.fx.push({ type: 'blitzBolt', x: player.x, y: player.y + player.h, t: FX_DUR.blitzBolt, face: player.face });
-  later(P.BLITZ_BUILD, () => {
+  later(P.BLITZ_BUILD / atkSpeed(), () => {
     if (player.cast !== 'rush' || player.castT <= 0 || !player.onGround) return;
     // the build is part of the use time: the slide gets what's left of it
-    easedSlide(Math.max(P.STEP, useTime('electric-blitz') - P.BLITZ_BUILD), P.BLITZ_DIST, 'electric-blitz', 'blitzRush');
+    easedSlide(Math.max(P.STEP, useTime('electric-blitz') - P.BLITZ_BUILD / atkSpeed()), P.BLITZ_DIST, 'electric-blitz', 'blitzRush');
   });
 }
 
@@ -315,8 +315,8 @@ export function landDive(): void {
   // the toss follows it (see endRush).
   // A plunge that landed with the distance spent doesn't roll: it tosses now.
   const left = Math.max(0, P.DIVE_DIST - player.diveDist);
-  const t = left < 2 ? P.STEP : Math.max(P.STEP, player.casting.useT - P.TOSS_T);
-  setPose('dive', t + P.TOSS_T); // the roll and its toss are the tail of the dive's own animation
+  const t = left < 2 ? P.STEP : Math.max(P.STEP, player.casting.useT - tossTime());
+  setPose('dive', t + tossTime()); // the roll and its toss are the tail of the dive's own animation
   easedSlide(t, left, 'rush-toss', null, 'diveLand', 2); // a gentler, quadratic ease
   // the enemies the rake brought down land with you (the roll's push sets
   // them on their own floor), and ride the roll in front of you, for its toss
