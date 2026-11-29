@@ -20,7 +20,7 @@ import type { Mob, SkillKey, SkillRank } from './types';
  * What each skill does once cast() has let it through (and paid for it).
  * Every skill resolves on an instant hitbox; multi-hit skills re-evaluate the
  * box on each tick, exactly like classic MMOs' attack frames. Damage, MP cost,
- * hit count and target count all scale with the skill's SP rank (`r`).
+ * hit count and target count come from the skill's stats (`r`).
  */
 type Cast = (r: SkillRank) => void;
 

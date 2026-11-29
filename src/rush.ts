@@ -4,7 +4,7 @@ import { game, later, mobBounds, player } from './state';
 import { damage, hitbox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
-import { rank, shotCount } from './progress';
+import { skillStats, shotCount } from './progress';
 import { alive, fxUnder, setPose } from './skillfx';
 import { castTime, useTime } from './castrules';
 
@@ -129,7 +129,7 @@ function slideStep(dt: number): void {
  *  Twin Echoes, at RUSH_HIT's share of the skill's damage. The count rides
  *  `shotCount`, so each hit is its own application and its own number. */
 function grab(face: number, key: SkillKey, moved = 0): void {
-  const r = rank(key);
+  const r = skillStats(key);
   // the grab reaches a little behind you too, so an enemy you just passed is
   // still scooped up, and back over the ground this step covered, so a fast
   // slide can't step past one
@@ -244,7 +244,7 @@ export function easeSlide(dt: number): void {
  *  is the burst under each target (the dive's landing has its own). `key` is
  *  the skill being cast (Rush Toss or its Electric Blitz upgrade). */
 function strike(face: number, fx: FxKind, key: SkillKey): void {
-  const r = rank(key);
+  const r = skillStats(key);
   const carried = player.rush.carry.map((c) => c.m);
   player.rush.carry = [];
   const cx = player.x + face * 24;

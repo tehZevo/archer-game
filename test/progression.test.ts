@@ -11,7 +11,7 @@ import { apply, clearSave, hasSave, load, migrate, save, snapshot } from '../src
 import { gainExp, game, gotoPlace, player, spawnMob } from '../src/state';
 import { lastTown, samePlace, START } from '../src/world';
 import type { Mob } from '../src/types';
-import { activeSkill, advanceJob, canAdvance, JOBS, nextJob, recalcStats, STAT_GAIN, mobExp, rank, shotCount, skillRows, spendSkill, spendStat, STAT_KEYS } from '../src/progress';
+import { activeSkill, advanceJob, canAdvance, JOBS, nextJob, recalcStats, STAT_GAIN, mobExp, skillStats, shotCount, skillRows, spendSkill, spendStat, STAT_KEYS } from '../src/progress';
 import { sfx } from '../src/audio';
 
 describe('the Z slot', () => {
@@ -24,13 +24,13 @@ describe('the Z slot', () => {
   it('Quick Shot hits one target', () => {
     arena(1);
     player.ranks['double-shot'] = false;
-    expect(rank('quick-shot').targets).toBe(1);
+    expect(skillStats('quick-shot').targets).toBe(1);
   });
 
   it('Quick Shot hits twice', () => {
     arena(1);
     player.ranks['double-shot'] = false;
-    expect(rank('quick-shot').hits).toBe(2);
+    expect(skillStats('quick-shot').hits).toBe(2);
   });
 
   it('offers Double Shot from Lv.1', () => {
@@ -58,7 +58,7 @@ describe('the Z slot', () => {
 
   it('Double Shot hits four targets', () => {
     arena(1);
-    expect(rank('double-shot').targets).toBe(4);
+    expect(skillStats('double-shot').targets).toBe(4);
   });
 
   it('Bolt Flurry is not offered before Double Shot', () => {
@@ -190,11 +190,11 @@ describe('Twin Echoes (passive)', () => {
   it('doubles the arrows every attack fires, Double Shot and Ember Rain alike', () => {
     arena(20);
     player.ranks['double-shot'] = true;
-    expect(shotCount(rank('double-shot'))).toBe(2);
+    expect(shotCount(skillStats('double-shot'))).toBe(2);
 
     player.ranks['twin-echoes'] = true;
-    expect(shotCount(rank('double-shot'))).toBe(4);
-    expect(shotCount(rank('ember-rain'))).toBe(4);
+    expect(shotCount(skillStats('double-shot'))).toBe(4);
+    expect(shotCount(skillStats('ember-rain'))).toBe(4);
   });
 });
 

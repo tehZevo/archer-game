@@ -535,7 +535,7 @@ describe('skills screen', () => {
   it('a multi-target skill\'s stat lines fit the panel, and still give the target count', () => {
     openPause('skills');
     const columns = Math.floor((game.view.w - (6 + 108 + 6) - 6) / 6); // the panel's width in characters
-    const wide = (Object.keys(SKILLS) as SkillKey[]).find((k) => SKILLS[k].targets1 && SKILLS[k].targets1 > 6)!;
+    const wide = (Object.keys(SKILLS) as SkillKey[]).find((k) => SKILLS[k].targets && SKILLS[k].targets > 6)!;
     expect(wide).toBeTruthy();
     const lines = statLines(wide, columns);
     for (const line of lines) expect(line.length).toBeLessThanOrEqual(columns);

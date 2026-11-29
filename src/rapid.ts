@@ -9,7 +9,7 @@
 import { P } from './config';
 import { player } from './state';
 import { held } from './input';
-import { isLearned, passiveBonus, rank } from './progress';
+import { isLearned, passiveBonus, skillStats } from './progress';
 import { CASTS } from './skillcasts';
 import type { SkillKey } from './types';
 
@@ -45,7 +45,7 @@ export function updateRapid(dt: number): void {
   if (rp.pauseT > 0) { rp.pauseT -= dt; return; }
   rp.t -= dt;
   while (rp.t <= 0) {
-    const r = rank('gale-stream');
+    const r = skillStats('gale-stream');
     if (player.mp < r.mp) return stop();
     player.mp -= r.mp;
     player.combatT = P.COMBAT_TIME;

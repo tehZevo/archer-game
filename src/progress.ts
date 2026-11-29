@@ -143,24 +143,22 @@ export function spendStat(key: StatKey): boolean {
   return true;
 }
 
-/* ---------------- skill ranks ---------------- */
+/* ---------------- skill stats ---------------- */
 /** SP awarded on top of the per-level point when reaching each job. */
 export const SP_PER_LEVEL = 1;
 
-/**
- * Resolve a skill's live stats from its current SP rank. A skill that has not
- * been learned yet behaves as its Lv.1 self, matching classic MMOs' free skill grant.
- */
-export function rank(key: SkillKey): SkillRank {
+/** A key's live stats: those of the skill it fires now (its upgrade, once
+ *  learned), read from its SKILLS row. */
+export function skillStats(key: SkillKey): SkillRank {
   const s = activeSkill(key);
   return {
-    mp: s.mp1,
-    dmg: s.dmg1 / 100,
+    mp: s.mp,
+    dmg: s.dmg / 100,
     // The skill's own shots. Twin Echoes is a separate multiplier (see shots()):
     // keeping the two apart is what lets the shadow's arrows ride the same
     // damage-number stack as the base volley instead of colliding with it.
-    hits: s.hits1 ?? 1,
-    targets: s.targets1 ?? 1,
+    hits: s.hits ?? 1,
+    targets: s.targets ?? 1,
   };
 }
 
@@ -171,7 +169,7 @@ export const shotCount = (r: SkillRank): number => r.hits * Math.max(1, Math.rou
 
 /** A passive's current bonus: 0 until learned, then its authored value. */
 export function passiveBonus(key: SkillKey): number {
-  return player.ranks[key] ? (SKILLS[key].bonus1 ?? 0) : 0;
+  return player.ranks[key] ? (SKILLS[key].bonus ?? 0) : 0;
 }
 
 export const isLearned = (key: SkillKey): boolean => player.ranks[activeSkill(key).id];
@@ -223,7 +221,7 @@ export const spendSp = (key: SkillKey): boolean => spendSkill(activeSkill(key).i
    Every level grants 1 AP; every 5th level also grants a skill point (SP).
    Both are spent from the pause menu. An SP learns a newly available skill,
    takes a slot upgrade (Quick Shot -> Double Shot -> Bolt Flurry, Rising Arrows ->
-   Skyward Assault), or raises a learned skill's rank. */
+   Skyward Assault). */
 export const SKILL_PICK_EVERY = 5;
 
 // The air forms of Q, W and E (Talon Dive, Cyclone Sweep, Ember Rain) are
@@ -280,7 +278,7 @@ function rivals(k: SkillKey): string {
   return others.map((u) => SKILLS[u].name).join(', ');
 }
 
-/** Spend one SP on a skill row: learn, upgrade (keeping the base's rank), or rank up. */
+/** Spend one SP on a skill row: learn it, or take a slot upgrade. */
 /** Can you spend a skill point now? (Dev mode can always: SP goes below zero.) */
 export const canSpendSp = (): boolean => player.sp > 0 || dev.on;
 

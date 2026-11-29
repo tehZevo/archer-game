@@ -2,7 +2,7 @@ import { LINKED_SKILLS, P, SKILLS } from './config';
 import { game, player, USE_FLASH } from './state';
 import { airborneInBox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
-import { activeSkill, isLearned, rank } from './progress';
+import { activeSkill, isLearned, skillStats } from './progress';
 import type { SkillKey, SkillRank } from './types';
 import { chainsZ, linkable, linkHeld, startLinks } from './links';
 import { AIR_FORM, AIR_MIN_H, FREEZE_CAST, castTime, cdSlot, delayTime, rushHolding } from './castrules';
@@ -35,7 +35,7 @@ const linkQueued = (kind: SkillKey): boolean => linkable(kind) && linkHeld(kind)
 
 /**
  * The air form a key fires right now, if any. In the air the key fires its own
- * skill (Talon Dive, Cyclone Sweep, Ember Rain), with its own rank, MP cost and
+ * skill (Talon Dive, Cyclone Sweep, Ember Rain), with its own stats, MP cost and
  * use time. Skyward Assault is W's ground-only upgrade: W in the air is always
  * Cyclone Sweep. A cast that holds you airborne but links only into the ground
  * form (Talon Dive into Crystal Tide) queues the ground form instead: it
@@ -64,7 +64,7 @@ export function cast(key: SkillKey, chained = false): void {
   // that's only being queued doesn't: it re-resolves once it fires.
   const queued = linkQueued(kind);
   if (airKey && !queued && heightBelow() < AIR_MIN_H) return;
-  const r = rank(kind);
+  const r = skillStats(kind);
   const fire = gate(key, kind, airborne, chained, r);
   if (!fire) return;
   pay(key, kind, airborne, r, fire.linked);

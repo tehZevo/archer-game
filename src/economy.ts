@@ -176,7 +176,7 @@ export function shopStock(): ShopRow[] {
 /* ---------------- the trainer (respec) ----------------
    From the third town (Lanternhollow) up, a trainer stands beside the
    shopkeeper. Two services, both paid in coins: swap a skill slot over to
-   its other branch (keeping the rank you put into it), or refund every AP
+   its other branch (keeping the SP you put into it), or refund every AP
    and SP spent and start the build over. */
 
 /** The trainer's window (open while browsing; the world waits). */
@@ -194,8 +194,8 @@ export const TRAINER_SLOTS: { slot: SkillKey; label: string }[] = [
 /** Every skill the slot can be: its base first, then each competing branch. */
 export const slotBranches = (slot: SkillKey): SkillKey[] => [slot, ...upgradesOf(slot)];
 
-/** Swap a slot to its next branch, keeping the rank you paid for (clamped to
- *  what the new skill can take). False if you can't afford it. */
+/** Swap a slot to its next branch, keeping the SP you paid for. False if you
+ *  can't afford it. */
 export function swapBranch(slot: SkillKey): boolean {
   if (wallet.coins < RESPEC_PRICES.swap) return false;
   const list = slotBranches(slot), cur = activeSkill(slot).id;
@@ -208,7 +208,7 @@ export function swapBranch(slot: SkillKey): boolean {
   return true;
 }
 
-/** Ranks the Archer starts with (free, so a reset gives them back). */
+/** Skills the Archer starts with (free, so a reset gives them back). */
 const FREE_RANKS = (Object.keys(SKILLS) as SkillKey[]).filter(startsLearned).length;
 
 /** Refund every AP and SP spent, back to the starting skills. */
