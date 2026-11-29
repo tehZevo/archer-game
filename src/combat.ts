@@ -12,7 +12,7 @@ import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
 import { questKill } from './quests';
-import { clearStatus } from './status';
+import { clearStatus, stacksOf } from './status';
 import type { DamageOpts, DmgNum, Mob } from './types';
 import { closeLinks } from './links';
 import { carried } from './mobai';
@@ -76,13 +76,18 @@ export const LAUNCH_VY = -243;
 /** Brief i-frames a missed attack grants (see the miss branch of damage). */
 export const MISS_IFRAMES = 0.35;
 
-/** A link's first contact with an enemy (hit or miss) adds its Fervor stack
+/** Fervor a link builds on first contact with `target`: 2 on a burning
+ *  enemy with Kindling learned, else 1. */
+const fervorGain = (target: Mob): number =>
+  isLearned('kindling') && stacksOf(target, 'burn') > 0 ? 2 : 1;
+
+/** A link's first contact with an enemy (hit or miss) adds its Fervor stacks
  *  and restarts the fade timer. */
-function landFervor(): void {
+function landFervor(target: Mob): void {
   const p = game.player;
   if (!p.fervorPending) return;
   p.fervorPending = false;
-  p.fervor = Math.min(P.FERVOR_MAX, p.fervor + 1);
+  p.fervor = Math.min(P.FERVOR_MAX, p.fervor + fervorGain(target));
   p.fervorT = P.FERVOR_T;
 }
 
@@ -95,7 +100,7 @@ function flinch(target: Mob, secs: number): void {
 }
 
 export function damage(target: Mob, mult: number, opts: DamageOpts = {}): void {
-  landFervor();
+  landFervor(target);
   // the higher-level target dodges more (see missChance); the training dummy
   // always matches your level, so it never dodges
   if (target.training) target.level = game.player.level;
