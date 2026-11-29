@@ -3,8 +3,8 @@
    What the boot still waits on, for the loading screen (index.html):
    each asset group (sprites, tiles, music...) registers the loads it
    started, and as they settle the screen hears how far along the boot
-   is, labelled with the first group not done yet. index.html shows the
-   bundle's own download first; this picks up from there.
+   is, labelled with the first group not done yet. The loading screen
+   (boot.ts) shows the bundle's own download first; this picks up from there.
    ============================================================ */
 
 declare global {
@@ -28,8 +28,16 @@ function report(): void {
   const done = needed.reduce((n, g) => n + g.done, 0);
   const next = needed.find((g) => g.done < g.total);
   if (next) window.bootProgress?.(`Loading ${next.label}...`, total ? done / total : 1);
-  else window.bootDone?.();
+  else {
+    booted = true;
+    window.bootDone?.();
+  }
 }
+
+/** Whether the boot is done, so the game has the canvas (until then the
+ *  loading screen draws on it, see boot.ts). */
+let booted = false;
+export const isBooted = (): boolean => booted;
 
 /** A group of loads the boot waits on, shown as "Loading <label>...".
  *  Each counts once it settles (a failed load doesn't hold the boot up).

@@ -1,6 +1,6 @@
 # The Archer
 
-A vanilla-TypeScript, canvas-based vertical platformer (classic MMO-flavoured archer climbing a tower). No framework, no runtime deps: `esbuild` bundles `src/main.ts` to `dist/bundle.js`, served by `index.html`.
+A vanilla-TypeScript, canvas-based vertical platformer (classic MMO-flavoured archer climbing a tower). No framework, no runtime deps: `esbuild` bundles `src/main.ts` to `dist/bundle.js`, which `index.html` loads through the small loading-screen bundle `dist/boot.js` (`src/boot.ts`).
 
 ## Commands
 

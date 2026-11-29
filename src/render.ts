@@ -1,4 +1,5 @@
 import { WORLD } from './config';
+import { BASE_H, BASE_W } from './viewsize';
 import { corpses } from './deaths';
 import { ctx } from './canvas';
 import { cameraPixel, game } from './state';
@@ -14,11 +15,6 @@ import { drawBoxes } from './hitboxes';
 import { drawCorpse, drawGhosts, drawMob, drawPlayer, drawPlayerDeath } from './drawentities';
 import { drawDmg, drawFx, drawQuake, drawShot, UNDER_FX } from './drawfx';
 
-// Base (internal) resolution. The canvas backing store IS this size; everything
-// is drawn at integer pixel coordinates, then CSS upscales it to fit the screen
-// with image-rendering:pixelated (nearest-neighbour) — crisp, no AA.
-const BASE_W = 240;
-const BASE_H = 180;
 const SCALE = 1;
 
 export function resize(): void {
