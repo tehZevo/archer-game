@@ -2,7 +2,7 @@ import { keepAliveWhileHidden } from './background';
 import { bannerMsg, game, gainExp, gotoPlace, logMsg } from './state';
 import { isTown, START } from './world';
 import { bindMusicUnlock, loadMusic, playMusic } from './music';
-import { bootReady } from './loading';
+import { bootReady, isBooted } from './loading';
 import { rank, spendSp } from './progress';
 import { advance, blend, MAX_DT } from './loop';
 import { drawBlended } from './interp';
@@ -46,8 +46,9 @@ function frame(now: number): void {
   if (!menu.open) tickSave(dt); // autosave every few seconds while playing
   sync(); // publish our position to the current channel (once started)
   playMusic(!menu.open && isTown(game.floor.place) ? 'town' : null); // the town theme in every town
-  // every frame draws, the world blended between its last two steps
-  drawBlended(blend(game, menu.open), render);
+  // every frame draws, the world blended between its last two steps (once
+  // the loading screen has handed the canvas over)
+  if (isBooted()) drawBlended(blend(game, menu.open), render);
   requestAnimationFrame(frame);
 }
 

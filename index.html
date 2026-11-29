@@ -53,14 +53,6 @@
   #log b{color:var(--gold)}
   .note{font-size:8px;color:var(--dim);line-height:1.8}
   .note b{color:var(--txt)}
-  /* The loading screen over the canvas while the game boots (see the loader below and src/loading.ts). */
-  #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    background:#0a1322;z-index:5;transition:opacity .35s}
-  #loading.done{opacity:0;pointer-events:none}
-  #loading .lt{font-size:24px;color:var(--gold);letter-spacing:2px;text-shadow:3px 3px 0 #000}
-  #loadlabel{font-size:10px;color:var(--txt);min-height:15px}
-  #loading .lbar{width:min(60%,320px);height:16px;border:3px solid var(--line);background:#050a14;padding:2px}
-  #loadfill{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--teal) 0 6px,#3fb8a6 6px 8px)}
   ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#2b3a55;border-radius:8px}
   /* Touch controls: on-screen D-pad + skill buttons, overlaid at the bottom. */
   #touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
@@ -90,52 +82,16 @@
 <body>
 <div id="app">
   <div id="stage"><canvas id="c" width="480" height="360"></canvas>
-    <div id="loading"><div class="lt">THE ARCHER</div><div id="loadlabel">Loading game...</div><div class="lbar"><i id="loadfill"></i></div></div>
   </div>
 </div>
 
 <script>
-// The loading screen: download the bundle with a progress bar, then run it.
-// The download fills the first half of the bar; the bundle reports its own
-// asset groups (sprites, tiles, music...) for the rest (src/loading.ts).
+// The loading screen, drawn on the canvas, which then loads the game (src/boot.ts).
+// A cache-busting timestamp, so each reload gets the latest build.
 (function () {
-  const box = document.getElementById('loading'), label = document.getElementById('loadlabel'), fill = document.getElementById('loadfill');
-  const DOWNLOAD = 0.5;
-  function show(text, frac) {
-    label.textContent = text;
-    fill.style.width = Math.max(0, Math.min(1, frac)) * 100 + '%';
-  }
-  window.bootProgress = (text, frac) => show(text, DOWNLOAD + (1 - DOWNLOAD) * frac);
-  window.bootDone = () => {
-    show('Ready!', 1);
-    box.classList.add('done');
-    setTimeout(() => box.remove(), 400);
-  };
-  async function download(url) {
-    const r = await fetch(url, { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status);
-    const total = Number(r.headers.get('Content-Length')) || 0;
-    if (!r.body || !total) return r.text();
-    const reader = r.body.getReader(), parts = [];
-    let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      parts.push(value);
-      got += value.length;
-      show('Loading game...', DOWNLOAD * got / total);
-    }
-    return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
-  }
-  // a cache-busting timestamp, so each reload gets the latest build
-  download('dist/bundle.js?t=' + Date.now()).then((code) => {
-    // run from a blob: point its source map back at the real file
-    const map = new URL('dist/bundle.js.map', location.href).href;
-    code = code.replace(/\/\/# sourceMappingURL=\S+\s*$/, '//# sourceMappingURL=' + map);
-    const s = document.createElement('script');
-    s.src = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
-    document.body.appendChild(s);
-  }, () => show('Could not load the game. Refresh to try again.', 0));
+  const s = document.createElement('script');
+  s.src = 'dist/boot.js?t=' + Date.now();
+  document.body.appendChild(s);
 })();
 </script>
 <script>

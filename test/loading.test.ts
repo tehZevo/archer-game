@@ -23,4 +23,18 @@ describe('the loading screen', () => {
     // the music is still decoding, but the screen only waits on the tiles
     expect(done).toHaveBeenCalled();
   });
+
+  it('keeps the canvas for the loading screen until every group is in', async () => {
+    vi.stubGlobal('window', {});
+    vi.resetModules();
+    const loading = await import('../src/loading');
+    let settle!: () => void;
+
+    loading.loadGroup('tiles', [new Promise<void>((ok) => { settle = ok; })]);
+    expect(loading.isBooted()).toBe(false);
+
+    settle();
+    await flush();
+    expect(loading.isBooted()).toBe(true);
+  });
 });
