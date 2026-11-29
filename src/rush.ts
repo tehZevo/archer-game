@@ -21,6 +21,10 @@ let diveCarry: Mob[] = [];
 /** Still with us: on the floor and not dying (one the rake killed dies where it was struck). */
 const riding = (m: Mob): boolean => game.mobs.includes(m) && m.dying === undefined;
 
+/** A raked enemy rides the dive while it's alive: one the rake's hits have
+ *  already brought to 0 HP is left where it was struck, for its last hit. */
+const alongForDive = (m: Mob): boolean => riding(m) && m.hp > 0;
+
 /** The Talon Dive's rake struck `hit`: the airborne ones come down with you. */
 export function carryDown(hit: Mob[]): void {
   diveCarry = hit.filter((m) => riding(m) && m.airTime > 0 && !m.training); // (the dummy's bolted down)
@@ -36,15 +40,26 @@ export function clearRushStrike(): void {
 const CARRIES = new Set<SkillKey>(['rush-toss', 'electric-blitz']);
 
 /**
- * A cast fires while a rush's toss is held. Another ground rush keeps the
- * carry: no pop, no spike, no toss damage (its own slide scoops the enemies
- * up again). Anything else ends the chain, so the toss lands first, and the
- * enemies are airborne for it (Rising Arrows, Skyward Assault).
+ * A cast fires while a rush's toss is held. Only a W link (Rising Arrows,
+ * Skyward Assault) or no link at all gets the toss: the strike, its spike and
+ * the launch (see tosses). Anything else skips it: no strike, no spike, no
+ * toss damage. Another ground rush keeps the carry (its own slide scoops the
+ * enemies up again); any other link lets them go where they stand.
  */
 export function chainToss(kind: SkillKey): void {
   if (!player.rush.hold) return;
-  if (CARRIES.has(kind)) clearRushStrike();
-  else rushStrike?.();
+  if (tosses(kind)) rushStrike?.();
+  else skipToss(kind);
+}
+
+/** The toss only plays into the aerial kit: when a W skill links off it, or
+ *  when nothing does. */
+const tosses = (next: SkillKey | null): boolean => !next || SKILLS[next].key === 'w';
+
+/** Drop the toss: a ground rush keeps the carry, anything else releases it. */
+function skipToss(next: SkillKey): void {
+  clearRushStrike();
+  if (!CARRIES.has(next)) player.rush.carry = [];
 }
 
 /** A finished slide holds its carry in front of you until the chain's next
@@ -54,13 +69,15 @@ export function chainToss(kind: SkillKey): void {
 function holdCarry(): void {
   push(carryFace);
   // The cast's use time is the slide plus the toss (see castTime), so the
-  // slide is over once TOSS_T of it is left. A buffered ground rush is the
-  // one thing that keeps the carry going: it scoops the enemies up again.
-  const chains = player.casting.queued && CARRIES.has(player.casting.queued);
-  if (!chains && player.casting.useT <= P.TOSS_T) rushStrike?.();
-  // No toss means no toss phase: the chained rush fires as the slide ends,
-  // rather than waiting out a 0.2s that plays nothing.
-  if (chains && player.rush.t <= 0) endCastForChain();
+  // slide is over once TOSS_T of it is left.
+  const next = player.casting.queued;
+  if (next && !tosses(next)) {
+    // No toss means no toss phase: the link fires as the slide ends, rather
+    // than waiting out a 0.2s that plays nothing.
+    if (player.rush.t <= 0) endCastForChain();
+    return;
+  }
+  if (player.casting.useT <= P.TOSS_T) rushStrike?.();
 }
 
 /** Cut the cast at its slide's end, so the buffered rush that carries the
@@ -202,14 +219,13 @@ function blitzBuild(): void {
 }
 
 /** Set up the strike that tosses the carry when the chain ends, and return it. */
-function armStrike(key: SkillKey, fx: FxKind = 'rush'): () => void {
+function armStrike(key: SkillKey, fx: FxKind = 'rush'): void {
   sfx[key === 'electric-blitz' ? 'blitz' : 'rushToss']();
   const face = player.face;
   rushStrike = (): void => {
     clearRushStrike();
     strike(face, fx, key);
   };
-  return rushStrike;
 }
 
 /** Slide forward at `v` px/s, for at most `t` s or `dist` px, striking (with
@@ -254,6 +270,7 @@ function strike(face: number, fx: FxKind, key: SkillKey): void {
   fxUnder(fx, tg, cx, player.y + player.h, FX_DUR[fx]);
   // the rush carries and hits (a Blitz strikes twice), tossing the targets
   // skyward; it lands as the chain ends, just before the skill that ends it
+  // (only into a W link or none: see tosses)
   alive(tg).forEach((m) => damage(m, r.dmg, { launch: true, hits: shotCount(r) }));
 }
 
@@ -264,7 +281,7 @@ function strike(face: number, fx: FxKind, key: SkillKey): void {
 export function travelDive(d: number): void {
   player.diveDist += d;
   // the raked enemies plunge alongside you, until they land on their own floor
-  diveCarry = diveCarry.filter(riding);
+  diveCarry = diveCarry.filter(alongForDive);
   for (const m of diveCarry) {
     if (m.airTime > 0) { m.vx = player.vx; m.vy = player.vy; }
   }
@@ -301,8 +318,11 @@ export function landDive(): void {
   const t = left < 2 ? P.STEP : Math.max(P.STEP, player.casting.useT - P.TOSS_T);
   setPose('dive', t + P.TOSS_T); // the roll and its toss are the tail of the dive's own animation
   easedSlide(t, left, 'rush-toss', null, 'diveLand', 2); // a gentler, quadratic ease
-  // the enemies the rake brought down ride the roll in front of you, for its toss
+  // the enemies the rake brought down land with you (the roll's push sets
+  // them on their own floor), and ride the roll in front of you, for its toss
   const face = player.face;
-  player.rush.carry = diveCarry.filter(riding).map((m) => ({ m, off: Math.max(10, (m.x - player.x) * face) }));
+  const landed = diveCarry.filter(alongForDive);
+  for (const m of landed) { m.y = player.y + player.h - m.h; m.vy = 0; m.airTime = 0; }
+  player.rush.carry = landed.map((m) => ({ m, off: Math.max(10, (m.x - player.x) * face) }));
   diveCarry = [];
 }

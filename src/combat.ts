@@ -20,21 +20,18 @@ import { showHurtbox } from './hitboxes';
 
 const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 
-/** Each Fervor stack adds a flat share of final damage. */
-export const fervorMult = (stacks = game.player.fervor): number => 1 + P.FERVOR_DMG * stacks;
-/** The Aqua Barrier passive only holds while you carry more Fervor than a Tempest spends. */
-export const bubbleUp = (): boolean => isLearned('aqua-barrier') && game.player.fervor > P.TEMPEST_FERVOR;
-/** Base 15% crit, raised 2% a point by LUK. */
+/** The Aqua Barrier passive only holds while you carry more than AQUA_FERVOR stacks. */
+export const bubbleUp = (): boolean => isLearned('aqua-barrier') && game.player.fervor > P.AQUA_FERVOR;
+/** Base 15% crit, raised 2% a point by LUK and 5% a stack by Fervor. */
 export const CRIT_PER_POINT = 0.02;
-export const critChance = (): number =>
-  Math.min(1, 0.15 + game.player.stats.luk * CRIT_PER_POINT);
-/** LUK points spent past the 100% crit chance cap (the base 15% counts
- *  toward it, so the cap is reached well before 50 points). */
-export const critOverflowPoints = (): number =>
-  Math.max(0, game.player.stats.luk - Math.ceil((1 - 0.15) / CRIT_PER_POINT));
-/** Crits hit for 1.5x, plus 2% for every LUK point past the cap. */
-export const CRIT_BASE = 1.5;
-export const critMult = (): number => CRIT_BASE + critOverflowPoints() * 0.02;
+const rawCrit = (stacks = game.player.fervor): number =>
+  0.15 + game.player.stats.luk * CRIT_PER_POINT + stacks * P.FERVOR_CRIT;
+export const critChance = (stacks?: number): number => Math.min(1, rawCrit(stacks));
+/** Crit chance past 100%: every 1% over turns into 1% more crit damage. */
+export const critOverflow = (stacks?: number): number => Math.max(0, rawCrit(stacks) - 1);
+/** Crits hit for 2x, plus whatever crit chance spilled past the cap. */
+export const CRIT_BASE = 2;
+export const critMult = (stacks?: number): number => CRIT_BASE + critOverflow(stacks);
 /** Built-in damage bonus every attack gets. */
 export const passiveDmg = (): number => 1.20;
 /** Twin Echoes doubles your arrows (see shotCount) at the cost of per-hit
@@ -48,13 +45,13 @@ export const twinEchoMult = (): number => passiveBonus('twin-echoes') > 0 ? 0.6 
 export const baseAttack = (): number => game.player.war;
 
 /** (2) Modifiers: multiplicative buffs stacked on base attack — passives
- *  (Twin Echoes) and stacks (Fervor). Crit, variance and the
+ *  (Twin Echoes). Crit (which Fervor feeds), variance and the
  *  airborne bonus are per-hit and applied in damage(), not here. */
-export const damageModifiers = (fervor?: number): number => passiveDmg() * twinEchoMult() * fervorMult(fervor);
+export const damageModifiers = (): number => passiveDmg() * twinEchoMult();
 
 /** (3) Applied damage, before the target's defense: base attack × modifiers ×
  *  the attack skill's own multiplier (mult, e.g. Double Shot's 120%). */
-export const appliedDamage = (mult: number, fervor?: number): number => baseAttack() * damageModifiers(fervor) * mult;
+export const appliedDamage = (mult: number): number => baseAttack() * damageModifiers() * mult;
 
 /** Level-based miss rate: each level the target stands above the attacker
  *  adds 5% to the chance of missing it (capped), and the same in reverse.
@@ -139,9 +136,9 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   }
   const stunLeft = HITSTUN * ((opts.hits ?? 1) - k);
   // the weapon in hand multiplies everything the bow fires (see baseAttack)
-  let dmg = appliedDamage(mult, opts.fervor) * rand(0.92, 1.08);
-  const crit = Math.random() < critChance();
-  if (crit) dmg *= critMult();
+  let dmg = appliedDamage(mult) * rand(0.92, 1.08);
+  const crit = Math.random() < critChance(opts.fervor);
+  if (crit) dmg *= critMult(opts.fervor);
   if (opts.airborne && target.airTime > 0) dmg *= 1.30;  // Rush Toss airborne bonus
   // dev 1 damage mode (/): every hit collapses to a single point
   dmg = dev.oneDamage ? 1 : Math.round(dmg);
@@ -156,7 +153,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
     target.hp = target.hpMax; flinch(target, stunLeft);
     if (bang && !opts.noFx) game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: target.x, y: target.y + target.h / 2, t: 0.24, face: -game.player.face });
     if (bang) sfx.mobHit(target.name);
-    game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k));
+    if (!dev.oneDamage) game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k)); // (1 damage mode hides them: every one reads 1)
     return;
   }
   target.aggro = true;
@@ -166,7 +163,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
     game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: hx, y: hy, t: opts.fx === 'stunHit' ? 0.3 : crit && !opts.fx ? 0.28 : 0.24, face: -game.player.face }); // streaks point back at the shooter
   }
   if (bang) sfx.mobHit(target.name); // the volley bangs once, and sounds like this enemy
-  game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k));
+  if (!dev.oneDamage) game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k)); // (1 damage mode hides them: every one reads 1)
   if (opts.stun) target.stun = Math.max(target.stun, 2.0);
   // A launcher pops the enemy straight up: cancel its horizontal drift so it
   // rises in place (and is there for the aerial follow-up). The enemy stays

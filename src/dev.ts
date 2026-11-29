@@ -22,7 +22,7 @@ export const dev = {
   /** the dev menu is open, and its selected row */
   open: false,
   sel: 0,
-  /** / toggles 1 damage mode: every hit you deal does exactly 1 damage */
+  /** / toggles 1 damage mode: every hit you deal does exactly 1 damage, and shows no number */
   oneDamage: false,
   /** . toggles the hitbox overlay (see hitboxes.ts) */
   hitboxes: false,

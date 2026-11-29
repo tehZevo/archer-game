@@ -110,13 +110,21 @@ function walk(dt: number, locked: boolean): void {
   steer(dt, locked);
   skillForces(dt);
   const prevFeet = player.y + player.h, prevX = player.x;
-  integrate(player, dt);
-  // clamp to the world before colliding, so the ground test uses the final x;
-  // vertically too: chained aerial hops (Ember Rain's stacked momentum)
-  // can't carry you off the top of the map
-  player.x = clamp(player.x, player.w / 2, WORLD.w - player.w / 2);
-  player.y = clamp(player.y, 0, WORLD.h - player.h);
-  collideGround(player, prevFeet, prevX);
+  // A fast slide on the ground (the Blitz's opening burst covers ~40px a
+  // step) moves in short legs, each one stood on the ground and checked for
+  // an edge, so it rides a ramp shorter than its step rather than leaping it.
+  const legs = player.rush.t > 0 && player.onGround ? Math.max(1, Math.ceil(Math.abs(player.vx * dt) / RUSH_LEG)) : 1;
+  for (let i = 0; i < legs; i++) {
+    if (player.rush.t > 0 && player.onGround) edgeStop(dt / legs);
+    const legFeet = player.y + player.h, legX = player.x;
+    integrate(player, dt / legs);
+    // clamp to the world before colliding, so the ground test uses the final x;
+    // vertically too: chained aerial hops (Ember Rain's stacked momentum)
+    // can't carry you off the top of the map
+    player.x = clamp(player.x, player.w / 2, WORLD.w - player.w / 2);
+    player.y = clamp(player.y, 0, WORLD.h - player.h);
+    collideGround(player, legFeet, legX);
+  }
   // a Talon Dive counts its diagonal travel; touching down rolls into the rush this same frame
   if (player.diving && !player.rolling) travelDive(Math.hypot(player.x - prevX, player.y + player.h - prevFeet));
   landDive();
@@ -211,14 +219,18 @@ function jumpRoll(): void {
   player.casting.recoverT = P.ROLL_DELAY;
 }
 
+/** The longest leg a grounded slide moves in one go (see walk). */
+const RUSH_LEG = 8;
+
+/** Rush Toss never slides you off a platform: stop at the edge instead. */
+function edgeStop(dt: number): void {
+  const feet = player.y + player.h, nx = player.x + player.vx * dt;
+  if (!surfaceBetween(nx, 1, feet - 12, feet + 12)) player.vx = 0;
+}
+
 /** Skills that push the player around while they play. */
 function skillForces(dt: number): void {
   easeSlide(dt);
-  // Rush Toss never slides you off a platform: stop at the edge instead
-  if (player.rush.t > 0 && player.onGround) {
-    const feet = player.y + player.h, nx = player.x + player.vx * dt;
-    if (!surfaceBetween(nx, 1, feet - 12, feet + 12)) player.vx = 0;
-  }
   // Cyclone Sweep: the sweep lifts you gently, so you rise slowly through the animation
   if (player.cast === 'shoot' && player.skillPose === 'spin' && !player.onGround) {
     // half a step of gravity: integrate() moves on the average of the pre- and

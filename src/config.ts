@@ -56,9 +56,10 @@ export const P = {
   BLITZ_CHARGE_T: 4,   // s to recharge one charge, its only cooldown: one charge refills at a time (a linked skill cuts 1s off)
   BLITZ_MAX: 2,        // charges banked at full
   FERVOR_MAX: 30,      // Fervor stacks at full (one per link)
-  FERVOR_DMG: 0.05,    // final damage each Fervor stack adds
+  FERVOR_CRIT: 0.05,   // crit chance each Fervor stack adds (past 100% it becomes crit damage)
   FERVOR_T: 10,        // s without a link before every stack is lost
-  TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Aqua Barrier only holds above this many
+  TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends
+  AQUA_FERVOR: 10,     // Aqua Barrier only holds above this many stacks
   TOSS_T: 0.2,        // s the toss takes, after the slide's use time and before the recovery (see castTime): the move is 0.7s end to end
   BLITZ_DIST: 128,     // px the blitz travels
   BLITZ_BUILD: 0.2,    // s she stands while the bolt builds, before she's fired along it (part of the use time: the slide gets the rest)
@@ -131,7 +132,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'quick-shot': { id: 'quick-shot', key: 'z', linksInto: [], keyed: true, hidden: true, name: 'Quick Shot', tag: 'Main Attack', job: 1,
        cd: 0, use: 0.2, delay: 0.4, mp: 5, dmg: 80, hits: 2, targets: 1,
        desc: 'Hits the closest enemy in range twice' },
-  'double-shot': { id: 'double-shot', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest'], upgrades: 'quick-shot', name: 'Double Shot', tag: 'Main Attack', job: 1, learn: true,
+  'double-shot': { id: 'double-shot', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest'], upgrades: 'quick-shot', name: 'Double Shot', tag: 'Main Attack', job: 1, learn: true,
        cd: 0, use: 0.2, delay: 0.4, mp: 5, dmg: 80, hits: 2, targets: 4,
        desc: 'Hits the 4 closest enemies in range twice' },
   'feather-step': { id: 'feather-step', key: 'd', linksInto: ['talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, name: 'Feather Step', tag: 'Movement', job: 1, learn: true,
@@ -148,7 +149,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         desc: 'Up + Jump rushes up ropes and ladders' },
   'fervor': { id: 'fervor', name: 'Fervor', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
-        desc: 'Each link builds a Fervor stack (up to 30): 5% more damage each. They fade 10s after your last link' },
+        desc: 'Each link builds a Fervor stack (up to 30): 5% crit chance each. They fade 10s after your last link' },
   // A movement passive: faster and higher jumps.
   'nimble': { id: 'nimble', name: 'Nimble', tag: 'Passive', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
@@ -156,7 +157,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'talon-dive': { id: 'talon-dive', key: 'q', linksInto: [...LAUNCHER_LINKS, 'feather-step', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', tag: 'Aerial', job: 3,
-       cd: 3, use: 0.6, delay: 0.5, mp: 40, dmg: 300, hits: 1, requires: 'rush-toss',
+       cd: 3, use: 0.6, delay: 0.5, mp: 40, dmg: 300, hits: 1, targets: 6, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
   'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', tag: 'Aerial', job: 3,
        cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 200, hits: 2, targets: 10,
@@ -179,7 +180,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         requires: 'fervor',
         cd: 0, mp: 0, dmg: 0,
         desc: 'Links that hit a burning enemy build 2 Fervor instead of 1' },
-  'bolt-flurry': { id: 'bolt-flurry', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'trefoil-tempest'], upgrades: 'double-shot', name: 'Bolt Flurry', tag: 'Burst', job: 4,
+  'bolt-flurry': { id: 'bolt-flurry', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest'], upgrades: 'double-shot', name: 'Bolt Flurry', tag: 'Burst', job: 4,
        cd: 0, use: 0.2, delay: 0.4, mp: 120, dmg: 220, hits: 4, targets: 6,
        desc: 'Multi-arrow burst that stuns' },
   'electric-blitz': { id: 'electric-blitz', key: 'q', linksInto: ['rising-arrows', 'skyward-assault', 'rush-toss', 'electric-blitz', 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], upgrades: 'rush-toss', name: 'Electric Blitz', tag: 'Launcher', job: 4,
@@ -188,7 +189,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'cyclone-sweep': { id: 'cyclone-sweep', key: 'w', linksInto: ['feather-step', 'ember-rain', 'double-shot', 'bolt-flurry'], name: 'Cyclone Sweep', tag: 'Link', job: 4,
        cd: P.SPIN_CD, use: 0.6, delay: 0.4, mp: 280, dmg: 200, hits: 4, targets: 8, requires: 'skyward-assault',
        desc: 'Mid-air W: a 360-degree sweep around you' },
-  'crystal-tide': { id: 'crystal-tide', key: 'e', linksInto: ['rush-toss', 'electric-blitz', 'trefoil-tempest'], keyed: true, bar: true, name: 'Crystal Tide', tag: 'Launcher', job: 4,
+  'crystal-tide': { id: 'crystal-tide', key: 'e', linksInto: ['rush-toss', 'electric-blitz', 'double-shot', 'bolt-flurry', 'trefoil-tempest'], keyed: true, bar: true, name: 'Crystal Tide', tag: 'Launcher', job: 4,
        cd: P.TIDE_CD, use: 0.4, delay: 0.6, mp: 300, dmg: 400, hits: 2, targets: 4,
        desc: 'Amethyst crystals erupt in a wave along the ground ahead of you' },
   'trefoil-tempest': { id: 'trefoil-tempest', key: 'r', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry', 'feather-step', 'crystal-tide', 'cyclone-sweep', 'trefoil-tempest'], keyed: true, bar: true, name: 'Trefoil Tempest', tag: 'Finisher', job: 4,
