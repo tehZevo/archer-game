@@ -48,7 +48,7 @@ export const P = {
   BANNER_FADE: 0.4,    // s of that it spends fading out (the rest is full brightness)
   ACCEL: 1600,         // groundedAccelForce
   MOB_SPEED: 0.5,     // ...and the most move too fast: every enemy's spd is halved
-  RUSH_DIST: 64,      // px the Rush Toss slide always travels: it stops here, not early
+  RUSH_DIST: 80,      // px the Rush Toss slide always travels: it stops here, not early
   RUSH_GRAB: 22,      // px ahead of the player the slide picks enemies up
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts
   RUSH_HIT: 0.4,      // the slide hits each enemy once as it scoops them up, at this share of Rush Toss's damage
@@ -60,7 +60,7 @@ export const P = {
   FERVOR_T: 10,        // s without a link before every stack is lost
   TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Aqua Barrier only holds above this many
   TOSS_T: 0.2,        // s the toss takes, after the slide's use time and before the recovery (see castTime): the move is 0.7s end to end
-  BLITZ_DIST: 96,      // px the blitz travels
+  BLITZ_DIST: 128,     // px the blitz travels
   BLITZ_BUILD: 0.2,    // s she stands while the bolt builds, before she's fired along it (part of the use time: the slide gets the rest)
   // Talon Dive: Q's air form. A diagonal plunge that carries enemies with you.
   DIVE_WINDUP: 0.1,    // s she coils before the plunge starts (the windup)

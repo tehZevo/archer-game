@@ -5,6 +5,7 @@
  * fxsprites.ts holds the effects themselves; fxlight.ts the light buffer
  * these paint into.
  */
+import { P } from './config';
 import { arc, rng, type Light, type RampName } from './fxlight';
 
 /** Frames in Cyclone Sweep's whirl (cycloneAnim). */
@@ -16,23 +17,28 @@ export const RUSH_AURA_FRAMES = 4;
 /** A ground rush aura's size, and its origin (her feet). */
 export const AURA_W = 60, AURA_H = 36, AURA_X = 40, AURA_Y = AURA_H - 3;
 /** Rush Toss's streak's sheet size, its origin (her feet), and its thickness:
- *  room for the full P.RUSH_DIST behind her. */
-export const TOSS_W = 84, TOSS_H = 30, TOSS_X = 74, TOSS_Y = TOSS_H - 3, TOSS_THICK = 16;
+ *  room for the full P.RUSH_DIST behind her, and a little either side. */
+export const TOSS_X = P.RUSH_DIST + 10, TOSS_W = TOSS_X + 10, TOSS_H = 30, TOSS_Y = TOSS_H - 3, TOSS_THICK = 16;
 /** Frames in Rush Toss's streak as it grows behind her (picked by how far
  *  she's slid, see drawPlayer), and in its fade once the slide stops. */
 export const TOSS_GROW_FRAMES = 6, TOSS_FADE_FRAMES = 4;
-/** Electric Blitz's bolt: a stretched Z over the blitz's 96px, as [dx, dy]
- *  corners from her chest where she set off (facing right): a long top bar
- *  out to near the far end, a diagonal cutting down and back, and a bottom
- *  bar out to where she lands, level with where she began. Both bars tilt up
- *  the same ~9°, so the Z leans into the dash; the
+/** Electric Blitz's bolt is drawn at chest height, BLITZ_CHEST px up. */
+export const BLITZ_CHEST = 12;
+/** Electric Blitz's bolt: a stretched Z over the blitz's P.BLITZ_DIST, as
+ *  [dx, dy] corners from her chest where she set off (facing right): a long
+ *  top bar out to near the far end, a diagonal cutting down and back, and a
+ *  bottom bar out to where she lands, level with where she began. Both bars
+ *  rise BLITZ_CHEST over their length, so the Z leans into the dash; the
  *  bottom-left corner sits at her feet. */
-export const BLITZ_PATH: [number, number][] = [[0, 0], [78, -12], [18, 12], [96, 0]];
+const BLITZ_BAR = P.BLITZ_DIST * 13 / 16;
+export const BLITZ_PATH: [number, number][] = [
+  [0, 0], [BLITZ_BAR, -BLITZ_CHEST], [P.BLITZ_DIST - BLITZ_BAR, BLITZ_CHEST], [P.BLITZ_DIST, 0],
+];
 /** Electric Blitz's bolt stroke width (the thickest part, at full heat). */
 export const BLITZ_THICK = 9;
 /** Electric Blitz's bolt sheet: its size and origin (her feet where she set
- *  off), the bolt running at chest height, BLITZ_CHEST px up. */
-export const BOLT_W = 112, BOLT_H = 60, BOLT_X = 8, BOLT_Y = BOLT_H - 12, BLITZ_CHEST = 12;
+ *  off), with room either side of the bolt. */
+export const BOLT_X = 8, BOLT_W = BOLT_X + P.BLITZ_DIST + 8, BOLT_H = 60, BOLT_Y = BOLT_H - 12;
 /** Skyward Assault's last strike lands DROP_BACK px ahead of her and
  *  DROP_UP px below (assaultDropAnim). */
 export const DROP_UP = 60, DROP_BACK = 16;

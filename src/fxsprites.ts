@@ -1063,9 +1063,9 @@ function climbRiseAnim(): FxSheet {
  *  off them. One sprite for the coil and the plunge, left where the dive
  *  starts (you plunge down through it). Faces right; origin at your middle. */
 function diveWindupAnim(): FxSheet {
-  const W = 92, H = 96, OX = 26, OY = 18, n = 8;
+  const W = 96, H = 120, OX = 26, OY = 18, n = 8;
   // the dive's line, down and forward (DIVE_VX : DIVE_VY), and how far it goes
-  const len = Math.hypot(P.DIVE_VX, P.DIVE_VY), UX = P.DIVE_VX / len, UY = P.DIVE_VY / len, D = P.RUSH_DIST;
+  const len = Math.hypot(P.DIVE_VX, P.DIVE_VY), UX = P.DIVE_VX / len, UY = P.DIVE_VY / len, D = P.DIVE_DIST;
   const along = (d: number, side = 0): [number, number] => [OX + UX * d - UY * side, OY + UY * d + UX * side];
   return anim(W, H, OX, OY, n, (L, f) => {
     const R = rng(461 + f);
@@ -1080,7 +1080,7 @@ function diveWindupAnim(): FxSheet {
     // the plunge: three talon streaks racing down the line, the outer two a
     // little behind the middle one
     const k = (f - 3) / (n - 4), fade = f < 6 ? 1 : 1 - (f - 5) / 3;
-    const head = Math.min(D + 8, 20 + k * 76), tail = Math.max(-4, head - 50);
+    const head = 20 + k * (D - 12), tail = Math.max(-4, head - 50);
     for (const s of [-1, 0, 1]) {
       const lag = Math.abs(s) * 6, [x0, y0] = along(tail - lag, s * 9), [x1, y1] = along(head - lag, s * 9);
       L.line('yellow', x0, y0, x1, y1, 0.6, 4.8 - Math.abs(s) * 0.8, 1.05 * fade); // the streak
