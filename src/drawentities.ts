@@ -96,6 +96,20 @@ function drawDummy(m: Mob): void {
   if (m.hitFlash > 0) { ctx.globalAlpha = 0.5; px('#ffffff', -5 + rock, 22, 10, 9); ctx.globalAlpha = 1; }
 }
 
+/** The HP bar under an enemy, for BAR_SHOW s after each hit: a 2px fill in a 1px black frame, corners cut.
+ *  Drawn on its own layer over the world, so the floor's front edge never hides it (bosses' bars are in the HUD). */
+export function drawMobBar(m: Mob): void {
+  if (m.barT <= 0 || m.boss || m.training) return;
+  const bw = Math.max(12, Math.round(m.w * 0.8)), pct = clamp(m.hp / m.hpMax, 0, 1);
+  const bx = Math.round(m.x - bw / 2), by = Math.round(m.y + m.h) + 2;
+  const fill = pct > 0 ? Math.max(1, Math.round((bw - 2) * pct)) : 0;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(bx + 1, by, bw - 2, 4); ctx.fillRect(bx, by + 1, bw, 2);
+  ctx.fillStyle = '#3a1a1a'; ctx.fillRect(bx + 1, by + 1, bw - 2, 2);
+  ctx.fillStyle = pct > 0.5 ? '#6ee86e' : pct > 0.25 ? '#ffd166' : '#ff6b6b';
+  ctx.fillRect(bx + 1, by + 1, fill, 2);
+}
+
 export function drawMob(m: Mob): void {
   if (m.training) { drawDummy(m); return; }
   const a = mobAnim(m.type.n);
@@ -135,17 +149,6 @@ export function drawMob(m: Mob): void {
     text(ctx, '!', ex, ey, 2, '#ff6b6b', 'center');
   }
 
-  // HP bar under the enemy, for BAR_SHOW s after each hit: a 2px fill in a 1px black frame, corners cut.
-  if (m.barT > 0 && !m.boss) {
-    const bw = Math.max(12, Math.round(m.w * 0.8)), pct = clamp(m.hp / m.hpMax, 0, 1);
-    const bx = Math.round(m.x - bw / 2), by = Math.round(m.y + m.h) + 2;
-    const fill = pct > 0 ? Math.max(1, Math.round((bw - 2) * pct)) : 0;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(bx + 1, by, bw - 2, 4); ctx.fillRect(bx, by + 1, bw, 2);
-    ctx.fillStyle = '#3a1a1a'; ctx.fillRect(bx + 1, by + 1, bw - 2, 2);
-    ctx.fillStyle = pct > 0.5 ? '#6ee86e' : pct > 0.25 ? '#ffd166' : '#ff6b6b';
-    ctx.fillRect(bx + 1, by + 1, fill, 2);
-  }
   // a burning enemy has little flames licking up over it while it lasts
   if (stacksOf(m, 'burn')) drawLoop('burning', m.x, m.y + m.h / 2, performance.now() / 1000, 8);
   // status effects: a coloured pip per effect (one per stack) over its head
