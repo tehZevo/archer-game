@@ -49,8 +49,6 @@ export const P = {
   ACCEL: 1600,         // groundedAccelForce
   MOB_SPEED: 0.5,     // ...and the most move too fast: every enemy's spd is halved
   RUSH_DIST: 64,      // px the Rush Toss slide always travels: it stops here, not early
-  RUSH_SLIDE_V: 320,  // Rush Toss ground slide start speed (the slide's pace)
-  RUSH_MAX: 0.32,     // s the Rush Toss slide lasts at most; the strike lands as it ends
   RUSH_GRAB: 22,      // px ahead of the player the slide picks enemies up
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts
   RUSH_HIT: 0.4,      // the slide hits each enemy once as it scoops them up, at this share of Rush Toss's damage
@@ -61,18 +59,15 @@ export const P = {
   FERVOR_DMG: 0.05,    // final damage each Fervor stack adds
   FERVOR_T: 10,        // s without a link before every stack is lost
   TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends; Aqua Barrier only holds above this many
-  RUSH_HOLD: 0.34,    // s a rush's slide and strike: movement stays locked through it (links off it wait out the whole use time)
   TOSS_T: 0.2,        // s the toss takes, after the slide's use time and before the recovery (see castTime): the move is 0.7s end to end
-  BLITZ_SLIDE_V: 420,  // px/s (a faster, longer rush than Rush Toss)
   BLITZ_DIST: 96,      // px the blitz travels
-  BLITZ_BUILD: 0.2,    // s she stands while the bolt builds, before she's fired along it
+  BLITZ_BUILD: 0.2,    // s she stands while the bolt builds, before she's fired along it (part of the use time: the slide gets the rest)
   // Talon Dive: Q's air form. A diagonal plunge that carries enemies with you.
   DIVE_WINDUP: 0.1,    // s she coils before the plunge starts (the windup)
   DIVE_VX: 260,        // px/s forward
   DIVE_VY: 420,        // px/s down
   DIVE_TIME: 0.3,      // s the plunge lasts before the landing roll
-  DIVE_ROLL_V: 320,    // px/s the roll out of the dive's landing slides at (its own, apart from Rush Toss's), for what's left of RUSH_DIST...
-  DIVE_ROLL_MAX: 0.32, // ...and s it lasts at most; its strike lands as it ends
+  DIVE_DIST: 96,       // px the Talon Dive travels in all, plunge plus landing roll
   DIVE_EASE: 24,       // px before the dive's travel runs out (still airborne) that it slows over
   PLUNGE_W: 140,       // Ember Rain: width of the column it rains into, px (its bolts fan out
                        // to its edges: a 60 degree cone from the ring)
@@ -144,7 +139,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.2, delay: 0.1, mp1: 10, dmg1: 0,
        desc: 'A mid-air second jump that launches you forward' },
   'rush-toss': { id: 'rush-toss', key: 'q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'rush-toss'), 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], keyed: true, bar: true, name: 'Rush Toss', tag: 'Launcher', job: 2,
-       cd: 3, use: 0.5, delay: 0.5, mp1: 20, dmg1: 200, targets1: 6,
+       cd: 3, use: 0.3, delay: 0.5, mp1: 20, dmg1: 200, targets1: 6,
        desc: 'Launch enemies airborne, linking into the aerial kit' },
   'rising-arrows': { id: 'rising-arrows', key: 'w', keyed: true, bar: true, name: 'Rising Arrows', tag: 'Link', job: 2,
        cd: 0, use: 0.4, delay: 0.2, mp1: 30, dmg1: 80, hits1: 4, targets1: 4,
@@ -162,7 +157,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'talon-dive': { id: 'talon-dive', key: 'q', linksInto: [...LAUNCHER_LINKS, 'feather-step', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', tag: 'Aerial', job: 3,
-       cd: 3, use: 0.5, delay: 0.5, mp1: 40, dmg1: 300, hits1: 1, requires: 'rush-toss',
+       cd: 3, use: 0.6, delay: 0.5, mp1: 40, dmg1: 300, hits1: 1, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
   'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', tag: 'Aerial', job: 3,
        cd: 0, use: 0.4, delay: 0.2, mp1: 30, dmg1: 200, hits1: 2, targets1: 10,

@@ -8,6 +8,7 @@ import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
 import { mobLevel, START } from '../src/world';
 import { cast } from '../src/skills';
+import { useTime } from '../src/castrules';
 import { game, player } from '../src/state';
 import type { Mob } from '../src/types';
 
@@ -142,7 +143,7 @@ describe('knockback', () => {
     expect(player.vy).toBe(0); // no hop...
     expect(player.onGround).toBe(true); // ...and she stays on the ground
     player.invuln = 0;
-    step(15); // the toss has landed; this is the move's last 0.2s
+    step(Math.round(useTime('rush-toss') / P.STEP)); // the toss has landed; this is the move's last 0.2s
     hurtPlayer(1, player.x - 20, 200);
     expect(player.vy).toBe(0);
     expect(player.onGround).toBe(true);

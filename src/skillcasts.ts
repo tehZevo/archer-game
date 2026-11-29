@@ -106,7 +106,7 @@ function airDive(r: SkillRank): void {
     player.vy = P.DIVE_VY;
     startSlide(P.DIVE_TIME);
     player.diving = true;
-    player.diveDist = 0; // it travels P.RUSH_DIST in all (see rush.travelDive)
+    player.diveDist = 0; // it travels P.DIVE_DIST in all (see rush.travelDive)
     // the plunge rakes once per shot (Twin Echoes doubles it), each its own hit
     hitbox(player.x + player.face * 20, player.y + player.h / 2, 96, 140)
       .slice(0, r.targets).forEach((m) => damage(m, r.dmg, { hits: shotCount(r), fx: 'diveHit' }));

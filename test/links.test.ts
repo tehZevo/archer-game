@@ -91,21 +91,27 @@ describe('buffering', () => {
     setKey('left', false);
     setKey('right', true);
     tap('q'); // ...and the next is buffered while Right is held
-    step(10); // the first rush ends and the buffered one fires
+    untilQueuedFires(); // the first rush ends and the buffered one fires
+    step(1); // ...and starts moving
     expect(player.face).toBe(1);
     expect(player.vx).toBeGreaterThan(0);
   });
 });
 
 describe("the rush's toss phase", () => {
-  it('the slide is the use time, the toss is its own 0.2s, and the move is 0.7s', () => {
+  /** Frames of Rush Toss's slide (its use time). */
+  const slideFrames = (): number => Math.round(useTime('rush-toss') / P.STEP);
+  /** Frames of the toss that follows it. */
+  const tossFrames = (): number => Math.round(P.TOSS_T / P.STEP);
+
+  it('the slide is the use time, the toss is its own 0.2s, then the move ends', () => {
     learn('rush-toss', 'rising-arrows');
     const m = dummy(130);
     tap('q'); // the frame the cast starts
     expect(player.casting.useT).toBeCloseTo(useTime('rush-toss') + P.TOSS_T - P.STEP, 9);
-    step(12); // mid-slide
+    step(slideFrames() - 3); // mid-slide
     expect(m.airTime).toBe(0); // nothing is launched during the slide
-    step(3); // ...and the slide's 0.5s use time ends
+    step(3); // ...and the slide's use time ends
     expect(m.airTime).toBeGreaterThan(0); // the toss lands here
     expect(player.castT).toBeGreaterThan(0); // and its animation plays on
     tap('w'); // Rising Arrows, pressed during the toss
@@ -113,7 +119,7 @@ describe("the rush's toss phase", () => {
     expect(player.castT).toBeGreaterThan(0); // it waits out the rest of the toss
     linksOpen();
     step(1); // the buffered press fires on the frame after the cast ends
-    expect(player.casting.queued).toBe(null); // and fires as the move ends, at 0.7s
+    expect(player.casting.queued).toBe(null); // and fires as the move ends
     expect(player.casting.key).toBe('rising-arrows');
   });
 
@@ -125,21 +131,21 @@ describe("the rush's toss phase", () => {
     step(1);
     setKey('rising-arrows', false);
     expect(player.casting.queued).toBe('rising-arrows');
-    step(14); // 16 frames in: past the slide's 0.5s use time
+    step(slideFrames() - 1); // just past the slide's use time
     expect(m.airTime).toBeGreaterThan(0); // the toss lands there...
     expect(player.casting.queued).toBe('rising-arrows'); // ...and the link is still buffered
     linksOpen();
     step(1);
-    expect(player.casting.key).toBe('rising-arrows'); // so it fires at 0.7s
+    expect(player.casting.key).toBe('rising-arrows'); // so it fires once the toss is done
   });
 
   it('an empty slide still plays the full toss', () => {
     learn('rush-toss');
     tap('q'); // nothing in range to carry
-    step(16); // the slide's use time is done
+    step(slideFrames()); // the slide's use time is done
     expect(player.castT).toBeGreaterThan(0); // the toss is still playing
-    step(5);
-    expect(player.castT).toBeLessThanOrEqual(0); // and the move is over at 0.7s
+    step(tossFrames());
+    expect(player.castT).toBeLessThanOrEqual(0); // and the move is over with the toss
   });
 });
 
@@ -240,6 +246,12 @@ describe('a chained Q carries instead of tossing', () => {
     const hp = m.hp;
     untilQueuedFires();
     expect(m.hp).toBeLessThan(hp);
+  });
+
+  it('the chained rush fires as the first slide ends, skipping the toss wait', () => {
+    rushIntoBlitz();
+    const frames = untilQueuedFires();
+    expect(frames).toBeLessThanOrEqual(Math.ceil(useTime('electric-blitz') / P.STEP) + 1);
   });
 
   it('when the chain ends with nothing, the last rush tosses', () => {

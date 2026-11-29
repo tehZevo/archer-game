@@ -7,7 +7,7 @@ import { sfx } from './audio';
 import { grip } from './floormods';
 import { slowFactor } from './status';
 import { clamp } from './util';
-import { landDive, travelDive } from './rush';
+import { easeSlide, landDive, travelDive } from './rush';
 import { setPose } from './skillfx';
 import { streaming } from './rapid';
 
@@ -213,6 +213,7 @@ function jumpRoll(): void {
 
 /** Skills that push the player around while they play. */
 function skillForces(dt: number): void {
+  easeSlide(dt);
   // Rush Toss never slides you off a platform: stop at the edge instead
   if (player.rush.t > 0 && player.onGround) {
     const feet = player.y + player.h, nx = player.x + player.vx * dt;

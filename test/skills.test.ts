@@ -274,7 +274,8 @@ describe('Rush Toss', () => {
     tap('q');
     const scooped = m.hp < 1e6;
     let launchedDuringSlide = false, pushed = false, hits = 0, hp = m.hp, mobX = m.x;
-    for (let i = 0; i < 9 && player.rush.t > 0; i++) {
+    const midSlide = Math.round(useTime('rush-toss') / P.STEP) - 1; // every frame of the slide but its last, where the strike lands
+    for (let i = 0; i < midSlide && player.rush.t > 0; i++) {
       step(1);
       if (m.hp < hp) { hits++; hp = m.hp; }
       if (m.airTime > 0 && player.rush.t > 0) launchedDuringSlide = true;
@@ -318,13 +319,12 @@ describe('Rush Toss', () => {
     expect(launches).toBe(1);
   });
 
-  it('covers its full distance even when an enemy slows it', () => {
+  it('covers its full distance even while pushing an enemy', () => {
     arena(1);
     dummy(player.x + 20);
     const x0 = player.x;
     tap('q');
     step(3); // mid-slide, pushing the enemy
-    expect(Math.abs(player.vx)).toBeLessThan(P.RUSH_SLIDE_V);
     expect(player.rush.t).toBeGreaterThan(0);
 
     step(20);
@@ -410,7 +410,7 @@ describe('Talon Dive (Q in the air)', () => {
     player.vy = 0;
     game.dmgNums.length = 0;
     tap('q');
-    step(8); // the rake's two hits, one per beat (the rush it lands into adds its own)
+    step(7); // the rake's two hits, one per beat, and the rush's scoop: the toss hasn't landed yet
     expect(game.dmgNums.length).toBe(3); // 1 hit x 2 for the Echo, plus the rush's
   });
 
@@ -437,10 +437,10 @@ describe('Talon Dive (Q in the air)', () => {
     expect(linkHeld('rising-arrows')).toBe(false);
   });
 
-  it('from high up, runs out in the air after Rush Toss\'s distance and just drops, with no roll or strike', () => {
+  it('from high up, runs out in the air after its distance and just drops, with no roll or strike', () => {
     setup();
     const m = dummy(160);
-    player.y -= 140;
+    player.y -= 220;
     player.onGround = false;
     player.vy = 0;
     tap('q');
@@ -456,7 +456,7 @@ describe('Talon Dive (Q in the air)', () => {
       if (player.rush.t > 0) rolled = true;
     }
     expect(diveEndedInAir).toBe(true);
-    expect(Math.abs(travelled - P.RUSH_DIST)).toBeLessThan(24);
+    expect(Math.abs(travelled - P.DIVE_DIST)).toBeLessThan(24);
     expect(rolled).toBe(false);
     expect(m.hp).toBe(1e6);
     expect(m.airTime).toBeLessThanOrEqual(0);
@@ -644,13 +644,14 @@ describe('rush carry', () => {
     const hp = player.hp;
     setKey('rush-toss', true); // hold Q: keep carrying it
     let framesCarried = 0;
-    for (let i = 0; i < 15; i++) { // the length of the carry
+    const slideFrames = Math.round(useTime('rush-toss') / P.STEP);
+    for (let i = 0; i < slideFrames; i++) { // the length of the carry
       m.atkCd = 0; // always ready to bite,
       player.invuln = 0; // and you're never between hits
       step(1);
       if (player.rush.carry.some((c) => c.m === m)) framesCarried++;
     }
-    expect(framesCarried).toBeGreaterThan(10);
+    expect(framesCarried).toBeGreaterThan(slideFrames / 2);
     expect(player.hp).toBe(hp);
   });
 });
