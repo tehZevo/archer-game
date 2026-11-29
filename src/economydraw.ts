@@ -127,7 +127,7 @@ export const questLines = (): [string, boolean][] =>
   quests.map((q) => [isDone(q) ? `${q.mob} DONE` : `${q.mob} ${q.have}/${q.need}`, isDone(q)]);
 
 /** The wallet line for the HUD: coins, then potions with their keys. */
-export const walletLine = (): string => `${wallet.coins}G  ${keyName('a')}:HP ${wallet.hp}  ${keyName('s')}:MP ${wallet.mp}`;
+export const walletLine = (): string => `${wallet.coins}G  ${keyName('hp-potion')}:HP ${wallet.hp}  ${keyName('bolt-flurry')}:MP ${wallet.mp}`;
 
 /** The shop window (screen space). */
 export function drawShop(): void {

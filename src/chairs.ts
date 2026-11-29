@@ -104,6 +104,6 @@ export function chairShopInput(): void {
   const n = CHAIR_LIST.length;
   if (pressed('up')) chairShop.sel = (chairShop.sel + n - 1) % n;
   if (pressed('down')) chairShop.sel = (chairShop.sel + 1) % n;
-  if (pressed('z') || pressed('enter') || pressed(' ')) buyChair(CHAIR_LIST[chairShop.sel]);
-  if (pressed('escape') || pressed('x')) chairShop.open = false;
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) buyChair(CHAIR_LIST[chairShop.sel]);
+  if (pressed('escape') || pressed('pick-up')) chairShop.open = false;
 }

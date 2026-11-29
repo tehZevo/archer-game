@@ -135,7 +135,7 @@ export function dropGear(m: Mob): void {
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
 export function updateGear(dt: number): void {
   if (onFloor !== game.floor) { gearDrops.length = 0; onFloor = game.floor; }
-  const picking = pressed('x'); // gear is picked up with X, not on contact
+  const picking = pressed('pick-up'); // gear is picked up with X, not on contact
   for (let i = gearDrops.length - 1; i >= 0; i--) {
     const d = gearDrops[i];
     d.t -= dt;

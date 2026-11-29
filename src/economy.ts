@@ -91,10 +91,10 @@ export function updateEconomy(dt: number): void {
     fallDrop(c, dt);
   }
 
-  if (pressed('x')) pickUp();
+  if (pressed('pick-up')) pickUp();
   potT = Math.max(0, potT - dt);
-  if (pressed('a')) drink('hp');
-  if (pressed('s')) drink('mp');
+  if (pressed('hp-potion')) drink('hp');
+  if (pressed('bolt-flurry')) drink('mp');
 }
 
 /** Piles near your feet go into the wallet. Returns how many coins. */
@@ -262,8 +262,8 @@ export function shopInput(): void {
   const stock = shopStock(), n = stock.length;
   if (pressed('up')) shop.sel = (shop.sel + n - 1) % n;
   if (pressed('down')) shop.sel = (shop.sel + 1) % n;
-  if (pressed('z') || pressed('enter') || pressed(' ')) buy(stock[shop.sel].kind);
-  if (pressed('escape') || pressed('x')) shop.open = false;
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) buy(stock[shop.sel].kind);
+  if (pressed('escape') || pressed('pick-up')) shop.open = false;
 }
 
 /** The trainer's menu: Up/Down picks a service, Z takes it, Esc or X closes.
@@ -275,9 +275,9 @@ export function trainerInput(): void {
   const n = TRAINER_ITEMS.length;
   if (pressed('up')) trainer.sel = (trainer.sel + n - 1) % n;
   if (pressed('down')) trainer.sel = (trainer.sel + 1) % n;
-  if (pressed('z') || pressed('enter') || pressed(' ')) {
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
     if (trainer.sel === n - 1) resetPoints();
     else swapBranch(TRAINER_SLOTS[trainer.sel].slot);
   }
-  if (pressed('escape') || pressed('x')) trainer.open = false;
+  if (pressed('escape') || pressed('pick-up')) trainer.open = false;
 }

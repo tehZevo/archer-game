@@ -60,15 +60,15 @@ describe('rebinding keys', () => {
 
   it('by default every action is on its own key', () => {
     for (const a of ACTIONS) {
-      expect(binds[a.id]).toBe(a.id);
-      expect(actionFor(a.id)).toBe(a.id);
+      expect(binds[a.id]).toBe(a.key);
+      expect(actionFor(a.key)).toBe(a.id);
     }
   });
 
   it('a rebound key drives its action, and the old key does nothing', () => {
-    bindKey('z', 'j');
-    expect(actionFor('j')).toBe('z');
-    expect(keyName('z')).toBe('J');
+    bindKey('double-shot', 'j');
+    expect(actionFor('j')).toBe('double-shot');
+    expect(keyName('double-shot')).toBe('J');
     expect(actionFor('z')).toBe('');
   });
 
@@ -78,33 +78,40 @@ describe('rebinding keys', () => {
   });
 
   it('taking a key another action had swaps the two', () => {
-    bindKey('z', 'j');
-    bindKey('c', 'j');
-    expect(binds.c).toBe('j');
-    expect(binds.z).toBe('c');
-    expect(actionFor('c')).toBe('z');
-    expect(actionFor('j')).toBe('c');
+    bindKey('double-shot', 'j');
+    bindKey('jump', 'j');
+    expect(binds['jump']).toBe('j');
+    expect(binds['double-shot']).toBe('c');
+    expect(actionFor('c')).toBe('double-shot');
+    expect(actionFor('j')).toBe('jump');
   });
 
   it('arrows, Enter and Esc can\'t be bound', () => {
-    expect(bindKey('z', 'left')).toBe(false);
-    expect(bindKey('z', 'enter')).toBe(false);
-    expect(bindKey('z', 'escape')).toBe(false);
+    expect(bindKey('double-shot', 'left')).toBe(false);
+    expect(bindKey('double-shot', 'enter')).toBe(false);
+    expect(bindKey('double-shot', 'escape')).toBe(false);
   });
 
   it('the layout is saved', () => {
-    bindKey('c', 'j');
-    expect(JSON.parse(localStorage.getItem('archer-game:keys')!).c).toBe('j');
+    bindKey('jump', 'j');
+    expect(JSON.parse(localStorage.getItem('archer-game:keys')!).jump).toBe('j');
   });
 
   it('a stored layout with a key used twice, or a bad key, falls back to the defaults', () => {
-    expect(cleanBinds({ ...binds, q: 'z' }).z).toBe('z');
-    expect(cleanBinds({ ...binds, q: 'enter' }).q).toBe('q');
+    expect(cleanBinds({ ...binds, 'rush-toss': 'z' })['double-shot']).toBe('z');
+    expect(cleanBinds({ ...binds, 'rush-toss': 'enter' })['rush-toss']).toBe('q');
+  });
+
+  it('a layout saved while the actions were named by their key loads unchanged', () => {
+    const b = cleanBinds({ z: 'j', c: 'k', d: 'f', q: 'g', w: 'h', e: 't', r: 'y', x: 'u', a: 'i', s: 'o' });
+    expect(b['double-shot']).toBe('j');
+    expect(b['jump']).toBe('k');
+    expect(b['bolt-flurry']).toBe('o');
   });
 
 
   describe('the keys window (settings, then KEYS)', () => {
-    /** Open the keys window and pick the second row (Jump, c). */
+    /** Open the keys window and pick the second row (Jump). */
     function pickJump(): void {
       openSettings();
       settingsUi.sel = SETTING_ROWS.indexOf('keys');
@@ -131,7 +138,7 @@ describe('rebinding keys', () => {
     it('the next key pressed binds the action', () => {
       pickJump();
       capture.fn!('k');
-      expect(binds.c).toBe('k');
+      expect(binds['jump']).toBe('k');
       expect(keysUi.waiting).toBe(false);
       expect(capture.fn).toBeFalsy();
     });
@@ -139,14 +146,14 @@ describe('rebinding keys', () => {
     it('Esc while waiting cancels', () => {
       pickJump();
       capture.fn!('escape');
-      expect(binds.c).toBe('c');
+      expect(binds['jump']).toBe('c');
       expect(keysUi.waiting).toBe(false);
     });
 
     it('an arrow is refused, with a note', () => {
       pickJump();
       capture.fn!('left');
-      expect(binds.c).toBe('c');
+      expect(binds['jump']).toBe('c');
       expect(keysUi.note).not.toBe('');
     });
 
@@ -155,7 +162,7 @@ describe('rebinding keys', () => {
       capture.fn!('k');
       keysUi.sel = KEY_ROWS - 2;
       settingsKey('enter');
-      expect(binds.c).toBe('c');
+      expect(binds['jump']).toBe('c');
     });
 
     it('Esc closes it, back to the settings', () => {

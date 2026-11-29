@@ -34,7 +34,7 @@ function stop(): void {
 export function updateRapid(dt: number): void {
   const rp = player.rapid;
   if (!rp.armed) return;
-  if (!held('z') || player.climb || player.hp <= 0) return stop();
+  if (!held('double-shot') || player.climb || player.hp <= 0) return stop();
   if (!rp.on) {
     // the Z shot plays out first; the stream starts once its full cast (the use
     // animation and the recovery that follows it) is done, not just the use

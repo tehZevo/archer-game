@@ -14,15 +14,15 @@ const UNTIL_STREAMING = Math.ceil(0.6 / P.STEP) + 2;
 function startStream(): void {
   arena(60);
   player.ranks['gale-stream'] = true;
-  setKey('z', true);
+  setKey('double-shot', true);
   step(UNTIL_STREAMING);
 }
 
 /** Jump while streaming (which makes the dodge roll). */
 function jump(): void {
-  setKey('c', true);
+  setKey('jump', true);
   step(1);
-  setKey('c', false);
+  setKey('jump', false);
 }
 
 afterEach(() => release());
@@ -31,7 +31,7 @@ describe('Gale Stream', () => {
   it('without it, holding Z fires just the one Double Shot', () => {
     arena(60);
     const m = dummy(150);
-    setKey('z', true);
+    setKey('double-shot', true);
     step(31);
     const once = m.hpMax - m.hp;
     step(30);
@@ -43,7 +43,7 @@ describe('Gale Stream', () => {
     arena(60);
     player.ranks['gale-stream'] = true;
     dummy(150);
-    setKey('z', true);
+    setKey('double-shot', true);
     step(1);
     expect(player.rapid.armed).toBe(true);
     expect(player.rapid.on).toBe(false);
@@ -56,7 +56,7 @@ describe('Gale Stream', () => {
     player.ranks['gale-stream'] = true;
     const near = dummy(150);
     const far = dummy(220);
-    setKey('z', true);
+    setKey('double-shot', true);
     step(UNTIL_STREAMING);
     const nearHp = near.hp, farHp = far.hp;
     step(Math.round(1 / P.STEP)); // one second of streaming
@@ -77,7 +77,7 @@ describe('Gale Stream', () => {
 
   it('letting go of Z ends it', () => {
     startStream();
-    setKey('z', false);
+    setKey('double-shot', false);
     step(1);
     expect(player.rapid.on).toBe(false);
     expect(player.rapid.armed).toBe(false);
@@ -164,7 +164,7 @@ describe('which way the dodge roll goes', () => {
     setKey('left', true); // face (and shoot) left
     step(1);
     setKey('left', false);
-    setKey('z', true);
+    setKey('double-shot', true);
     step(UNTIL_STREAMING);
     const x = player.x;
     if (hold) setKey(hold, true);

@@ -31,7 +31,7 @@ export function movePlayer(dt: number, locked: boolean): void {
   }
   // Jump only leaves a climbable with Left/Right held; otherwise it does nothing.
   const offDir = heldDir();
-  if (player.climb && (!pressed('c') || locked || offDir === 0)) climb(dt, locked);
+  if (player.climb && (!pressed('jump') || locked || offDir === 0)) climb(dt, locked);
   else {
     if (player.climb) jumpOffClimb(offDir);
     if (player.hang.t > 0) hover(dt);
@@ -45,7 +45,7 @@ export function movePlayer(dt: number, locked: boolean): void {
  *  with Acrobatics, Up + Jump rushes up and pops off the top. */
 function climb(dt: number, locked: boolean): void {
   const r = player.climb!;
-  if (!locked && pressed('c') && held('up') && player.ranks['acrobatics']) { player.climbRush = true; sfx.jump(); }
+  if (!locked && pressed('jump') && held('up') && player.ranks['acrobatics']) { player.climbRush = true; sfx.jump(); }
   if (player.climbRush) {
     player.y -= P.CLIMB_RUSH * dt;
     // green streaks shoot up past her as she rushes
@@ -102,7 +102,7 @@ function walk(dt: number, locked: boolean): void {
   // Jump is movement, like walking: it reads the key directly, fires on the
   // ground whenever a skill's use time isn't locking movement, and is never
   // buffered. Holding it re-jumps on every landing.
-  if (!locked && player.onGround && held('c')) jump();
+  if (!locked && player.onGround && held('jump')) jump();
   // holding Down on the ground lies you flat, but Left/Right wins: you
   // stand straight up and walk, and lie back down when you let go
   const walking = !locked && held('left') !== held('right');

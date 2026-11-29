@@ -69,41 +69,41 @@ setKey('right', false);
 
 // --- 4. jump: C sets upward velocity and leaves the ground ---
 reset();
-setKey('c', true);
+setKey('jump', true);
 step(1);
 check('jump sets upward velocity', player.vy < 0 && !player.onGround);
-setKey('c', false);
+setKey('jump', false);
 
 // --- 5. Glide: bought with SP from Lv.1; launches forward more than up, 0.3s cd, costs MP ---
 reset();
 player.ranks['feather-step'] = 0;
 player.onGround = false; player.y = 500;
-setKey('d', true); step(1); setKey('d', false);
+setKey('feather-step', true); step(1); setKey('feather-step', false);
 check('Glide needs its SP first', player.cd['feather-step'] === 0);
 player.ranks['feather-step'] = 1; player.cd['feather-step'] = 0;
 player.onGround = false; player.y = 500;
-setKey('d', true);
+setKey('feather-step', true);
 step(1);
 // Glide commits you for its 0.2s use time; it has no cooldown to gate re-use.
 check('Glide has a 0.2s use time and no cooldown', player.cd['feather-step'] === 0 && Math.abs(player.casting.useT - 0.2) < 0.05,
   `cd ${player.cd['feather-step']} use ${player.casting.useT.toFixed(2)}`);
 check('Glide launches forward > up', Math.abs(player.vx) > Math.abs(player.vy));
 check('Glide consumes MP', player.mp < player.mpMax);
-setKey('d', false);
+setKey('feather-step', false);
 step(20); // the use time (0.2s) then the 0.4s recovery clears, freeing the next cast
-setKey('d', true);
+setKey('feather-step', true);
 step(1);
 check('Glide can be used again mid-air', player.casting.useT > 0 && player.onGround === false,
   `use ${player.casting.useT.toFixed(2)}`);
-setKey('d', false);
+setKey('feather-step', false);
 
 // --- 6. Double Shot: fires and spends MP, sets cd ---
 reset();
-setKey('z', true);
+setKey('double-shot', true);
 step(1 + Math.ceil(P.Z_WINDUP / P.STEP)); // the arrows fly after the bow-draw windup
 check('Double Shot fires (muzzle flash, and its arrows fly out)', game.fx.some((f) => f.type === 'muzzle') && game.shots.length > 0);
 check('Double Shot sets its use time', player.casting.useT > 0);
-setKey('z', false);
+setKey('double-shot', false);
 
 // --- 7. combat: a hitbox kills a low-hp mob and awards exp ---
 reset();
@@ -112,7 +112,7 @@ mob.hp = 1;
 const before = game.kills;
 const expBefore = player.exp;
 player.x = mob.x; player.y = mob.y;
-setKey('z', true);
+setKey('double-shot', true);
 step(1 + Math.ceil((P.Z_WINDUP + 0.3) / P.STEP)); // the first hit lands after the windup; the kill waits for the second
 check('killing a mob increments kills', game.kills > before);
 check('killing a mob awards exp', player.exp >= expBefore);

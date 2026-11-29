@@ -103,8 +103,8 @@ export function skillEditorInput(dt: number): void {
 
   if (pressed('t') || (pressed('escape') && e.field === 0)) { closeSkillEditor(); return; }
   if (pressed('escape')) { e.field = 0; return; }
-  if (pressed('c')) { copyJson(); return; }
-  if (pressed('r')) { resetSkill(); return; }
+  if (pressed('jump')) { copyJson(); return; }
+  if (pressed('trefoil-tempest')) { resetSkill(); return; }
   if (pressed('tab')) { e.field = (e.field + 1) % FIELDS; return; }
 
   if (e.field === 0) {
@@ -120,7 +120,7 @@ export function skillEditorInput(dt: number): void {
     // DELAY), Enter/Space/Z toggles the highlighted one
     const targets = linkTargets();
     if (e.linkSel >= targets.length) e.linkSel = targets.length - 1;
-    if (pressed('enter') || pressed(' ') || pressed('z')) {
+    if (pressed('enter') || pressed(' ') || pressed('double-shot')) {
       const t = targets[e.linkSel];
       const list = SKILLS[cur].linksInto ?? (SKILLS[cur].linksInto = []);
       const i = list.indexOf(t);
