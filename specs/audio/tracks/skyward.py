@@ -62,13 +62,16 @@ def bars_of(notes, n):
     return out
 
 
+FLICK = 1 / 8  # a flick's length, in beats
+
+
 def flick(notes, at, up=1, into=.75):
     """On the held note starting at beat `at`: `into` beats in, a quick step
-    `up` semitones (an eighth long) and back down."""
+    `up` semitones (FLICK long) and back down."""
     out, t = [], 0.0
     for n, d in notes:
         if abs(t - at) < 1e-9 and n is not None:
-            out += [(n, into), (n + up, .25), (n, d - into - .25)]
+            out += [(n, into), (n + up, FLICK), (n, d - into - FLICK)]
         else:
             out.append((n, d))
         t += d
