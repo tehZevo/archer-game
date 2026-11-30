@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { arena, climb, dummy, release, step, tap } from './helpers';
 import { BOSS, bossAlive, minions, quakes, summon } from '../src/boss';
 import { killMob } from '../src/combat';
+import { barrageTargets } from '../src/skills';
 import { P, WORLD } from '../src/config';
 import { game, gotoPlace, mobHp, player } from '../src/state';
 import type { Mob, Platform } from '../src/types';
@@ -111,6 +112,16 @@ describe('a boss fight', () => {
     step(1);
     expect(boss.stun).toBe(0);
     expect(boss.airTime).toBe(0);
+  });
+
+  it('counts as airborne to the aerial kit, without leaving the ground', () => {
+    bossAt(WORLD.w / 2, 'walk');
+    standAt(WORLD.w / 2); // the volley's box is centred on your feet: stand on it
+    expect(barrageTargets()).toContain(boss);
+    step(1);
+    expect(boss.airTime).toBe(0); // it's never actually launched
+    expect(boss.y + boss.h).toBe(ground.y);
+    expect(barrageTargets()).toContain(boss);
   });
 
   it('far from you, it winds up a charge, then rushes at you', () => {

@@ -141,7 +141,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   let dmg = appliedDamage(mult) * rand(0.92, 1.08);
   const crit = Math.random() < critChance(opts.fervor);
   if (crit) dmg *= critMult(opts.fervor);
-  if (opts.airborne && target.airTime > 0) dmg *= 1.30;  // Rush Toss airborne bonus
+  if (opts.airborne && airborne(target)) dmg *= 1.30;  // Rush Toss airborne bonus
   // dev 1 damage mode (/): every hit collapses to a single point
   dmg = dev.oneDamage ? 1 : Math.round(dmg);
   target.hp -= dmg;
@@ -234,8 +234,13 @@ export function hitbox(cx: number, cy: number, w: number, h: number): Mob[] {
     m.y + m.h > cy - h / 2 && m.y < cy + h / 2);
 }
 
+/** Whether a hit treats this enemy as launched: it's up in the air, or it's a
+ *  boss. Bosses are never actually launched (`mobai` keeps their airTime at 0),
+ *  so without this the aerial kit's targets and the airborne bonus skip them. */
+export const airborne = (m: Mob): boolean => m.airTime > 0 || !!m.boss;
+
 export function airborneInBox(cx: number, cy: number, w: number, h: number): Mob[] {
-  return hitbox(cx, cy, w, h).filter((m) => m.airTime > 0);
+  return hitbox(cx, cy, w, h).filter(airborne);
 }
 
 /** Arrows fly straight out horizontally from the bow and stop at the
