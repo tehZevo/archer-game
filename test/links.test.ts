@@ -321,6 +321,19 @@ describe('aerial links', () => {
     expect(player.linkFrom).toBe('ember-rain');
   });
 
+  it('Cyclone Sweep links into Talon Dive', () => {
+    learn('rush-toss', 'rising-arrows', 'cyclone-sweep', 'talon-dive');
+    dummy(100);
+    jump();
+    tap('w');
+    step(13);
+    expect(linkable('talon-dive')).toBe(true);
+    tap('q');
+    untilQueuedFires();
+    expect(player.cast).toBe('dive');
+    expect(player.linkFrom).toBe('talon-dive');
+  });
+
   it('a plain jump\'s Cyclone Sweep (no link) fires as usual', () => {
     learn('rising-arrows', 'cyclone-sweep');
     jump(10);
