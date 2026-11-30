@@ -55,4 +55,4 @@ How the parts are written:
 | Caves and night | Hollow Roost | Slow and sparse, A minor, 66 bpm, no drums | Celesta, cello, choir, harp | Slow, then mirrored (falling) |
 | Bosses | Storm Talon | Driving battle, A minor, 152 bpm | Brass, overdriven guitar, strings, timpani, fingered bass, drums | On brass twice, then climbing in sequence through D minor and F |
 
-The track sketches are short (15–40 seconds) and each needs writing out to a full intro and loop before it's baked in. For now the game plays a placeholder town theme (`assets/music/town.mid`) in every town and no music elsewhere.
+The track sketches ([`sketches/`](sketches/README.md): listenable `.ogg`s, the MIDI, and the scripts that generate them) are short (15–40 seconds) and each needs writing out to a full intro and loop before it's baked in. For now the game plays a placeholder town theme (`assets/music/town.mid`) in every town and no music elsewhere.
