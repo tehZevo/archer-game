@@ -5,14 +5,15 @@ the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
 
     intro  8 bars  the theme's chords: guitar alone, then bass, pad with
                    piano and hats, then the drums      (plays once)
-    A      8 bars  the theme, the leitmotif in its first bar (plays once)
+    A      8 bars  the theme, the leitmotif in its first bar, hanging on D
+                   into B (plays once)
     -- loopStart --
     B      8 bars  F G Em Am F G E E: the motif from F, half-time drums
     A2     8 bars  the theme again, hanging on D into the breakdown
     C      8 bars  breakdown: no drums, the piano plays the motif mirrored,
                    twice (the second time over soft chords, its end
                    rising), and the drums build back in
-    A3     8 bars  the theme in full, dipping to C then hanging on D into B
+    A3     8 bars  the theme in full (as A), hanging on D into B
     -- loopEnd --
 
 Run from the repo root: python3 specs/audio/tracks/skyward.py
@@ -74,14 +75,12 @@ def flick(notes, at, up=1, into=.75):
     return out
 
 
-# the theme's end doesn't climb into what follows: bar 7's last note is held
-# through bar 8, hanging over the G chord
-THEME = THEME[:-5] + [(74, 5)]
-# bar 2's held F#, just after the motif: a flick up to G and back, in every A
-THEME = flick(THEME, 4)
-A_LEAD = THEME
-# A3 dips to bar 7's C as the sketch did, then holds D through bar 8
-A3_LEAD = flick(THEME[:-1] + [(72, 1), (74, 4)], 12, up=2)  # and the D in bar 4, up to E
+# the theme's end doesn't climb into what follows: bar 7 dips to C as the
+# sketch did, then steps up to D and holds it through bar 8, hanging over G
+THEME = THEME[:-5] + [(72, 1), (74, 4)]
+# bar 4's held D, near its end before the walk down: a flick up to E
+THEME = flick(THEME, 12, up=2, into=1.0)
+A_LEAD = A3_LEAD = THEME
 B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1.5), (77, .5), (74, 2)]
           + [(76, 1), (79, 1), (83, 1.5), (81, .5)]
@@ -90,7 +89,8 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1), (77, 1), (76, 1), (74, 1)]
           + [(71, 1.5), (74, .5), (76, 1), (80, 1)]
           + [(83, 3), (None, 1)])
-B_LEAD = flick(B_LEAD, 6, up=2, into=1.25)    # bar 2's held D, near its end, up to E
+B_LEAD = flick(B_LEAD, 10, up=1, into=1.0)    # bar 3's held B, near its end, up to C
+B_LEAD = flick(B_LEAD, 28, up=2)              # bar 8's long B, between its first two beats, up to C#
 A2_LEAD = (bars_of(THEME, 6)
            + [(84, 1), (81, 1), (77, 1), (76, 1)]
            + [(74, 4)])                               # hanging on D into the breakdown
