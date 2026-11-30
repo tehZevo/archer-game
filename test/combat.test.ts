@@ -43,12 +43,28 @@ describe('misses', () => {
   const rollsAre = (r: number): void => { vi.spyOn(Math, 'random').mockReturnValue(r); };
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it('are 10% per level the target is above the attacker, capped at 75%', () => {
+  it('never happen at an even match', () => {
     expect(missChance(10, 10)).toBe(0);
-    expect(missChance(10, 11)).toBe(0.1);
-    expect(missChance(10, 12)).toBe(0.2);
-    expect(missChance(10, 8)).toBe(0); // being above the target never misses
-    expect(missChance(1, 100)).toBe(0.75);
+  });
+
+  it('are 5% for a target one level above the attacker', () => {
+    expect(missChance(10, 11)).toBe(0.05);
+  });
+
+  it('are 10% for a target two levels above the attacker', () => {
+    expect(missChance(10, 12)).toBe(0.1);
+  });
+
+  it('never happen against a target below the attacker', () => {
+    expect(missChance(10, 8)).toBe(0);
+  });
+
+  it('are certain for a target 20 levels above the attacker (no cap)', () => {
+    expect(missChance(1, 21)).toBe(1);
+  });
+
+  it('stay certain for a target more than 20 levels above', () => {
+    expect(missChance(1, 100)).toBe(1);
   });
 
   it('apply to your shots', () => {
@@ -67,13 +83,12 @@ describe('misses', () => {
     m.level = 10;
     expect(lands(0.99)).toBe(true); // an even match always lands
 
-    m.level = 12; // two above: a 20% miss
-    expect(lands(0.15)).toBe(false);
-    expect(lands(0.25)).toBe(true);
+    m.level = 12; // two above: a 10% miss
+    expect(lands(0.05)).toBe(false);
+    expect(lands(0.15)).toBe(true);
 
-    m.level = 40; // capped at 75%
-    expect(lands(0.7)).toBe(false);
-    expect(lands(0.8)).toBe(true);
+    m.level = 40; // 30 above: no cap, so it always misses
+    expect(lands(0.99)).toBe(false);
   });
 
   it('still wake the enemy up', () => {
@@ -101,7 +116,7 @@ describe('misses', () => {
     arena(20);
     player.invuln = 0;
     rollsAre(0.05);
-    expect(hurtPlayer(10, 0, 18)).toBe(false); // two levels below you: a 20% miss
+    expect(hurtPlayer(10, 0, 18)).toBe(false); // two levels below you: a 10% miss
     expect(player.hp).toBe(player.hpMax);
     expect(player.invuln).toBeGreaterThan(0.9);
     expect(player.invulnQuiet).toBe(true); // no flashing
