@@ -1,0 +1,44 @@
+# Player sprite sketches
+
+Sketches for the player sprite redesign (#390), starting with the male body. They aren't in the game yet. `preview.png` shows every frame at 8×; `preview.html` plays the idle and cycles the emotes.
+
+![preview](preview.png)
+
+## Decided so far
+
+- **Frame:** 20×28. The male stands 27px tall (the female will be 1px shorter).
+- **Look:** a merge of two candidates. The head, skin and hair come from "Classic" (the game's dark navy outline, short brown hair). The body and boots come from "Ranger" (red scarf, green mantle over the shoulders, cream shirt, bracers, belt, dark trousers and boots), and each of its parts is outlined in its own darkest shade instead of navy.
+- **Head:** big and chibi, rows 1–16 of 27, round at the back and tapering to the chin. The body is short to make room.
+- **Face**, laid out so it can carry emotes:
+  - a free forehead row above the brows, so they can rise or slant
+  - brows that can angle into the forehead row and the lash row
+  - eyes 2×3 each (lash, iris and pupil, white and iris); the iris is its own palette slot so eye colour can be recoloured
+  - a 2-row mouth that can open
+- **Weapons:** none in the base sprite. The sprite will be split into layers later (weapons, hats and so on).
+- **Idle:** the legs stay full height. Every 0.6s the body turns a pixel (left, center, right, center): the head and the torso's outline stay still while the front of the torso (scarf drape, mantle opening, buckle) and both arms slide together. The scarf tail stirs, and he blinks once a cycle.
+- **Emotes** (MapleStory's F1–F7 set, as original art):
+
+  | Emote | Face |
+  |---|---|
+  | Flinch | Near eye squeezed shut, far eye half shut, brows pinched up, short tight mouth. It plays on every hit, so it stays mild. |
+  | Smile | ^^ eyes, pink blush, an open red grin |
+  | Unamused | Heavy flat brows pressed onto half-lidded eyes, a flat mouth off to one side |
+  | Cry | Shut eyes, brows tipped up in the middle, tears, a frown |
+  | Angry | A hard V of brows, glaring white eyes, a shouting mouth |
+  | Surprised | Brows shot up, wide eyes with tiny pupils, a little "o" mouth, a sweat drop |
+  | Ugh | -_-: flat shut eyes, heavy flat brows, a low wide mouth line |
+
+## Still to do
+
+- The female body at the same head size: narrower shoulders, a waist, 1px shorter.
+- Walk for both bodies, then every other pose.
+- Update the rendering spec's player size (16×24) once the sprite ships.
+
+## Rebuilding
+
+Run `node render.mjs` in this folder (Node only, no dependencies). It rewrites `preview.png` and `preview.html`.
+
+- `big.mjs`: the base frame and the idle.
+- `emo.mjs`: the emotes, as changes to the base face.
+- `ab.mjs`: the merged palette (and the earlier small-head version).
+- `png.mjs`: a tiny PNG writer and grid helpers. Rows are written run-length style: `'3. o 2h'` means three empty cells, an outline cell, then two hair cells.
