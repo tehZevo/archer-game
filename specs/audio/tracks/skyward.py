@@ -61,7 +61,29 @@ def bars_of(notes, n):
     return out
 
 
-A_LEAD = THEME
+def trills(notes, at):
+    """Turn the notes starting at the given beats into trills: the note and
+    the one above it (at[beat]) alternating in fast 32nds for up to a beat,
+    then the note held for the rest of its length."""
+    out, t = [], 0.0
+    for n, d in notes:
+        up = at.get(t)
+        if up is None or n is None:
+            out.append((n, d))
+        else:
+            span = min(1.0, d - .5)
+            k = int(span / TRILL)
+            for j in range(k):
+                out.append((up if j % 2 else n, TRILL))
+            out.append((n, d - k * TRILL))
+        t += d
+    return out
+
+
+TRILL = 1 / 8  # a trill's notes, in beats
+
+A_LEAD = trills(THEME, {12: 76})              # D-E on the theme's 4th bar
+A3_LEAD = trills(THEME, {1.5: 78, 20: 85})    # the motif's held E, then the high B
 B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1.5), (77, .5), (74, 2)]
           + [(76, 1), (79, 1), (83, 1.5), (81, .5)]
@@ -70,9 +92,11 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1), (77, 1), (76, 1), (74, 1)]
           + [(71, 1.5), (74, .5), (76, 1), (80, 1)]
           + [(83, 3), (None, 1)])
+B_LEAD = trills(B_LEAD, {12: 83})             # the long A in bar 4
 A2_LEAD = (bars_of(THEME, 6)
            + [(84, 1), (81, 1), (77, 1), (76, 1)]
            + [(74, 1.5), (71, .5), (67, 2)])
+A2_LEAD = trills(A2_LEAD, {4: 79})            # the F# in bar 2
 C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the motif mirrored
            + [(72, 2), (69, 2)]
            + motif(69, MINOR, start_step=4, invert=True)      # E C B A E
@@ -81,6 +105,8 @@ C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time:
             + [(72, 1), (74, 1), (72, 2)]                     # with a turn in bar 2
             + motif(69, MINOR, start_step=4, invert=True)
             + [(71, 1), (74, 1), (79, 2)])                    # and its end rising into A3
+C_PIANO = trills(C_PIANO, {4: 74})
+C_PIANO2 = trills(C_PIANO2, {1.5: 76, 14: 81})
 
 
 class Track(Song):
@@ -144,16 +170,16 @@ def build():
                 s.note(PIANO, t0, BPB - .1, n, 60)
         elif sec == 'C' and i >= 4:
             for n in voicing:
-                s.note(PIANO, t0, BPB - .1, n, 50)
+                s.note(PIANO, t0, BPB - .1, n, 60)
         drums(s, DR, sec, i, t0, b == len(bars) - 1 or (sec == 'A' and i == 7))
 
     pad(s, PAD, bars, total)
-    for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A_LEAD)):
+    for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A3_LEAD)):
         s.lead(FLUTE, start_of[name] * BPB, notes, base=78, final_fade=False)
     # the piano's mirrored motif: velocity only (a piano has no swell)
     t = start_of['C'] * BPB
     for n, d in C_PIANO + C_PIANO2:
-        s.note(PIANO, t, d * .95, n, 72 if d >= 1.5 else 64)
+        s.note(PIANO, t, d * .95, n, 88 if d >= 1.5 else 80)
         t += d
     s.write(OUT, loop_start, total)
     return loop_start, total
