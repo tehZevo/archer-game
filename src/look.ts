@@ -48,13 +48,13 @@ export const HAIR_COLS: readonly [string, string][] = [
   ['#b0aca8', '#7a7672'], // ash
 ];
 
-/** Skin tones: [skin, shadow]. */
-export const SKINS: readonly [string, string][] = [
-  ['#f2d0a9', '#d9a47c'],
-  ['#ffe2cc', '#e8b89a'],
-  ['#d6a074', '#b07a50'],
-  ['#a8714a', '#7e5032'],
-  ['#6e4a32', '#4e3222'],
+/** Skin tones: [skin, shadow, outline] (the new sprite outlines its arms in skin, see layered.ts). */
+export const SKINS: readonly [string, string, string][] = [
+  ['#f2d0a9', '#d9a47c', '#9a6446'],
+  ['#ffe2cc', '#e8b89a', '#a8705a'],
+  ['#d6a074', '#b07a50', '#7a4a2c'],
+  ['#a8714a', '#7e5032', '#56321c'],
+  ['#6e4a32', '#4e3222', '#2e1c12'],
 ];
 
 /** Outfits: tunic, tunic shadow, cape, cape shadow. */

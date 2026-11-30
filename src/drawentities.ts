@@ -18,6 +18,8 @@ import { isLearned } from './progress';
 import { view, type Pose } from './ghost';
 import { ARCHER_H, ARCHER_W, archerFrameIndex, archerFrames, poseCycle } from './archer';
 import { hatOn } from './hatdraw';
+import { drawLayered } from './layered';
+import { dev } from './dev';
 import { clamp, fmtNum } from './util';
 import { BOSS, windingUp } from './boss';
 import { labelShadow, text, textWidth } from './font';
@@ -192,11 +194,6 @@ export function drawMob(m: Mob): void {
  *  `breathe` (off for the other players) cycles the idle's second frame, the
  *  one that sinks the body a pixel: a ghost standing still should stand still. */
 export function drawArcher(look: Look, x: number, feet: number, face: number, pose: Pose, t: number, alpha = 1, since?: number, tint?: string, breathe = true): void {
-  // Climbing steps hand over hand with distance climbed, not time, so it
-  // holds still while hanging on the rope.
-  const frames = archerFrames(look)[pose];
-  const i = archerFrameIndex(pose, frames.length, poseCycle(pose, feet, t, breathe), since);
-  const img = tint ? tinted(frames[i], tint) : frames[i];
   ctx.save();
   ctx.globalAlpha = alpha;
   if (pose === 'spin') {
@@ -208,6 +205,19 @@ export function drawArcher(look: Look, x: number, feet: number, face: number, po
     return;
   }
   ctx.translate(Math.round(x), Math.round(feet));
+  if (dev.newSprite) {
+    // the new sprite: only its idle is drawn so far, so every pose shows it
+    const { img, left, top } = drawLayered(look, poseCycle('idle', feet, t, breathe));
+    ctx.scale(face, 1);
+    ctx.drawImage(tint ? tinted(img, tint) : img, left, top);
+    ctx.restore();
+    return;
+  }
+  // Climbing steps hand over hand with distance climbed, not time, so it
+  // holds still while hanging on the rope.
+  const frames = archerFrames(look)[pose];
+  const i = archerFrameIndex(pose, frames.length, poseCycle(pose, feet, t, breathe), since);
+  const img = tint ? tinted(frames[i], tint) : frames[i];
   if (pose !== 'climb') ctx.scale(face, 1); // climbing is seen from behind
   // every frame is centred on the middle of the body (a 24px frame sits on
   // the feet; the dive's and prone's bigger frames sit on the middle)

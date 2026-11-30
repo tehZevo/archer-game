@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, memoryStorage, release, tap } from './helpers';
 import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
+import { IDLE, stackRows } from '../src/layered';
 import { NPC_R, wallet } from '../src/economy';
 import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, lookPalette, myLook, setMyLook, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
@@ -334,5 +335,16 @@ describe('town NPCs', () => {
     const frames = new Set(times.map((t) => npcFrame(t, true, 1.3)));
     expect(frames.has(3)).toBe(true);
     expect(frames.has(2)).toBe(false);
+  });
+});
+
+describe('the new layered sprite (behind the dev toggle)', () => {
+  it('its male idle stacks up to the sketch, frame by frame', async () => {
+    // the sketch's idle starts turned left; the game's starts centred, one frame on
+    const sketch = await import('../specs/rendering/player-sketches/big.mjs');
+    IDLE.forEach((f, i) => {
+      const drawn = sketch.FRAMES[(i + 1) % IDLE.length];
+      expect(stackRows(f)).toEqual(drawn);
+    });
   });
 });
