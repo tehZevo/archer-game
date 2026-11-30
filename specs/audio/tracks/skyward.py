@@ -61,6 +61,21 @@ def bars_of(notes, n):
     return out
 
 
+def flick(notes, at):
+    """Near the end of the held note starting at beat `at`: one quick step a
+    half step up and straight back down."""
+    out, t = [], 0.0
+    for n, d in notes:
+        if abs(t - at) < 1e-9 and n is not None:
+            out += [(n, d - .5), (n + 1, .125), (n, .375)]
+        else:
+            out.append((n, d))
+        t += d
+    return out
+
+
+# bar 2's held F#, just after the motif: a flick up to G and back, in every A
+THEME = flick(THEME, 4)
 A_LEAD = THEME
 B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1.5), (77, .5), (74, 2)]
