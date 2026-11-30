@@ -129,7 +129,7 @@ class Track(Song):
             f.write(b'MThd' + struct.pack('>IHHH', 6, 1, len(chunks), PPQ) + b''.join(chunks))
 
 
-def build(alt=False, out=OUT):
+def build(alt=False, out=OUT, piano=None):
     """alt: gentler drums, fingerpicked guitar, the bass an octave lower, and a
     softer-touched piano with counter lines in B and the breakdown."""
     s = Track(60_000_000 / TEMPO_US, BPB)
@@ -206,13 +206,16 @@ def build(alt=False, out=OUT):
         t += d
     if alt:
         # a softer touch on the piano: lighter keys (a piano gets brighter and
-        # harder the faster it's struck), turned up to the same loudness
-        ev = s.tracks[PIANO]
-        for j, (t, e) in enumerate(ev):
-            if e[0] == 0x90 | PIANO and e[2]:
-                ev[j] = (t, bytes([e[0], e[1], max(1, int(e[2] * .65))]))
-            elif e[0] == 0xB0 | PIANO and e[1] == 7:
-                ev[j] = (t, bytes([e[0], 7, 127]))
+        # harder the faster it's struck), turned up to make up for it; with
+        # the piano at full volume, the rest of the band is turned down instead
+        for ch, ev in s.tracks.items():
+            for j, (t, e) in enumerate(ev):
+                if ch == PIANO and e[0] == 0x90 | PIANO and e[2]:
+                    ev[j] = (t, bytes([e[0], e[1], max(1, int(e[2] * .5))]))
+                elif e[0] == 0xB0 | ch and e[1] == 7:
+                    ev[j] = (t, bytes([e[0], 7, 127 if ch == PIANO else int(e[2] * .8)]))
+        if piano is not None:
+            s.tracks[PIANO].append((0, bytes([0xC0 | PIANO, piano])))
     s.write(out, loop_start, total)
     return loop_start, total
 
@@ -315,8 +318,8 @@ def pad(s, PAD, bars, total):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--alt':  # --alt <out.mid>: the alt arrangement, to listen to
-        build(alt=True, out=sys.argv[2])
+    if len(sys.argv) > 1 and sys.argv[1] == '--alt':  # --alt <out.mid> [piano program]: the alt arrangement, to listen to
+        build(alt=True, out=sys.argv[2], piano=int(sys.argv[3]) if len(sys.argv) > 3 else None)
         sys.exit()
     a, b = build()
     sec = TEMPO_US / 1e6
