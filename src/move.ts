@@ -1,4 +1,5 @@
-import { FX_DUR, P, WORLD } from './config';
+import { FX_DUR, P, TILE, WORLD } from './config';
+import { hurtPlayer } from './boss';
 import { game, player } from './state';
 import { held, pressed } from './input';
 import { catchClimbable, collideGround, integrate, surfaceAt, surfaceBetween } from './physics';
@@ -23,7 +24,13 @@ export const heldDir = (): -1 | 0 | 1 => held('left') ? -1 : held('right') ? 1 :
  * time) blocks movement input.
  */
 export function movePlayer(dt: number, locked: boolean): void {
+  const wasGround = player.onGround;
   if (player.onGround || player.climb) player.glides = 0; // Feather Steps come back (P.GLIDE_MAX per jump)
+  // Where the current fall is measured from: the footing you left, or, while
+  // you're still rising, the top of the arc (see fallDamage).
+  player.fallFrom = player.onGround || player.climb
+    ? player.y + player.h
+    : Math.min(player.fallFrom, player.y + player.h);
   // A freezing cast (Trefoil Tempest) pins you in place: no gravity, no drift.
   if (player.casting.freeze) {
     player.vx = 0; player.vy = 0;
@@ -40,6 +47,20 @@ export function movePlayer(dt: number, locked: boolean): void {
   }
   player.x = clamp(player.x, player.w / 2, WORLD.w - player.w / 2); // x is the centre
   player.anim += dt * (player.animState === 'walk' ? 9 : 4);
+  if (!wasGround && player.onGround) fallDamage();
+}
+
+/** A long drop hurts on landing: more than P.FALL_TILES tiles of fall deals
+ *  P.FALL_DMG_MIN damage, scaling up to P.FALL_DMG_MAX at P.FALL_TILES_FULL,
+ *  with the usual knockback of any hit (see hurtPlayer). */
+function fallDamage(): void {
+  const drop = (player.y + player.h - player.fallFrom) / TILE;
+  if (drop <= P.FALL_TILES) return;
+  const scale = Math.min(1, (drop - P.FALL_TILES) / (P.FALL_TILES_FULL - P.FALL_TILES));
+  const dmg = Math.round(P.FALL_DMG_MIN + scale * (P.FALL_DMG_MAX - P.FALL_DMG_MIN));
+  // the usual knockback, off the floor and backward; the attacker's level is
+  // your own, so the level gap never turns a long fall into a "miss"
+  hurtPlayer(dmg, player.x + player.face, player.level);
 }
 
 /** On a rope / ladder (v83 rules: see catchClimbable): Up/Down climbs, and
