@@ -87,6 +87,8 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(71, 1.5), (74, .5), (76, 1), (80, 1)]
           + [(83, 3), (None, 1)])
 B_LEAD = flick(B_LEAD, 12, up=2)              # the long A in bar 4, up to B
+B_LEAD = flick(B_LEAD, 4, up=2)               # the G in bar 2, up to A
+B_LEAD = flick(B_LEAD, 28, up=2)              # the last long B, up to C# (over E)
 A2_LEAD = (bars_of(THEME, 6)
            + [(84, 1), (81, 1), (77, 1), (76, 1)]
            + [(74, 1.5), (71, .5), (67, 2)])
