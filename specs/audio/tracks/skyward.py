@@ -130,7 +130,7 @@ class Track(Song):
 
 
 def build(alt=False, out=OUT):
-    """alt: gentler drums, and fingerpicking and strums on the guitar."""
+    """alt: gentler drums, fingerpicked guitar, and piano counter lines in B and the breakdown."""
     s = Track(60_000_000 / TEMPO_US, BPB)
     GTR, FLUTE, BASS, PIANO, PAD, DR = 0, 1, 2, 4, 5, 9
     s.part(GTR, 24, 96, 50)    # nylon guitar
