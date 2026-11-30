@@ -10,13 +10,13 @@ import { sfx } from './audio';
    Leveling pace is set in kills. Two curves, tied together:
    - mobExp(m): what one level-m enemy is worth (7% more per level)
    - killsToLevel(L): how many kills of your own level a level-up takes,
-     10 at Lv.1 rising evenly (geometrically) to 100 at Lv.99
+     10 at Lv.1 rising evenly (geometrically) to 750 at Lv.99
    and expToNext(L) = killsToLevel(L) * mobExp(L). A new enemy only needs a
    level to plug in; `mul` scales one up (e.g. a boss worth 10 kills).
    ============================================================ */
 export const MAX_LEVEL = 100;
 export const KILLS_FIRST = 10;   // same-level kills to go from Lv.1 to 2
-export const KILLS_LAST = 100;   // ...and from Lv.99 to 100
+export const KILLS_LAST = 750;   // ...and from Lv.99 to 100 (about 5 minutes, #699)
 const MOB_EXP_BASE = 10;         // a level-1 enemy's EXP
 const MOB_EXP_GROWTH = 1.07;     // each enemy level is worth 7% more
 
