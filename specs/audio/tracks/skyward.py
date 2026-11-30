@@ -197,7 +197,7 @@ def build(alt=False, out=OUT):
         for name, line in (('B', B_COUNTER), ('C', C_TENOR)):
             t = start_of[name] * BPB
             for n, d in line:
-                s.note(PIANO, t, d * .95, n, 58)
+                s.note(PIANO, t, d * .95, n, 76)
                 t += d
     # the piano's mirrored motif: velocity only (a piano has no swell)
     t = start_of['C'] * BPB
@@ -212,7 +212,7 @@ def build(alt=False, out=OUT):
             if e[0] == 0x90 | PIANO and e[2]:
                 ev[j] = (t, bytes([e[0], e[1], max(1, int(e[2] * .65))]))
             elif e[0] == 0xB0 | PIANO and e[1] == 7:
-                ev[j] = (t, bytes([e[0], 7, 112]))
+                ev[j] = (t, bytes([e[0], 7, 127]))
     s.write(out, loop_start, total)
     return loop_start, total
 
