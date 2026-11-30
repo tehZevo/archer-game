@@ -31,6 +31,7 @@ export const P = {
   DROP_HOP_V: 110,     // Down+Jump hop before falling through (v²/2g ≈ 6px)
   GLIDE_VX: 190,       // Feather Step forward launch speed, px/s (was 160; ×1-1.3 with rank)
   GLIDE_VY_MAX: 162,   // max upward speed after Feather Step (10% under 180)
+  GLIDE_MAX: 2,        // Feather Steps per jump (they come back once you stand or climb)
   REGEN_EVERY: 5,      // s between HP/MP regen ticks
   REGEN_FRAC: 0.05,    // fraction of max HP/MP restored per tick
   COMBAT_TIME: 5,      // s after attacking or being hit with no HP regen (and no sitting down)
@@ -136,8 +137,8 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'double-shot': { id: 'double-shot', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest'], upgrades: 'quick-shot', name: 'Double Shot', job: 1, learn: true,
        cd: 0, use: 0.2, delay: 0.4, mp: 5, dmg: 80, hits: 2, targets: 4,
        desc: 'Hits the 4 closest enemies in range twice' },
-  'feather-step': { id: 'feather-step', key: 'd', linksInto: ['talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, name: 'Feather Step', job: 1, learn: true,
-       cd: 0, use: 0.2, delay: 0.1, mp: 10, dmg: 0,
+  'feather-step': { id: 'feather-step', key: 'd', linksInto: ['feather-step', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, name: 'Feather Step', job: 1, learn: true,
+       cd: 0, use: 0.3, delay: 0, mp: 10, dmg: 0,
        desc: 'A mid-air second jump that launches you forward' },
   'rush-toss': { id: 'rush-toss', key: 'q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'rush-toss'), 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], keyed: true, bar: true, name: 'Rush Toss', job: 2,
        cd: 3, use: 0.3, delay: 0.5, mp: 20, dmg: 200, targets: 6,

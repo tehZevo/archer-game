@@ -353,6 +353,8 @@ export interface Player extends Body {
   rolling: boolean;
   /** px the Talon Dive has travelled so far (plunge plus landing roll: P.DIVE_DIST in all). */
   diveDist: number;
+  /** Feather Steps used since you last stood or climbed (P.GLIDE_MAX per jump). */
+  glides: number;
   /** Gale Stream (see rapid.ts): `armed` once a Z shot fires with Z held,
    *  `on` while the stream runs, `t` s to its next shot, `face` the way it
    *  fires (locked for the whole stream). */

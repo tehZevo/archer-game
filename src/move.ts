@@ -23,6 +23,7 @@ export const heldDir = (): -1 | 0 | 1 => held('left') ? -1 : held('right') ? 1 :
  * time) blocks movement input.
  */
 export function movePlayer(dt: number, locked: boolean): void {
+  if (player.onGround || player.climb) player.glides = 0; // Feather Steps come back (P.GLIDE_MAX per jump)
   // A freezing cast (Trefoil Tempest) pins you in place: no gravity, no drift.
   if (player.casting.freeze) {
     player.vx = 0; player.vy = 0;

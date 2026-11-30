@@ -72,13 +72,14 @@ function galeShot(r: SkillRank): void {
     m ? () => damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' }) : undefined, { speed: P.ARROW_V });
 }
 
-/** Feather Step: acrobatic forward tumble; usable repeatedly in the air. Off a Sky
+/** Feather Step: acrobatic forward tumble; P.GLIDE_MAX times per jump (it links into itself). Off a Sky
  *  Assault hover it ends the hover, so the tumble carries you (the hover's
  *  own per-frame vx/vy reset would otherwise eat it). */
 function glide(): void {
   endHover();
   pose('jump', 'feather-step');
   sfx.glide();
+  player.glides++;
   const dir = player.face;          // launch in the direction you're facing
   player.vx = dir * P.GLIDE_VX;     // launches forward...
   player.vy += -90;                 // ...adds to your current vertical velocity,
