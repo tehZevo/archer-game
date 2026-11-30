@@ -8,11 +8,11 @@ the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
     A      8 bars  the theme, the leitmotif in its first bar (plays once)
     -- loopStart --
     B      8 bars  F G Em Am F G E E: the motif from F, half-time drums
-    A2     8 bars  the theme again, its end turned down to lead away
+    A2     8 bars  the theme again, hanging on E into the breakdown
     C      8 bars  breakdown: no drums, the piano plays the motif mirrored,
                    twice (the second time over soft chords, its end
                    rising), and the drums build back in
-    A3     8 bars  the theme in full, its end climbing back into B
+    A3     8 bars  the theme in full, hanging on D into B
     -- loopEnd --
 
 Run from the repo root: python3 specs/audio/tracks/skyward.py
@@ -61,19 +61,22 @@ def bars_of(notes, n):
     return out
 
 
-def flick(notes, at, up=1):
-    """On the held note starting at beat `at` (a bar's downbeat): three
-    quarters of a beat in, a quick step `up` semitones (an eighth long) and back down."""
+def flick(notes, at, up=1, into=.75):
+    """On the held note starting at beat `at`: `into` beats in, a quick step
+    `up` semitones (an eighth long) and back down."""
     out, t = [], 0.0
     for n, d in notes:
         if abs(t - at) < 1e-9 and n is not None:
-            out += [(n, .75), (n + up, .25), (n, d - 1.0)]
+            out += [(n, into), (n + up, .25), (n, d - into - .25)]
         else:
             out.append((n, d))
         t += d
     return out
 
 
+# the theme's end doesn't climb into what follows: bar 7's last note is held
+# through bar 8, hanging over the G chord
+THEME = THEME[:-5] + [(74, 5)]
 # bar 2's held F#, just after the motif: a flick up to G and back, in every A
 THEME = flick(THEME, 4)
 A_LEAD = THEME
@@ -86,12 +89,10 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1), (77, 1), (76, 1), (74, 1)]
           + [(71, 1.5), (74, .5), (76, 1), (80, 1)]
           + [(83, 3), (None, 1)])
-B_LEAD = flick(B_LEAD, 12, up=2)              # the long A in bar 4, up to B
-B_LEAD = flick(B_LEAD, 4, up=2)               # the G in bar 2, up to A
-B_LEAD = flick(B_LEAD, 28, up=2)              # the last long B, up to C# (over E)
+B_LEAD = flick(B_LEAD, 6, up=2, into=1.25)    # bar 2's held D, near its end, up to E
 A2_LEAD = (bars_of(THEME, 6)
-           + [(84, 1), (81, 1), (77, 1), (76, 1)]
-           + [(74, 1.5), (71, .5), (67, 2)])
+           + [(84, 1), (81, 1), (77, 1)]
+           + [(76, 5)])                               # hanging on E into the breakdown
 A2_LEAD = flick(A2_LEAD, 20)                  # the high B in bar 6, up to C
 C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the motif mirrored
            + [(72, 2), (69, 2)]
