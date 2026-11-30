@@ -65,7 +65,7 @@ export const P = {
   BLITZ_BUILD: 0.2,    // s she stands while the bolt builds, before she's fired along it (part of the use time: the slide gets the rest)
   // Talon Dive: Q's air form. A diagonal plunge that carries enemies with you.
   DIVE_WINDUP: 0.1,    // s she coils before the plunge starts (the windup)
-  DIVE_VX: 260,        // px/s forward
+  DIVE_VX: 420,        // px/s forward (as fast as down: a 45° plunge)
   DIVE_VY: 420,        // px/s down
   DIVE_TIME: 0.3,      // s the plunge lasts before the landing roll
   DIVE_DIST: 96,       // px the Talon Dive travels in all, plunge plus landing roll
@@ -158,7 +158,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'talon-dive': { id: 'talon-dive', key: 'q', linksInto: [...LAUNCHER_LINKS, 'feather-step', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', job: 3,
-       cd: 3, use: 0.6, delay: 0.5, mp: 40, dmg: 300, hits: 1, targets: 6, requires: 'rush-toss',
+       cd: 3, use: 0.4, delay: 0.5, mp: 40, dmg: 300, hits: 1, targets: 6, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
   'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', job: 3,
        cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 200, hits: 2, targets: 10,

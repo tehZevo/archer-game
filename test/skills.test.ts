@@ -479,7 +479,7 @@ describe('Talon Dive (Q in the air)', () => {
     const m = hangingDummy();
     tap('q');
     for (let i = 0; i < 40 && !player.onGround; i++) step(1);
-    step(5);
+    step(1); // (not long after: the roll's toss soon launches it again)
     expect(m.y + m.h).toBe(ground().y);
   });
 

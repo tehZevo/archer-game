@@ -314,7 +314,9 @@ export function landDive(): void {
   // coil and the plunge didn't spend), covering what's left of the distance;
   // the toss follows it (see endRush).
   // A plunge that landed with the distance spent doesn't roll: it tosses now.
-  const left = Math.max(0, P.DIVE_DIST - player.diveDist);
+  // (the distance left is measured along the plunge's diagonal; the roll covers
+  // just its horizontal part)
+  const left = Math.max(0, P.DIVE_DIST - player.diveDist) * P.DIVE_VX / Math.hypot(P.DIVE_VX, P.DIVE_VY);
   const t = left < 2 ? P.STEP : Math.max(P.STEP, player.casting.useT - tossTime());
   setPose('dive', t + tossTime()); // the roll and its toss are the tail of the dive's own animation
   easedSlide(t, left, 'rush-toss', null, 'diveLand', 2); // a gentler, quadratic ease
