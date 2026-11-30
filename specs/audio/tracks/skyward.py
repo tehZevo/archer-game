@@ -117,7 +117,7 @@ class Track(Song):
 
 
 def build(alt=False, out=OUT):
-    """alt: gentler (brush) drums, and fingerpicking and strums on the guitar."""
+    """alt: gentler drums, and fingerpicking and strums on the guitar."""
     s = Track(60_000_000 / TEMPO_US, BPB)
     GTR, FLUTE, BASS, PIANO, PAD, DR = 0, 1, 2, 4, 5, 9
     s.part(GTR, 24, 96, 50)    # nylon guitar
@@ -127,7 +127,7 @@ def build(alt=False, out=OUT):
     s.part(PAD, 89, 74, 80)    # warm pad
     s.part(DR, 0, 80, 50)      # drums
     if alt:
-        s.tracks[DR].append((0, bytes([0xC9, 40])))  # the brush kit
+        s.tracks[DR].append((0, bytes([0xC9, 8])))  # the room kit: softer than the standard one
 
     # the bar list: (section, bar within it, chord)
     bars = [(name, i, ch) for name, chords in SECTIONS for i, ch in enumerate(chords)]
@@ -190,13 +190,13 @@ def build(alt=False, out=OUT):
 
 def guitar_alt(s, GTR, sec, tones, t0):
     """The alt guitar: fingerpicking (the thumb alternating root and fifth on
-    the beats, the fingers answering on the offbeats) in the intro and the A
+    the beats, the fingers answering on three of the offbeats) in the intro and the A
     sections, strums in B, and one soft strummed chord a bar in the breakdown."""
     lo_r, lo_5 = tones[0] - 12, tones[2] - 12
     if sec == 'B':
         chord = [lo_r, lo_5, tones[0], tones[1], tones[2]]
-        # down, down-up, up-down-up (eighths: 1, 2, and-of-2, and-of-3, 4, and-of-4)
-        strums = [(0, 'd'), (1, 'd'), (1.5, 'u'), (2.5, 'u'), (3, 'd'), (3.5, 'u')]
+        # down, down-up, up-down (eighths: 1, 2, and-of-2, and-of-3, 4)
+        strums = [(0, 'd'), (1, 'd'), (1.5, 'u'), (2.5, 'u'), (3, 'd')]
         for k, (at, way) in enumerate(strums):
             nxt = strums[k + 1][0] if k + 1 < len(strums) else 4
             notes = chord if way == 'd' else chord[:1:-1]  # an upstrum: the top three, high to low
@@ -211,21 +211,21 @@ def guitar_alt(s, GTR, sec, tones, t0):
     # thumb on the beats (root, fifth, root, fifth), fingers on the offbeats
     for k, n in enumerate([lo_r, lo_5, lo_r, lo_5]):
         s.note(GTR, t0 + k, .95, n, 78 if k % 2 == 0 else 70)
-    for at, n in ((.5, tones[2]), (1.5, tones[1]), (2.5, tones[2]), (3.5, tones[0] + 12)):
+    for at, n in ((.5, tones[2]), (1.5, tones[1]), (2.5, tones[0] + 12)):
         s.note(GTR, t0 + at, 1.3, n, 64)
-    s.note(GTR, t0, 1.3, tones[1] + 12, 60)  # a pinch with the first thumb note
 
 
 def drums(s, DR, sec, i, t0, fill, gentle=False):
     """GM: 36 kick, 38 snare, 42 closed hat, 49 crash, 51 ride. gentle: on
-    the brush kit (38 is a brush tap), softer, and hats on the beats only
-    once the band is in."""
+    the room kit, a little softer, and the offbeat hats softer still once
+    the band is in."""
     note = s.note
     if gentle:
         def note(ch, t, d, n, v):
+            k = .85
             if n == 42 and sec not in ('intro', 'C') and (t - t0) % 1:
-                return  # no offbeat hats
-            s.note(ch, t, d, n, v * (.6 if n == 49 else .72))
+                k = .6  # the offbeat hats
+            s.note(ch, t, d, n, v * (.7 if n == 49 else k))
     if sec == 'intro':
         if i in (4, 5):  # hats come in with the piano
             for k in range(8):
