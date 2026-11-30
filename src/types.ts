@@ -33,7 +33,6 @@ export interface SkillDef {
    *  its base skill's (see slotOf). Passives have none. */
   key?: string;
   name: string;
-  tag: string;
   desc: string;
   /** Job tier that grants this skill (1 = Archer). */
   job: number;
