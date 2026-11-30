@@ -106,6 +106,19 @@ C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time:
             + [(71, 1), (74, 1), (79, 2)])                    # and its end rising into A3
 
 
+# alt only: a piano countermelody under B's flute, moving where the flute
+# holds and against its direction where it moves
+B_COUNTER = ([(69, 2), (67, 1), (65, 1)] + [(62, 2), (67, 1), (71, 1)]
+             + [(67, 2), (64, 2)] + [(60, 1), (64, 1), (67, 1), (69, 1)]
+             + [(72, 2), (69, 1), (65, 1)] + [(67, 1), (71, 1), (74, 2)]
+             + [(68, 2), (71, 2)] + [(64, 1), (68, 1), (71, 1), (74, 1)])
+# alt only: a tenor line under the piano's melody in the breakdown
+C_TENOR = ([(57, 2), (60, 2)] + [(57, 1), (55, 1), (53, 2)]
+           + [(52, 2), (55, 2)] + [(55, 2), (50, 2)]
+           + [(60, 2), (57, 2)] + [(53, 1), (57, 1), (60, 2)]
+           + [(55, 2), (52, 2)] + [(50, 1), (55, 1), (59, 2)])
+
+
 class Track(Song):
     def write(self, path, loop_start, loop_end):
         meta = [(0, b'\xFF\x51\x03' + struct.pack('>I', TEMPO_US)[1:])]
@@ -168,10 +181,10 @@ def build(alt=False, out=OUT):
             for h in (0, 1.5, 2.5):
                 for n in voicing:
                     s.note(PIANO, t0 + h, .9, n, (58 if h else 66) * quiet)
-        elif sec == 'B':
+        elif sec == 'B' and not alt:
             for n in voicing:
                 s.note(PIANO, t0, BPB - .1, n, 60)
-        elif sec == 'C' and i >= 4:
+        elif sec == 'C' and i >= 4 and not alt:
             for n in voicing:
                 s.note(PIANO, t0, BPB - .1, n, 60)
         drums(s, DR, sec, i, t0, b == len(bars) - 1 or (sec == 'A' and i == 7), gentle=alt)
@@ -179,6 +192,12 @@ def build(alt=False, out=OUT):
     pad(s, PAD, bars, total)
     for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A3_LEAD)):
         s.lead(FLUTE, start_of[name] * BPB, notes, base=78, final_fade=False)
+    if alt:  # the piano's counter lines: under the flute in B, under its own melody in C
+        for name, line in (('B', B_COUNTER), ('C', C_TENOR)):
+            t = start_of[name] * BPB
+            for n, d in line:
+                s.note(PIANO, t, d * .95, n, 58)
+                t += d
     # the piano's mirrored motif: velocity only (a piano has no swell)
     t = start_of['C'] * BPB
     for n, d in C_PIANO + C_PIANO2:
@@ -190,24 +209,11 @@ def build(alt=False, out=OUT):
 
 def guitar_alt(s, GTR, sec, tones, t0):
     """The alt guitar: fingerpicking (the thumb alternating root and fifth on
-    the beats, the fingers answering on three of the offbeats) in the intro and the A
-    sections, strums in B, and one soft strummed chord a bar in the breakdown."""
+    the beats, the fingers answering on three of the offbeats), resting in
+    the breakdown."""
     lo_r, lo_5 = tones[0] - 12, tones[2] - 12
-    if sec == 'B':
-        chord = [lo_r, lo_5, tones[0], tones[1], tones[2]]
-        # down, down-up, up-down (eighths: 1, 2, and-of-2, and-of-3, 4)
-        strums = [(0, 'd'), (1, 'd'), (1.5, 'u'), (2.5, 'u'), (3, 'd')]
-        for k, (at, way) in enumerate(strums):
-            nxt = strums[k + 1][0] if k + 1 < len(strums) else 4
-            notes = chord if way == 'd' else chord[:1:-1]  # an upstrum: the top three, high to low
-            for j, n in enumerate(notes):
-                s.note(GTR, t0 + at + j * .03, nxt - at + .2, n, (78 if at % 1 == 0 else 62) - j * 2)
-        return
     if sec == 'C':
-        for j, n in enumerate([lo_r, lo_5, tones[0], tones[1], tones[2]]):
-            s.note(GTR, t0 + j * .06, 3.8, n, 60)
-        s.note(GTR, t0 + 2.5, 1.4, tones[1], 50)
-        return
+        return  # the breakdown is the piano's
     # thumb on the beats (root, fifth, root, fifth), fingers on the offbeats
     for k, n in enumerate([lo_r, lo_5, lo_r, lo_5]):
         s.note(GTR, t0 + k, .95, n, 78 if k % 2 == 0 else 70)
@@ -217,15 +223,15 @@ def guitar_alt(s, GTR, sec, tones, t0):
 
 def drums(s, DR, sec, i, t0, fill, gentle=False):
     """GM: 36 kick, 38 snare, 42 closed hat, 49 crash, 51 ride. gentle: on
-    the room kit, a little softer, and the offbeat hats softer still once
+    the room kit, a touch softer, and the offbeat hats softer still once
     the band is in."""
     note = s.note
     if gentle:
         def note(ch, t, d, n, v):
-            k = .85
+            k = .95
             if n == 42 and sec not in ('intro', 'C') and (t - t0) % 1:
-                k = .6  # the offbeat hats
-            s.note(ch, t, d, n, v * (.7 if n == 49 else k))
+                k = .72  # the offbeat hats
+            s.note(ch, t, d, n, v * (.8 if n == 49 else k))
     if sec == 'intro':
         if i in (4, 5):  # hats come in with the piano
             for k in range(8):
