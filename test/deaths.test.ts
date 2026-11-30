@@ -73,7 +73,7 @@ describe('your death (a tombstone drops in, and your ghost rises out of it)', ()
     player.invuln = 0;
     player.hp = 1;
     vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
-    hurtPlayer(500, m.x);
+    hurtPlayer(500, m.x, player.level); // (an even match: a level-0 attacker would always miss)
     vi.restoreAllMocks();
     step(1); // the frame's end starts the death animation
     return player.x; // after the hit's knockback

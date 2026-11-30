@@ -55,10 +55,11 @@ export const damageModifiers = (): number => passiveDmg() * twinEchoMult();
 export const appliedDamage = (mult: number): number => baseAttack() * damageModifiers() * mult;
 
 /** Level-based miss rate: each level the target stands above the attacker
- *  adds 5% to the chance of missing it (capped), and the same in reverse.
- *  Applies to the archer's shots and to the mobs' contact hits alike. */
+ *  adds 5% to the chance of missing it, with no cap (20 levels up, it always
+ *  misses), and the same in reverse. Applies to the archer's shots and to
+ *  the mobs' contact hits alike. */
 export const missChance = (attackerLvl: number, targetLvl: number): number =>
-  Math.max(0, Math.min(0.75, 0.1 * (targetLvl - attackerLvl)));
+  Math.max(0, Math.min(1, 0.05 * (targetLvl - attackerLvl)));
 
 /** Seconds the enemy HP bar stays up after a hit. */
 export const BAR_SHOW = 4;
