@@ -10,6 +10,7 @@ A vanilla-TypeScript, canvas-based vertical platformer (classic MMO-flavoured ar
 - `npm run watch` — esbuild watch mode
 - `npm start` — static server on :8000
 - `npm run bake` — write the PNG sheets for skill effects (`assets/fx`) and enemies (`assets/mobs`) and tilesets (`assets/tiles`), plus scenery (`assets/art`) and the archer (`assets/archer`), and the generated index of them all, `assets/sprites.json`, from their generators
+- `npm run pace` prints roughly how long levelling takes (per level and in total, Lv.1 → 100) from the game's own damage, enemy HP, EXP and spawn formulas. Options are listed at the top of `scripts/levelpace.ts`. Run it after changing anything that moves the pace (enemy HP or EXP curves, skill damage, gear watt, stats, spawn caps or wave timing). Check that a full run stays short and replayable, and that late enemies still take a sensible number of hits; its `--hp100` and `--kills-last` flags try new curve ends without editing code.
 - `npm run fxpreview -- [name...]` — render effects' frames, scaled up, to `.tmp/fxpreview.png` for reviewing the art
 
 ## Worktrees and node_modules

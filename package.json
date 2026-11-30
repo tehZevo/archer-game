@@ -12,6 +12,7 @@
     "build:dev": "node scripts/esbuild.mjs src/boot.ts dist/boot.js && node scripts/esbuild.mjs src/main.ts dist/bundle.js --watch --sourcemap",
     "start": "python3 -m http.server 8000 --bind 0.0.0.0",
     "bake": "node scripts/esbuild.mjs scripts/bake.ts .tmp/bake.cjs --node && node .tmp/bake.cjs",
+    "pace": "node scripts/esbuild.mjs scripts/levelpace.ts .tmp/levelpace.cjs --node && node .tmp/levelpace.cjs",
     "bake:music": "node scripts/esbuild.mjs scripts/bakemusic.ts .tmp/bakemusic.cjs --node && node .tmp/bakemusic.cjs",
     "fxpreview": "node scripts/esbuild.mjs scripts/fxpreview.ts .tmp/fxpreview.cjs --node && node .tmp/fxpreview.cjs",
     "test:watch": "vitest"
