@@ -2,7 +2,7 @@ import { bump } from './achievements';
 import { game, player } from './state';
 import { pressed } from './input';
 import { drink, drops, flying, wallet, type Coin } from './economy';
-import { gearDrops, takeGear, type GearDrop } from './gear';
+import { gearDrops, takeGear, takeable, type GearDrop } from './gear';
 import { sfx } from './audio';
 import { PET_LIST, type PetKind } from './petart';
 import type { Floor } from './types';
@@ -116,7 +116,8 @@ export function updatePet(dt: number): void {
   if (fly(at.x, at.y - 6, def.speed * dt)) { grab(t); pet.target = null; }
 }
 
-const stillThere = (t: Target): boolean => (t.kind === 'coin' ? drops.includes(t.c) : gearDrops.includes(t.d));
+const stillThere = (t: Target): boolean =>
+  t.kind === 'coin' ? drops.includes(t.c) : gearDrops.includes(t.d) && takeable(t.d.item);
 
 /** The nearest landed coin pile (and, when it fetches items, piece of gear) in
  *  range of you. The range customization widens how far it looks. */
@@ -129,7 +130,7 @@ function findTarget(def: PetDef, c: PetCustoms): Target | null {
     return true;
   };
   if (c.coins) for (const coin of drops) if (coin.landed && near(coin.x, coin.y)) found = { kind: 'coin', c: coin };
-  if (c.items) for (const d of gearDrops) if (near(d.x, d.y)) found = { kind: 'gear', d };
+  if (c.items) for (const d of gearDrops) if (takeable(d.item) && near(d.x, d.y)) found = { kind: 'gear', d };
   return found;
 }
 

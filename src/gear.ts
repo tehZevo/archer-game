@@ -61,9 +61,14 @@ export const BAG_SIZE = 4;
 export const bag: GearItem[] = [];
 export const bagFull = (): boolean => bag.length >= BAG_SIZE;
 
+/** True when picking this piece up would succeed: an upgrade goes straight on,
+ *  a lesser piece needs room in the bag. */
+export const takeable = (item: GearItem): boolean => isUpgrade(item) || !bagFull();
+
 /** Put a piece on if it is an upgrade (the old one goes in the bag, room
  *  permitting), else stow it in the bag. False when it fit nowhere. */
 export function equip(item: GearItem): boolean {
+  if (!takeable(item)) return false;
   if (isUpgrade(item)) {
     const old = gear[item.kind];
     gear[item.kind] = item;
@@ -71,7 +76,6 @@ export function equip(item: GearItem): boolean {
     recalcStats(); // the new bow's watt is your attack now (see recalcStats)
     return true;
   }
-  if (bagFull()) return false;
   bag.push(item);
   return true;
 }

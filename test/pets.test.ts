@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, ground, memoryStorage, step } from './helpers';
 import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
-import { gearDrops, gearFor } from '../src/gear';
+import { bag, BAG_SIZE, equip, gearDrops, gearFor } from '../src/gear';
 import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, toggleCustom } from '../src/pets';
 import { apply, clearSave, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -46,6 +46,7 @@ beforeEach(() => {
 afterEach(() => {
   drops.length = 0;
   gearDrops.length = 0;
+  bag.length = 0;
   player.hp = player.hpMax;
 });
 
@@ -137,6 +138,20 @@ describe('pet perks', () => {
     gearDrops.push(lyingGear());
     wait(1);
     expect(gearDrops.length).toBe(0);
+  });
+
+  it('a full bag: it moves on past a piece it can\'t stow', () => {
+    choosePet('sprite');
+    toggleCustom('sprite', 'items');
+    step(1);
+    equip(gearFor('weapon', 5)); // you wear a Lv.5 bow, and the bag is full
+    for (let i = 0; i < BAG_SIZE; i++) bag.push(gearFor('weapon', 5));
+    const stuck = lyingGear(); // a Lv.1 piece: no upgrade, and nowhere to put it
+    gearDrops.push(stuck);
+    pile(60, 7); // so the coin beyond it is the next thing to fetch
+    wait(1);
+    expect(gearDrops).toEqual([stuck]);
+    expect(wallet.coins).toBe(7);
   });
 
   it('the Star Puff drinks an HP potion when you are low', () => {
