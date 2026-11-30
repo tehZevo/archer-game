@@ -130,7 +130,8 @@ class Track(Song):
 
 
 def build(alt=False, out=OUT):
-    """alt: gentler drums, fingerpicked guitar, and piano counter lines in B and the breakdown."""
+    """alt: gentler drums, fingerpicked guitar, the bass an octave lower, and a
+    softer-touched piano with counter lines in B and the breakdown."""
     s = Track(60_000_000 / TEMPO_US, BPB)
     GTR, FLUTE, BASS, PIANO, PAD, DR = 0, 1, 2, 4, 5, 9
     s.part(GTR, 24, 96, 50)    # nylon guitar
@@ -167,7 +168,7 @@ def build(alt=False, out=OUT):
             continue  # the guitar alone
         # bass: the root held, a step to the fifth before the next chord
         # (just the held root in B and the breakdown)
-        r = bass_root(root, floor)
+        r = bass_root(root, floor) - (12 if alt else 0)
         if sec in ('B', 'C') or sec == 'intro':
             s.note(BASS, t0, BPB - .05, r, 92)
         else:
@@ -203,6 +204,15 @@ def build(alt=False, out=OUT):
     for n, d in C_PIANO + C_PIANO2:
         s.note(PIANO, t, d * .95, n, 88 if d >= 1.5 else 80)
         t += d
+    if alt:
+        # a softer touch on the piano: lighter keys (a piano gets brighter and
+        # harder the faster it's struck), turned up to the same loudness
+        ev = s.tracks[PIANO]
+        for j, (t, e) in enumerate(ev):
+            if e[0] == 0x90 | PIANO and e[2]:
+                ev[j] = (t, bytes([e[0], e[1], max(1, int(e[2] * .65))]))
+            elif e[0] == 0xB0 | PIANO and e[1] == 7:
+                ev[j] = (t, bytes([e[0], 7, 112]))
     s.write(out, loop_start, total)
     return loop_start, total
 
