@@ -131,7 +131,7 @@ class Track(Song):
 
 def build(alt=False, out=OUT, piano=None):
     """alt: gentler drums, fingerpicked guitar, the bass an octave lower, and a
-    softer-touched piano an octave lower, with counter lines in B and the breakdown."""
+    softer-touched piano with counter lines in B and the breakdown."""
     s = Track(60_000_000 / TEMPO_US, BPB)
     GTR, FLUTE, BASS, PIANO, PAD, DR = 0, 1, 2, 4, 5, 9
     s.part(GTR, 24, 96, 50)    # nylon guitar
@@ -210,10 +210,8 @@ def build(alt=False, out=OUT, piano=None):
         # the piano at full volume, the rest of the band is turned down instead
         for ch, ev in s.tracks.items():
             for j, (t, e) in enumerate(ev):
-                if ch == PIANO and e[0] == 0x90 | PIANO and e[2]:  # and an octave lower
-                    ev[j] = (t, bytes([e[0], e[1] - 12, max(1, int(e[2] * .5))]))
-                elif ch == PIANO and e[0] in (0x80 | PIANO, 0x90 | PIANO):  # the note-offs to match
-                    ev[j] = (t, bytes([e[0], e[1] - 12, e[2]]))
+                if ch == PIANO and e[0] == 0x90 | PIANO and e[2]:
+                    ev[j] = (t, bytes([e[0], e[1], max(1, int(e[2] * .5))]))
                 elif e[0] == 0xB0 | ch and e[1] == 7:
                     ev[j] = (t, bytes([e[0], 7, 127 if ch == PIANO else int(e[2] * .8)]))
         if piano is not None:
