@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { climb, ground, release, step, tap } from './helpers';
-import { WORLD } from '../src/config';
+import { DUMMY_DPS, WORLD } from '../src/config';
+import { dpsHit, dpsNow, dpsTick } from '../src/dummydps';
 import { damage } from '../src/combat';
 import { LAYOUTS } from '../src/floor';
 import { net } from '../src/net';
 import { game, gotoPlace, player } from '../src/state';
 import { TOWN_PLANS } from '../src/townfloor';
-import type { Floor, Platform } from '../src/types';
+import type { Floor, Mob, Platform } from '../src/types';
 import { isPathEnd, isTown, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, START, TOWNS, townDepth } from '../src/world';
 
 const DRIFTWOOD = { town: 'driftwood' };
@@ -391,3 +392,82 @@ describe('training dummy', () => {
   });
 });
 
+
+describe('training dummy DPS meter', () => {
+  // a combo runs from the first hit until DUMMY_DPS.GAP s pass with no hits
+  let d: Mob;
+  const hit = (dmg: number): void => dpsHit(d, dmg);
+  const wait = (secs: number): void => { game.time += secs; dpsTick(d); };
+  /** Three hits of `dmg`, 1.5s apart: a 3s combo at dmg/s, then the gap that ends it. */
+  const combo = (dmg: number): void => {
+    hit(dmg);
+    wait(1.5);
+    hit(dmg);
+    wait(1.5);
+    hit(dmg);
+    wait(DUMMY_DPS.GAP);
+  };
+
+  beforeEach(() => {
+    release();
+    gotoPlace(START);
+    d = game.mobs.find((m) => m.training)!;
+  });
+
+  it('counts a real hit', () => {
+    damage(d, 1);
+    step(1);
+    expect(d.dps!.dmg).toBeGreaterThan(0);
+  });
+
+  it('reads damage so far over the time since the first hit, waits included', () => {
+    hit(1000);
+    wait(1);
+    hit(1000);
+    wait(1.5);
+    const now = dpsNow(d.dps!);
+    expect(d.dps!.live).toBe(true);
+    expect(now.dps).toBeCloseTo(800);
+    expect(now.len).toBeCloseTo(2.5);
+  });
+
+  it('ends GAP s after the last hit, frozen as LAST over first to last hit', () => {
+    combo(1000);
+    wait(10);
+    expect(d.dps!.live).toBe(false);
+    expect(dpsNow(d.dps!).dps).toBeCloseTo(1000);
+    expect(d.dps!.last!.dps).toBeCloseTo(1000);
+    expect(d.dps!.last!.len).toBeCloseTo(3);
+  });
+
+  it('starts a fresh combo on the next hit, keeping LAST', () => {
+    combo(1000);
+    hit(300);
+    expect(d.dps!.live).toBe(true);
+    expect(d.dps!.dmg).toBe(300);
+    expect(d.dps!.last!.dps).toBeCloseTo(1000);
+  });
+
+  it('BEST ignores combos shorter than BEST_MIN', () => {
+    hit(1e6);
+    wait(DUMMY_DPS.BEST_MIN - 1);
+    hit(1e6);
+    wait(DUMMY_DPS.GAP);
+    expect(d.dps!.last).toBeDefined();
+    expect(d.dps!.best).toBeUndefined();
+  });
+
+  it('BEST only goes up', () => {
+    combo(1000);
+    combo(100);
+    expect(d.dps!.last!.dps).toBeCloseTo(100);
+    expect(d.dps!.best!.dps).toBeCloseTo(1000);
+  });
+
+  it('resets when you leave the floor', () => {
+    combo(1000);
+    gotoPlace(START);
+    const fresh = game.mobs.find((m) => m.training)!;
+    expect(fresh.dps).toBeUndefined();
+  });
+});

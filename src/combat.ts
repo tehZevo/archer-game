@@ -1,4 +1,5 @@
 import { expMult } from './cheer';
+import { dpsHit } from './dummydps';
 import { bump } from './achievements';
 import { sfx } from './audio';
 import { ELITE, P } from './config';
@@ -151,6 +152,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   if (target.training) {
     // it shows the hit and its number, then shrugs it off: no knock, no death
     target.hp = target.hpMax; flinch(target, stunLeft);
+    dpsHit(target, dmg);
     if (bang && !opts.noFx) game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: target.x, y: target.y + target.h / 2, t: 0.24, face: -game.player.face });
     if (bang) sfx.mobHit(target.name);
     if (!dev.oneDamage) game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k)); // (1 damage mode hides them: every one reads 1)
