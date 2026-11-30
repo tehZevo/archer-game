@@ -1063,9 +1063,12 @@ function climbRiseAnim(): FxSheet {
  *  off them. One sprite for the coil and the plunge, left where the dive
  *  starts (you plunge down through it). Faces right; origin at your middle. */
 function diveWindupAnim(): FxSheet {
-  const W = 96, H = 120, OX = 26, OY = 18, n = 8;
+  const OX = 26, OY = 18, n = 8;
   // the dive's line, down and forward (DIVE_VX : DIVE_VY), and how far it goes
   const len = Math.hypot(P.DIVE_VX, P.DIVE_VY), UX = P.DIVE_VX / len, UY = P.DIVE_VY / len, D = P.DIVE_DIST;
+  // the frame fits the streaks' reach along the line at any angle: their
+  // farthest point (D + 5), plus the outer streaks' and glints' spread off it
+  const W = Math.ceil(OX + UX * (D + 5) + UY * 16 + 8), H = Math.ceil(OY + UY * (D + 5) + UX * 16 + 8);
   const along = (d: number, side = 0): [number, number] => [OX + UX * d - UY * side, OY + UY * d + UX * side];
   return anim(W, H, OX, OY, n, (L, f) => {
     const R = rng(461 + f);
