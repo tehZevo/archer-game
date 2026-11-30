@@ -6,6 +6,7 @@ import { CAM, MOB_TYPES, P, TILE, WORLD } from '../src/config';
 import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
 import { coinMult, FLOOR_MODS, grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
+import { gear, gearFor } from '../src/gear';
 import { isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
 import { killMob } from '../src/combat';
 import { makeShape, SHAPES } from '../src/floorshape';
@@ -138,6 +139,49 @@ describe('physics', () => {
       }
     }
     expect(failures).toEqual([]);
+  });
+});
+
+describe('fall damage', () => {
+  /** Stand `tiles` tiles above a bare floor and fall onto it. */
+  function fall(tiles: number): void {
+    arena();
+    // a floor that is nothing but ground, tall enough for the longest drop
+    const slab = { x: 0, y: 1000, w: WORLD.w, h: 4 * TILE, ground: true };
+    game.floor.platforms = [slab];
+    WORLD.h = slab.y + slab.h;
+    player.x = slab.x + 100;
+    player.y = slab.y - player.h - tiles * TILE;
+    player.fallFrom = player.y + player.h; // the drop is measured from here
+    player.vx = 0; player.vy = 0;
+    player.onGround = false; player.climb = null; player.invuln = 0;
+    player.hp = player.hpMax;
+  }
+
+  /** ...and fall all the way down, returning the HP lost. */
+  const drop = (tiles: number): number => {
+    fall(tiles);
+    for (let i = 0; i < 300 && player.hp === player.hpMax; i++) step();
+    return player.hpMax - player.hp;
+  };
+
+  it('starts past 24 tiles and scales to the full 50 by 48', () => {
+    const got = [drop(10), drop(24), drop(36), drop(48), drop(80)];
+    expect(got).toEqual([0, 0, 30, 50, 50]); // a normal drop, the threshold, halfway, the top, past it
+  });
+
+  it('armor takes none of it off', () => {
+    gear.armor = gearFor('armor', 35); // 40% soak on any other hit
+    expect(drop(48)).toBe(50);
+    gear.armor = null;
+  });
+
+  it('bounces you up and back, the way any hit does', () => {
+    fall(48);
+    for (let i = 0; i < 300 && player.hp === player.hpMax; i++) step();
+    expect(player.hp).toBe(player.hpMax - 50);
+    expect(player.vx).toBe(-player.face * P.HIT_PUSH); // a push backward...
+    expect(player.vy).toBeLessThan(0); // ...and a bounce off the floor
   });
 });
 

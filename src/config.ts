@@ -17,6 +17,10 @@ export const P = {
   GRAVITY: 694.98,     // px/s^2 (10% under 772.2)
   TERMINAL: 670,       // terminalVelocity (enemies, coins)
   FALL_MAX: 384,       // the player's top falling speed, px/s (24 tiles/s): long drops feel less floaty
+  FALL_TILES: 24,      // tiles of drop before a landing hurts
+  FALL_DMG_MIN: 10,    // damage at exactly that height...
+  FALL_TILES_FULL: 48, // ...rising to the full amount once the drop is this deep
+  FALL_DMG_MAX: 50,    // ...the damage a drop of FALL_TILES_FULL (or more) deals
   WALK: 66,            // halved from 131
   JUMP_V: 189,         // 10% under 210
   JUMP_H: 81.25,       // halved from 162.5

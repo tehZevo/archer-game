@@ -353,6 +353,9 @@ export interface Player extends Body {
   rolling: boolean;
   /** px the Talon Dive has travelled so far (plunge plus landing roll: P.DIVE_DIST in all). */
   diveDist: number;
+  /** Feet height (y) the current fall is measured from: the top of your arc,
+   *  so a Feather Step off a jump counts the whole climb and drop (see fallDamage). */
+  fallFrom: number;
   /** Feather Steps used since you last stood or climbed (P.GLIDE_MAX per jump). */
   glides: number;
   /** Gale Stream (see rapid.ts): `armed` once a Z shot fires with Z held,
