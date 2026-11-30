@@ -257,6 +257,32 @@ describe('slopes', () => {
     expect(rightEdge).toBe(8);
   });
 
+  /** Drop the player from 40px above the middle of the floor's first 2:1
+   *  ramp, standing still, and return the ramp once they've landed. */
+  function dropOntoRamp(): Platform {
+    arena();
+    const ramp = game.floor.platforms.find((p) => p.slope && !p.inner && (p.run ?? 2) === 2)!;
+    player.x = ramp.x + ramp.w / 2;
+    player.y = surfaceYAt(ramp, player.x) - player.h - 40;
+    player.onGround = false;
+    for (let i = 0; i < 60 && !player.onGround; i++) step(1);
+    return ramp;
+  }
+
+  it('falling onto a slope slides you down it', () => {
+    const ramp = dropOntoRamp();
+    const downhill = -ramp.dir!;
+    expect(Math.sign(player.vx)).toBe(downhill);
+  });
+
+  it('falling onto flat ground leaves you standing still', () => {
+    arena();
+    player.y -= 40;
+    player.onGround = false;
+    for (let i = 0; i < 60 && !player.onGround; i++) step(1);
+    expect(player.vx).toBe(0);
+  });
+
   // Rush Toss's slide (~10px a frame) once outran the 4px ground stick on 2:1 ramps,
   // and the player dropped into the slope. Cast it both ways from every ramp tile.
   it('Rush Toss never sinks into a slope', () => {
