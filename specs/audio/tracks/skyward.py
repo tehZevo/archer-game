@@ -101,7 +101,7 @@ C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the m
            + motif(69, MINOR, start_step=4, invert=True)      # E C B A E
            + [(67, 2), (71, 2)])
 C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time: the same
-            + [(72, 1), (74, 1), (72, 2)]                     # with a turn in bar 2
+            + [(72, 1), (74, 3)]                              # with a step up in bar 2
             + motif(69, MINOR, start_step=4, invert=True)
             + [(71, 1), (74, 1), (79, 2)])                    # and its end rising into A3
 
@@ -116,7 +116,8 @@ class Track(Song):
             f.write(b'MThd' + struct.pack('>IHHH', 6, 1, len(chunks), PPQ) + b''.join(chunks))
 
 
-def build():
+def build(alt=False, out=OUT):
+    """alt: gentler (brush) drums, and fingerpicking and strums on the guitar."""
     s = Track(60_000_000 / TEMPO_US, BPB)
     GTR, FLUTE, BASS, PIANO, PAD, DR = 0, 1, 2, 4, 5, 9
     s.part(GTR, 24, 96, 50)    # nylon guitar
@@ -125,6 +126,8 @@ def build():
     s.part(PIANO, 0, 78, 60)   # piano
     s.part(PAD, 89, 74, 80)    # warm pad
     s.part(DR, 0, 80, 50)      # drums
+    if alt:
+        s.tracks[DR].append((0, bytes([0xC9, 40])))  # the brush kit
 
     # the bar list: (section, bar within it, chord)
     bars = [(name, i, ch) for name, chords in SECTIONS for i, ch in enumerate(chords)]
@@ -139,11 +142,14 @@ def build():
         t0 = b * BPB
         tones = triad(root, q)
         soft = sec == 'C'
-        # guitar: the sketch's eighth-note arpeggio throughout (softer in the breakdown)
-        pat = [tones[0] - 12, tones[2] - 12, tones[0], tones[1], tones[2], tones[1], tones[0], tones[2] - 12]
-        for k in range(8):
-            v = 70 if k % 2 else 82
-            s.note(GTR, t0 + k * .5, .9, pat[k], v * (.8 if soft else 1))
+        if alt:
+            guitar_alt(s, GTR, sec, tones, t0)
+        else:
+            # guitar: the sketch's eighth-note arpeggio throughout (softer in the breakdown)
+            pat = [tones[0] - 12, tones[2] - 12, tones[0], tones[1], tones[2], tones[1], tones[0], tones[2] - 12]
+            for k in range(8):
+                v = 70 if k % 2 else 82
+                s.note(GTR, t0 + k * .5, .9, pat[k], v * (.8 if soft else 1))
         if sec == 'intro' and i < 2:
             continue  # the guitar alone
         # bass: the root held, a step to the fifth before the next chord
@@ -168,7 +174,7 @@ def build():
         elif sec == 'C' and i >= 4:
             for n in voicing:
                 s.note(PIANO, t0, BPB - .1, n, 60)
-        drums(s, DR, sec, i, t0, b == len(bars) - 1 or (sec == 'A' and i == 7))
+        drums(s, DR, sec, i, t0, b == len(bars) - 1 or (sec == 'A' and i == 7), gentle=alt)
 
     pad(s, PAD, bars, total)
     for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A3_LEAD)):
@@ -178,58 +184,94 @@ def build():
     for n, d in C_PIANO + C_PIANO2:
         s.note(PIANO, t, d * .95, n, 88 if d >= 1.5 else 80)
         t += d
-    s.write(OUT, loop_start, total)
+    s.write(out, loop_start, total)
     return loop_start, total
 
 
-def drums(s, DR, sec, i, t0, fill):
-    """GM: 36 kick, 38 snare, 42 closed hat, 49 crash, 51 ride."""
+def guitar_alt(s, GTR, sec, tones, t0):
+    """The alt guitar: fingerpicking (the thumb alternating root and fifth on
+    the beats, the fingers answering on the offbeats) in the intro and the A
+    sections, strums in B, and one soft strummed chord a bar in the breakdown."""
+    lo_r, lo_5 = tones[0] - 12, tones[2] - 12
+    if sec == 'B':
+        chord = [lo_r, lo_5, tones[0], tones[1], tones[2]]
+        # down, down-up, up-down-up (eighths: 1, 2, and-of-2, and-of-3, 4, and-of-4)
+        strums = [(0, 'd'), (1, 'd'), (1.5, 'u'), (2.5, 'u'), (3, 'd'), (3.5, 'u')]
+        for k, (at, way) in enumerate(strums):
+            nxt = strums[k + 1][0] if k + 1 < len(strums) else 4
+            notes = chord if way == 'd' else chord[:1:-1]  # an upstrum: the top three, high to low
+            for j, n in enumerate(notes):
+                s.note(GTR, t0 + at + j * .03, nxt - at + .2, n, (78 if at % 1 == 0 else 62) - j * 2)
+        return
+    if sec == 'C':
+        for j, n in enumerate([lo_r, lo_5, tones[0], tones[1], tones[2]]):
+            s.note(GTR, t0 + j * .06, 3.8, n, 60)
+        s.note(GTR, t0 + 2.5, 1.4, tones[1], 50)
+        return
+    # thumb on the beats (root, fifth, root, fifth), fingers on the offbeats
+    for k, n in enumerate([lo_r, lo_5, lo_r, lo_5]):
+        s.note(GTR, t0 + k, .95, n, 78 if k % 2 == 0 else 70)
+    for at, n in ((.5, tones[2]), (1.5, tones[1]), (2.5, tones[2]), (3.5, tones[0] + 12)):
+        s.note(GTR, t0 + at, 1.3, n, 64)
+    s.note(GTR, t0, 1.3, tones[1] + 12, 60)  # a pinch with the first thumb note
+
+
+def drums(s, DR, sec, i, t0, fill, gentle=False):
+    """GM: 36 kick, 38 snare, 42 closed hat, 49 crash, 51 ride. gentle: on
+    the brush kit (38 is a brush tap), softer, and hats on the beats only
+    once the band is in."""
+    note = s.note
+    if gentle:
+        def note(ch, t, d, n, v):
+            if n == 42 and sec not in ('intro', 'C') and (t - t0) % 1:
+                return  # no offbeat hats
+            s.note(ch, t, d, n, v * (.6 if n == 49 else .72))
     if sec == 'intro':
         if i in (4, 5):  # hats come in with the piano
             for k in range(8):
-                s.note(DR, t0 + k * .5, .1, 42, 38 if k % 2 else 48)
+                note(DR, t0 + k * .5, .1, 42, 38 if k % 2 else 48)
         if i == 6:  # then a kick under them
-            s.note(DR, t0, .2, 36, 80)
-            s.note(DR, t0 + 1.5, .2, 36, 64)
+            note(DR, t0, .2, 36, 80)
+            note(DR, t0 + 1.5, .2, 36, 64)
             for k in range(8):
-                s.note(DR, t0 + k * .5, .1, 42, 42 if k % 2 else 54)
+                note(DR, t0 + k * .5, .1, 42, 42 if k % 2 else 54)
         if i == 7:  # and a snare run into A
-            s.note(DR, t0, .2, 36, 84)
+            note(DR, t0, .2, 36, 84)
             for k in range(6):
-                s.note(DR, t0 + k * .5, .1, 42, 44 if k % 2 else 56)
+                note(DR, t0 + k * .5, .1, 42, 44 if k % 2 else 56)
             for k in range(4):
-                s.note(DR, t0 + 3 + k * .25, .2, 38, 60 + k * 8)
+                note(DR, t0 + 3 + k * .25, .2, 38, 60 + k * 8)
         return
     if sec == 'C':
         if i == 6:  # the build: hats creeping back in
             for k in range(8):
-                s.note(DR, t0 + k * .5, .1, 42, 36 + k * 4)
+                note(DR, t0 + k * .5, .1, 42, 36 + k * 4)
         if i == 7:  # a kick, then a snare roll into A3
-            s.note(DR, t0, .2, 36, 84)
+            note(DR, t0, .2, 36, 84)
             for k in range(12):
-                s.note(DR, t0 + 1 + k * .25, .2, 38, 50 + k * 4)
+                note(DR, t0 + 1 + k * .25, .2, 38, 50 + k * 4)
         return
     if i == 0:
-        s.note(DR, t0, 2, 49, 72)
+        note(DR, t0, 2, 49, 72)
     if sec == 'B':  # half-time: kick 1 and the "and" of 3, snare on 3, ride
-        s.note(DR, t0, .2, 36, 90)
-        s.note(DR, t0 + 2.5, .2, 36, 70)
-        s.note(DR, t0 + 2, .2, 38, 78)
+        note(DR, t0, .2, 36, 90)
+        note(DR, t0 + 2.5, .2, 36, 70)
+        note(DR, t0 + 2, .2, 38, 78)
         for k in range(4):
-            s.note(DR, t0 + k, .1, 51, 64 if k % 2 else 74)
+            note(DR, t0 + k, .1, 51, 64 if k % 2 else 74)
         return
     # the sketch's driving groove
-    s.note(DR, t0, .2, 36, 92)
-    s.note(DR, t0 + 1.5, .2, 36, 74)
-    s.note(DR, t0 + 1, .2, 38, 76)
+    note(DR, t0, .2, 36, 92)
+    note(DR, t0 + 1.5, .2, 36, 74)
+    note(DR, t0 + 1, .2, 38, 76)
     hats = 6 if fill else 8
     for k in range(hats):
-        s.note(DR, t0 + k * .5, .1, 42, 46 if k % 2 else 60)
+        note(DR, t0 + k * .5, .1, 42, 46 if k % 2 else 60)
     if fill:  # into B: a snare run on the last beat
         for k in range(4):
-            s.note(DR, t0 + 3 + k * .25, .2, 38, 64 + k * 8)
+            note(DR, t0 + 3 + k * .25, .2, 38, 64 + k * 8)
     else:
-        s.note(DR, t0 + 3, .2, 38, 76)
+        note(DR, t0 + 3, .2, 38, 76)
 
 
 def pad(s, PAD, bars, total):
@@ -257,6 +299,9 @@ def pad(s, PAD, bars, total):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--alt':  # --alt <out.mid>: the alt arrangement, to listen to
+        build(alt=True, out=sys.argv[2])
+        sys.exit()
     a, b = build()
     sec = TEMPO_US / 1e6
     print(f'wrote {os.path.normpath(OUT)}: intro to {a * sec:.1f}s, then the loop to {b * sec:.1f}s')
