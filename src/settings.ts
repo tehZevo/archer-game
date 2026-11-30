@@ -65,6 +65,12 @@ export function stepSetting(row: SettingRow, d: number): void {
   saveSettings();
 }
 
+/** Is the selected row one without a value (KEYS, DONE), so Left / Right are free? */
+export function arrowsFree(): boolean {
+  const row = SETTING_ROWS[settingsUi.sel];
+  return !keysUi.open && (row === 'done' || row === 'keys');
+}
+
 /** A navigation key: up, down, left, right, enter, escape. */
 export function settingsKey(k: string): void {
   if (keysUi.open) { keysKey(k); return; }
@@ -72,7 +78,7 @@ export function settingsKey(k: string): void {
   if (k === 'enter' && row === 'keys') { openKeys(); return; }
   if (k === 'up') settingsUi.sel = (settingsUi.sel + n - 1) % n;
   else if (k === 'down') settingsUi.sel = (settingsUi.sel + 1) % n;
-  else if ((k === 'left' || k === 'right') && row !== 'done' && row !== 'keys') stepSetting(row, k === 'left' ? -1 : 1);
+  else if ((k === 'left' || k === 'right') && !arrowsFree()) stepSetting(row, k === 'left' ? -1 : 1);
   else if (k === 'enter' && row !== 'done') stepSetting(row, 1);
   else if (k === 'enter' || k === 'escape') settingsUi.open = false;
 }

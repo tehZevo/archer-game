@@ -64,6 +64,12 @@ export function skillStatus(k: SkillKey): { label: string; col: string; action: 
   return { label: needs ? `NEEDS ${SKILLS[needs].name}` : 'LOCKED', col: '#8ea3c2', action: '' };
 }
 
+/** Is Left on the first tier, or Right on the last? (In the Esc menu, those turn the page.) */
+export function atTabEdge(k: 'left' | 'right'): boolean {
+  const tabs = visibleTabs();
+  return skillScreen.tab === (k === 'left' ? tabs[0] : tabs[tabs.length - 1]);
+}
+
 /** Left/Right change tier, Up/Down pick a skill, Z learns it (the Esc menu
  *  handles closing, see windows.ts). */
 export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter'): void {

@@ -463,6 +463,34 @@ describe('skills screen', () => {
     expect(skillScreen.tab).toBe(1);
   });
 
+  describe('in the Esc menu, the arrows change tier, then the page at the ends', () => {
+    beforeEach(() => {
+      arena(10);
+      player.job = JOBS[1]; // tiers 0 and 1 showing
+      press('escape');
+      press('e');
+    });
+
+    it('Right from the first tier goes to the next tier', () => {
+      skillScreen.tab = 0;
+      press('right');
+      expect(game.pause?.page).toBe('skills');
+      expect(skillScreen.tab).toBe(1);
+    });
+
+    it('Right on the last tier turns on to SETTINGS', () => {
+      skillScreen.tab = 1;
+      press('right');
+      expect(game.pause?.page).toBe('settings');
+    });
+
+    it('Left on the first tier turns back to STATS', () => {
+      skillScreen.tab = 0;
+      press('left');
+      expect(game.pause?.page).toBe('stats');
+    });
+  });
+
   it('tabs are labelled by level, and every skill sits in exactly one', () => {
     expect(tabLabel(0)).toBe('1-10');
     expect(tabLabel(3)).toBe('60-100');
@@ -634,6 +662,26 @@ describe('settings', () => {
     tap('right');
     expect(game.pause?.page).toBe('settings');
     expect(settings.sound).toBe(6);
+  });
+
+  it('on the SETTINGS page, Left on the KEYS row turns back to SKILLS', () => {
+    arena();
+    tap('escape');
+    tap('e');
+    tap('e');
+    settingsUi.sel = SETTING_ROWS.indexOf('keys');
+    tap('left');
+    expect(game.pause?.page).toBe('skills');
+  });
+
+  it('on the SETTINGS page, Right on the DONE row turns on to AWARDS', () => {
+    arena();
+    tap('escape');
+    tap('e');
+    tap('e');
+    settingsUi.sel = SETTING_ROWS.indexOf('done');
+    tap('right');
+    expect(game.pause?.page).toBe('awards');
   });
 
   it('Esc on the SETTINGS page resumes the game', () => {
