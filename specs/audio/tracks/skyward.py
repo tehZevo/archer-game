@@ -3,7 +3,7 @@
 The sketch (../sketches/c-skyward) written out to an intro and a loop, for
 the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
 
-    intro  8 bars  the theme's chords: guitar alone, then bass and pad,
+    intro  8 bars  the theme's chords: guitar alone, then bass, pad with
                    piano and hats, then the drums      (plays once)
     A      8 bars  the theme, the leitmotif in its first bar (plays once)
     -- loopStart --
@@ -212,12 +212,12 @@ def drums(s, DR, sec, i, t0, fill):
 def pad(s, PAD, bars, total):
     """The bar's chord an octave above the guitar: a note the next chord
     shares is held across the bar line, the rest overlap it slightly, and
-    the swell follows 4-bar phrases. Starts with the bass (bar 3 of the
+    the swell follows 4-bar phrases. Starts with the piano (bar 5 of the
     intro); everything ends at the loop's end so it joins seamlessly."""
     OVERLAP = .5
     held = {}
     voice = lambda c: (lambda t: [t[0] + 12, t[1] + 12, t[2] + 12, t[1] + 24])(triad(*c))
-    for b in range(2, len(bars)):
+    for b in range(4, len(bars)):
         now = voice(bars[b][2])
         nxt = set(voice(bars[b + 1][2])) if b + 1 < len(bars) else set()
         for n in now:
