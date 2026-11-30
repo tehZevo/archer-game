@@ -79,7 +79,7 @@ def flick(notes, at, up=1, into=.75):
 # sketch did, then steps up to D and holds it through bar 8, hanging over G
 THEME = THEME[:-5] + [(72, 1), (74, 4)]
 # bar 4's held D, near its end before the walk down: a flick up to E
-THEME = flick(THEME, 12, up=2, into=1.0)
+THEME = flick(THEME, 12, up=2)
 A_LEAD = A3_LEAD = THEME
 B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1.5), (77, .5), (74, 2)]
@@ -89,12 +89,10 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1), (77, 1), (76, 1), (74, 1)]
           + [(71, 1.5), (74, .5), (76, 1), (80, 1)]
           + [(83, 3), (None, 1)])
-B_LEAD = flick(B_LEAD, 10, up=1, into=1.0)    # bar 3's held B, near its end, up to C
-B_LEAD = flick(B_LEAD, 28, up=2)              # bar 8's long B, between its first two beats, up to C#
+B_LEAD = flick(B_LEAD, 10, up=1)              # bar 3's held B, near its end, up to C
 A2_LEAD = (bars_of(THEME, 6)
            + [(84, 1), (81, 1), (77, 1), (76, 1)]
            + [(74, 4)])                               # hanging on D into the breakdown
-A2_LEAD = flick(A2_LEAD, 20)                  # the high B in bar 6, up to C
 C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the motif mirrored
            + [(72, 2), (69, 2)]
            + motif(69, MINOR, start_step=4, invert=True)      # E C B A E
