@@ -3,7 +3,8 @@
 The sketch (../sketches/c-skyward) written out to an intro and a loop, for
 the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
 
-    intro  2 bars  guitar alone, then the band gathers   (plays once)
+    intro  8 bars  the theme's chords: guitar alone, then bass and pad,
+                   piano and hats, then the drums      (plays once)
     A      8 bars  the theme, the leitmotif in its first bar (plays once)
     -- loopStart --
     B      8 bars  F G Em Am F G E E: the motif from F, half-time drums
@@ -37,7 +38,7 @@ OUT = os.path.join(HERE, '..', '..', '..', 'assets', 'music', 'skyward.mid')
 Am, D, C, G, F, Em, E = (57, 'min'), (50, 'maj'), (48, 'maj'), (55, 'maj'), (53, 'maj'), (52, 'min'), (52, 'maj')
 
 SECTIONS = [
-    ('intro', [Am, G]),
+    ('intro', [Am, D, C, G, Am, D, F, G]),
     ('A', [Am, D, C, G, Am, D, F, G]),
     ('B', [F, G, Em, Am, F, G, E, E]),
     ('A2', [Am, D, C, G, Am, D, F, G]),
@@ -120,7 +121,7 @@ def build():
         for k in range(8):
             v = 70 if k % 2 else 82
             s.note(GTR, t0 + k * .5, .9, pat[k], v * (.8 if soft else 1))
-        if sec == 'intro' and i == 0:
+        if sec == 'intro' and i < 2:
             continue  # the guitar alone
         # bass: the root held, a step to the fifth before the next chord
         # (just the held root in B and the breakdown)
@@ -133,10 +134,11 @@ def build():
         # piano: offbeat hits in the A sections, held chords in B; in the
         # breakdown the mirrored motif, the second time over soft chords
         voicing = [tones[0] + 12, tones[1] + 12, tones[2] + 12]
-        if sec in ('A', 'A2', 'A3'):
+        if sec in ('A', 'A2', 'A3') or (sec == 'intro' and i >= 4):
+            quiet = .8 if sec == 'intro' else 1
             for h in (0, 1.5, 2.5):
                 for n in voicing:
-                    s.note(PIANO, t0 + h, .9, n, 58 if h else 66)
+                    s.note(PIANO, t0 + h, .9, n, (58 if h else 66) * quiet)
         elif sec == 'B':
             for n in voicing:
                 s.note(PIANO, t0, BPB - .1, n, 60)
@@ -160,11 +162,20 @@ def build():
 def drums(s, DR, sec, i, t0, fill):
     """GM: 36 kick, 38 snare, 42 closed hat, 49 crash, 51 ride."""
     if sec == 'intro':
-        if i == 1:  # the band gathers: hats, then a snare pickup
-            for k in range(4, 8):
-                s.note(DR, t0 + k * .5, .1, 42, 40 + k * 4)
+        if i in (4, 5):  # hats come in with the piano
+            for k in range(8):
+                s.note(DR, t0 + k * .5, .1, 42, 38 if k % 2 else 48)
+        if i == 6:  # then a kick under them
+            s.note(DR, t0, .2, 36, 80)
+            s.note(DR, t0 + 1.5, .2, 36, 64)
+            for k in range(8):
+                s.note(DR, t0 + k * .5, .1, 42, 42 if k % 2 else 54)
+        if i == 7:  # and a snare run into A
+            s.note(DR, t0, .2, 36, 84)
+            for k in range(6):
+                s.note(DR, t0 + k * .5, .1, 42, 44 if k % 2 else 56)
             for k in range(4):
-                s.note(DR, t0 + 3 + k * .25, .2, 38, 56 + k * 8)
+                s.note(DR, t0 + 3 + k * .25, .2, 38, 60 + k * 8)
         return
     if sec == 'C':
         if i == 6:  # the build: hats creeping back in
@@ -201,12 +212,12 @@ def drums(s, DR, sec, i, t0, fill):
 def pad(s, PAD, bars, total):
     """The bar's chord an octave above the guitar: a note the next chord
     shares is held across the bar line, the rest overlap it slightly, and
-    the swell follows 4-bar phrases. Starts with the band (bar 2 of the
+    the swell follows 4-bar phrases. Starts with the bass (bar 3 of the
     intro); everything ends at the loop's end so it joins seamlessly."""
     OVERLAP = .5
     held = {}
     voice = lambda c: (lambda t: [t[0] + 12, t[1] + 12, t[2] + 12, t[1] + 24])(triad(*c))
-    for b in range(1, len(bars)):
+    for b in range(2, len(bars)):
         now = voice(bars[b][2])
         nxt = set(voice(bars[b + 1][2])) if b + 1 < len(bars) else set()
         for n in now:
