@@ -486,8 +486,8 @@ describe('enemy levels and EXP', () => {
     gotoPlace(climb(3)); // Beach 2
     spawnMob(game.floor.spawns[0], MOB_TYPES[0]);
     const first = game.mobs[game.mobs.length - 1];
-    expect(first.level).toBe(2);
-    expect(first.exp).toBe(mobExp(2));
+    expect(first.level).toBe(3);
+    expect(first.exp).toBe(mobExp(3));
 
     player.level = 40;
     spawnMob(game.floor.spawns[0], MOB_TYPES[0]);
