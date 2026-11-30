@@ -1,7 +1,9 @@
 """Skyward, the main theme: the full track behind assets/music/skyward.mid.
 
 The sketch (../sketches/c-skyward) written out to an intro and a loop, for
-the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
+the main theme's band: nylon guitar (fingerpicked), flute, bass, piano (a
+light touch, with counter lines in B and C), warm pad and drums (the room kit,
+a little soft).
 
     intro  8 bars  the theme's chords: guitar alone, then bass, pad with
                    piano and hats, then the drums      (plays once)
@@ -10,9 +12,9 @@ the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
     -- loopStart --
     B      8 bars  F G Em Am F G E E: the motif from F, half-time drums
     A2     8 bars  the theme again, hanging on D into the breakdown
-    C      8 bars  breakdown: no drums, the piano plays the motif mirrored,
-                   twice (the second time over soft chords, its end
-                   rising), and the drums build back in
+    C      8 bars  breakdown: no drums or guitar, the piano plays the motif
+                   mirrored, twice, over a lower line of its own, and the
+                   drums build back in
     A3     8 bars  the theme in full (as A), hanging on D into B
     -- loopEnd --
 
@@ -129,8 +131,8 @@ class Track(Song):
             f.write(b'MThd' + struct.pack('>IHHH', 6, 1, len(chunks), PPQ) + b''.join(chunks))
 
 
-def build(alt=False, out=OUT, piano=None):
-    """alt: gentler drums, fingerpicked guitar, the bass an octave lower, and a
+def build(alt=True, out=OUT, piano=None):
+    """alt (the arrangement the game uses; alt=False is the first, busier one): gentler drums, fingerpicked guitar, the bass an octave lower, and a
     softer-touched piano with counter lines in B and the breakdown."""
     s = Track(60_000_000 / TEMPO_US, BPB)
     GTR, FLUTE, BASS, PIANO, PAD, DR = 0, 1, 2, 4, 5, 9
@@ -318,8 +320,8 @@ def pad(s, PAD, bars, total):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1] == '--alt':  # --alt <out.mid> [piano program]: the alt arrangement, to listen to
-        build(alt=True, out=sys.argv[2], piano=int(sys.argv[3]) if len(sys.argv) > 3 else None)
+    if len(sys.argv) > 1 and sys.argv[1] == '--busy':  # --busy <out.mid>: the first, busier arrangement, to listen to
+        build(alt=False, out=sys.argv[2])
         sys.exit()
     a, b = build()
     sec = TEMPO_US / 1e6
