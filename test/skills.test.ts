@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { arena, climb, dummy, ground, linksOpen, release, step, stockFervor, tap } from './helpers';
-import { FX_DUR, MOB_TYPES, P } from '../src/config';
+import { FX_DUR, MOB_TYPES, P, WORLD } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { NUM_GAP, NUM_LINE } from '../src/combat';
@@ -1380,6 +1380,34 @@ describe('Jump is movement, not a skill', () => {
   });
 });
 
+
+describe('a ground rush into the map\'s edge', () => {
+  /** Rush right from 30px short of the map's right edge, an enemy just ahead. */
+  function rushIntoEdge(blitz: boolean): ReturnType<typeof dummy> {
+    arena(20);
+    player.ranks['electric-blitz'] = blitz;
+    player.x = WORLD.w - 30;
+    const m = dummy(WORLD.w - 14);
+    tap('q');
+    step(Math.ceil(useTime(blitz ? 'electric-blitz' : 'rush-toss') / P.STEP));
+    return m;
+  }
+
+  it('Electric Blitz stops at the edge instead of pushing into it', () => {
+    rushIntoEdge(true);
+    expect(player.vx).toBe(0);
+  });
+
+  it('Electric Blitz keeps the carried enemy in front of you at the edge', () => {
+    const m = rushIntoEdge(true);
+    expect(m.x).toBeGreaterThan(player.x);
+  });
+
+  it('Rush Toss stops at the edge instead of pushing into it', () => {
+    rushIntoEdge(false);
+    expect(player.vx).toBe(0);
+  });
+});
 
 describe('Electric Blitz on a 2:1 slope', () => {
   /** Blitz from the flat foot of the floor's first steep (2:1) ramp, up it.
