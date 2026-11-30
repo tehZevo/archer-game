@@ -50,8 +50,9 @@ How the parts are written:
 | Place | Track | Style | Instruments | The motif |
 |---|---|---|---|---|
 | Title and main theme | Skyward | Driving, A dorian, 112 bpm, 4/4 | Nylon guitar, flute, bass, piano, warm pad, drums | Its source: the flute's opening line, restated in the second half |
-| Towns | Hearthside | Gentle waltz, F major, 96 bpm, 3/4 | Clarinet, harp, pizzicato strings, accordion, acoustic bass | In major on clarinet; the accordion answers it lower in the middle |
-| Fields | Rising Wind, Feather Lilt | Breezy, D major 4/4 and G lydian 6/8 | The main theme's band | Not yet quoted: each needs a motif phrase added |
+| Driftwood Rest (and other quiet towns) | Hearthside | Gentle waltz, F major, 96 bpm, 3/4 | Clarinet, harp, pizzicato strings, accordion, acoustic bass | In major on clarinet; the accordion answers it lower in the middle |
+| Saltwick Port (the starting town) | Rising Wind | Upbeat, D major, 100 bpm, 4/4: setting out on the adventure | The main theme's band | Not yet quoted: needs a motif phrase added |
+| Fields | Feather Lilt | Breezy, G lydian, 6/8 | The main theme's band | Not yet quoted: needs a motif phrase added |
 | Caves and night | Hollow Roost | Slow and sparse, A minor, 66 bpm, no drums | Celesta, cello, choir, harp | Slow, then mirrored (falling) |
 | Bosses | Storm Talon | Driving battle, A minor, 152 bpm | Brass, overdriven guitar, strings, timpani, fingered bass, drums | On brass twice, then climbing in sequence through D minor and F |
 
