@@ -9,11 +9,11 @@ import { stylist, stylistKey } from './stylist';
 import { board, boardInput } from './quests';
 import { confirmInput, confirmUi } from './confirm';
 import { deathInput, deathUi } from './deathui';
-import { settingsKey, settingsUi } from './settings';
+import { arrowsFree, settingsKey, settingsUi } from './settings';
 import { keysUi } from './keys';
 import { helpKey } from './linkhelp';
 import { openSkillEditor, skillEditor, skillEditorInput } from './skilleditor';
-import { skillScreenKey } from './skillscreen';
+import { atTabEdge, skillScreenKey } from './skillscreen';
 import { openPause, pageSettingsKey, spendRow, statRows, throwRow, turnPage } from './pausemenu';
 import type { PauseMenu } from './types';
 
@@ -96,13 +96,22 @@ export function devInput(dt: number): void {
   if (confirmed()) { dev.open = false; gotoPlace(devStops()[dev.sel].place); }
 }
 
+/** Can Left / Right turn the Esc menu's page? Not where the page uses them
+ *  itself: the skills page's tiers (until the first / last one), the
+ *  settings' values (rows without one let them through). */
+function arrowsTurn(m: PauseMenu, k: 'left' | 'right'): boolean {
+  if (m.page === 'skills') return atTabEdge(k);
+  if (m.page === 'settings') return arrowsFree();
+  return true;
+}
+
 /** The Esc menu's pages. Q / E turn the page from anywhere; Left / Right do
- *  too, except where the page uses them itself (the skills page's tiers, the
- *  settings' values). X resumes, except on the stats page (where it throws a
- *  spare away). */
+ *  too (see arrowsTurn). X resumes, except on the stats page (where it throws
+ *  a spare away). */
 function pauseInput(m: PauseMenu, dt: number): void {
   if (pressed('rush-toss')) { turnPage(-1); return; }
   if (pressed('crystal-tide')) { turnPage(1); return; }
+  for (const [k, d] of [['left', -1], ['right', 1]] as const) if (pressed(k) && arrowsTurn(m, k)) { turnPage(d); return; }
   if (m.page === 'stats') { statsInput(m, dt); return; }
   if (pressed('pick-up')) { game.pause = null; return; }
   if (m.page === 'skills') {
@@ -110,8 +119,6 @@ function pauseInput(m: PauseMenu, dt: number): void {
     if (confirmed()) skillScreenKey('enter');
   } else if (m.page === 'settings') pageSettingsInput();
   else {
-    if (pressed('left')) { turnPage(-1); return; }
-    if (pressed('right')) { turnPage(1); return; }
     for (const k of ['up', 'down'] as const) if (pressed(k)) (m.page === 'help' ? helpKey : achKey)(k);
     if (m.page === 'help' && confirmed()) helpKey('enter');
   }
@@ -123,13 +130,11 @@ function pageSettingsInput(): void {
   if (confirmed()) pageSettingsKey('enter');
 }
 
-/** The stats page: Up/Down (held, repeating) moves, Left/Right pages, Z spends, X throws a spare away. */
+/** The stats page: Up/Down (held, repeating) moves, Z spends, X throws a spare away. */
 function statsInput(m: PauseMenu, dt: number): void {
   const n = statRows().length;
   if (repeated('up', dt)) m.row = (m.row + n - 1) % n;
   if (repeated('down', dt)) m.row = (m.row + 1) % n;
-  if (pressed('left')) { turnPage(-1); return; }
-  if (pressed('right')) { turnPage(1); return; }
   if (confirmed()) spendRow(m);
   if (pressed('x')) throwRow(m);
 }
