@@ -146,15 +146,16 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   target.hp -= dmg;
   target.hitFlash = 0.14;
   target.barT = BAR_SHOW;
-  // the cast's spark and its sound ride its first hit; the hits after it are
-  // only numbers, so a 4-hit volley bangs once
+  // every hit's number comes with its own hit sound, in this enemy's voice
+  // (4 hits, 4 sounds; allow() caps a crowd's worth landing at once), but the
+  // cast's spark rides its first hit only
+  sfx.mobHit(target.name);
   const bang = k === 0;
   if (target.training) {
     // it shows the hit and its number, then shrugs it off: no knock, no death
     target.hp = target.hpMax; flinch(target, stunLeft);
     dpsHit(target, dmg);
     if (bang && !opts.noFx) game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: target.x, y: target.y + target.h / 2, t: 0.24, face: -game.player.face });
-    if (bang) sfx.mobHit(target.name);
     if (!dev.oneDamage) game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k)); // (1 damage mode hides them: every one reads 1)
     return;
   }
@@ -164,7 +165,6 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
     const hx = target.x + rand(-4, 4), hy = target.y + target.h / 2 + rand(-4, 4);
     game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: hx, y: hy, t: opts.fx === 'stunHit' ? 0.3 : crit && !opts.fx ? 0.28 : 0.24, face: -game.player.face }); // streaks point back at the shooter
   }
-  if (bang) sfx.mobHit(target.name); // the volley bangs once, and sounds like this enemy
   if (!dev.oneDamage) game.dmgNums.push(stackedNum(target, dmg, crit, undefined, k)); // (1 damage mode hides them: every one reads 1)
   if (opts.stun) target.stun = Math.max(target.stun, 2.0);
   // A launcher pops the enemy straight up: cancel its horizontal drift so it

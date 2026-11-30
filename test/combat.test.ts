@@ -10,6 +10,7 @@ import { mobLevel, START } from '../src/world';
 import { cast } from '../src/skills';
 import { useTime } from '../src/castrules';
 import { dev } from '../src/dev';
+import { sfx } from '../src/audio';
 import { game, player } from '../src/state';
 import type { Mob } from '../src/types';
 
@@ -83,6 +84,17 @@ describe('misses', () => {
     damage(m, 1);
     expect(m.hp).toBe(1e6);
     expect(m.aggro).toBe(true);
+  });
+
+  it('play no hit sound', () => {
+    arena(10);
+    const m = dummy(140);
+    m.level = 40;
+    rollsAre(0.01);
+    const thwack = vi.spyOn(sfx, 'mobHit');
+    damage(m, 1);
+    step(1);
+    expect(thwack).not.toHaveBeenCalled();
   });
 
   it('apply to enemies touching you, and a miss gives you quiet i-frames', () => {
@@ -193,6 +205,22 @@ describe('damage numbers', () => {
     return m;
   }
 
+
+  it('a 4-hit attack plays 4 hit sounds, one as each number appears', () => {
+    arena(10);
+    const m = dummy(150);
+    const thwack = vi.spyOn(sfx, 'mobHit');
+    game.dmgNums.length = 0;
+    damage(m, 1, { hits: 4 });
+    step(1);
+    const afterFirst = thwack.mock.calls.length;
+    step(Math.ceil(0.5 / P.STEP));
+    const afterAll = thwack.mock.calls.length;
+    vi.restoreAllMocks();
+    expect(afterFirst).toBe(1);
+    expect(game.dmgNums.length).toBe(4);
+    expect(afterAll).toBe(4);
+  });
 
   it('after a pause, a new stack starts at the bottom, right away', () => {
     const m = hitFourTimes();
