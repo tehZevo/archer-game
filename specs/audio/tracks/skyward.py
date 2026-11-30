@@ -9,7 +9,8 @@ the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
     B      8 bars  F G Em Am F G E E: the motif from F, half-time drums
     A2     8 bars  the theme again, its end turned down to lead away
     C      8 bars  breakdown: no drums, the piano plays the motif mirrored,
-                   the flute answers with it, the drums build back in
+                   twice (the second time over soft chords, its end
+                   rising), and the drums build back in
     A3     8 bars  the theme in full, its end climbing back into B
     -- loopEnd --
 
@@ -40,7 +41,7 @@ SECTIONS = [
     ('A', [Am, D, C, G, Am, D, F, G]),
     ('B', [F, G, Em, Am, F, G, E, E]),
     ('A2', [Am, D, C, G, Am, D, F, G]),
-    ('C', [Am, F, C, G, Am, F, G, G]),
+    ('C', [Am, F, C, G, Am, F, C, G]),
     ('A3', [Am, D, C, G, Am, D, F, G]),
 ]
 LOOP_FROM = 'B'
@@ -75,10 +76,10 @@ C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the m
            + [(72, 2), (69, 2)]
            + motif(69, MINOR, start_step=4, invert=True)      # E C B A E
            + [(67, 2), (71, 2)])
-C_FLUTE = (motif(69, MINOR)
-           + [(77, 3), (None, 1)]
-           + [(79, 1), (81, 1), (83, 2)]
-           + [(86, 2), (None, 2)])
+C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time: the same
+            + [(72, 1), (74, 1), (72, 2)]                     # with a turn in bar 2
+            + motif(69, MINOR, start_step=4, invert=True)
+            + [(71, 1), (74, 1), (79, 2)])                    # and its end rising into A3
 
 
 class Track(Song):
@@ -129,8 +130,8 @@ def build():
         else:
             s.note(BASS, t0, BPB - .55, r, 96)
             s.note(BASS, t0 + BPB - .5, .45, r + 7, 80)
-        # piano: offbeat hits in the A sections, held chords in B, the
-        # mirrored motif then soft chords in the breakdown
+        # piano: offbeat hits in the A sections, held chords in B; in the
+        # breakdown the mirrored motif, the second time over soft chords
         voicing = [tones[0] + 12, tones[1] + 12, tones[2] + 12]
         if sec in ('A', 'A2', 'A3'):
             for h in (0, 1.5, 2.5):
@@ -147,10 +148,9 @@ def build():
     pad(s, PAD, bars, total)
     for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A_LEAD)):
         s.lead(FLUTE, start_of[name] * BPB, notes, base=78, final_fade=False)
-    s.lead(FLUTE, (start_of['C'] + 4) * BPB, C_FLUTE, base=74, final_fade=False)
     # the piano's mirrored motif: velocity only (a piano has no swell)
     t = start_of['C'] * BPB
-    for n, d in C_PIANO:
+    for n, d in C_PIANO + C_PIANO2:
         s.note(PIANO, t, d * .95, n, 72 if d >= 1.5 else 64)
         t += d
     s.write(OUT, loop_start, total)
