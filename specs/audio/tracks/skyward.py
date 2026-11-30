@@ -94,7 +94,7 @@ A2_LEAD = (bars_of(THEME, 6)
            + [(84, 1), (81, 1), (77, 1), (76, 1)]
            + [(74, 4)])                               # hanging on D into the breakdown
 C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the motif mirrored
-           + [(72, 2), (69, 2)]
+           + [(72, 4)]
            + motif(69, MINOR, start_step=4, invert=True)      # E C B A E
            + [(67, 2), (71, 2)])
 C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time: the same
