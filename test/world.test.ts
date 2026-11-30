@@ -6,6 +6,7 @@ import { CAM, MOB_TYPES, P, TILE, WORLD } from '../src/config';
 import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
 import { coinMult, FLOOR_MODS, grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
+import { gear, gearFor } from '../src/gear';
 import { isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
 import { killMob } from '../src/combat';
 import { makeShape, SHAPES } from '../src/floorshape';
@@ -167,6 +168,12 @@ describe('fall damage', () => {
   it('starts past 24 tiles and scales to the full 50 by 48', () => {
     const got = [drop(10), drop(24), drop(36), drop(48), drop(80)];
     expect(got).toEqual([0, 0, 30, 50, 50]); // a normal drop, the threshold, halfway, the top, past it
+  });
+
+  it('armor takes none of it off', () => {
+    gear.armor = gearFor('armor', 35); // 40% soak on any other hit
+    expect(drop(48)).toBe(50);
+    gear.armor = null;
   });
 
   it('bounces you up and back, the way any hit does', () => {
