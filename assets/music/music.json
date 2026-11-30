@@ -1,5 +1,10 @@
 {
   "tracks": {
+    "skyward": {
+      "loopStart": 21.44,
+      "loopEnd": 90.048,
+      "source": "026b62677452ad39"
+    },
     "town": {
       "loopStart": 4.8,
       "loopEnd": 81.6,

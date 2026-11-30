@@ -1,7 +1,9 @@
 import { keepAliveWhileHidden } from './background';
 import { bannerMsg, game, gainExp, gotoPlace, logMsg } from './state';
-import { isTown, START } from './world';
+import { START } from './world';
 import { bindMusicUnlock, loadMusic, playMusic } from './music';
+import { trackFor } from './musicmap';
+import { bossAlive } from './boss';
 import { bootReady, isBooted } from './loading';
 import { skillStats, spendSp } from './progress';
 import { advance, blend, MAX_DT } from './loop';
@@ -45,7 +47,7 @@ function frame(now: number): void {
   advance(game, dt, menu.open);
   if (!menu.open) tickSave(dt); // autosave every few seconds while playing
   sync(); // publish our position to the current channel (once started)
-  playMusic(!menu.open && isTown(game.floor.place) ? 'town' : null); // the town theme in every town
+  playMusic(trackFor({ place: game.floor.place, title: menu.open, boss: !!bossAlive() })); // see musicmap.ts
   // every frame draws, the world blended between its last two steps (once
   // the loading screen has handed the canvas over)
   if (isBooted()) drawBlended(blend(game, menu.open), render);

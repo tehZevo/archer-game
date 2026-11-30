@@ -1,5 +1,6 @@
 import index from '../assets/music/music.json';
 import { loadGroup } from './loading';
+import skyward from '../assets/music/skyward.opus';
 import town from '../assets/music/town.opus';
 import { audioContext } from './synth';
 import { settings, VOLUME_MAX } from './settings';
@@ -10,12 +11,12 @@ import { settings, VOLUME_MAX } from './settings';
    (assets/music, see scripts/bakemusic.ts), inlined as data URLs.
    Each is an intro that plays once, then a loop between its loop
    points. Changing track fades the old one out, then the new one in.
-   The town theme is a placeholder (see #430).
+   Which track plays where is in musicmap.ts.
    ============================================================ */
 
 export type TrackName = keyof typeof index.tracks;
 
-const URLS: Record<TrackName, string> = { town };
+const URLS: Record<TrackName, string> = { skyward, town };
 
 /** Seconds to fade out the old track, and to fade the new one in. */
 export const FADE_OUT = 0.8, FADE_IN = 1.2;
@@ -91,7 +92,7 @@ export function playMusic(track: TrackName | null): void {
 
 /** Decode every track at boot (a suspended context still decodes). The
  *  decode runs alongside the other groups without gating the loading screen,
- *  so the menu appears while the 865 KB town track is still coming in;
+ *  so the menu appears while the tracks (about 870 KB each) are still coming in;
  *  playMusic() starts it with its FADE_IN once the decode settles. */
 export function loadMusic(): void {
   const a = audioContext();

@@ -56,4 +56,13 @@ How the parts are written:
 | Caves and night | Hollow Roost | Slow and sparse, A minor, 66 bpm, no drums | Celesta, cello, choir, harp | Slow, then mirrored (falling) |
 | Bosses | Storm Talon | Driving battle, A minor, 152 bpm | Brass, overdriven guitar, strings, timpani, fingered bass, drums | On brass twice, then climbing in sequence through D minor and F |
 
-The track sketches ([`sketches/`](sketches/README.md): listenable `.ogg`s, the MIDI, and the scripts that generate them) are short (15–40 seconds) and each needs writing out to a full intro and loop before it's baked in. For now the game plays a placeholder town theme (`assets/music/town.mid`) in every town and no music elsewhere.
+The track sketches ([`sketches/`](sketches/README.md): listenable `.ogg`s, the MIDI, and the scripts that generate them) are short (15–40 seconds) and each needs writing out to a full intro and loop before it's baked in. A finished track's generator lives in [`tracks/`](tracks/) (Skyward: `tracks/skyward.py`, which writes `assets/music/skyward.mid`).
+
+## Where tracks play
+
+Places point at tracks through one table (`src/musicmap.ts`), so reworking the map only edits the table, and several places may share a track:
+
+- **Title screen:** the main theme (Skyward).
+- **A town** plays its own track, or the shared town theme if it has none (for now the placeholder `town`).
+- **An area floor** plays its area's track, or the main theme if it has none.
+- **A boss floor** plays the boss track while the boss stands; once it's defeated, the floor's own track fades in. Until the boss track exists, boss floors play their area's track.
