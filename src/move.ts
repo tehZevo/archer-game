@@ -222,10 +222,12 @@ function jumpRoll(): void {
 /** The longest leg a grounded slide moves in one go (see walk). */
 const RUSH_LEG = 8;
 
-/** Rush Toss never slides you off a platform: stop at the edge instead. */
+/** Rush Toss never slides you off a platform or past the map's edge: stop
+ *  there instead (the eased slide would otherwise keep pushing into the wall). */
 function edgeStop(dt: number): void {
   const feet = player.y + player.h, nx = player.x + player.vx * dt;
-  if (!surfaceBetween(nx, 1, feet - 12, feet + 12)) player.vx = 0;
+  const inWorld = nx >= player.w / 2 && nx <= WORLD.w - player.w / 2;
+  if (!inWorld || !surfaceBetween(nx, 1, feet - 12, feet + 12)) player.vx = 0;
 }
 
 /** Skills that push the player around while they play. */
