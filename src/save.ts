@@ -86,7 +86,7 @@ export function snapshot(): SaveData {
 const cleanGear = (v: unknown, kind: GearKind): GearItem | null => {
   const i = v as GearItem | undefined;
   if (!i || i.kind !== kind || !i.name) return null;
-  return { kind, name: i.name, lvl: int(i.lvl, 1, 99, 1) };
+  return { kind, name: i.name, lvl: int(i.lvl, 1, MAX_LEVEL, 1) };
 };
 
 const int = (v: unknown, lo: number, hi: number, dflt: number): number => {

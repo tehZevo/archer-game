@@ -509,10 +509,16 @@ describe('spawn groups', () => {
 describe('the map', () => {
   it('enemy levels climb a path\'s range, spread over its floors', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
-    expect(mobLevel({ path: 'shore', floor: 3 })).toBe(3);
-    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(4);
-    expect(mobLevel({ path: 'woods', floor: 5 })).toBe(8);
-    expect(mobLevel({ path: 'reef', floor: 8 })).toBe(34);
+    expect(mobLevel({ path: 'shore', floor: 3 })).toBe(5);
+    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(6);
+    expect(mobLevel({ path: 'woods', floor: 5 })).toBe(15);
+    expect(mobLevel({ path: 'reef', floor: 8 })).toBe(80);
+  });
+
+  it('the world runs from Lv.1 to Lv.100', () => {
+    const ends = PATHS.flatMap((p) => [mobLevel({ path: p.id, floor: 1 }), mobLevel({ path: p.id, floor: p.floors })]);
+    expect(Math.min(...ends)).toBe(1); // Sunlit Shore 1
+    expect(Math.max(...ends)).toBe(100); // Starfall Observatory 9, and its two peers
   });
 
   it('every path\'s levels start above the paths leading into its town', () => {
