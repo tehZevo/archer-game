@@ -115,6 +115,7 @@ function gate(key: SkillKey, kind: SkillKey, airborne: boolean, chained: boolean
   // Attack skills need both hands on the bow: on a ladder only Feather Step works.
   if (player.climb && kind !== 'feather-step') return null;
   if (kind === 'feather-step' && !airborne) return null;
+  if (kind === 'feather-step' && player.glides >= P.GLIDE_MAX) return null; // twice per jump
   return { linked, chained };
 }
 

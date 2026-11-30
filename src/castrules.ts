@@ -8,13 +8,18 @@ import type { SkillKey } from './types';
  *  animation's frames), so the whole attack plays faster in proportion. */
 export const atkSpeed = (): number => 1 + passiveBonus('haste');
 
+/** Skills Haste leaves alone: Feather Step is movement, not an attack. */
+const NO_HASTE = new Set<SkillKey>(['feather-step']);
+/** A skill's own attack speed: atkSpeed, or 1 for the ones Haste leaves alone. */
+const speedOf = (kind: SkillKey): number => (NO_HASTE.has(kind) ? 1 : atkSpeed());
+
 /** A skill's use time, shortened by Haste (see atkSpeed). */
-export const useTime = (kind: SkillKey): number => (SKILLS[kind].use ?? P.USE_TIME) / atkSpeed();
+export const useTime = (kind: SkillKey): number => (SKILLS[kind].use ?? P.USE_TIME) / speedOf(kind);
 
 /** Recovery after the animation ends: movement frees up at useT's end, a new
  *  skill waits out this delay. Links skip it (see cast). Attack speed (Haste)
  *  shortens it, the same way it shortens the use time. */
-export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DELAY_TIME) / atkSpeed();
+export const delayTime = (kind: SkillKey): number => (SKILLS[kind].delay ?? P.DELAY_TIME) / speedOf(kind);
 
 /** Skills that pin you in place for their whole cast (gravity and all),
  *  rather than only locking out movement input. */

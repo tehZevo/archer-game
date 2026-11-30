@@ -85,12 +85,12 @@ player.onGround = false; player.y = 500;
 setKey('feather-step', true);
 step(1);
 // Glide commits you for its 0.2s use time; it has no cooldown to gate re-use.
-check('Glide has a 0.2s use time and no cooldown', player.cd['feather-step'] === 0 && Math.abs(player.casting.useT - 0.2) < 0.05,
+check('Glide has a 0.3s use time and no cooldown', player.cd['feather-step'] === 0 && Math.abs(player.casting.useT - 0.3) < 0.05,
   `cd ${player.cd['feather-step']} use ${player.casting.useT.toFixed(2)}`);
 check('Glide launches forward > up', Math.abs(player.vx) > Math.abs(player.vy));
 check('Glide consumes MP', player.mp < player.mpMax);
 setKey('feather-step', false);
-step(20); // the use time (0.2s) then the 0.4s recovery clears, freeing the next cast
+step(20); // the use time (0.3s) then the 0.4s recovery clears, freeing the next cast
 setKey('feather-step', true);
 step(1);
 check('Glide can be used again mid-air', player.casting.useT > 0 && player.onGround === false,

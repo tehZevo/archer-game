@@ -56,6 +56,7 @@ export const player: Player = {
   diving: false,
   rolling: false,
   diveDist: 0,
+  glides: 0,
   rapid: { armed: false, on: false, t: 0, face: 1, pauseT: 0 },
   blitz: { charges: P.BLITZ_MAX, t: 0 },
   cast: null, castT: 0, castTotal: 0,
