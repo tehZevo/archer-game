@@ -62,12 +62,12 @@ def bars_of(notes, n):
 
 
 def flick(notes, at, up=1):
-    """On the held note starting at beat `at` (a bar's downbeat): one beat
-    in, a quick step `up` semitones and straight back down."""
+    """On the held note starting at beat `at` (a bar's downbeat): half a
+    beat in, a quick step `up` semitones (an eighth long) and back down."""
     out, t = [], 0.0
     for n, d in notes:
         if abs(t - at) < 1e-9 and n is not None:
-            out += [(n, 1.0), (n + up, .125), (n, d - 1.125)]
+            out += [(n, .5), (n + up, .25), (n, d - .75)]
         else:
             out.append((n, d))
         t += d
@@ -101,7 +101,6 @@ C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time:
             + [(72, 1), (74, 1), (72, 2)]                     # with a turn in bar 2
             + motif(69, MINOR, start_step=4, invert=True)
             + [(71, 1), (74, 1), (79, 2)])                    # and its end rising into A3
-C_PIANO = flick(C_PIANO, 4, up=2)             # the first pass's C in bar 2, up to D
 
 
 class Track(Song):
