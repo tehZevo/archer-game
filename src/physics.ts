@@ -135,12 +135,23 @@ function stickToSurface(o: Body, prevX: number): Landing | null {
 
 /** Stand the body on a surface at x. */
 function land(o: Body, { surf, x }: Landing): void {
+  if (o === player && !o.onGround && surf.slope) slopeKick(surf);
   o.dropBlock = null; // landed on something else: the dropped-through block is solid again
   o.x = x;
   o.y = surfaceYAt(surf, o.x) - o.h;
   o.vy = 0;
   o.onGround = true;
   o.plat = surf;
+}
+
+/** The player fell onto a slope: the part of the fall's speed that runs
+ *  along the ramp carries on as a slide down it (a 2:1 ramp turns 40% of the
+ *  fall into sideways speed, a gentler 4:1 ramp about a quarter). */
+function slopeKick(surf: Platform): void {
+  if (player.vy <= 0) return;
+  const grade = 1 / (surf.run ?? 2); // rise per px across
+  const downhill = -(surf.dir ?? 1);
+  player.vx += downhill * player.vy * P.SLOPE_LAND * grade / (1 + grade * grade);
 }
 
 /**

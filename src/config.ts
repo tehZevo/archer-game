@@ -90,6 +90,7 @@ export const P = {
   RISE_VY: 430,        // Rising Arrow: your jump matches a launched enemy's (see damage's launch), so you rise together
   RISE_VX: 40,         // ...with a little forward drift, to stay over them
   FRICTION: 700,       // ground friction when no input (a short slide)
+  SLOPE_LAND: 1,       // share of a fall's speed along a ramp kept as a slide down it on landing
   AIR_BRAKE: 400,      // px/s^2: in the air, holding against your motion only slows you (never reverses)
   HIT_HOP: 130,        // px/s up when an enemy hits you: a little ~8px bump off the ground...
   HIT_PUSH: 90,        // ...and this fast back, away from the enemy
