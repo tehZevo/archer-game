@@ -61,13 +61,13 @@ def bars_of(notes, n):
     return out
 
 
-def flick(notes, at):
-    """Near the end of the held note starting at beat `at`: one quick step a
-    half step up and straight back down."""
+def flick(notes, at, up=1):
+    """On the held note starting at beat `at` (a bar's downbeat): one beat
+    in, a quick step `up` semitones and straight back down."""
     out, t = [], 0.0
     for n, d in notes:
         if abs(t - at) < 1e-9 and n is not None:
-            out += [(n, d - .5), (n + 1, .125), (n, .375)]
+            out += [(n, 1.0), (n + up, .125), (n, d - 1.125)]
         else:
             out.append((n, d))
         t += d
@@ -77,6 +77,7 @@ def flick(notes, at):
 # bar 2's held F#, just after the motif: a flick up to G and back, in every A
 THEME = flick(THEME, 4)
 A_LEAD = THEME
+A3_LEAD = flick(THEME, 12, up=2)              # and the D in bar 4, up to E
 B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1.5), (77, .5), (74, 2)]
           + [(76, 1), (79, 1), (83, 1.5), (81, .5)]
@@ -85,9 +86,11 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1), (77, 1), (76, 1), (74, 1)]
           + [(71, 1.5), (74, .5), (76, 1), (80, 1)]
           + [(83, 3), (None, 1)])
+B_LEAD = flick(B_LEAD, 12, up=2)              # the long A in bar 4, up to B
 A2_LEAD = (bars_of(THEME, 6)
            + [(84, 1), (81, 1), (77, 1), (76, 1)]
            + [(74, 1.5), (71, .5), (67, 2)])
+A2_LEAD = flick(A2_LEAD, 20)                  # the high B in bar 6, up to C
 C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the motif mirrored
            + [(72, 2), (69, 2)]
            + motif(69, MINOR, start_step=4, invert=True)      # E C B A E
@@ -96,6 +99,7 @@ C_PIANO2 = (motif(81, MINOR, invert=True)                     # the second time:
             + [(72, 1), (74, 1), (72, 2)]                     # with a turn in bar 2
             + motif(69, MINOR, start_step=4, invert=True)
             + [(71, 1), (74, 1), (79, 2)])                    # and its end rising into A3
+C_PIANO = flick(C_PIANO, 4, up=2)             # the first pass's C in bar 2, up to D
 
 
 class Track(Song):
@@ -163,7 +167,7 @@ def build():
         drums(s, DR, sec, i, t0, b == len(bars) - 1 or (sec == 'A' and i == 7))
 
     pad(s, PAD, bars, total)
-    for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A_LEAD)):
+    for name, notes in (('A', A_LEAD), ('B', B_LEAD), ('A2', A2_LEAD), ('A3', A3_LEAD)):
         s.lead(FLUTE, start_of[name] * BPB, notes, base=78, final_fade=False)
     # the piano's mirrored motif: velocity only (a piano has no swell)
     t = start_of['C'] * BPB
