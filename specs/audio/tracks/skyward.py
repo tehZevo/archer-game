@@ -8,11 +8,11 @@ the main theme's band: nylon guitar, flute, bass, piano, warm pad and drums.
     A      8 bars  the theme, the leitmotif in its first bar (plays once)
     -- loopStart --
     B      8 bars  F G Em Am F G E E: the motif from F, half-time drums
-    A2     8 bars  the theme again, hanging on E into the breakdown
+    A2     8 bars  the theme again, hanging on D into the breakdown
     C      8 bars  breakdown: no drums, the piano plays the motif mirrored,
                    twice (the second time over soft chords, its end
                    rising), and the drums build back in
-    A3     8 bars  the theme in full, hanging on D into B
+    A3     8 bars  the theme in full, dipping to C then hanging on D into B
     -- loopEnd --
 
 Run from the repo root: python3 specs/audio/tracks/skyward.py
@@ -80,7 +80,8 @@ THEME = THEME[:-5] + [(74, 5)]
 # bar 2's held F#, just after the motif: a flick up to G and back, in every A
 THEME = flick(THEME, 4)
 A_LEAD = THEME
-A3_LEAD = flick(THEME, 12, up=2)              # and the D in bar 4, up to E
+# A3 dips to bar 7's C as the sketch did, then holds D through bar 8
+A3_LEAD = flick(THEME[:-1] + [(72, 1), (74, 4)], 12, up=2)  # and the D in bar 4, up to E
 B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(79, 1.5), (77, .5), (74, 2)]
           + [(76, 1), (79, 1), (83, 1.5), (81, .5)]
@@ -91,8 +92,8 @@ B_LEAD = (motif(57, MINOR, start_step=5)                      # F A B C F
           + [(83, 3), (None, 1)])
 B_LEAD = flick(B_LEAD, 6, up=2, into=1.25)    # bar 2's held D, near its end, up to E
 A2_LEAD = (bars_of(THEME, 6)
-           + [(84, 1), (81, 1), (77, 1)]
-           + [(76, 5)])                               # hanging on E into the breakdown
+           + [(84, 1), (81, 1), (77, 1), (76, 1)]
+           + [(74, 4)])                               # hanging on D into the breakdown
 A2_LEAD = flick(A2_LEAD, 20)                  # the high B in bar 6, up to C
 C_PIANO = (motif(81, MINOR, invert=True)                      # A F E D A: the motif mirrored
            + [(72, 2), (69, 2)]
