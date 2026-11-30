@@ -219,10 +219,30 @@ export interface Mob {
   elite?: boolean;
   /** A town's training dummy: it takes hits and shows their numbers, but never dies, moves or fights back. */
   training?: boolean;
+  /** The training dummy's DPS meter (see dummydps.ts). */
+  dps?: DpsMeter;
   /** Status effects on it (see status.ts). */
   effects?: Status[];
   /** Set on an area's boss: what it's doing (see boss.ts). */
   boss?: BossState;
+}
+
+/** A DPS reading: damage per second over a combo `len` s long. */
+export interface DpsRead { dps: number; len: number }
+
+/** The training dummy's combo tracker. A combo runs from its first hit until
+ *  DUMMY_DPS.GAP s pass with no hits. */
+export interface DpsMeter {
+  /** Damage dealt in the current (or just-finished) combo. */
+  dmg: number;
+  /** game.time of its first and latest hits. */
+  start: number;
+  end: number;
+  /** Still running (false once it's frozen, waiting for the next hit). */
+  live: boolean;
+  /** The previous combo's final reading, and the best of any long-enough combo. */
+  last?: DpsRead;
+  best?: DpsRead;
 }
 
 /** Anything the ground physics apply to. x is the horizontal centre. */

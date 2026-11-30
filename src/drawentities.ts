@@ -18,14 +18,15 @@ import { isLearned } from './progress';
 import { view, type Pose } from './ghost';
 import { ARCHER_H, ARCHER_W, archerFrameIndex, archerFrames, poseCycle } from './archer';
 import { hatOn } from './hatdraw';
-import { clamp } from './util';
+import { clamp, fmtNum } from './util';
 import { BOSS, windingUp } from './boss';
-import { text, textWidth } from './font';
+import { labelShadow, text, textWidth } from './font';
+import { dpsNow } from './dummydps';
 import { bubbleFor, SELF } from './chat';
 import { STATUS, stacksOf } from './status';
 import { chair, type ChairKind } from './chairs';
 import { drawChair, sitLift } from './chairdraw';
-import type { Mob } from './types';
+import type { DpsRead, Mob } from './types';
 
 /* Everyone in the world: enemies (and their corpses), the archer sprite,
    other players' ghosts, your own archer, and your death. */
@@ -95,6 +96,23 @@ function drawDummy(m: Mob): void {
   px('#fff1d6', -1 + rock, 18, 2, 2);
   px('#8a6a3a', -7 + rock, 17, 14, 2);      // the crossbar arms
   if (m.hitFlash > 0) { ctx.globalAlpha = 0.5; px('#ffffff', -5 + rock, 22, 10, 9); ctx.globalAlpha = 1; }
+}
+
+/** A DPS reading as the meter prints it: 12.4K/S · 8.2S. */
+export const fmtDps = (r: DpsRead): string => `${fmtNum(r.dps)}/S · ${r.len.toFixed(1)}S`;
+
+/** The training dummy's DPS meter, to its left (it stands against the right
+ *  wall): the current combo's reading, with LAST and BEST under it. */
+export function drawDummyDps(m: Mob): void {
+  const meter = m.dps;
+  if (!m.training || !meter) return;
+  const x = Math.round(m.x - m.w / 2 - 4);
+  const lines: [string, string][] = [[fmtDps(dpsNow(meter)), '#ffffff']];
+  if (meter.last) lines.push([`LAST ${fmtDps(meter.last)}`, '#c8c8c8']);
+  if (meter.best) lines.push([`BEST ${fmtDps(meter.best)}`, '#ffd166']);
+  labelShadow(ctx);
+  lines.forEach(([s, col], i) => text(ctx, s, x, m.y + i * 9, 1, col, 'right'));
+  labelShadow(ctx, false);
 }
 
 /** The HP bar under an enemy, for BAR_SHOW s after each hit: a 2px fill in a 1px black frame, corners cut.

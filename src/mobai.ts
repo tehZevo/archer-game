@@ -1,4 +1,5 @@
 import { P, TILE, WORLD } from './config';
+import { dpsTick } from './dummydps';
 import { game, mobBounds, player } from './state';
 import { STICK, surfaceBetween, surfaceYAt } from './physics';
 import { killMob } from './combat';
@@ -28,7 +29,7 @@ export function updateMobs(dt: number): void {
     if (m.hitFlash > 0) m.hitFlash -= dt;
     if (m.barT > 0) m.barT -= dt;
     if (m.hurt) m.hurt = Math.max(0, m.hurt - dt);
-    if (m.training) continue; // the training dummy just stands there
+    if (m.training) { dpsTick(m); continue; } // the training dummy just stands there, metering your DPS
     if (m.dying !== undefined) {
       // dead, waiting on its attacker's last hits: frozen where it was struck
       // (one a rush is carrying stays alive, travelling with you, until the carry ends)

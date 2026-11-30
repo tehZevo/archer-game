@@ -12,7 +12,7 @@ import { settings } from './settings';
 import { drawBackground, drawPortal, tileset } from './drawworld';
 import { dev } from './dev';
 import { drawBoxes } from './hitboxes';
-import { drawCorpse, drawGhosts, drawMob, drawMobBar, drawPlayer, drawPlayerDeath } from './drawentities';
+import { drawCorpse, drawDummyDps, drawGhosts, drawMob, drawMobBar, drawPlayer, drawPlayerDeath } from './drawentities';
 import { drawDmg, drawFx, drawQuake, drawShot, UNDER_FX } from './drawfx';
 
 const SCALE = 1;
@@ -64,6 +64,7 @@ export function render(): void {
   drawGearDrops(); // the same: you want to see what you're about to pick up
   game.fx.filter((f) => !UNDER_FX.has(f.type)).forEach(drawFx);
   game.mobs.forEach(drawMobBar); // over the world, under the damage numbers
+  game.mobs.forEach(drawDummyDps);
   if (settings.dmgNums) game.dmgNums.forEach(drawDmg);
   drawPlayerDeath(); // the tombstone and ghost sit above the action
   if (dev.hitboxes) drawBoxes();
