@@ -501,8 +501,8 @@ export type DecorKind = 'house' | 'tower' | 'lamp' | 'bench' | 'crate' | 'barrel
 
 export interface Npc { x: number; y: number; kind: 'shop' | 'trainer' | 'stylist' | 'board' | 'pets' | 'sage' | 'chairs'; name: string }
 
-/** A floor modifier (see floormods.ts). */
-export type FloorMod = 'icy';
+/** A floor modifier (see floormods.ts). Icy ground is an area property today. */
+export type FloorMod = never;
 
 /** A procedurally generated floor: its layout, enemies and exit portal. */
 export interface Floor {

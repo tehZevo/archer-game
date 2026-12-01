@@ -41,6 +41,8 @@ export interface Path {
   /** Enemy level on its first floor and its last, spread evenly between. */
   lvl: [number, number];
   layouts: LayoutMix;
+  /** Cold areas have icy ground on every floor (see floormods.ts). */
+  icy?: boolean;
 }
 
 export type Place = { town: string } | { path: string; floor: number };
@@ -88,14 +90,14 @@ export const PATHS: readonly Path[] = [
   { id: 'riverbank', name: 'Misty Riverbank', from: 'mossgate', to: 'reedmouth', floors: 5, lvl: [16, 28], layouts: { stack: 3, open: 4 } },
   { id: 'ruins', name: 'Sunken Ruins', from: 'reedmouth', to: 'tidewatch', floors: 6, lvl: [29, 43], layouts: { stack: 5, zigzag: 2, open: 2 } },
   { id: 'tidepools', name: 'Tide Pools', from: 'tidewatch', to: 'wrackhaven', floors: 7, lvl: [44, 60], layouts: { stack: 2, open: 5 } },
-  { id: 'mirror', name: 'Mirror Lake', from: 'wrackhaven', to: 'stillwater', floors: 8, lvl: [61, 80], layouts: { stack: 2, open: 5 } },
+  { id: 'mirror', name: 'Mirror Lake', from: 'wrackhaven', to: 'stillwater', floors: 8, lvl: [61, 80], layouts: { stack: 2, open: 5 }, icy: true },
   { id: 'starfall', name: 'Starfall Observatory', from: 'stillwater', to: 'thistledown', floors: 9, lvl: [81, 100], layouts: { stack: 3, zigzag: 4 } },
   { id: 'meadows', name: 'Sunny Meadows', from: 'driftwood', to: 'lanternhollow', floors: 5, lvl: [6, 15], layouts: { stack: 3, open: 5 } },
   { id: 'hills', name: 'Rolling Hills', from: 'lanternhollow', to: 'emberfold', floors: 5, lvl: [16, 28], layouts: { stack: 5, open: 3 } },
-  { id: 'crags', name: 'Craggy Mountains', from: 'emberfold', to: 'highcrag', floors: 6, lvl: [29, 43], layouts: { stack: 4, zigzag: 4 } },
+  { id: 'crags', name: 'Craggy Mountains', from: 'emberfold', to: 'highcrag', floors: 6, lvl: [29, 43], layouts: { stack: 4, zigzag: 4 }, icy: true },
   { id: 'sky', name: 'Endless Sky', from: 'highcrag', to: 'cloudharbor', floors: 7, lvl: [44, 60], layouts: { zigzag: 4, open: 3 } },
-  { id: 'reef', name: 'Sky Reef', from: 'cloudharbor', to: 'windrest', floors: 8, lvl: [61, 80], layouts: { stack: 2, zigzag: 3, open: 3 } },
-  { id: 'summit', name: 'Frozen Summit', from: 'windrest', to: 'summitlodge', floors: 9, lvl: [81, 100], layouts: { stack: 3, zigzag: 5 } },
+  { id: 'reef', name: 'Sky Reef', from: 'cloudharbor', to: 'windrest', floors: 8, lvl: [61, 80], layouts: { stack: 2, zigzag: 3, open: 3 }, icy: true },
+  { id: 'summit', name: 'Frozen Summit', from: 'windrest', to: 'summitlodge', floors: 9, lvl: [81, 100], layouts: { stack: 3, zigzag: 5 }, icy: true },
   { id: 'keep', name: 'Old Keep', from: 'cloudharbor', to: 'hollowmere', floors: 8, lvl: [61, 80], layouts: { stack: 6, zigzag: 2 } },
   { id: 'chapel', name: 'Chapel Spire', from: 'hollowmere', to: 'bellcourt', floors: 9, lvl: [81, 100], layouts: { stack: 2, zigzag: 6 } },
   { id: 'swamp', name: 'Murky Swamp', from: 'lanternhollow', to: 'willowmere', floors: 5, lvl: [16, 28], layouts: { stack: 3, open: 4 } },
@@ -169,6 +171,9 @@ export function cleanPlace(v: unknown): Place | null {
 
 /** The area a place is in ("Whispering Woods"): its tileset, enemies and status effects. */
 export const areaOf = (p: Place): string => (isTown(p) ? townArea(p.town) : pathById(p.path)?.name ?? 'Harbor');
+
+/** Cold areas have icy ground on every floor (see floormods.ts); towns never do. */
+export const isIcy = (p: Place): boolean => !isTown(p) && !!pathById(p.path)?.icy;
 
 /** What players call a place: "Whispering Woods 3", or the town's name. */
 export const placeName = (p: Place): string => (isTown(p) ? townById(p.town).name : areaOf(p));

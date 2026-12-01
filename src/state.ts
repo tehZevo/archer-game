@@ -1,5 +1,5 @@
 import { CAM, ELITE, MOB_TYPES, P, SKILLS, SKILL_ORDER, startsLearned, TILE, WORLD } from './config';
-import { areaOf, mobLevel, START, type Place } from './world';
+import { areaOf, isIcy, mobLevel, START, type Place } from './world';
 import { generateFloor, pickVariant } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
@@ -241,7 +241,7 @@ export function gotoPlace(place: Place): void {
   player.rapid.armed = player.rapid.on = false;
   player.rush.t = 0; player.rush.hold = false; player.rush.dist = 0; player.rush.carry = []; player.rush.look = null;
   player.effects.length = 0; // effects don't follow you to another floor
-  if (game.floor.mods?.includes('icy')) logMsg('The ground here is <b>icy</b>: mind your footing. Coins are worth more.');
+  if (isIcy(game.floor.place)) logMsg('The ground here is <b>icy</b>: mind your footing.');
 }
 
 /** Snap the camera onto the player (a fresh floor, a respawn): the position

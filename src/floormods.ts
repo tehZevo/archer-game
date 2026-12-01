@@ -1,4 +1,5 @@
 import { game } from './state';
+import { isIcy } from './world';
 import type { FloorMod } from './types';
 
 /* ============================================================
@@ -6,14 +7,14 @@ import type { FloorMod } from './types';
    Now and then a combat floor rolls a modifier that changes how
    it plays, and pays more coins for the trouble. Rolled from the
    floor's seed, so everyone in the channel gets the same one.
-   - icy (cold areas): the ground is slippery: you speed up and
-     slow down slowly, and slide on when you let go.
+   Icy ground is a property of the cold areas today (see world.ts),
+   so the pool is empty; the hooks below stay for the next modifier.
    ============================================================ */
 
-export const FLOOR_MODS: Record<FloorMod, { areas: string[]; chance: (area: string) => number; label: string; coins: number }> = {
-  // Mirror Lake is a frozen lake: every floor there is icy, not one in three
-  icy: { areas: ['Mirror Lake', 'Craggy Mountains', 'Frozen Summit', 'Sky Reef'], chance: (area) => (area === 'Mirror Lake' ? 1 : 0.4), label: 'ICY', coins: 1.5 },
-};
+/** What a modifier needs: the areas it appears in, how often, its HUD label and coin bonus. */
+type FloorModDef = { areas: string[]; chance: (area: string) => number; label: string; coins: number };
+
+export const FLOOR_MODS: Record<string, FloorModDef> = {};
 /** On ice, how much of your usual grip (acceleration and friction) you keep. */
 export const ICE_GRIP = 0.2;
 
@@ -24,8 +25,8 @@ export function rollMods(area: string, r: () => number): FloorMod[] {
 
 export const hasMod = (m: FloorMod): boolean => !!game.floor.mods?.includes(m);
 
-/** Your grip on the ground (1 = normal). */
-export const grip = (): number => (hasMod('icy') ? ICE_GRIP : 1);
+/** Your grip on the ground (1 = normal): the cold areas are slippery on every floor. */
+export const grip = (): number => (isIcy(game.floor.place) ? ICE_GRIP : 1);
 
 /** Coins are worth more on a modified floor. */
 export const coinMult = (): number => (game.floor.mods ?? []).reduce((k, m) => k * FLOOR_MODS[m].coins, 1);
