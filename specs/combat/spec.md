@@ -1,6 +1,6 @@
 # Combat
 
-Attacks target a compact hitbox in the facing direction (a short reach in front of the player, about body height); projectile attacks land their hit when the shot reaches the enemy (Twin Shot has no projectile and hits instantly); multi-hit skills re-evaluate the box each tick, like classic MMO attack frames. Damage scales with the player's WAR stat (level and DEX), a passive multiplier, and Fervor, with ±8% variance and a 15% base crit rate (×1.5) that rises with LUK. Hits show floating damage numbers (gold when crit) and a brief hit flash.
+Attacks target a compact hitbox in the facing direction (a short reach in front of the player, about body height); projectile attacks land their hit when the shot reaches the enemy (Quick Shot has no projectile and hits instantly); multi-hit skills re-evaluate the box each tick, like classic MMO attack frames. Damage scales with the player's WAR stat (level and DEX), a passive multiplier, and Fervor, with ±8% variance and a 15% base crit rate (×1.5) that rises with LUK. Hits show floating damage numbers (gold when crit) and a brief hit flash.
 
 ## Core curves
 
@@ -18,6 +18,6 @@ Mobs patrol their platform and ignore the player until attacked; once hit, a mob
 
 A mob does not die the instant its HP empties: it takes the hitstun of the blow that killed it — the flinch and knockback play out — and falls when that ends. A mob a rush is carrying follows the same rule, staying upright and travelling with you until the carry ends.
 
-Sky Toss slides the player a short way forward along the ground (no hop) and launches mobs airborne; airborne-targeted hits gain a 30% bonus. The player has invulnerability frames after taking a hit, and death revives at the floor's ground slab.
+Rush Toss slides the player a short way forward along the ground (no hop) and launches mobs airborne; airborne-targeted hits gain a 30% bonus. The player has invulnerability frames after taking a hit, and death revives at the floor's ground slab.
 
 HP and MP regenerate in small ticks (5% of max every 5s). HP doesn't regenerate in combat, i.e. within 5s of attacking or being hit; MP always does.
