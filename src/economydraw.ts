@@ -15,16 +15,24 @@ import { npcFrame } from './npcart';
 
 const GOLD = '#ffd166', DARK_GOLD = '#c9952f', HI = '#eaf2ff', DIM = '#8ea3c2';
 
+/** How long a drop's last warning lasts, and how long one in/out pulse takes. */
+export const FADE_T = 5, FADE_CYCLE = 2;
+/** A drop about to go: its alpha eases from full to a quarter and back, one
+ *  full pulse every FADE_CYCLE seconds, so it breathes away rather than flashing. */
+export const fadeAlpha = (t: number): number =>
+  t >= FADE_T ? 1 : 0.25 + 0.75 * Math.abs(Math.sin((Math.PI * t) / FADE_CYCLE));
+
 /** A coin pile: 1-3 stacked coins by value. Landed piles bob slowly up and
- *  down; a pile blinks before it fades; picked-up piles fly into you. */
+ *  down; a pile fades out over its last seconds; picked-up piles fly into you. */
 export function drawCoins(): void {
   const now = performance.now() / 1000;
   for (const c of drops) {
-    if (c.t < 5 && Math.floor(c.t * 6) % 2 === 0) continue;
+    ctx.globalAlpha = fadeAlpha(c.t);
     // a slow 2px bob, each pile in its own phase
     const bob = c.landed ? Math.round((Math.sin(now * 2.2 + c.x * 0.37) - 1) * 1.5) : 0;
     pile(c.x, c.y + bob, c.v);
   }
+  ctx.globalAlpha = 1;
   // flying: ease from where it lay to your chest, shrinking to one coin
   const tx = player.x, ty = player.y + player.h / 2;
   for (const f of flying) {
@@ -44,10 +52,10 @@ function pile(px: number, py: number, v: number): void {
 }
 
 /** Gear lying on the floor: a small crate-coloured tile with its name above
- *  it, blinking out the way a coin pile does. */
+ *  it, fading out the way a coin pile does. */
 export function drawGearDrops(): void {
   for (const d of gearDrops) {
-    if (d.t < 5 && Math.floor(d.t * 6) % 2 === 0) continue;
+    ctx.globalAlpha = fadeAlpha(d.t);
     const x = Math.round(d.x), y = Math.round(d.y);
     const col = d.item.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
     ctx.fillStyle = '#00000080'; ctx.fillRect(x - 5, y - 8, 11, 11);
@@ -58,6 +66,7 @@ export function drawGearDrops(): void {
     text(ctx, label, x - textWidth(label) / 2, y - 18, 1, col, 'left');
     labelShadow(ctx, false);
   }
+  ctx.globalAlpha = 1;
 }
 
 export function drawNpcs(): void {

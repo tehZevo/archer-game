@@ -55,7 +55,7 @@ export interface Flying { x: number; y: number; v: number; t: number }
 export const flying: Flying[] = [];
 export const FLY_T = 0.25;       // s a picked-up pile takes to reach you
 
-export const COIN_LIFE = 300;    // s before an uncollected pile vanishes (5 minutes)
+export const COIN_LIFE = 30;     // s before an uncollected pile vanishes
 export const PICK_R = 16;        // px from your centre a pile can be picked up
 export const POTION_HEAL = 0.4;  // a potion restores 40% of max HP / MP
 export const POTION_CD = 0.6;    // s between potions
