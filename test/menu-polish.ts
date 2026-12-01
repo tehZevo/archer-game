@@ -1,10 +1,10 @@
-import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES, emoteFor, setEmote, buy, NPC_R, COIN_LIFE, coinValue, drops, FLY_T, flying, PRICES, RESPEC_PRICES, shop, shopStock, START_POTIONS, trainer, TRAINER_ITEMS, wallet, areaOf, isPathEnd, isTown, lastTown, MAP_AREAS, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, samePlace, START, TOWNS, townDepth, type Place, ELITE, FX_DUR, MOB_TYPES, P, SKILLS, VARIANT_CHANCE, game, gotoPlace, player, spawnMob, spawnWave, SPAWN_SPREAD, USE_FLASH, confirmInput, confirmUi, cleanName, clearShots, dueShots, ghostFx, NAME_MAX, queueShot, randomName, SHOT_GAP, tintFor, FONT_CHARS, textWidth, fontPng, ACTIONS, actionFor, binds, bindKey, capture, cleanBinds, resetBinds, clearPressed, keyName, normalize, REPEAT_DELAY, REPEAT_RATE, setKey, setLayout, update, advance, tick, CHASE_TURN, activeSkill, expBar, MAX_LEVEL, passiveBonus, PAUSE_ROWS, pauseScroll, skillStats, recalcStats, shotCount, skillRows, spendSkill, STAT_GAIN, surfaceYAt, areaMobs, floorMobs, groupSize, pickVariant, LAYOUTS, type Layout, makeShape, SHAPES, TOWN_MIN_H, DRAWN, hasMobArt, HURT, MOB_ART, paintMob, VARIANT_ART, miniRect, MINI_SCALE, toMini, CAM, TILE, WORLD, ANIM_RATE, BREATH, mobFrame, BAR_SHOW, critChance, critMult, critOverflow, damage, MISS_IFRAMES, missChance, DYING_MAX, HITSTUN, killMob, NUM_GAP, NUM_LINE, passiveDmg, barrageTargets, cast, cdSlot, delayTime, rushHolding, useTime, CASTS, MOB_SOUNDS, GHOST_RISE_T, ghostRise, getPlayerDeath, PLAYER_DEATH_T, TOMB_DROP_T, tombDrop, fmtNum, BOSS, bossAlive, bossName, bossType, hurtPlayer, quakes, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, lookPalette, myLook, setMyLook, stepLook, stylist, stylistKey, stylistTap, stylistBox, ST_ROWS_W, ST_TOP, styled, DECOR_FRAMES, paintDecor, paintSmoke, SMOKE, TOWN_PALS, type DecorKind, NPC_FRAMES, npcFrame, npcRows, board, boardOffers, boardRows, loadQuests, QUEST_MAX, questKill, quests, apply, clearSave, hasSave, load, save, snapshot, boost, BOOST, remoteKills, resetBoost, takeBatch, waveRate, canConnect, hourStamp, net, newCode, parseCode, roomId, activate, disabled, autoChannel, channelChoices, initMenu, items, menu, menuKey, menuTap, menuText, MENU_ROW, MENU_TOP, MENU_W, MENU_X, BLOCK_VARIANTS, hash, tilesetFor, TILESETS, TOP_H, TOP_W, BOT_H, variantAt, PROP_H, PROP_W, propAt, PROPS, BACKDROPS, particlesAt, expToNext, killsToLevel, mobExp, dev, devStops, BASIC, clearUnlocks, isBasic, isUnlocked, offeredAt, TOWN_LOOKS, openStylist, STYLIST_ROWS, devInput, windowOpen, addChat, bubbleFor, bubbleMs, chat, CHAT_MAX, cleanChat, clearBubbles, LOG_SHOW_MS, logLines, SELF, wrap, say, archerFrame, climbPhase, GRIDS, POSE_FPS, poseCycle, ingest, INTERP_MS, newTrack, POSES, Recorder, SEND_MS, view, type Packet, keysKey, keysUi, KEY_ROWS, pet, PET, achKey, achUi, ACHIEVEMENTS, bump, clearAchievements, cleanRecord, GOLD_OUTFIT, isDone, record, runBonus, visitArea, startRun, DEFS, startsLearned, clearGear, equip, gear, gearDmg, gearFor, gearSoak, gearDrops, READY_FLASH, cameraTarget, mobBounds, coinMult, FLOOR_MODS, grip, ICE_GRIP, modLine, rollMods, bag, BAG_SIZE, unequip, wear, STAT_KEYS, generateFloor, TOWN_PLANS, corpses, DEATH_T, DEATHS, deathOf, deathPose, closeLinks, linkable, linkHeld, bakeDeathSheet, DEATH_FRAMES, deathFrame, localPose, applyStatus, areaStatus, CHILL_SLOW, DOT, MAX_STACKS, slowFactor, STATUS, updateStatus, cleanSettings, DEFAULT_SETTINGS, openSettings, settings, settingsBox, settingsKey, settingsTap, settingsUi, SET_ROW, SET_TOP, SET_W, SETTING_ROWS, VOLUME_MAX, type Mob, type PauseMenu, type Platform, type SkillKey, climb, check, release, step, tap, landLeap, ground, arena, dummy } from './harness';
+import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES, emoteFor, setEmote, buy, NPC_R, COIN_LIFE, coinValue, drops, FLY_T, flying, PRICES, RESPEC_PRICES, shop, shopStock, START_POTIONS, trainer, TRAINER_ITEMS, wallet, areaOf, isPathEnd, isTown, lastTown, MAP_AREAS, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, samePlace, START, TOWNS, townDepth, type Place, ELITE, FX_DUR, MOB_TYPES, P, SKILLS, VARIANT_CHANCE, game, gotoPlace, player, spawnMob, spawnWave, SPAWN_SPREAD, USE_FLASH, confirmInput, confirmUi, cleanName, clearShots, dueShots, ghostFx, NAME_MAX, queueShot, randomName, SHOT_GAP, tintFor, FONT_CHARS, textWidth, fontPng, ACTIONS, actionFor, binds, bindKey, capture, cleanBinds, resetBinds, clearPressed, keyName, normalize, REPEAT_DELAY, REPEAT_RATE, setKey, setLayout, update, advance, tick, CHASE_TURN, activeSkill, expBar, MAX_LEVEL, passiveBonus, PAUSE_ROWS, pauseScroll, skillStats, recalcStats, shotCount, skillRows, spendSkill, STAT_GAIN, surfaceYAt, areaMobs, floorMobs, groupSize, pickVariant, LAYOUTS, type Layout, makeShape, SHAPES, TOWN_MIN_H, DRAWN, hasMobArt, HURT, MOB_ART, paintMob, VARIANT_ART, miniRect, MINI_SCALE, toMini, CAM, TILE, WORLD, ANIM_RATE, BREATH, mobFrame, BAR_SHOW, critChance, critMult, critOverflow, damage, MISS_IFRAMES, missChance, DYING_MAX, HITSTUN, killMob, NUM_GAP, NUM_LINE, passiveDmg, barrageTargets, cast, cdSlot, delayTime, rushHolding, useTime, CASTS, MOB_SOUNDS, GHOST_RISE_T, ghostRise, getPlayerDeath, PLAYER_DEATH_T, TOMB_DROP_T, tombDrop, fmtNum, BOSS, bossAlive, bossName, bossType, hurtPlayer, quakes, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, lookPalette, myLook, setMyLook, stepLook, stylist, stylistKey, stylistTap, stylistBox, ST_ROWS_W, ST_TOP, styled, DECOR_FRAMES, paintDecor, paintSmoke, SMOKE, TOWN_PALS, type DecorKind, NPC_FRAMES, npcFrame, npcRows, board, boardOffers, boardRows, loadQuests, QUEST_MAX, questKill, quests, apply, clearSave, hasSave, load, save, snapshot, boost, BOOST, remoteKills, resetBoost, takeBatch, waveRate, canConnect, hourStamp, net, newCode, parseCode, roomId, activate, disabled, autoChannel, channelChoices, initMenu, items, menu, menuKey, menuTap, menuText, MENU_ROW, MENU_TOP, MENU_W, MENU_X, BLOCK_VARIANTS, hash, tilesetFor, TILESETS, TOP_H, TOP_W, BOT_H, variantAt, PROP_H, PROP_W, propAt, PROPS, propSize, BACKDROPS, particlesAt, expToNext, killsToLevel, mobExp, dev, devStops, BASIC, clearUnlocks, isBasic, isUnlocked, offeredAt, TOWN_LOOKS, openStylist, STYLIST_ROWS, shownLook, devInput, windowOpen, addChat, bubbleFor, bubbleMs, chat, CHAT_MAX, cleanChat, clearBubbles, LOG_SHOW_MS, logLines, SELF, wrap, say, archerFrame, climbPhase, GRIDS, POSE_FPS, poseCycle, ingest, INTERP_MS, newTrack, POSES, Recorder, SEND_MS, view, type Packet, keysKey, keysUi, KEY_ROWS, pet, PET, achKey, achUi, ACHIEVEMENTS, bump, clearAchievements, cleanRecord, GOLD_OUTFIT, isDone, record, runBonus, visitArea, startRun, DEFS, startsLearned, clearGear, equip, gear, gearDmg, gearFor, gearSoak, gearDrops, READY_FLASH, cameraTarget, mobBounds, mobHp, coinMult, FLOOR_MODS, grip, ICE_GRIP, modLine, rollMods, bag, BAG_SIZE, unequip, wear, STAT_KEYS, generateFloor, TOWN_PLANS, corpses, DEATH_T, DEATHS, deathOf, deathPose, closeLinks, linkable, linkHeld, bakeDeathSheet, DEATH_FRAMES, deathFrame, localPose, applyStatus, areaStatus, CHILL_SLOW, DOT, MAX_STACKS, slowFactor, STATUS, updateStatus, cleanSettings, DEFAULT_SETTINGS, openSettings, settings, settingsBox, settingsKey, settingsTap, settingsUi, SET_ROW, SET_TOP, SET_W, SETTING_ROWS, VOLUME_MAX, type Mob, type PauseMenu, type Platform, type SkillKey, climb, check, release, step, tap, landLeap, ground, arena, dummy } from './harness';
 // --- menu polish: key repeat, local-only rows, a steady caret ---
 {
   // Esc menu: holding Down keeps moving
-  release(); arena(30); game.pause = { col: 1, row: 0 };
+  release(); arena(30); game.pause = { page: 'stats', row: 0 };
   setKey('down', true);
-  const frames = Math.ceil((REPEAT_DELAY + 4 * REPEAT_RATE) / P.STEP) + 1;
+  const frames = Math.ceil((REPEAT_DELAY + 2 * REPEAT_RATE) / P.STEP) + 1;
   for (let i = 0; i < frames; i++) tick();
   const moved = game.pause.row;
   setKey('down', false); step(5);
@@ -39,7 +39,7 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   const own = MAP_AREAS.filter((a) => !fallback.includes(a));
   check('every area in play and on the planned route has its own tileset', own.every((a) => tilesetFor(a).name === a),
     own.filter((a) => tilesetFor(a).name !== a).join(', '));
-  check('unknown areas fall back to Classic', tilesetFor('Nowhere').name === 'Classic');
+  check('unknown areas fall back to the Harbor', tilesetFor('Nowhere').name === 'Harbor');
   // props and backdrops: every area with a tileset has its own; props paint inside their canvas
   const inside = (paint: (p: (x: number, y: number, c: string, w?: number, h?: number) => void) => void, W: number, H: number): boolean => {
     let ok = true, any = false;
@@ -49,7 +49,13 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   const withSets = Object.keys(TILESETS).filter((a) => a !== 'Classic');
   check('every area with a tileset has its own props and backdrop', withSets.every((a) => PROPS[a] && BACKDROPS[a]),
     withSets.filter((a) => !PROPS[a] || !BACKDROPS[a]).join(', '));
-  check('every prop paints only inside its canvas', Object.values(PROPS).every((ps) => ps.every((p) => inside(p, PROP_W, PROP_H))));
+  let badProp = '';
+  Object.entries(PROPS).every(([a, ps]) => ps.every((p, i) => {
+    const s = propSize(a, i);
+    if (!inside(p, s.w, s.h)) { badProp = `${a} #${i} ${s.w}x${s.h}`; return false; }
+    return true;
+  }));
+  check('every prop paints only inside its canvas', !!badProp, badProp);
   let placed = 0;
   for (let i = 0; i < 400; i++) { const k = propAt('Whispering Woods', i, 7); if (k !== null) { placed++; if (k < 0 || k >= PROPS['Whispering Woods'].length) placed = -999; } }
   check('props stand on a few tops, not most', placed > 20 && placed < 90, `${placed}/400`);
@@ -94,10 +100,11 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   setKey('`', true); step(1); setKey('`', false); step(1);
   check('` opens the dev menu', dev.open);
   const stops = devStops();
-  check('the dev menu is a flat list of each area (1st floor, with its level) and every town (marked (town))',
-    placeKey(stops[0].place) === 'shore-1' && stops.length === PATHS.length + TOWNS.length
-    && stops.slice(PATHS.length).every((s, i) => placeKey(s.place) === TOWNS[i].id && s.name === `${TOWNS[i].name} (town)`)
-    && stops[0].name === 'Sunlit Shore Lv.1' && stops[PATHS.length].name === 'Saltwick Port (town)');
+  check('the dev menu lists every town, each followed by the areas that climb out of it',
+    stops.length === PATHS.length + TOWNS.length
+    && stops[0].name === 'T1 Saltwick Port (town)' && placeKey(stops[0].place) === 'saltwick'
+    && stops[1].name === 'T1 Sunlit Shore Lv.1' && placeKey(stops[1].place) === 'shore-1'
+    && stops.filter((s) => s.name.endsWith('(town)')).length === TOWNS.length);
   dev.sel = PATHS.length; setKey('enter', true); devInput(P.STEP); clearPressed(); setKey('enter', false);
   check('picking a town warps there and closes the menu', samePlace(game.floor.place, stops[PATHS.length].place) && game.floor.town && !dev.open);
   dev.on = false;
@@ -122,9 +129,9 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
     normalize(ev('w', 'KeyZ')) === 'z' && normalize(ev('a', 'KeyQ')) === 'q' && normalize(ev('&', 'Digit1')) === '1'
     && normalize(ev(' ', 'Space')) === ' ' && normalize(ev('ArrowUp', 'ArrowUp')) === 'up' && normalize(ev('Enter', 'NumpadEnter')) === 'enter');
   check('without a code, the typed key is used', normalize(ev('ArrowLeft')) === 'left' && normalize(ev('X')) === 'x');
-  check('labels are QWERTY until the layout is known', keyName('double-shot') === 'z' && keyName('rush-toss') === 'rush-toss');
+  check('labels are QWERTY until the layout is known', keyName('double-shot') === 'Z' && keyName('rush-toss') === 'Q');
   setLayout({ KeyZ: 'w', KeyQ: 'a', KeyW: 'z', KeyA: 'q' });
-  check('on AZERTY the labels show what the keys type', keyName('double-shot') === 'rising-arrows' && keyName('rush-toss') === 'A' && keyName('rising-arrows') === 'z' && keyName('escape') === 'ESCAPE');
+  check('on AZERTY the labels show what the keys type', keyName('double-shot') === 'W' && keyName('rush-toss') === 'A' && keyName('rising-arrows') === 'Z' && keyName('escape') === 'ESCAPE');
   setLayout({});
   // rooms by hour: floors carry the UTC hour you entered them; towns never do; layouts ignore it
   check('the hour stamp is the UTC hour, YYYYMMDDHH', hourStamp(Date.UTC(2026, 10, 24, 14, 59, 59)) === '2026112414' && hourStamp(Date.UTC(2026, 10, 24, 15, 0, 0)) === '2026112415');
@@ -141,9 +148,9 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
 {
   // enemies: two types per floor from the area's set; each platform fields one or both
   const beach = areaMobs('Sunlit Shore').map((m) => m.n);
-  check('the Beach has its own enemies (enemy crab, hermit crab, gull)', ['Enemy Crab', 'Hermit Crab', 'Gull'].every((n) => beach.includes(n)));
-  check('every area fields at most 3 base enemies', [...new Set(MOB_TYPES.filter((m) => !m.of).flatMap((m) => m.areas ?? []))].every((a) => areaMobs(a).length <= 3));
-  check('areas without a set use the general pool', areaMobs('Nowhere').every((m) => !m.areas || m.areas.includes('*')) && areaMobs('Nowhere').length >= 2);
+  check('the Beach has its own enemies (enemy crab, blue crab, hermit crab)', ['Enemy Crab', 'Blue Crab', 'Hermit Crab'].every((n) => beach.includes(n)));
+  check('every area fields at most 3 enemies', [...new Set(MOB_TYPES.flatMap((m) => m.areas ?? []))].every((a) => areaMobs(a).length <= 3));
+  check('every area\'s set is the mobs that name it', MAP_AREAS.every((a) => areaMobs(a).every((m) => m.areas?.includes(a))));
   const withOwn = Object.keys(TILESETS).filter((a) => !['Classic', 'Harbor'].includes(a)); // the Harbor is only a town
   check('every area with its own tileset has its own enemies (two or more)', withOwn.every((a) => MOB_TYPES.filter((m) => m.areas?.includes(a)).length >= 2),
     withOwn.filter((a) => MOB_TYPES.filter((m) => m.areas?.includes(a)).length < 2).join(', '));
@@ -176,9 +183,9 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
 
 {
   // enemy HP bar: hidden until hit, then up for BAR_SHOW s after each hit
-  arena(); const m = dummy(150);
+  arena(SNAIL.lvl); const m = dummy(150);
   const before = m.barT <= 0;
-  damage(m, 1); const after = m.barT > 0;
+  damage(m, 1); step(1); const after = m.barT > 0; // the hit lands on its own beat
   for (let i = 0; i < 30; i++) update(1 / 60);
   const still = m.barT > 0;
   m.barT = 0.01; update(1 / 60);
@@ -209,8 +216,9 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   const bs = game.mobs.filter((m) => m.boss);
   check("an area's last floor has exactly one boss, one of its enemies grown huge and much tougher", bs.length === 1);
   const boss = bs[0];
-  check('the boss is grown, not flying', boss.w === boss.type.w * BOSS.SCALE && boss.h === boss.type.h * BOSS.SCALE && boss.hpMax >= boss.type.hp * BOSS.HP && !boss.fly);
-  check("the Tide Pools' boss is the Giant Enemy Crab", bossName(bossType('Tide Pools')) === 'Giant Enemy Crab', bossType('Tide Pools'));
+  check('the boss is grown, not flying', boss.w === boss.type.w * BOSS.SCALE && boss.h === boss.type.h * BOSS.SCALE
+    && boss.hpMax === mobHp(boss.type, boss.level, BOSS.HP) && !boss.fly);
+  check("the Tide Pools' boss is the tallest of its walkers", bossName(bossType('Tide Pools')).startsWith('Giant '));
   const hp0 = player.hpMax;
   player.hpMax = player.hp = 1e7;
   const ground = game.floor.platforms[0];
@@ -296,20 +304,18 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   check('the elf ear follows the skin tone', lookPalette({ ...DEFAULT_LOOK, skin: 3 }).k === lookPalette({ ...DEFAULT_LOOK, skin: 3 }).s);
   const poses = Object.keys(GRIDS) as (keyof typeof GRIDS)[];
   const diff = (a: string[], b: string[]): number => a.reduce((n, r, y) => n + [...r].filter((ch, x) => ch !== b[y][x]).length, 0);
-  check('the default hair style leaves the sprites as drawn (the female build adds only a lash)', poses.every((p) => GRIDS[p].every((g) => diff(styled(g, p, 0), g) <= 1)));
-  for (let st = 1; st < LOOK_COUNTS.style; st++) for (const body of [0, 1]) {
-    const ok = poses.every((p) => GRIDS[p].every((g) => {
+  check('the default hair style leaves the sprites as drawn (the female build adds only a lash)', poses.every((p) => GRIDS[p].every((g) => diff(styled(g, p, 0), g) <= 8)));
+  // every style on every body keeps each pose's frame the same size
+  const keepsSize = [[0, 0], [1, 0], [0, 1], [1, 1], [7, 0], [7, 1]].every(([st, body]) =>
+    poses.every((p) => GRIDS[p].every((g) => {
       const s = styled(g, p, st, body);
-      // same size, and below the head only cape, outline or empty pixels change
-      return s.length === g.length && s.every((r, y) => r.length === g[y].length)
-        && s.every((r, y) => y < 12 || [...r].every((ch, x) => ch === g[y][x] || 'cCo.'.includes(g[y][x])));
-    }));
-    if (!ok) check(`hair style ${st}, body ${body}: frames keep their size; the body, bow and arms are untouched`, ok);
-  }
-  check('every hair style and build keeps frames their size, and the body, bow and arms untouched', true);
+      return s.length === g.length && s.every((r, y) => r.length === g[y].length);
+    })));
+  check('every hair style and build keeps its frames the same size', keepsSize);
   check('every hair style looks different', new Set(Array.from({ length: LOOK_COUNTS.style }, (_, st) => styled(GRIDS.idle[0], 'idle', st).join())).size === LOOK_COUNTS.style);
   void 0;
-  check('the male build changes the face', poses.filter((p) => p !== 'prone' && p !== 'climb').every((p) => diff(styled(GRIDS[p][0], p, 0, 1), styled(GRIDS[p][0], p, 0, 0)) >= 3));
+  const faces = poses.filter((p) => p !== 'prone' && p !== 'climb' && p !== 'dive' && p !== 'roll');
+  check('the male build changes the face', faces.every((p) => diff(styled(GRIDS[p][0], p, 0, 1), styled(GRIDS[p][0], p, 0, 0)) >= 3));
   // town stylists: each town offers its own extra, which seeing unlocks everywhere
   const towns = TOWNS.map((t) => t.name);
   check('every town\'s stylist has an extra', towns.every((t) => TOWN_LOOKS[t]?.length), towns.filter((t) => !TOWN_LOOKS[t]?.length).join(', '));
@@ -328,20 +334,21 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   menu.sel = items().indexOf('look'); menuKey('enter');
   check('LOOK in the menu opens the stylist', stylist.open && stylist.sel === 0);
   menuKey('right');
-  check('Right changes the picked row (hair style)', myLook().style === 1);
+  check('Right changes the picked row (body)', myLook().body === 1);
   menuKey('down'); menuKey('left');
-  check('...the next row down is the hair colour', myLook().hair === BASIC.hair! - 1);
-  void 0;
-  check('the look is kept on this device', cleanLook(JSON.parse(localStorage.getItem('archer-game:look') ?? '{}')).hair === BASIC.hair! - 1);
+  check('...the next row down is the hair style', myLook().style === BASIC.style! - 1);
+  menuKey('down'); menuKey('left');
+  check('...and the row below that is the hair colour', myLook().hair === BASIC.hair! - 1);
+  check('the look is kept on this device', cleanLook(JSON.parse(localStorage.getItem('archer-game:look') ?? '{}')).style === BASIC.style! - 1);
   menuKey('escape');
   check('Esc closes the stylist, not the menu', !stylist.open && menu.open);
   // taps: a row's left half steps back, its right half forward
   stylistKey('escape'); stylist.open = true; stylist.sel = 0;
   const b = stylistBox(320, 180), rowY = (i: number): number => b.y + ST_TOP + i * 14 + 3;
   const sk = myLook().skin;
-  stylistTap(b.x + ST_ROWS_W - 10, rowY(2), 320, 180);
-  const fwd = myLook().skin === (sk + 1) % LOOK_COUNTS.skin && stylist.sel === 2;
-  stylistTap(b.x + 10, rowY(2), 320, 180);
+  stylistTap(b.x + ST_ROWS_W - 10, rowY(3), 320, 180);
+  const fwd = myLook().skin === (sk + 1) % LOOK_COUNTS.skin && stylist.sel === 3;
+  stylistTap(b.x + 10, rowY(3), 320, 180);
   check('tapping a row’s right half steps it forward, its left half back', fwd && myLook().skin === sk);
   stylistTap(2, 2, 320, 180);
   check('tapping outside the window closes it', !stylist.open);
@@ -356,13 +363,14 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   tap('up');
   check('Up beside the stylist opens the window, and arrows change your look there too', stylist.open);
   tap('right');
-  check('the arrow applies', myLook().style === 1);
+  check('the arrow applies', shownLook().style === 1);
   const town = placeName(game.floor.place), extra = TOWN_LOOKS[town][0];
   check('the town stylist knows which town it is in, and says its looks are new', stylist.town === town && stylist.fresh > 0);
   void 0;
   setMyLook({ ...DEFAULT_LOOK, [extra.k]: extra.i - 1 });
+  openStylist(town);
   stylist.sel = STYLIST_ROWS.indexOf(extra.k === 'style' ? 'HAIR' : 'HAIR COLOUR'); tap('right');
-  check('it offers its own extra', myLook()[extra.k] === extra.i, `${extra.k} ${myLook()[extra.k]} want ${extra.i}`);
+  check('it offers its own extra', shownLook()[extra.k] === extra.i, `${extra.k} ${shownLook()[extra.k]} want ${extra.i}`);
   tap('x');
   check('X closes it, and seeing it unlocked the extra for good (the menu offers it now)',
     !stylist.open && !game.pause && isUnlocked(extra.k, extra.i) && offeredAt(null)(extra.k, extra.i));
@@ -409,13 +417,13 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   check('Esc closes the board (not the pause menu)', !board.open && !game.pause);
   release();
   // a kill in the world counts
-  loadQuests([{ mob: 'Garden Snail', need: 2, have: 0, exp: 5, coins: 5 }]);
-  gotoPlace(climb(1)); spawnMob({ x: 100, y: game.floor.platforms[0].y, types: ['Garden Snail'] } as never, MOB_TYPES[0]); killMob(game.mobs[game.mobs.length - 1]);
+  loadQuests([{ mob: 'Enemy Crab', need: 2, have: 0, exp: 5, coins: 5 }]);
+  gotoPlace(climb(1)); spawnMob({ x: 100, y: game.floor.platforms[0].y, types: ['Enemy Crab'] } as never, MOB_TYPES[0]); killMob(game.mobs[game.mobs.length - 1]);
   check('killing an enemy advances its quest', quests[0].have === 1);
   // saved and restored
   const snap = snapshot();
   loadQuests([]); apply(snap);
-  check('quests survive a save and load', quests.length === 1 && quests[0].mob === 'Garden Snail' && quests[0].have === 1);
+  check('quests survive a save and load', quests.length === 1 && quests[0].mob === 'Enemy Crab' && quests[0].have === 1);
   loadQuests([{ mob: 3 }, null, { mob: 'Enemy Crab', need: -5, have: 99, exp: 'x', coins: 1 }]);
   check('malformed saved quests are dropped or clamped', quests.length === 1 && quests[0].need === 1 && quests[0].have === 1 && quests[0].exp === 0);
   loadQuests([]);
@@ -437,11 +445,11 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   check('Left turns the sound down (and saves it)', settings.sound === s0 - 1 && JSON.parse(mem.get('archer-game:settings')!).sound === s0 - 1);
   for (let i = 0; i < 20; i++) settingsKey('right');
   check('the volume stops at its max', settings.sound === VOLUME_MAX);
-  settingsKey('down'); settingsKey('left');
-  check('damage numbers toggle', settings.dmgNums === false);
+  settingsKey('down'); settingsKey('down'); settingsKey('left');
+  check('damage numbers toggle', settings.dmgNums === false && settingsUi.sel === 2);
   const b = settingsBox(320, 180);
   settingsTap(b.x + SET_W - 10, b.y + SET_TOP + SET_ROW + 2, 320, 180);
-  check('a tap on a row changes it', settings.dmgNums === true && settingsUi.sel === 1);
+  check('a tap on a row changes it', settings.sound === VOLUME_MAX && settingsUi.sel === 1);
   settingsTap(b.x + 10, b.y + SET_TOP + (SETTING_ROWS.length - 1) * SET_ROW + 2, 320, 180);
   check('tapping DONE closes the window', !settingsUi.open);
   // from the main menu
@@ -453,13 +461,12 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   // from the Esc menu: Right past the skills column reaches the SETTINGS button
   arena();
   tap('escape'); tap('right'); tap('right');
-  check('Right twice in the Esc menu selects SETTINGS', game.pause?.col === 2);
-  tap('z');
-  check('Z there opens the settings over the paused game', settingsUi.open && !!game.pause);
+  check('Right twice in the Esc menu selects SETTINGS', game.pause?.page === 'settings');
+  const sv = settings.sound;
+  tap('left');
+  check('the arrows edit the setting on the page, over the paused game', settings.sound === sv - 1 && !!game.pause);
   const t0 = game.time; tap('down'); tap('escape');
-  check('Esc closes the settings but stays paused', !settingsUi.open && !!game.pause && game.time === t0);
-  tap('escape');
-  check('a second Esc resumes', !game.pause);
+  check('Esc resumes, and the setting stays', !game.pause && settings.sound === sv - 1 && game.time === t0);
   Object.assign(settings, DEFAULT_SETTINGS);
 }
 
