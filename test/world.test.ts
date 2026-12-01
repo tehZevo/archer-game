@@ -9,6 +9,7 @@ import { coinValue, drops } from '../src/economy';
 import { gear, gearFor } from '../src/gear';
 import { isIcy, isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
 import { killMob } from '../src/combat';
+import { spawnAlpha } from '../src/mobai';
 import { makeShape, SHAPES } from '../src/floorshape';
 import { setKey } from '../src/input';
 import { seeded } from '../src/rng';
@@ -200,6 +201,20 @@ describe('enemy waves', () => {
       }
     }
     expect(over).toEqual([]);
+  });
+
+  it('a new enemy fades in over a second, walking as it arrives', () => {
+    arena();
+    game.mobs = [];
+    spawnMob({ x: player.x + 40, y: ground().y, types: ['Garden Snail'] } as never, SNAIL);
+    const m = game.mobs[0];
+    expect(spawnAlpha(m)).toBe(0); // it arrives transparent...
+    step(Math.round(0.5 / P.STEP)); // ...half-way in, moving the whole time
+    expect(m.fadeIn).toBeGreaterThan(0);
+    expect(m.vx).not.toBe(0);
+    expect(spawnAlpha(m)).toBeLessThan(1);
+    step(Math.round(0.5 / P.STEP));
+    expect(spawnAlpha(m)).toBeCloseTo(1); // a second on, it is fully there
   });
 
   it('farming one platform heats it, so its enemies spread to the others until it cools', () => {
