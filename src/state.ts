@@ -156,33 +156,27 @@ export function spawnMob(s: Spawn, type: MobType, elite = false): void {
   });
 }
 
-/** How many a zone should hold this wave: its cap, less one per HEAT_HOT
- *  recent kills there (camping one platform empties it). */
-export const heldBy = (z: Spawn): number => Math.max(0, (z.cap ?? 1) - Math.floor((z.heat ?? 0) / P.HEAT_HOT));
+/** A platform's share of a wave: between half and double its default group. */
+export const waveFloor = (z: Spawn): number => Math.max(1, Math.round((z.cap ?? 1) * P.WAVE_MIN));
+export const waveCeil = (z: Spawn): number => Math.max(1, Math.round((z.cap ?? 1) * P.WAVE_MAX));
 
-/** An enemy wave: every spawn zone is topped back up to its cap. Enemies a
- *  hot zone (one you've been farming) holds back turn up on the coolest
- *  other platforms instead, up to HEAT_EXTRA over their cap, so standing in
- *  one spot stops paying off. Heat halves each wave. */
+/** An enemy wave: WAVE_TOTAL in all, spread over the floor's platforms rather
+ *  than filling each to its cap. The emptiest are topped toward their floor
+ *  first, and whatever the wave has left lands on the platform you're standing
+ *  on, so camping one spot keeps paying. */
 export function spawnWave(): void {
   const zones = game.floor.spawns;
   const alive = (z: Spawn): number => game.mobs.filter((m) => m.spawn === z).length;
   const add = (z: Spawn): void => spawnMob(z, mobTypeFor(z.types[Math.floor(Math.random() * z.types.length)]), Math.random() < ELITE.CHANCE);
-  let moved = 0;
-  for (const z of zones) {
-    const want = heldBy(z);
-    moved += (z.cap ?? 1) - want;
-    for (let i = alive(z); i < want; i++) add(z);
+  let left = P.WAVE_TOTAL;
+  for (const z of [...zones].sort((a, b) => alive(a) - alive(b))) {
+    const want = Math.min(left, waveFloor(z) - alive(z));
+    for (let i = 0; i < want; i++) { add(z); left--; }
   }
-  const cool = zones.filter((z) => heldBy(z) === (z.cap ?? 1)).sort((a, b) => (a.heat ?? 0) - (b.heat ?? 0));
-  for (let pass = 0; moved > 0 && cool.length && pass < P.HEAT_EXTRA; pass++) {
-    for (const z of cool) {
-      if (moved <= 0) break;
-      if (alive(z) >= (z.cap ?? 1) + P.HEAT_EXTRA) continue;
-      add(z); moved--;
-    }
-  }
-  for (const z of zones) if (z.heat) z.heat = z.heat >= 0.5 ? z.heat / 2 : 0;
+  // the rest goes to the platform under your feet (the one you're farming)
+  if (!zones.length || left <= 0) return;
+  const here = zones.reduce((a, b) => (Math.abs(b.x - player.x) < Math.abs(a.x - player.x) ? b : a));
+  for (; left > 0 && alive(here) < waveCeil(here); left--) add(here);
 }
 
 /** Replace the current floor with a freshly generated one and populate mobs. */

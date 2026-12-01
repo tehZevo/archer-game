@@ -13,6 +13,7 @@ import { MOB_TYPES, P } from '../src/config';
 import { closeLinks, linkHeld } from '../src/links';
 import { clearPlayerDeath } from '../src/deaths';
 import { nextPlace, START, type Place } from '../src/world';
+import { resetSeed } from './seed';
 import type { Mob, Platform } from '../src/types';
 
 /** The roster's first enemy, the one most tests spawn. Looking it up by name
@@ -71,6 +72,7 @@ export function arena(level = 1, x = 100): void {
   release();
   clearPlayerDeath();
   gotoPlace(climb(2));
+  resetSeed(); // the floor's first wave shouldn't bias the test's own rolls
   game.mobs = [];
   game.floor.spawns = [];
   game.pause = null;

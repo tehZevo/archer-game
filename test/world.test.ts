@@ -4,7 +4,7 @@ import { TOWN_MIN_H } from '../src/floorframe';
 import { miniRect, MINI_SCALE } from '../src/minimap';
 import { CAM, MOB_TYPES, P, TILE, WORLD } from '../src/config';
 import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
-import { coinMult, grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
+import { grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
 import { gear, gearFor } from '../src/gear';
 import { isIcy, isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
@@ -13,7 +13,7 @@ import { spawnAlpha } from '../src/mobai';
 import { makeShape, SHAPES } from '../src/floorshape';
 import { setKey } from '../src/input';
 import { seeded } from '../src/rng';
-import { cameraPixel, cameraTarget, game, gotoPlace, player, playerNudgeX, spawnMob, spawnWave } from '../src/state';
+import { cameraPixel, cameraTarget, game, gotoPlace, player, playerNudgeX, spawnMob, spawnWave, waveCeil } from '../src/state';
 import { drawBlended, noteStep } from '../src/interp';
 import { surfaceYAt } from '../src/surface';
 import type { Platform } from '../src/types';
@@ -187,20 +187,47 @@ describe('fall damage', () => {
 });
 
 describe('enemy waves', () => {
-  it('never fill a zone past its cap (plus the overflow from a farmed platform)', () => {
+  it('a wave brings its ten enemies, spread over the platforms', () => {
+    release();
+    gotoPlace(climb(2));
+    player.invuln = 999;
+    game.mobs = [];
+    spawnWave();
+    expect(game.mobs.length).toBe(P.WAVE_TOTAL);
+    expect(new Set(game.mobs.map((m) => m.spawn)).size).toBeGreaterThan(1);
+  });
+
+  it('no platform takes more than double its default group', () => {
     const over: string[] = [];
-    for (const n of [1, 2, 4]) {
+    for (const n of [2, 4, 6]) {
       release();
       gotoPlace(climb(n));
-      player.x = 4; player.invuln = 999;
-      [...game.mobs].slice(0, 3).forEach(killMob);
-      step(Math.round((P.WAVE_EVERY + 1) / P.STEP));
+      player.invuln = 999;
+      game.mobs = [];
+      spawnWave();
       for (const z of game.floor.spawns) {
         const count = game.mobs.filter((m) => m.spawn === z).length;
-        if (count > (z.cap ?? 1) + P.HEAT_EXTRA) over.push(`floor ${n}: ${count} in a zone capped at ${z.cap}`);
+        if (count > waveCeil(z)) over.push(`floor ${n}: ${count} on a platform of ${z.cap}`);
       }
     }
     expect(over).toEqual([]);
+  });
+
+  it('the emptiest platforms are filled toward their half first', () => {
+    release();
+    gotoPlace(climb(2));
+    player.invuln = 999;
+    game.mobs = [];
+    const zones = game.floor.spawns.slice(0, 3);
+    game.floor.spawns = zones;
+    zones.forEach((z) => { z.cap = 6; });
+    const on = (z: (typeof zones)[number]): number => game.mobs.filter((m) => m.spawn === z).length;
+
+    spawnWave();
+    // three platforms of 6 want 3 each (their half): ten in all leaves 1 over,
+    // and that one lands on the platform under you
+    expect(zones.map(on).reduce((a, b) => a + b, 0)).toBe(P.WAVE_TOTAL);
+    expect(zones.every((z) => on(z) >= 3 && on(z) <= waveCeil(z))).toBe(true);
   });
 
   it('a new enemy fades in over a second, walking as it arrives', () => {
@@ -215,42 +242,6 @@ describe('enemy waves', () => {
     expect(spawnAlpha(m)).toBeLessThan(1);
     step(Math.round(0.5 / P.STEP));
     expect(spawnAlpha(m)).toBeCloseTo(1); // a second on, it is fully there
-  });
-
-  it('farming one platform heats it, so its enemies spread to the others until it cools', () => {
-    release();
-    gotoPlace(climb(2));
-    player.invuln = 999;
-    game.mobs = [];
-    const zones = game.floor.spawns.slice(0, 3);
-    game.floor.spawns = zones;
-    zones.forEach((z) => { z.cap = 2; z.heat = 0; });
-    const on = (z: (typeof zones)[number]): number => game.mobs.filter((m) => m.spawn === z).length;
-
-    spawnWave();
-    expect(zones.map(on)).toEqual([2, 2, 2]);
-
-    // six kills on the first platform
-    const hot = zones[0];
-    for (let i = 0; i < 6; i++) {
-      let m = game.mobs.find((q) => q.spawn === hot);
-      if (!m) {
-        spawnMob(hot, SNAIL);
-        m = game.mobs[game.mobs.length - 1];
-      }
-      killMob(m);
-    }
-    expect(hot.heat).toBe(6);
-
-    spawnWave();
-    expect(on(hot)).toBe(0); // the farmed platform refills less...
-    expect(on(zones[1]) + on(zones[2])).toBe(6); // ...and its enemies turn up on the others
-    expect(hot.heat).toBe(3); // heat halves each wave
-
-    game.mobs = []; spawnWave();
-    game.mobs = []; spawnWave();
-    expect(on(hot)).toBe(2); // cooled off: it fills as usual
-    expect(hot.heat).toBeLessThan(P.HEAT_HOT);
   });
 });
 
@@ -653,7 +644,6 @@ describe('icy ground (a property of the cold areas)', () => {
   it('an icy floor pays its flat coin rate', () => {
     gotoPlace({ path: 'mirror', floor: 1 });
     expect(modLine()).toBe('');
-    expect(coinMult()).toBe(1);
     drops.length = 0;
     const m = dummy(100);
     m.level = 10;

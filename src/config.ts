@@ -7,12 +7,13 @@ import type { Fx, MobType, SkillDef, SkillKey } from './types';
    trapezoidal integration so jump height is frame-rate proof.
    ============================================================ */
 export const P = {
-  WAVE_EVERY: 10,      // s between enemy waves (each tops spawn zones up to their cap; was 8)
+  WAVE_EVERY: 5,       // s between enemy waves (each puts WAVE_TOTAL enemies on the floor)
+  WAVE_TOTAL: 10,      // enemies a wave brings, spread over the floor's platforms
+  WAVE_MIN: 0.5,       // a platform keeps at least this much of its default group...
+  WAVE_MAX: 2,         // ...and at most this much, so a wave has room to land
   WATT_BASE: 5,        // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
   WATT_MAX: 100,       // ...and a Lv.100 weapon's, scaling exponentially between the two
   STAT_START: 10,      // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
-  HEAT_HOT: 3,         // kills on one platform (cooling by half each wave) before its enemies start turning up elsewhere
-  HEAT_EXTRA: 2,       // ...how many over its cap another platform can hold meanwhile
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333
   GRAVITY: 694.98,     // px/s^2 (10% under 772.2)
   TERMINAL: 670,       // terminalVelocity (enemies, coins)
