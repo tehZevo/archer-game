@@ -45,7 +45,7 @@ export function floorMobs(place: Place, seed: () => number): [string, string] {
 
 /** Enemies in a platform's group, by its walkable tiles: 4 on the
  *  shortest tops (6 tiles or fewer), one more per 2 tiles, up to 8. */
-export const groupSize = (tiles: number): number => Math.max(4, Math.min(8, 4 + Math.floor((tiles - 6) / 2)));
+export const groupSize = (tiles: number): number => Math.max(5, Math.min(10, 5 + Math.floor((tiles - 6) / 2)));
 
 /** Floor layouts (each floor rolls one from its own seeded stream, so the
  *  classic layout of a floor doesn't shift):
@@ -54,9 +54,9 @@ export const groupSize = (tiles: number): number => Math.max(4, Math.min(8, 4 + 
  *  - open: 3 long, low blocks spanning most of the map, with more enemies
  *    roaming the ground. */
 export const LAYOUTS = {
-  stack:  { weight: 5, count: 4, minW: 12, maxW: 24, shapes: SHAPES, groundCap: 4 },
-  zigzag: { weight: 3, count: 5, minW: 7, maxW: 10, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'], groundCap: 4 },
-  open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill', 'ramp', 'swell'], groundCap: 6 },
+  stack:  { weight: 5, count: 4, minW: 12, maxW: 24, shapes: SHAPES, groundCap: 5 },
+  zigzag: { weight: 3, count: 5, minW: 7, maxW: 10, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'], groundCap: 5 },
+  open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill', 'ramp', 'swell'], groundCap: 7 },
 };
 export type Layout = keyof typeof LAYOUTS;
 
