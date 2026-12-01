@@ -4,50 +4,54 @@ import { poke } from './png.mjs';
 import { BASE, PAL } from './big.mjs';
 export { PAL };
 
-// face rows: 8 forehead, 9 brows, 10-12 eyes (near 9-10, far 13-14), 13 cheek, 14-15 mouth, 16 chin
-const SHUT = [[10, 9, 'ss'], [10, 13, 'ss'], [12, 9, 'ss'], [12, 13, 'ss']];
-const face = (cells) => poke(BASE, cells);
+// face rows: 7 forehead, 8 brows, 9-11 eyes (near 8-9, far 12-13), 12-13 mouth, 14 chin
+const SHUT = [[9, 8, 'ss'], [9, 12, 'ss'], [11, 8, 'ss'], [11, 12, 'ss']];
+/** The emotes were drawn on the earlier eyes (lash, iris and pupil, white
+ *  and iris) and carry their own mouths, so each starts from those eyes with
+ *  the resting mouth cleared. */
+const EMO_BASE = poke(BASE, [[9, 8, 'oo'], [9, 12, 'oo'], [10, 8, 'Ee'], [10, 12, 'Ee'], [11, 8, 'wE'], [11, 12, 'wE'], [13, 10, 'ss']]);
+const face = (cells) => poke(EMO_BASE, cells);
 
-// brows: outline-dark, free to angle into the forehead row (8) and the lash row (10)
-const NOBROW = [[9, 8, 'sss'], [9, 13, 'ss']];
+// brows: outline-dark, free to angle into the forehead row (7) and the lash row (9)
+const NOBROW = [[8, 7, 'sss'], [8, 12, 'ss']];
 const flinch = face([
-  [8, 10, 'H'], [9, 10, 's'], [8, 13, 'H'], [9, 13, 's'], // brows pinch up a pixel in the middle
-  [10, 9, 'ss'], [11, 9, 'oo'], [12, 9, 'ss'], // near eye squeezed shut
-  [10, 13, 'ss'], [11, 13, 'oo'], [12, 13, 'wE'], // far eye wincing half shut
-  [14, 11, 'ooo'], // tight mouth
+  [7, 9, 'H'], [8, 9, 's'], [7, 12, 'H'], [8, 12, 's'], // brows pinch up a pixel in the middle
+  [9, 8, 'ss'], [10, 8, 'oo'], [11, 8, 'ss'], // near eye squeezed shut
+  [9, 12, 'ss'], [10, 12, 'oo'], [11, 12, 'wE'], // far eye wincing half shut
+  [12, 10, 'ooo'], // tight mouth
 ]);
 const smile = face([
-  [10, 8, 'sss'], [11, 8, 'sos'], [12, 8, 'oso'], // ^
-  [10, 13, 'sss'], [11, 13, 'sos'], [12, 13, 'oso'], // ^
-  [13, 7, 'u'], [13, 15, 'u'], // blush
-  [14, 10, 'oooo'], [15, 10, 'oMMo'], [16, 11, 'oo'], // open grin
+  [9, 7, 'sss'], [10, 7, 'sos'], [11, 7, 'oso'], // ^
+  [9, 12, 'sss'], [10, 12, 'sos'], [11, 12, 'oso'], // ^
+  [11, 6, 'u'], [11, 14, 'u'], // blush
+  [12, 9, 'oooo'], [13, 9, 'oMMo'], [14, 10, 'oo'], // open grin
 ]);
 const unamused = face([
-  ...NOBROW, [10, 8, 'ooo'], [10, 13, 'ooo'], // brows flat, down on the lids
-  [11, 9, 'oo'], [11, 13, 'oo'], [12, 9, 'EE'], [12, 13, 'EE'], // half-lidded
-  [14, 11, 'SS'], [14, 12, 'oo'], // flat, off to one side
+  ...NOBROW, [9, 7, 'ooo'], [9, 12, 'ooo'], // brows flat, down on the lids
+  [10, 8, 'oo'], [10, 12, 'oo'], [11, 8, 'EE'], [11, 12, 'EE'], // half-lidded
+  [12, 10, 'SS'], [12, 11, 'oo'], // flat, off to one side
 ]);
 const cry = face([
-  ...SHUT, ...NOBROW, [9, 8, 'oo'], [8, 10, 'o'], [8, 13, 'o'], [9, 14, 'oo'], // tipped up in the middle
-  [11, 9, 'oo'], [11, 13, 'oo'], [12, 9, 't'], [12, 14, 't'],
-  [13, 9, 't'], [13, 14, 't'], [14, 9, 't'], // tears
-  [14, 11, 'oo'], [15, 10, 'o'], [15, 13, 'o'], [14, 10, 's'], [14, 13, 's'], // frown
+  ...SHUT, ...NOBROW, [8, 7, 'oo'], [7, 9, 'o'], [7, 12, 'o'], [8, 13, 'oo'], // tipped up in the middle
+  [10, 8, 'oo'], [10, 12, 'oo'], [11, 8, 't'], [11, 13, 't'],
+  [11, 8, 't'], [11, 13, 't'], [12, 8, 't'], // tears
+  [12, 10, 'oo'], [13, 9, 'o'], [13, 12, 'o'], [12, 9, 's'], [12, 12, 's'], // frown
 ]);
 const angry = face([
-  ...NOBROW, [8, 8, 'o'], [9, 9, 'oo'], [10, 11, 'o'], [10, 12, 'o'], [9, 13, 'oo'], [8, 15, 'o'], // hard V
-  [11, 9, 'we'], [11, 13, 'ew'], [12, 9, 'ww'], [12, 13, 'ww'], // glaring
-  [14, 10, 'oooo'], [15, 10, 'oMMo'], [16, 10, 'oooo'], // shouting
+  ...NOBROW, [7, 7, 'o'], [8, 8, 'oo'], [9, 10, 'o'], [9, 11, 'o'], [8, 12, 'oo'], [7, 14, 'o'], // hard V
+  [10, 8, 'we'], [10, 12, 'ew'], [11, 8, 'ww'], [11, 12, 'ww'], // glaring
+  [12, 9, 'oooo'], [13, 9, 'oMMo'], [14, 9, 'oooo'], // shouting
 ]);
 const surprised = face([
-  ...NOBROW, [8, 8, 'ooo'], [8, 13, 'ooo'], // brows shot up
-  [11, 9, 'we'], [11, 13, 'we'], [12, 9, 'ww'], [12, 13, 'ww'], // wide, tiny pupils
-  [14, 11, 'oo'], [15, 11, 'oo'], // little o
-  [9, 16, 't'], [10, 16, 't'], // sweat drop
+  ...NOBROW, [7, 7, 'ooo'], [7, 12, 'ooo'], // brows shot up
+  [10, 8, 'we'], [10, 12, 'we'], [11, 8, 'ww'], [11, 12, 'ww'], // wide, tiny pupils
+  [12, 10, 'oo'], [13, 10, 'oo'], // little o
+  [8, 15, 't'], [9, 15, 't'], // sweat drop
 ]);
 const ugh = face([
-  ...SHUT, [11, 9, 'oo'], [11, 13, 'oo'], // -  -
-  ...NOBROW, [9, 8, 'ooo'], [9, 13, 'oo'], // flat, heavy
-  [14, 11, 'ss'], [15, 10, 'oooo'], // _
+  ...SHUT, [10, 8, 'oo'], [10, 12, 'oo'], // -  -
+  ...NOBROW, [8, 7, 'ooo'], [8, 12, 'oo'], // flat, heavy
+  [12, 10, 'ss'], [13, 9, 'oooo'], // _
 ]);
 
 export const FRAMES = [BASE, flinch, smile, unamused, cry, angry, surprised, ugh];
