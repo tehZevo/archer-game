@@ -20,6 +20,9 @@ import type { Mob, Platform } from '../src/types';
  *  keeps the tests independent of the roster's order. */
 export const SNAIL = MOB_TYPES.find((m) => m.n === 'Garden Snail')!;
 
+/** Sunny Meadows' Lv.15 flyer. */
+export const BEE = MOB_TYPES.find((m) => m.n === 'Bee')!
+
 /** The Beach's Lv.1 enemy, for tests that care about an enemy's level. */
 export const CRAB = MOB_TYPES.find((m) => m.n === 'Enemy Crab')!;
 
