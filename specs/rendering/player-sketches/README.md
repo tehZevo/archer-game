@@ -8,14 +8,16 @@ Sketches for the player sprite redesign (#390), starting with the male body. The
 
 - **Frame:** 20×28. The male stands 27px tall (the female will be 1px shorter).
 - **Look:** a merge of two candidates. The head, skin and hair come from "Classic" (the game's dark navy outline, short brown hair). The body and boots come from "Ranger" (red scarf, green mantle over the shoulders, cream shirt, bracers, belt, dark trousers and boots), and each of its parts is outlined in its own darkest shade instead of navy.
-- **Head:** big and chibi, rows 1–16 of 27, round at the back and tapering to the chin. The body is short to make room.
+- **Head:** big and chibi, rows 1–14 of 27, round at the back and tapering to the chin, with no nose poking past the cheek. It sits centred over the body.
+- **Turn:** the body is turned a little toward his front (our right, facing right). The arm on our left is in front of the body, the one on our right tucked behind it. The mantle's opening and the buckle sit a pixel toward the front, and the scarf is knotted on that side with a short end over the chest; its tail leaves the neck on our left.
+- **Hands:** round (the corners under them cut). The front hand is outlined on both sides.
 - **Face**, laid out so it can carry emotes:
   - a free forehead row above the brows, so they can rise or slant
   - brows that can angle into the forehead row and the lash row
   - eyes 2×3 each (lash, iris and pupil, white and iris); the iris is its own palette slot so eye colour can be recoloured
   - a 2-row mouth that can open
 - **Weapons:** none in the base sprite. The sprite will be split into layers later (weapons, hats and so on).
-- **Idle:** the legs stay full height. Every 0.6s the body turns a pixel (left, center, right, center): the head and the torso's outline stay still while the front of the torso (scarf drape, mantle opening, buckle) and both arms slide together. The scarf tail stirs, and he blinks once a cycle.
+- **Idle:** the legs stay full height. Every 0.6s the body turns a pixel (left, center, right, center): the head, the torso's outline and the back arm stay still while the front of the torso (scarf knot and drape, mantle opening, buckle) and the front arm slide together. The scarf tail stirs, and he blinks once a cycle.
 - **Emotes** (MapleStory's F1–F7 set, as original art):
 
   | Emote | Face |
@@ -38,7 +40,7 @@ Sketches for the player sprite redesign (#390), starting with the male body. The
 
 Run `node render.mjs` in this folder (Node only, no dependencies). It rewrites `preview.png` and `preview.html`.
 
-- `big.mjs`: the base frame and the idle.
+- `big.mjs`: the base frame and the idle, stacked from layers (back arm, body, head, front arm).
 - `emo.mjs`: the emotes, as changes to the base face.
 - `ab.mjs`: the merged palette (and the earlier small-head version).
 - `png.mjs`: a tiny PNG writer and grid helpers. Rows are written run-length style: `'3. o 2h'` means three empty cells, an outline cell, then two hair cells.

@@ -68,38 +68,35 @@ export function layerPalette(l: Look): Record<string, string> {
 
 /* ---------------- head (head pixels) ---------------- */
 
-/** The bare head: skin, ears and outline, round at the back, the chin tapering in. */
-const HEAD = cel(2, 1, [
-  '5. 6o 6.',
-  '3. 2o 6s 2o 4.',
-  '2. o 10s o 3.',
-  '. o 12s o 2.',
-  'o 14s o .',
-  'o 14s o .',
-  'o 14s o .',
-  'o 14s o .',
-  'o 14s o .',
-  'o s S 12s o .',
-  'o S s S 11s o .', // ear
-  'o s S 13s o', // nose
+/** The bare head: skin, the ear and outline, round at the back, the chin tapering in. */
+const HEAD = cel(1, 1, [
+  '5. 6o 5.',
+  '3. 2o 6s 2o 3.',
+  '2. o 10s o 2.',
+  '. o 12s o .',
+  'o 14s o',
+  'o 14s o',
+  'o 14s o',
+  'o 14s o',
+  'o s S 12s o',
+  'o S s S 11s o', // ear
+  'o s S 12s o',
   '. o S 12s o .',
-  '. o S 12s o .',
-  '2. o S 10s o 2.',
-  '3. o 2S 6s S o 3.', // chin
+  '2. o S 10s o .',
+  '3. o 2S 6s S o 2.', // chin
 ]);
 
 /** Faces, over the head: brows, eyes (lash, iris and pupil, white and iris), mouth. */
 const FACES = {
-  neutral: cel(8, 9, ['3H 2. 2H', '. 2o 2. 2o', '. E e 2. E e', '. w E 2. w E', '7.', '3. 2S 2.']),
-  blink: cel(8, 9, ['3H 2. 2H', '7.', '. 2o 2. 2o', '7.', '7.', '3. 2S 2.']),
+  neutral: cel(7, 8, ['3H 2. 2H', '. 2o 2. 2o', '. E e 2. E e', '. w E 2. w E', '3. 2S 2.']),
+  blink: cel(7, 8, ['3H 2. 2H', '7.', '. 2o 2. 2o', '7.', '3. 2S 2.']),
 };
 
 /** Hair, over the head. One style so far (#689 adds the rest). */
-const HAIR = cel(3, 2, [
+const HAIR = cel(2, 2, [
   '4. 6h 4.',
   '2. 2h 3i 5h 2.',
   '. 2h 2i 8h .',
-  'h H 12h',
   'h H 12h',
   'h H 6h 5. h',
   'h H 3h 9.', // fringe
@@ -110,37 +107,39 @@ const HAIR = cel(3, 2, [
 ]);
 
 /** Where a hat's circlet point sits on the head, in head pixels. */
-const HEAD_CIRCLET = { x: 8, y: 3 };
+const HEAD_CIRCLET = { x: 7, y: 3 };
 
 /* ---------------- male idle (frame pixels) ----------------
-   Every 0.6s the body turns a pixel (center, right, center, left): the
-   head and the torso's outline stay while the front of the torso and
-   both arms slide. The scarf tail stirs on two frames; one blinks. */
+   The body is turned a little toward his front (our right): the arm on
+   our left is in front of the body, the other tucked behind it. Every
+   0.6s the body turns a pixel (center, right, center, left): the head,
+   the torso's outline and the back arm stay while the front of the
+   torso (scarf knot and drape, mantle opening, buckle) and the front arm
+   slide. The scarf tail stirs on two frames; one blinks. */
 
+/** The body from the scarf down, without the arms, turned left, centred or
+ *  right; the "Stir" ones curl the scarf tail back on a breath of wind. */
 const BODY = {
-  mid: cel(1, 17, ['3. Z R 8r R Z .', '2. Q c Z 8r Z c Q', 'Z R Q 3c C 4v C 3c Q', 'Z r 3. X 6v X 3.', '. Z 3. Y 2n y 3n Y 3.',
-    '5. X 6V X 3.', '5. 8X 3.', '4. Y p P p Y p P p Y 3.', '4. F 3f F 3f F 3.', '4. F 4f F 4f F .', '4. 5F . 5F .']),
-  left: cel(1, 17, ['3. Z R 8r R Z .', '2. Q c 8r 2Z c Q', 'Z R Q 3c 4v 2C 3c Q', 'Z 4. X 5v 5.', '5. Y n y 3n 5.',
-    '5. X 5V 5.', '5. 7X 4.', '4. Y p P p Y p P p Y 3.', '4. F 3f F 3f F 3.', '4. F 4f F 4f F .', '4. 5F . 5F .']),
-  right: cel(1, 17, ['3. Z R 8r R Z .', '2. Q c 2Z 8r c Q', 'Z R Q 3c 2C 4v 3c Q', 'Z r 5. 5v X 3.', '. Z 5. 2n y 2n Y 3.',
-    '7. 5V X 3.', '6. 7X 3.', '4. Y p P p Y p P p Y 3.', '4. F 3f F 3f F 3.', '4. F 4f F 4f F .', '4. 5F . 5F .']),
-  // the scarf tail curled back on a breath of wind
-  midStir: cel(0, 17, ['4. Z R 8r R Z .', '3. Q c Z 8r Z c Q', '. Z R Q 3c C 4v C 3c Q', 'Z R 4. X 6v X 3.', 'Z 5. Y 2n y 3n Y 3.',
-    '6. X 6V X 3.', '6. 8X 3.', '5. Y p P p Y p P p Y 3.', '5. F 3f F 3f F 3.', '5. F 4f F 4f F .', '5. 5F . 5F .']),
-  rightStir: cel(0, 17, ['4. Z R 8r R Z .', '3. Q c 2Z 8r c Q', '. Z R Q 3c 2C 4v 3c Q', 'Z R 6. 5v X 3.', 'Z 7. 2n y 2n Y 3.',
-    '8. 5V X 3.', '7. 7X 3.', '5. Y p P p Y p P p Y 3.', '5. F 3f F 3f F 3.', '5. F 4f F 4f F .', '5. 5F . 5F .']),
+  left: cel(1, 15, ['2. Z 2R 8r R Z .', '. Z R c Z 5r 2R Z 2c Q', 'Z R Q 3c C 2v r R C 3c Q', 'Z r 3. X 3v R Z v X 3.', '. Z 3. Y 2n y 3n Y 3.',
+    '5. X 6V X 3.', '5. X 6V X 3.', '5. 8X 3.', '4. Y 3p Y 3p Y 3.', '4. Y p P p Y p P p Y 3.', '4. F 3f F 3f F 3.', '4. F 4f F 4f F .', '4. 5F . 5F .']),
+  mid: cel(1, 15, ['2. Z 2R 8r R Z .', '. Z R c Z 6r 2R Z c Q', 'Z R Q 4c C 2v r R C 2c Q', 'Z r 3. X 4v R Z X 3.', '. Z 3. Y 3n y 2n Y 3.',
+    '5. X 6V X 3.', '5. X 6V X 3.', '5. 8X 3.', '4. Y 3p Y 3p Y 3.', '4. Y p P p Y p P p Y 3.', '4. F 3f F 3f F 3.', '4. F 4f F 4f F .', '4. 5F . 5F .']),
+  right: cel(1, 15, ['2. Z 2R 8r R Z .', '. Z R c Z 7r 2R Z Q', 'Z R Q 5c C 2v r R C c Q', 'Z r 3. X 5v R X 3.', '. Z 3. Y 4n y n Y 3.',
+    '5. X 6V X 3.', '5. X 6V X 3.', '5. 8X 3.', '4. Y 3p Y 3p Y 3.', '4. Y p P p Y p P p Y 3.', '4. F 3f F 3f F 3.', '4. F 4f F 4f F .', '4. 5F . 5F .']),
+  midStir: cel(0, 15, ['3. Z 2R 8r R Z .', '2. Z R c Z 6r 2R Z c Q', '. Z R Q 4c C 2v r R C 2c Q', 'Z R 4. X 4v R Z X 3.', 'Z 5. Y 3n y 2n Y 3.',
+    '6. X 6V X 3.', '6. X 6V X 3.', '6. 8X 3.', '5. Y 3p Y 3p Y 3.', '5. Y p P p Y p P p Y 3.', '5. F 3f F 3f F 3.', '5. F 4f F 4f F .', '5. 5F . 5F .']),
+  rightStir: cel(0, 15, ['3. Z 2R 8r R Z .', '2. Z R c Z 7r 2R Z Q', '. Z R Q 5c C 2v r R C c Q', 'Z R 4. X 5v R X 3.', 'Z 5. Y 4n y n Y 3.',
+    '6. X 6V X 3.', '6. X 6V X 3.', '6. 8X 3.', '5. Y 3p Y 3p Y 3.', '5. Y p P p Y p P p Y 3.', '5. F 3f F 3f F 3.', '5. F 4f F 4f F .', '5. 5F . 5F .']),
 };
 
-/** The arms with the body turned left (-1), centred (0) or right (1): bracer,
- *  forearm, hand, cuff. Off the torso's edge, an arm shows its own inner outline. */
-const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
-  [-1]: { back: cel(2, 20, ['D 2p D', 'D 2s D', 'D 2S D', '3D .']), front: cel(12, 20, ['D 2p D', 'D 2s D', 'D 2S D', '. 3D']) },
-  0: { back: cel(3, 20, ['D 2p', 'D 2s', 'D 2S', '3D']), front: cel(14, 20, ['2p D', '2s D', '2S D', '3D']) },
-  1: { back: cel(4, 20, ['D 2p D', 'D 2s D', 'D 2S D', '3D .']), front: cel(14, 20, ['D 2p D', 'D 2s D', 'D 2S D', '. 3D']) },
-};
+/** The arms: bracer, forearm, round hand. The back one stays tucked behind
+ *  the body; the front one, its hand outlined both sides, turns with it. */
+const BACK_ARM = cel(13, 18, ['2p D', '2s D', '2s D', '2S D', '2D .']);
+const frontArm = (turn: number): Cel => cel(4 + turn, 18, ['D 2p .', 'D 2s .', 'D 2s D', 'D 2S D', '. 2D .']);
+const FRONT_ARM: Record<-1 | 0 | 1, Cel> = { [-1]: frontArm(-1), 0: frontArm(0), 1: frontArm(1) };
 
 const idleFrame = (body: Cel, turn: -1 | 0 | 1, face: LayerFrame['face'] = 'neutral'): LayerFrame => ({
-  body, ...ARMS[turn], head: [0, 0], face, hands: [[4 + turn, 22], [15 + turn, 22]],
+  body, back: BACK_ARM, front: FRONT_ARM[turn], head: [0, 0], face, hands: [[14, 21], [5 + turn, 21]],
 });
 
 /** The male idle, starting centred so a still archer (frame 0) stands square. */
