@@ -1,5 +1,5 @@
 import { CAM, ELITE, MOB_TYPES, P, SKILLS, SKILL_ORDER, startsLearned, TILE, WORLD } from './config';
-import { areaOf, isIcy, mobLevel, START, type Place } from './world';
+import { areaOf, isIcy, START, type Place } from './world';
 import { generateFloor, pickVariant } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
@@ -113,7 +113,7 @@ export function mobBounds(m: Mob): [number, number] {
 
 export { mobLevel } from './world';
 
-// Enemy HP and damage scale exponentially with the floor's level, anchored at
+// Enemy HP and damage scale exponentially with the mob's own level, anchored at
 // Lv.1 and Lv.100 and shaped per species by its base hp / dmg. Bosses use the
 // same curves (see boss.ts), so a boss and its base mob scale identically.
 // LV_100_HP is tuned against full Fervor (#699): about 15 hits a kill at Lv.99.
@@ -131,8 +131,9 @@ export const mobDmg = (type: MobType, level: number, dmgMult = 1): number =>
   Math.round(LV_1_DMG * (LV_100_DMG / LV_1_DMG) ** levelCurve(level) * (type.dmg / 3) * dmgMult);
 
 export function spawnMob(s: Spawn, type: MobType, elite = false): void {
-  // Mobs scale with their floor's level: higher floors hit harder and take longer to bring down.
-  const level = mobLevel(game.floor.place);
+  // Each mob is a creature of its own: its level comes from its row, so a
+  // Garden Snail is the same Lv.1 snail on every floor it appears on.
+  const level = type.lvl;
   const e = elite ? ELITE : { SCALE: 1, HP: 1, DMG: 1, EXP: 1 };
   const hp = mobHp(type, level, e.HP);
   // its damage is a random 50%-100% of this max, so two mobs of a kind don't hit alike

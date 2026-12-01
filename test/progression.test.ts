@@ -472,8 +472,8 @@ describe('enemy levels and EXP', () => {
     expect(snailExp(3, 1)).toBe(snailExp(3, 40));
   });
 
-  it('enemies on higher floors are worth more', () => {
-    expect(snailExp(8, 5)).toBeGreaterThan(snailExp(2, 5));
+  it('the same enemy is worth the same on every floor it appears on', () => {
+    expect(snailExp(8, 5)).toBe(snailExp(2, 5));
   });
 
   it('higher-level enemies are worth more, and an enemy\'s EXP multiplier scales its reward', () => {
@@ -481,13 +481,13 @@ describe('enemy levels and EXP', () => {
     expect(Math.abs(mobExp(5, 10) - mobExp(5) * 10)).toBeLessThanOrEqual(10);
   });
 
-  it('a spawned enemy has its floor\'s level and HP, whatever your level', () => {
+  it('a spawned enemy has its own level and HP, whatever your level', () => {
     arena(1);
     gotoPlace(climb(3)); // Beach 2
     spawnMob(game.floor.spawns[0], MOB_TYPES[0]);
     const first = game.mobs[game.mobs.length - 1];
-    expect(first.level).toBe(3);
-    expect(first.exp).toBe(mobExp(3));
+    expect(first.level).toBe(MOB_TYPES[0].lvl);
+    expect(first.exp).toBe(mobExp(MOB_TYPES[0].lvl));
 
     player.level = 40;
     spawnMob(game.floor.spawns[0], MOB_TYPES[0]);

@@ -6,7 +6,7 @@ import { clearGear, equip, gearFor } from '../src/gear';
 import { critChance, critMult, critOverflow, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
-import { mobLevel, START } from '../src/world';
+import { START } from '../src/world';
 import { cast } from '../src/skills';
 import { useTime } from '../src/castrules';
 import { dev } from '../src/dev';
@@ -375,10 +375,10 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
     expect(dmg).toBeLessThanOrEqual(Math.round(max));
   });
 
-  it('a high-floor enemy hits for 50-100% of its level\'s damage', () => {
+  it('a higher-floor enemy hits for 50-100% of its own level\'s damage', () => {
     arena(1);
     gotoPlace({ path: 'meadows', floor: 11 });
-    const growth = (LV_100_DMG / LV_1_DMG) ** ((mobLevel(game.floor.place) - 1) / LEVEL_SPAN);
+    const growth = (LV_100_DMG / LV_1_DMG) ** ((MOB_TYPES[0].lvl - 1) / LEVEL_SPAN);
     const max = LV_1_DMG * growth * (MOB_TYPES[0].dmg / 3);
     const dmg = snailDamage();
     expect(dmg).toBeGreaterThanOrEqual(Math.round(max * 0.5));

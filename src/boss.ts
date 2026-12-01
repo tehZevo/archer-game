@@ -4,7 +4,7 @@ import { game, logMsg, mobDmg, mobHp, player, spawnMob } from './state';
 import { areaMobs } from './floor';
 import { CHASE_TURN } from './mobai';
 import { qAttack } from './castrules';
-import { areaOf, isPathEnd, mobLevel } from './world';
+import { areaOf, isPathEnd } from './world';
 import { mobExp, passiveBonus } from './progress';
 import { gearSoak } from './gear';
 import { bubbleUp, missChance } from './combat';
@@ -79,7 +79,7 @@ export function spawnBoss(): void {
   const type = bossType(areaOf(game.floor.place));
   const ground = game.floor.platforms[0];
   const w = type.w * BOSS.SCALE, h = type.h * BOSS.SCALE;
-  const level = mobLevel(game.floor.place);
+  const level = type.lvl; // the boss is this mob, so it is this mob's level
   // A boss scales on the same exponential curves as its base mob (see state.ts),
   // just multiplied up: 10× HP and 3× damage.
   const hp = mobHp(type, level, BOSS.HP);
