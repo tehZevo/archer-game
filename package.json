@@ -15,6 +15,7 @@
     "pace": "node scripts/esbuild.mjs scripts/levelpace.ts .tmp/levelpace.cjs --node && node .tmp/levelpace.cjs",
     "bake:music": "node scripts/esbuild.mjs scripts/bakemusic.ts .tmp/bakemusic.cjs --node && node .tmp/bakemusic.cjs",
     "fxpreview": "node scripts/esbuild.mjs scripts/fxpreview.ts .tmp/fxpreview.cjs --node && node .tmp/fxpreview.cjs",
+    "cels": "node scripts/cels.mjs",
     "test:watch": "vitest"
   },
   "devDependencies": {

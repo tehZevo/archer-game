@@ -1,0 +1,46 @@
+// Writes the layered player sprite's cels (src/layered.ts) from the sketches
+// in specs/rendering/player-sketches, so the art is edited in one place: run
+// `npm run cels` after changing a sketch. Each generated block sits between
+// a `// cels:<name> ...` line and `// end cels`; the stacking tests in
+// test/looks.test.ts check the game still matches the sketches.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { poke } from '../specs/rendering/player-sketches/png.mjs';
+import * as fem from '../specs/rendering/player-sketches/fem.mjs';
+import * as walk from '../specs/rendering/player-sketches/walk.mjs';
+import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
+
+/** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
+const rle = (row) => row.match(/(.)\1*/g).map((r) => (r.length > 1 ? r.length + r[0] : r)).join(' ');
+const cel = ([x, y, rows]) => `cel(${x}, ${y}, [${rows.map((r) => `'${rle(r)}'`).join(', ')}])`;
+
+const BLOCKS = {
+  female() {
+    const body = (t, stir) => [0, 16, (stir ? poke(fem.body(t), fem.SWAY) : fem.body(t)).slice(16)];
+    // hair is drawn at the head's offset, a pixel lower in her frames
+    const hair = (set) => [-1, 0, 1].map((l) => { const [x, y, rows] = set[l]; return `  [${l}]: ${cel([x, y - 1, rows])},`; });
+    return [
+      'const FEMALE_BODY = {',
+      ...[['left', -1, 0], ['mid', 0, 0], ['right', 1, 0], ['midStir', 0, 1], ['rightStir', 1, 1]].map(([k, t, s]) => `  ${k}: ${cel(body(t, s))},`),
+      '};',
+      'const FEMALE_HAIR_BACK: Record<-1 | 0 | 1, Cel> = {', ...hair(fem.HAIR_BACK), '};',
+      'const FEMALE_HAIR: Record<-1 | 0 | 1, Cel> = {', ...hair(fem.HAIR_FRONT), '};',
+    ];
+  },
+  walk() {
+    return [
+      'const WALK_FRAMES = [',
+      ...walk.WALK.map(({ body, swing }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(BACK_ARM, -swing))}, front: ${cel(walk.swingArm(FRONT_ARM, swing))}, swing: ${swing} },`),
+      '];',
+    ];
+  },
+};
+
+const path = new URL('../src/layered.ts', import.meta.url);
+let src = readFileSync(path, 'utf8');
+for (const [name, make] of Object.entries(BLOCKS)) {
+  const re = new RegExp(`(// cels:${name}\\b[^\\n]*\\n)[\\s\\S]*?(// end cels\\n)`);
+  if (!re.test(src)) throw new Error(`no "// cels:${name}" block in layered.ts`);
+  src = src.replace(re, (_, open, close) => `${open}${make().join('\n')}\n${close}`);
+}
+writeFileSync(path, src);
+console.log('cels written:', Object.keys(BLOCKS).join(', '));
