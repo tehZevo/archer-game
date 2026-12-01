@@ -489,7 +489,7 @@ describe('the enemy you are hitting (the HUD names it)', () => {
 
   it('is the closest one the Z slot reaches, the same one its volley takes', () => {
     const near = dummy(140), far = dummy(170);
-    expect(shotBox()).toEqual([near]); // the HUD's line reads this mob
+    expect(shotBox()).toEqual([near]); // the bar under the mob reads this mob
     expect(shotBox(2)).toEqual([near, far]); // and a multi-target shot takes them nearest first
   });
 
