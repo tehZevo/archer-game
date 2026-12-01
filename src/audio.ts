@@ -3,12 +3,27 @@
 
 import { mobDeath, mobHit } from './mobvoices';
 import { allow, noise, osc } from './synth';
+import { player } from './state';
+import { clamp } from './util';
 
 export { MOB_SOUNDS } from './mobvoices';
 
 /** The old one-oscillator blip, for the small UI sounds. */
-const tone = (f: number, dur: number, type: OscillatorType, vol: number, to?: number, at = 0): void =>
-  osc({ type, f, to, dur, vol, at });
+const tone = (f: number, dur: number, type: OscillatorType, vol: number, to?: number, at = 0, pan?: number): void =>
+  osc({ type, f, to, dur, vol, at, pan });
+
+/** How far out a hit still reads at full volume: roughly a screen's width. */
+export const HIT_DIST = 480;
+
+/** Where a sound at a point of the world sits in the mix: quieter the further
+ *  away it is, and panned to whichever side of you it's on. */
+export function spatial(at: { x: number; y: number }, base: number): { vol: number; pan: number } {
+  const dx = at.x - player.x, dy = at.y - (player.y + player.h);
+  return {
+    vol: base * (1 - Math.min(Math.hypot(dx, dy) / HIT_DIST, 1)),
+    pan: clamp(dx / HIT_DIST, -1, 1),
+  };
+}
 
 /** Level up: not a jingle but an event. A sub boom and a crack hit at once,
  *  a wind rushes upward, and a wide, detuned power chord swells open behind
@@ -116,9 +131,14 @@ export const sfx = {
     osc({ type: 'square', f: 880, to: 1320, dur: 0.1, vol: 0.16 });
     noise({ dur: 0.08, vol: 0.18, filter: { type: 'highpass', f: 3000 } });
   },
-  hit: (): void => tone(220, 0.08, 'square', 0.12, 140),
+  /** An impact: full volume at your feet, quieter and panned to the side of you
+   *  the enemy is on. Defaults to a hit on you (centre, full volume). */
+  hit: (at?: { x: number; y: number }): void => {
+    const { vol, pan } = spatial(at ?? { x: player.x, y: player.y + player.h }, 0.12);
+    tone(220, 0.08, 'square', vol, 140, 0, pan);
+  },
   /** Each enemy's own impact (see mobvoices.ts): a slime and a golem should not sound the same. */
-  mobHit: (name: string): void => mobHit(name),
+  mobHit: (name: string, at?: { x: number; y: number }): void => mobHit(name, at),
   /** Each enemy's own death; an elite or a boss lands with a boom. */
   mobDeath: (name: string, big = false): void => mobDeath(name, big),
   levelUp,

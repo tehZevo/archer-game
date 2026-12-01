@@ -20,6 +20,8 @@ interface Base {
   drive?: number;
   /** amplitude flutter in Hz (wing beats, crumbling, rattles) */
   flutter?: number;
+  /** stereo position (-1 left .. +1 right); centred when left off */
+  pan?: number;
 }
 export interface Osc extends Base {
   type: OscillatorType; f: number;
@@ -108,7 +110,14 @@ function chain(a: AudioContext, src: AudioNode, v: Base, t0: number): void {
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + atk);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(v.dur, atk + 0.01));
-  node.connect(g).connect(bus!);
+  // a world-positioned sound (an enemy's hit) sits left/right of centre
+  let out: AudioNode = g;
+  if (v.pan) {
+    const p = a.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, v.pan));
+    out = g.connect(p);
+  }
+  out.connect(bus!);
 }
 
 /** A pitched voice. */
@@ -147,10 +156,10 @@ export function noise(v: Noise): void {
 }
 
 /** A struck-metal clank: inharmonic partials (a bar's modes) over a sharp tick. */
-export function clank(f: number, vol: number, at = 0, dur = 0.35): void {
-  noise({ at, dur: 0.03, vol: vol * 0.9, filter: { type: 'highpass', f: 2500 } });
+export function clank(f: number, vol: number, at = 0, dur = 0.35, pan?: number): void {
+  noise({ at, dur: 0.03, vol: vol * 0.9, filter: { type: 'highpass', f: 2500 }, pan });
   [1, 2.76, 5.4, 8.93].forEach((m, i) =>
-    osc({ at, type: i ? 'sine' : 'triangle', f: f * m, to: f * m * 0.985, dur: dur / (1 + i * 0.5), vol: vol / (1 + i * 0.6) }));
+    osc({ at, type: i ? 'sine' : 'triangle', f: f * m, to: f * m * 0.985, dur: dur / (1 + i * 0.5), vol: vol / (1 + i * 0.6), pan }));
 }
 
 /** Rate limit: at most `max` sounds under `key` per `ms` window, so a

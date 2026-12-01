@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { arena } from './helpers';
+import { player } from '../src/state';
+import { HIT_DIST, spatial } from '../src/audio';
 import index from '../assets/music/music.json';
 import { sourceHash } from '../scripts/soundfonts';
 import { AREA_TRACK, PLACE_TRACKS, TITLE_TRACK, TOWN_TRACK, trackFor } from '../src/musicmap';
@@ -36,5 +39,26 @@ describe('music by place', () => {
   it('points every place at a track that is baked', () => {
     expect(Object.values(PLACE_TRACKS).filter((t) => !(t in index.tracks))).toEqual([]);
     expect(Object.keys(PLACE_TRACKS).filter((id) => !isTownId(id) && !pathById(id))).toEqual([]);
+  });
+});
+
+// Where a hit lands in the stereo field (see audio.ts's spatial).
+describe('a hit\'s place in the mix', () => {
+  beforeEach(() => {
+    arena(1);
+    player.x = 100; player.y = 200; player.h = 30; // its feet are at y 230
+  });
+
+  it('is full volume, dead centre, at your feet', () => {
+    expect(spatial({ x: 100, y: 230 }, 1)).toEqual({ vol: 1, pan: 0 });
+  });
+
+  it('fades with distance and pans to the side the enemy is on', () => {
+    const half = spatial({ x: 100 + HIT_DIST / 2, y: 230 }, 1);
+    expect(half.vol).toBeCloseTo(0.5);
+    expect(half.pan).toBeCloseTo(0.5); // out to the right, so to the right ear
+    const far = spatial({ x: 100 - HIT_DIST * 2, y: 230 }, 1);
+    expect(far.vol).toBe(0);
+    expect(far.pan).toBe(-1); // and past the falloff range, it's fully panned
   });
 });
