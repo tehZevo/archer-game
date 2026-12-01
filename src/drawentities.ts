@@ -314,12 +314,13 @@ function drawEmote(id: string, x: number, top: number, face: number, now: number
 function drawBubble(id: string, x: number, bottom: number, now: number): void {
   const lines = bubbleFor(id, now);
   if (!lines) return;
+  const px = Math.round(x); // the whole pixel the archer is drawn on, so the bubble rides with her
   const bw = Math.max(...lines.map((l) => textWidth(l))) + 6, bh = lines.length * 9 + 3;
-  const bx = Math.round(x - bw / 2), by = Math.round(bottom - 3 - bh);
+  const bx = px - Math.round(bw / 2), by = Math.round(bottom - 3 - bh);
   ctx.fillStyle = '#0d1424'; ctx.fillRect(bx - 1, by, bw + 2, bh); ctx.fillRect(bx, by - 1, bw, bh + 2);
   ctx.fillStyle = '#f4f7fc'; ctx.fillRect(bx, by, bw, bh);
   // tail
-  const tx = Math.round(x);
+  const tx = px;
   ctx.fillRect(tx - 1, by + bh, 3, 1); ctx.fillRect(tx, by + bh + 1, 1, 1);
   lines.forEach((l, i) => text(ctx, l, tx, by + 2 + i * 9, 1, '#1a2438', 'center'));
 }
