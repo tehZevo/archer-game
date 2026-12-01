@@ -1,5 +1,6 @@
 import { closeKeys, keysKey, keysTap, keysUi, openKeys } from './keys';
 import { applySmoothing } from './canvas';
+import { DEFAULT_SMOOTHING, SETTINGS_KEY, SMOOTHING_LEVELS, toSmoothing, type Smoothing } from './viewsize';
 
 /* ============================================================
    SETTINGS
@@ -19,13 +20,14 @@ export interface Settings {
   music: number;
   /** Show damage numbers over enemies (and you). */
   dmgNums: boolean;
-  /** Upscale the canvas with a smooth bilinear filter instead of crisp pixels. */
-  smoothing: boolean;
+  /** OFF is crisp pixels; LOW upscales the frame 2x before bilinear-filtering
+   *  it, HIGH bilinear-filters the 240×180 frame as it is (see viewsize.ts). */
+  smoothing: Smoothing;
 }
 
 export const VOLUME_MAX = 10;
-export const DEFAULT_SETTINGS: Settings = { sound: 8, music: 6, dmgNums: true, smoothing: false };
-const STORE = 'archer-game:settings';
+export const DEFAULT_SETTINGS: Settings = { sound: 8, music: 6, dmgNums: true, smoothing: DEFAULT_SMOOTHING };
+const STORE = SETTINGS_KEY;
 
 /** Validate stored settings: anything missing or malformed falls back to the default. */
 export function cleanSettings(v: unknown): Settings {
@@ -38,7 +40,7 @@ export function cleanSettings(v: unknown): Settings {
     sound: vol(o.sound, DEFAULT_SETTINGS.sound),
     music: vol(o.music, DEFAULT_SETTINGS.music),
     dmgNums: typeof o.dmgNums === 'boolean' ? o.dmgNums : DEFAULT_SETTINGS.dmgNums,
-    smoothing: typeof o.smoothing === 'boolean' ? o.smoothing : DEFAULT_SETTINGS.smoothing,
+    smoothing: toSmoothing(o.smoothing),
   };
 }
 
@@ -65,7 +67,11 @@ export function openSettings(): void { settingsUi.open = true; settingsUi.sel = 
 export function stepSetting(row: SettingRow, d: number): void {
   if (row === 'sound' || row === 'music') settings[row] = Math.max(0, Math.min(VOLUME_MAX, settings[row] + d));
   else if (row === 'dmgNums') settings.dmgNums = !settings.dmgNums;
-  else if (row === 'smoothing') { settings.smoothing = !settings.smoothing; applySmoothing(settings.smoothing); }
+  else if (row === 'smoothing') {
+    const n = SMOOTHING_LEVELS.length; // OFF -> LOW -> HIGH -> OFF
+    settings.smoothing = SMOOTHING_LEVELS[(SMOOTHING_LEVELS.indexOf(settings.smoothing) + d + n) % n];
+    applySmoothing(settings.smoothing); // and resizes the canvas for it
+  }
   else return;
   saveSettings();
 }
