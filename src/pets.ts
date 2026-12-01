@@ -55,7 +55,7 @@ export const PET_KINDS: Record<PetKind, PetDef> = {
 export const PET_CUSTOMS: { key: keyof PetCustoms; label: string; desc: string }[] = [
   { key: 'coins', label: 'COINS', desc: 'FETCH LANDED COIN PILES' },
   { key: 'items', label: 'ITEMS', desc: 'FETCH DROPPED GEAR' },
-  { key: 'range', label: 'RANGE', desc: 'REACH FARTHER FOR WHAT IT FETCHES' },
+  { key: 'range', label: 'RANGE', desc: 'SEEK WHAT IT FETCHES AT ITS FULL REACH' },
   { key: 'potions', label: 'POTIONS', desc: 'DRINK AN HP / MP POTION FOR YOU' },
 ];
 
@@ -70,9 +70,11 @@ export const PET = {
   BACK: 12, UP: 0,
   /** a potion pet drinks for you under this share of your max HP / MP */
   LOW: 0.5,
-  /** ...and with the range customization, how much farther it reaches */
-  RANGE_BONUS: 1.5,
 };
+
+/** What a pet with no RANGE upgrade scoops: the piles at your feet, roughly
+ *  your own pickup reach. RANGE switches on seeking out to the kind's range. */
+export const SCOOP_RADIUS = 16;
 
 type Target = { kind: 'coin'; c: Coin } | { kind: 'gear'; d: GearDrop };
 
@@ -120,9 +122,10 @@ const stillThere = (t: Target): boolean =>
   t.kind === 'coin' ? drops.includes(t.c) : gearDrops.includes(t.d) && takeable(t.d.item);
 
 /** The nearest landed coin pile (and, when it fetches items, piece of gear) in
- *  range of you. The range customization widens how far it looks. */
+ *  reach of you: the scoop radius at your feet, or the kind's own range once
+ *  you've bought RANGE. */
 function findTarget(def: PetDef, c: PetCustoms): Target | null {
-  let best = c.range ? def.range * PET.RANGE_BONUS : def.range, found: Target | null = null;
+  let best = c.range ? def.range : SCOOP_RADIUS, found: Target | null = null;
   const near = (x: number, y: number): boolean => {
     const d = Math.hypot(x - player.x, y - (player.y + player.h));
     if (d >= best) return false;
