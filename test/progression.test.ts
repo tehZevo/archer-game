@@ -56,9 +56,9 @@ describe('the Z slot', () => {
     expect(activeSkill('quick-shot').id).toBe('double-shot');
   });
 
-  it('Double Shot hits four targets', () => {
+  it('Double Shot hits three targets', () => {
     arena(1);
-    expect(skillStats('double-shot').targets).toBe(4);
+    expect(skillStats('double-shot').targets).toBe(3);
   });
 
   it('Bolt Flurry is not offered before Double Shot', () => {
