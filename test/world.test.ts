@@ -4,10 +4,10 @@ import { TOWN_MIN_H } from '../src/floorframe';
 import { miniRect, MINI_SCALE } from '../src/minimap';
 import { CAM, MOB_TYPES, P, TILE, WORLD } from '../src/config';
 import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
-import { coinMult, FLOOR_MODS, grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
+import { coinMult, grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
 import { gear, gearFor } from '../src/gear';
-import { isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
+import { isIcy, isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
 import { killMob } from '../src/combat';
 import { makeShape, SHAPES } from '../src/floorshape';
 import { setKey } from '../src/input';
@@ -594,7 +594,7 @@ describe('floor size', () => {
   });
 });
 
-describe('icy floors (in cold areas, shared by everyone, pay more)', () => {
+describe('icy ground (a property of the cold areas)', () => {
   afterEach(() => {
     game.floor.mods = undefined;
     drops.length = 0;
@@ -616,54 +616,34 @@ describe('icy floors (in cold areas, shared by everyone, pay more)', () => {
     return player.x - x;
   }
 
-  it('only roll in cold areas', () => {
-    expect(rollMods('Sunlit Shore', () => 0)).toEqual([]);
-    expect(rollMods('Mirror Lake', () => 0)).toEqual(['icy']);
-    expect(rollMods('Mirror Lake', () => 0.99)).toEqual(['icy']);
-    expect(rollMods('Craggy Mountains', () => 0.99)).toEqual([]);
+  it('the four cold areas are icy on every floor, the rest are not', () => {
+    for (const path of ['mirror', 'crags', 'summit', 'reef']) expect(isIcy({ path, floor: 1 })).toBe(true);
+    expect(isIcy({ path: 'shore', floor: 1 })).toBe(false);
+    expect(isIcy({ town: 'stillwater' })).toBe(false);
   });
 
-  it('some cold floors roll icy, the same ones every time', () => {
-    const floors = [1, 2, 3, 4, 5, 6];
-    const icy = (): number[] => floors.filter((n) => generateFloor({ path: 'crags', floor: n }).mods?.includes('icy'));
-    const first = icy();
-    expect(first.length).toBeGreaterThan(0);
-    expect(first.length).toBeLessThan(floors.length);
-    expect(icy()).toEqual(first);
-  });
-
-  it('every Mirror Lake floor is icy', () => {
-    const floors = [1, 2, 3, 4, 5, 6, 7, 8];
-    expect(floors.every((n) => generateFloor({ path: 'mirror', floor: n }).mods?.includes('icy'))).toBe(true);
-  });
-
-  it('towns never roll a modifier', () => {
-    expect(generateFloor({ town: 'stillwater' }).mods).toBeFalsy();
+  it('the floor modifier hook is empty for now', () => {
+    expect(rollMods('Mirror Lake', () => 0)).toEqual([]);
+    expect(generateFloor({ path: 'mirror', floor: 1 }).mods).toBeFalsy();
   });
 
   it('on ice your grip drops, and you slide further after letting go', () => {
     arena();
     const dry = slideDistance();
-    game.floor.mods = ['icy'];
+    gotoPlace({ path: 'mirror', floor: 1 });
     expect(grip()).toBe(ICE_GRIP);
     expect(slideDistance()).toBeGreaterThan(dry * 2);
   });
 
-  it('the HUD names it and its coin bonus', () => {
-    arena();
-    game.floor.mods = ['icy'];
-    expect(modLine()).toBe('ICY +50% COINS');
-    expect(coinMult()).toBe(FLOOR_MODS.icy.coins);
-  });
-
-  it('coins are worth more there', () => {
-    arena();
-    game.floor.mods = ['icy'];
+  it('an icy floor pays its flat coin rate', () => {
+    gotoPlace({ path: 'mirror', floor: 1 });
+    expect(modLine()).toBe('');
+    expect(coinMult()).toBe(1);
     drops.length = 0;
     const m = dummy(100);
     m.level = 10;
     killMob(m);
-    expect(drops[0].v).toBeGreaterThanOrEqual(Math.round(coinValue(10, 0) * FLOOR_MODS.icy.coins));
+    expect(drops[0].v).toBeGreaterThanOrEqual(coinValue(10, 0)); // the flat rate, no bonus
   });
 });
 
