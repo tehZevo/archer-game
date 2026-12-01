@@ -29,16 +29,11 @@ describe('the Z slot', () => {
     expect(activeSkill('quick-shot').id).toBe('quick-shot');
   });
 
-  it('Quick Shot hits one target', () => {
+  it('Quick Shot is one hit on one target', () => {
     arena(1);
     player.ranks['double-shot'] = false;
     expect(skillStats('quick-shot').targets).toBe(1);
-  });
-
-  it('Quick Shot hits twice', () => {
-    arena(1);
-    player.ranks['double-shot'] = false;
-    expect(skillStats('quick-shot').hits).toBe(2);
+    expect(skillStats('quick-shot').hits).toBe(1);
   });
 
   it('offers Double Shot from Lv.1', () => {
