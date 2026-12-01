@@ -156,27 +156,51 @@ export function spawnMob(s: Spawn, type: MobType, elite = false): void {
   });
 }
 
-/** A platform's share of a wave: between half and double its default group. */
+/** A platform's share of a wave: between half and half again its default group. */
 export const waveFloor = (z: Spawn): number => Math.max(1, Math.round((z.cap ?? 1) * P.WAVE_MIN));
 export const waveCeil = (z: Spawn): number => Math.max(1, Math.round((z.cap ?? 1) * P.WAVE_MAX));
 
-/** An enemy wave: WAVE_TOTAL in all, spread over the floor's platforms rather
- *  than filling each to its cap. The emptiest are topped toward their floor
- *  first, and whatever the wave has left lands on the platform you're standing
- *  on, so camping one spot keeps paying. */
+/** The floor's mob budget: every platform's default group added together. */
+export const floorBudget = (): number => game.floor.spawns.reduce((n, z) => n + (z.cap ?? 1), 0);
+
+/** Field `n` enemies of this zone's own types on its platform. */
+function spawnGroup(z: Spawn, n: number): void {
+  for (let i = 0; i < n; i++) {
+    const type = mobTypeFor(z.types[Math.floor(Math.random() * z.types.length)]);
+    spawnMob(z, type, Math.random() < ELITE.CHANCE);
+  }
+}
+
+/** A fresh floor starts with every platform at its default group. */
+function spawnStart(): void {
+  game.floor.spawns.forEach((z) => spawnGroup(z, z.cap ?? 1));
+}
+
+/** An enemy wave: half of what the floor is missing from its budget, so a floor
+ *  at full strength gets nothing and a stripped platform gets back half of what
+ *  it lost. Platforms below their min take from the wave first (the biggest
+ *  deficit first), and whatever is left lands on platforms picked at random,
+ *  none past its ceiling. */
 export function spawnWave(): void {
   const zones = game.floor.spawns;
   const alive = (z: Spawn): number => game.mobs.filter((m) => m.spawn === z).length;
-  const add = (z: Spawn): void => spawnMob(z, mobTypeFor(z.types[Math.floor(Math.random() * z.types.length)]), Math.random() < ELITE.CHANCE);
-  let left = P.WAVE_TOTAL;
-  for (const z of [...zones].sort((a, b) => alive(a) - alive(b))) {
-    const want = Math.min(left, waveFloor(z) - alive(z));
-    for (let i = 0; i < want; i++) { add(z); left--; }
+  const missing = floorBudget() - zones.reduce((n, z) => n + alive(z), 0);
+  let left = Math.max(0, Math.ceil(missing / 2));
+  const short = zones
+    .map((z) => ({ z, need: waveFloor(z) - alive(z) }))
+    .filter((s) => s.need > 0)
+    .sort((a, b) => b.need - a.need);
+  for (const { z, need } of short) {
+    const want = Math.min(left, need);
+    spawnGroup(z, want);
+    left -= want;
   }
-  // the rest goes to the platform under your feet (the one you're farming)
-  if (!zones.length || left <= 0) return;
-  const here = zones.reduce((a, b) => (Math.abs(b.x - player.x) < Math.abs(a.x - player.x) ? b : a));
-  for (; left > 0 && alive(here) < waveCeil(here); left--) add(here);
+  while (left > 0) {
+    const room = zones.filter((z) => alive(z) < waveCeil(z));
+    if (!room.length) break;
+    spawnGroup(room[Math.floor(Math.random() * room.length)], 1);
+    left--;
+  }
 }
 
 /** Replace the current floor with a freshly generated one and populate mobs. */
@@ -210,7 +234,7 @@ export function gotoPlace(place: Place): void {
   game.timers.length = 0;
   game.dmgNums.length = 0;
   game.waveT = 0;
-  spawnWave();
+  spawnStart();
   spawnBoss();
   spawnDummy();
   // Drop the player onto the ground slab. The portal sits on the summit

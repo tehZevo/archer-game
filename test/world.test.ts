@@ -13,7 +13,7 @@ import { spawnAlpha } from '../src/mobai';
 import { makeShape, SHAPES } from '../src/floorshape';
 import { setKey } from '../src/input';
 import { seeded } from '../src/rng';
-import { cameraPixel, cameraTarget, game, gotoPlace, player, playerNudgeX, spawnMob, spawnWave, waveCeil } from '../src/state';
+import { cameraPixel, cameraTarget, floorBudget, game, gotoPlace, player, playerNudgeX, spawnMob, spawnWave, waveCeil } from '../src/state';
 import { drawBlended, noteStep } from '../src/interp';
 import { surfaceYAt } from '../src/surface';
 import type { Platform } from '../src/types';
@@ -187,17 +187,17 @@ describe('fall damage', () => {
 });
 
 describe('enemy waves', () => {
-  it('a wave brings its ten enemies, spread over the platforms', () => {
+  it('a wave brings half the floor budget, spread over the platforms', () => {
     release();
     gotoPlace(climb(2));
     player.invuln = 999;
     game.mobs = [];
     spawnWave();
-    expect(game.mobs.length).toBe(P.WAVE_TOTAL);
+    expect(game.mobs.length).toBe(Math.ceil(floorBudget() / 2));
     expect(new Set(game.mobs.map((m) => m.spawn)).size).toBeGreaterThan(1);
   });
 
-  it('no platform takes more than double its default group', () => {
+  it('no platform takes more than half again its default group', () => {
     const over: string[] = [];
     for (const n of [2, 4, 6]) {
       release();
@@ -224,9 +224,9 @@ describe('enemy waves', () => {
     const on = (z: (typeof zones)[number]): number => game.mobs.filter((m) => m.spawn === z).length;
 
     spawnWave();
-    // three platforms of 6 want 3 each (their half): ten in all leaves 1 over,
-    // and that one lands on the platform under you
-    expect(zones.map(on).reduce((a, b) => a + b, 0)).toBe(P.WAVE_TOTAL);
+    // three platforms of 6 want 3 each (their half): the wave is half the
+    // budget of 18, so it is exactly enough to give every one its floor
+    expect(zones.map(on).reduce((a, b) => a + b, 0)).toBe(Math.ceil(floorBudget() / 2));
     expect(zones.every((z) => on(z) >= 3 && on(z) <= waveCeil(z))).toBe(true);
   });
 

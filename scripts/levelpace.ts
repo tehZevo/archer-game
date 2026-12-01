@@ -9,10 +9,10 @@
      mobExp(level): a level always takes killsToLevel(level) kills),
    - takes average damage (no variance) and average crits,
    - has no downtime: no walking, deaths or town trips,
-   - but can only kill what spawns: a floor holds about 25 enemies (the
-     median of every generated floor's spawn caps) and each wave, every
-     P.WAVE_EVERY seconds, tops it back up. So kills are capped at
-     25 / WAVE_EVERY a second, however fast you shoot,
+   - but can only kill what spawns: a floor's platforms together are budgeted
+     about 25 enemies (the median of every generated floor's spawn caps) and
+     each wave, every P.WAVE_EVERY seconds, brings half of that budget. So
+     kills are capped at 25 / 2 / WAVE_EVERY a second, however fast you shoot,
    - earns EXP only from kills (no quests, bosses or multiplayer boost).
    Enemy HP is the average of the species of the areas covering that level
    (the top band's past the last area).
@@ -22,7 +22,7 @@
    npm run pace -- --every 1     every level
    npm run pace -- --no-fervor   no Fervor stacks (Z alone builds none:
                                  only links do)
-   npm run pace -- --floor-cap 36  enemies a floor holds (default 25)
+   npm run pace -- --floor-cap 36  the floor's total mob budget (default 25)
    npm run pace -- --hp100 300000 --kills-last 750
                                  what-ifs: the Lv.100 ends of the enemy HP
                                  and kills-per-level curves
@@ -47,7 +47,7 @@ const mobHp = (t: MobType, level: number): number => LV_1_HP * (HP_100 / LV_1_HP
 const killsToLevel = (l: number): number => KILLS_FIRST * (KILLS_100 / KILLS_FIRST) ** ((l - 1) / (MAX_LEVEL - 2));
 const FERVOR = process.argv.includes('--no-fervor') ? 0 : P.FERVOR_MAX;
 /** Kills a second the floor can supply: its enemies, refilled every wave. */
-const SUPPLY = arg('--floor-cap', 25) / P.WAVE_EVERY;
+const SUPPLY = arg('--floor-cap', 25) / 2 / P.WAVE_EVERY;
 /** Share of play time spent actually attacking, for the second column. */
 const UPTIME = 0.7;
 
