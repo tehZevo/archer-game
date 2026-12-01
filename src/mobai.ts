@@ -13,6 +13,10 @@ import type { Mob, Platform } from './types';
 export const CHASE_SLACK = 3;
 /** Seconds a chasing enemy stops to turn round when you get past it. */
 export const CHASE_TURN = 0.3;
+/** How opaque a just-spawned enemy draws: 0 → 1 over SPAWN_FADE seconds,
+ *  squared so the tail of the fade reads more than the start. 1 once it's in. */
+export const spawnAlpha = (m: Mob): number =>
+  m.fadeIn ? (1 - m.fadeIn / P.SPAWN_FADE) ** 2 : 1;
 /** Tiles past the player a chasing enemy runs to before turning back, so a
  *  chase sweeps past you and comes at you from the other side. */
 export const CHASE_OVERSHOOT = 3 * TILE;
@@ -26,6 +30,7 @@ export function updateMobs(dt: number): void {
   for (const m of [...game.mobs]) {
     updateStatus(m, dt, m);
     if (!game.mobs.includes(m)) continue; // poisoned or burned to death
+    if (m.fadeIn) m.fadeIn = Math.max(0, m.fadeIn - dt); // its sprite comes up as it fights
     if (m.hitFlash > 0) m.hitFlash -= dt;
     if (m.barT > 0) m.barT -= dt;
     if (m.hurt) m.hurt = Math.max(0, m.hurt - dt);

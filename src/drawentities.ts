@@ -9,6 +9,7 @@ import { ctx } from './canvas';
 import { game, player } from './state';
 import { bubbleUp, HITSTUN } from './combat';
 import { BREATH, mobFrame } from './mobanim';
+import { spawnAlpha } from './mobai';
 import { breath, lunge, mobAnim } from './sprites';
 import { gridCanvas } from './grid';
 import { localPose, roster } from './net';
@@ -146,7 +147,8 @@ export function drawMob(m: Mob): void {
   // stun star stay anchored to the mob's body position, so they never move with it.
   const bob = m.fly ? -Math.cos(m.anim * 1.6) * 3 : 0;
   ctx.save();
-  if (m.hitFlash > 0) ctx.globalAlpha = 0.75;
+  ctx.globalAlpha = spawnAlpha(m); // a fresh arrival is see-through, hitstun dims it
+  if (m.hitFlash > 0) ctx.globalAlpha *= 0.75;
   if (wind && Math.floor(performance.now() / 100) % 2) ctx.filter = 'brightness(1.8) saturate(0.6)';
 
   if (s) {

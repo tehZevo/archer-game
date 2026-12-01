@@ -199,6 +199,9 @@ export interface Mob {
   /** Set once the player attacks it; only then does it chase the player. */
   aggro: boolean;
   hitFlash: number;
+  /** Seconds of the spawn fade-in left (see SPAWN_FADE): the enemy acts
+   *  normally while its sprite comes up, only the drawing is faded. */
+  fadeIn?: number;
   /** Seconds of hitstun left: it flinches and stops in place (see HITSTUN). */
   hurt?: number;
   /** How long the current hitstun lasts in all, for easing its knockback. */
