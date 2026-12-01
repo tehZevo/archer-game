@@ -25,8 +25,8 @@ export const STATUS: Record<StatusKind, { dur: number; col: string; label: strin
   chill:  { dur: 3, col: '#8fd8ff', label: 'CHILL' },
 };
 export const MAX_STACKS = 3;
-/** Chance a hit inflicts the area's element (yours on enemies, theirs on you). */
-export const INFLICT = { player: 0.25, mob: 0.35 };
+/** Chance a mob's touch inflicts the area's element on you. */
+export const INFLICT = { mob: 0.35 };
 /** Damage per second per stack: of your attack (on enemies), of your max HP (on you). */
 export const DOT = { poison: { mob: 0.25, player: 0.02 }, burn: { mob: 0.5, player: 0.04 } };
 /** Movement left per chill stack (multiplied). */
