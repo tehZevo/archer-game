@@ -3,7 +3,7 @@ import { arena, ground, memoryStorage, step } from './helpers';
 import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
 import { bag, BAG_SIZE, CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
-import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, toggleCustom } from '../src/pets';
+import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, SCOOP_RADIUS, toggleCustom } from '../src/pets';
 import { apply, clearSave, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { TOWNS } from '../src/world';
@@ -15,9 +15,9 @@ function pile(dx: number, v: number) {
   return coin;
 }
 
-/** A weapon lying on the ground 50px ahead. */
+/** A weapon lying at your feet. */
 function lyingGear() {
-  return { item: gearFor('weapon', 1), x: player.x + 50, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE };
+  return { item: gearFor('weapon', 1), x: player.x + 12, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE };
 }
 
 /** Every pet upgrade bought, with only COINS switched on. */
@@ -97,7 +97,7 @@ describe('fetching coins', () => {
   });
 
   it('a pet fetches a nearby pile into your wallet, and comes back', () => {
-    pile(60, 7);
+    pile(12, 7);
     wait(1);
     expect(wallet.coins).toBe(7);
     expect(drops.length).toBe(0);
@@ -105,15 +105,16 @@ describe('fetching coins', () => {
     expect(Math.abs(pet.x - shoulder())).toBeLessThan(4);
   });
 
-  it('it leaves piles out of its range', () => {
-    const far = pile(PET_KINDS.goldfinch.range + 60, 9);
+  it('it leaves piles out of its reach', () => {
+    const far = pile(SCOOP_RADIUS + 20, 9);
     wait(2);
     expect(drops).toEqual([far]);
     expect(wallet.coins).toBe(0);
   });
 
   it('the Swift Owl reaches farther', () => {
-    pile(PET_KINDS.goldfinch.range + 60, 9);
+    toggleCustom('goldfinch', 'range'); // RANGE: it seeks out to the kind's own reach
+    pile(PET_KINDS.owl.range - 20, 9);
     choosePet('owl');
     wait(1.5);
     expect(drops.length).toBe(0);
@@ -157,7 +158,7 @@ describe('pet perks', () => {
     for (let i = 0; i < BAG_SIZE; i++) bag.push(gearFor('weapon', 5));
     const stuck = lyingGear(); // a Lv.1 piece: no upgrade, and nowhere to put it
     gearDrops.push(stuck);
-    pile(60, 7); // so the coin beyond it is the next thing to fetch
+    pile(12, 7); // so the coin beside it is the next thing to fetch
     wait(1);
     expect(gearDrops).toEqual([stuck]);
     expect(wallet.coins).toBe(7);
@@ -202,8 +203,8 @@ describe('pet customizations', () => {
     expect(gearDrops.length).toBe(0);
   });
 
-  it('RANGE on lets it reach a pile past its base range', () => {
-    pile(PET_KINDS.goldfinch.range + 40, 5);
+  it('RANGE on lets it reach a pile past its base reach', () => {
+    pile(PET_KINDS.goldfinch.range - 20, 5);
     wait(1);
     expect(wallet.coins).toBe(0);
     toggleCustom('goldfinch', 'range');
