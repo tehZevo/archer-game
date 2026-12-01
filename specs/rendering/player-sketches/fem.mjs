@@ -6,7 +6,7 @@ import { poke, rle } from './png.mjs';
 import { HEAD, PAL } from './big.mjs';
 export { PAL };
 
-const HEAD_F = ['.'.repeat(20), ...HEAD, ...Array(12).fill('.'.repeat(20))]; // a row lower, padded to the frame
+export const HEAD_F = ['.'.repeat(20), ...HEAD, ...Array(12).fill('.'.repeat(20))]; // a row lower, padded to the frame
 
 export const BODY_ROWS = {
   [-1]: ['3. Z R c Z 3r 2R Z 2c Q 4.', '2. Z R Q 2c C v r R C 2c Q 4.', '. Z r 4. X v R Z v X 7.'],
@@ -27,15 +27,15 @@ export const body = (turn) => [
   '6. 4F . 4F 5.',
 ].map(rle);
 
-const FRONT_ARM = [5, 19, ['Dp..', 'Dsp.', 'DssD', 'DSSD', '.DD.']];
-const BACK_ARM = [12, 19, ['p..', 'spD', 'ssD', 'SSD', 'DD.']];
+export const FRONT_ARM = [5, 19, ['Dp..', 'Dsp.', 'DssD', 'DSSD', '.DD.']];
+export const BACK_ARM = [12, 19, ['p..', 'spD', 'ssD', 'SSD', 'DD.']];
 
 // Hair is its own pair of sprites, free of the 20x28 frame: the back hair
 // behind everything, the front hair (crown, bangs, a lock over the shoulder)
 // over the head. She's drawn on a W x H canvas with her body at (OX, OY).
 export const W = 30, H = 30, OX = 8;
 export const OY = 2;
-function stack(layers) {
+export function stack(layers) {
   const out = Array.from({ length: H }, () => Array(W).fill('.'));
   for (const [lx, ly, rows] of layers) rows.forEach((r, y) => [...r].forEach((ch, x) => {
     const X = lx + x + OX, Y = ly + y + OY;
@@ -111,7 +111,7 @@ export const HAIR_FRONT = Object.fromEntries([-1, 0, 1].map((l) => [l, hairCel(s
 
 // Lashes: the eye's top row runs a pixel past its outer corner, then flicks
 // up a pixel. The back brow loses its outer pixel to keep clear of the flick.
-const LASHES = [[10, 7, 'o'], [9, 6, 'o'], [9, 7, 's'], [10, 14, 'o'], [9, 15, 'o']];
+export const LASHES = [[10, 7, 'o'], [9, 6, 'o'], [9, 7, 's'], [10, 14, 'o'], [9, 15, 'o']];
 // Eyes shut: a dark line across each eye, running out past the corners like
 // the lashes.
 const BLINK = [[9, 7, 's'], [10, 8, 'ss'], [10, 12, 'ss'], [11, 7, 'oooss'], [11, 12, 'ooo'], [12, 8, 'ss'], [12, 12, 'ss']];

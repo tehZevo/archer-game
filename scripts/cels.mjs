@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { poke } from '../specs/rendering/player-sketches/png.mjs';
 import * as fem from '../specs/rendering/player-sketches/fem.mjs';
 import * as walk from '../specs/rendering/player-sketches/walk.mjs';
+import * as femwalk from '../specs/rendering/player-sketches/femwalk.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
@@ -30,6 +31,13 @@ const BLOCKS = {
     return [
       'const WALK_FRAMES = [',
       ...walk.WALK.map(({ body, swing }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(BACK_ARM, -swing))}, front: ${cel(walk.swingArm(FRONT_ARM, swing))}, swing: ${swing} },`),
+      '];',
+    ];
+  },
+  femwalk() {
+    return [
+      'const FEMALE_WALK_FRAMES = [',
+      ...femwalk.WALK.map(({ body, swing, lag }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing}, lag: ${lag} as const },`),
       '];',
     ];
   },

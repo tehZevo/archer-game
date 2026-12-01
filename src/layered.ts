@@ -14,7 +14,7 @@ import { art } from './artsheets';
    the weapons to come.
    Long hair also has a back layer, behind everything; hair may reach past
    the 20x28 frame, into the stacking canvas's padding.
-   Only the idles and his walk exist so far: every other pose shows the
+   Only the idles and walks exist so far: every other pose shows the
    idle until it's drawn. The art comes from specs/rendering/player-sketches
    (big.mjs for him, fem.mjs for her).
    ============================================================ */
@@ -239,12 +239,32 @@ const walkFrame = ({ body, back, front, swing }: { body: Cel; back: Cel; front: 
   body, back, front, head: [0, 0], face: 'neutral', hands: [[14 - swing, 21], [5 + swing, 21]],
 });
 export const WALK: LayerFrame[] = WALK_FRAMES.map(walkFrame);
+/* ---------------- female walk ----------------
+   His steps on her body at his pace: her legs show only below the skirt.
+   Her hair trails a pixel behind on the strides and settles as she passes,
+   so it bounces with each step. From femwalk.mjs. */
+// cels:femwalk (written by `npm run cels` from femwalk.mjs: edit the sketch, not these)
+const FEMALE_WALK_FRAMES = [
+  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. X 10V X 4.', '4. 12X 4.', '6. Y p P p P p Y 7.', '5. F 5f F 8.', '5. 8F 7.']),
+    back: cel(12, 19, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(5, 19, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0, lag: 0 as const },
+  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. X 10V X 4.', '4. 12X 4.', '4. Y p P Y . Y 2P Y 7.', '2. F f 2F 3. F 3f F 6.', '9. 6F 5.']),
+    back: cel(10, 19, ['2. p 2.', '. s p D .', '2s D 2.', '2S D 2.', '2D 3.']), front: cel(5, 19, ['D p 4.', '. D s p 2.', '2. D 2s D', '2. D 2S D', '3. 2D .']), swing: 2, lag: 1 as const },
+  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. X 10V X 4.', '4. 12X 4.', '6. Y p P Y 2P Y 7.', '5. F f 2F 3f F 7.', '8. 6F 6.']),
+    back: cel(12, 19, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(5, 19, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0, lag: 0 as const },
+  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. X 10V X 4.', '4. 12X 4.', '4. Y 2P Y . Y p P Y 7.', '2. F f 2F 3. F 3f F 6.', '9. 6F 5.']),
+    back: cel(12, 19, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(3, 19, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), swing: -2, lag: 1 as const },
+];
+// end cels
+export const FEMALE_WALK: LayerFrame[] = FEMALE_WALK_FRAMES.map(({ body, back, front, swing, lag }) => ({
+  body, back, front, head: [0, 1], face: 'lashes', hands: [[13 - swing, 22], [6 + swing, 22]],
+  hair: FEMALE_HAIR[lag], hairBack: FEMALE_HAIR_BACK[lag],
+}));
 export const WALK_FRAME_S = 0.225; // MapleStory's 180ms, slowed 20%
 
-/** A look's frames for a pose, and the one showing at cycle time t (s). Her
- *  walk isn't drawn yet, nor any other pose: they show the idle. */
+/** A look's frame for a pose at cycle time t (s). Poses not drawn yet show
+ *  the idle. */
 export function layerFrame(l: Look, pose: string, t: number): LayerFrame {
-  if (pose === 'walk' && l.body === 1) return WALK[Math.floor(t / WALK_FRAME_S) % WALK.length];
+  if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
   const idle = idleFor(l);
   return idle[idleIndex(t)];
 }
