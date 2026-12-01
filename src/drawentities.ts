@@ -25,6 +25,7 @@ import { clamp, fmtNum } from './util';
 import { BOSS, windingUp } from './boss';
 import { shotBox } from './skillfx';
 import { labelShadow, text, textWidth } from './font';
+import { tinyText, tinyWidth } from './tinyfont';
 import { dpsNow } from './dummydps';
 import { bubbleFor, SELF } from './chat';
 import { STATUS, stacksOf } from './status';
@@ -133,9 +134,8 @@ export function drawMobBar(m: Mob): void {
   ctx.fillRect(bx + 1, by + 1, fill, 2);
   // the enemy you're hitting, named under its bar so you know what you're hitting
   if (m === shotBox(1)[0]) {
-    labelShadow(ctx);
-    text(ctx, m.name, bx + bw / 2, by + 6, 1, '#fff', 'center');
-    labelShadow(ctx, false);
+    const line = `LV.${m.level} ${m.name}`, wpx = tinyWidth(line);
+    tinyText(ctx, line, bx + bw / 2 - wpx / 2, by + 6, '#eaf2ff');
   }
 }
 
