@@ -32,7 +32,7 @@ function twinShot(r: SkillRank): void {
   endHover();
   pose('shoot', 'double-shot');
   const face = player.face;
-  const tg = nearest(player.x + face * 64, player.y + player.h / 2 + 9, 128, 54, r.targets);
+  const tg = nearest(player.x + face * P.SHOT_REACH / 2, player.y + player.h / 2 + 9, P.SHOT_REACH, 54, r.targets);
   later(P.Z_WINDUP / atkSpeed(), () => {
     sfx.shoot();
     const mx = player.x + face * 8, my = player.y + 13;

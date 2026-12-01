@@ -86,7 +86,8 @@ export const P = {
   EMBER_BURN_STACKS: 1, // ...stacks each cast adds (capped at the status MAX_STACKS)
   // Crystal Tide: E's ground form. Amethyst crystals erupt in a wave ahead of you.
   TIDE_CD: 8,          // s (a long cooldown, shortened by linked skills)
-  TIDE_REACH: 128,     // px: the wave runs from just ahead of you out to this far in front (Double Shot's reach)
+  TIDE_REACH: 128,     // px: the wave runs from just ahead of you out to this far in front
+  SHOT_REACH: 85,      // px: how far ahead the Z slot finds its targets (Quick Shot and Double Shot share it)
   SPIN_R: 44,          // Cyclone Sweep: reach of the sweep around you, px
   SPIN_RISE_V: 22.5,   // px/s: the midair sweep lifts you at this steady speed (was a slow fall)
   SPIN_CD: 8,          // ...and its cooldown, s (so one jump gets one sweep)
