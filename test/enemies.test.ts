@@ -6,7 +6,6 @@ import { drops } from '../src/economy';
 import { DRAWN, hasMobArt } from '../src/mobart';
 import { MOB_GEN } from '../src/sprites';
 import { VARIANT_ART } from '../src/variantart';
-import { mobLevel } from '../src/world';
 import { areaMobs, floorMobs, pickVariant } from '../src/floor';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
@@ -269,7 +268,7 @@ describe('elites (rare, bigger, tougher, worth more)', () => {
 
   it('each one\'s damage is a 50-100% roll of its own (elite-boosted) max', () => {
     const [plain, elite] = plainAndElite();
-    const level = mobLevel(game.floor.place);
+    const level = MOB_TYPES[1].lvl;
     for (const [m, mult] of [[plain, 1], [elite, ELITE.DMG]] as const) {
       const max = mobDmg(MOB_TYPES[1], level, mult);
       expect(m.dmg).toBeGreaterThanOrEqual(Math.round(max * 0.5) - 1);
