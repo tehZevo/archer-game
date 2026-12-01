@@ -10,8 +10,8 @@ import type { Mob, Status, StatusKind } from './types';
    Some areas carry an element, and it works both ways there:
    your hits sometimes inflict it on enemies, and its enemies
    sometimes inflict it on you when they touch you.
-   - poison: damage every second, a long while (Swamp, Void Garden)
-   - burn: heavier damage every second, briefly (Mushroom Grotto, Ember Wastes)
+   - poison: damage every second, a long while (Swamp, Void Garden, Grotto)
+   - burn: heavier damage every second, briefly (Ember Wastes)
    - chill: slows movement (Mirror Lake, Summit)
    Effects stack: each new dose adds a stack (up to MAX_STACKS) and
    restarts the timer; damage and slow grow with the stacks. Poison
@@ -35,7 +35,7 @@ export const CHILL_SLOW = 0.8;
 /** Which element each area carries. */
 export const AREA_STATUS: Record<string, StatusKind> = {
   'Murky Swamp': 'poison', 'Void Garden': 'poison',
-  'Mushroom Grotto': 'burn', 'Ember Wastes': 'burn',
+  'Mushroom Grotto': 'poison', 'Ember Wastes': 'burn',
   'Mirror Lake': 'chill', 'Frozen Summit': 'chill',
 };
 /** The element of the area you're in (none in towns). */
