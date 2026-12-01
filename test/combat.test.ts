@@ -497,4 +497,11 @@ describe('the enemy you are hitting (the HUD names it)', () => {
     dummy(100 + P.SHOT_REACH + 10);
     expect(shotBox()).toEqual([]);
   });
+
+  it('is the only one whose bar carries its name', () => {
+    const near = dummy(140), far = dummy(170);
+    near.barT = far.barT = 1; // both bars are showing
+    expect(near.name).toBe('Garden Snail');
+    expect(shotBox(1)).toEqual([near]); // and only this bar draws it
+  });
 });

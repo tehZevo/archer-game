@@ -23,6 +23,7 @@ import { drawLayered } from './layered';
 import { dev } from './dev';
 import { clamp, fmtNum } from './util';
 import { BOSS, windingUp } from './boss';
+import { shotBox } from './skillfx';
 import { labelShadow, text, textWidth } from './font';
 import { dpsNow } from './dummydps';
 import { bubbleFor, SELF } from './chat';
@@ -130,6 +131,12 @@ export function drawMobBar(m: Mob): void {
   ctx.fillStyle = '#3a1a1a'; ctx.fillRect(bx + 1, by + 1, bw - 2, 2);
   ctx.fillStyle = pct > 0.5 ? '#6ee86e' : pct > 0.25 ? '#ffd166' : '#ff6b6b';
   ctx.fillRect(bx + 1, by + 1, fill, 2);
+  // the enemy you're hitting, named under its bar so you know what you're hitting
+  if (m === shotBox(1)[0]) {
+    labelShadow(ctx);
+    text(ctx, m.name, bx + bw / 2, by + 6, 1, '#fff', 'center');
+    labelShadow(ctx, false);
+  }
 }
 
 export function drawMob(m: Mob): void {
