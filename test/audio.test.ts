@@ -1,0 +1,40 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import index from '../assets/music/music.json';
+import { sourceHash } from '../scripts/soundfonts';
+import { AREA_TRACK, PLACE_TRACKS, TITLE_TRACK, TOWN_TRACK, trackFor } from '../src/musicmap';
+import { isTownId, pathById } from '../src/world';
+
+// Music is only re-rendered by hand (npm run bake:music -- <track>), so the
+// first block catches a MIDI that was edited without re-rendering its track.
+describe('baked music', () => {
+  for (const [track, info] of Object.entries(index.tracks)) {
+    it(`${track} is a looping track rendered from its current MIDI`, () => {
+      expect(info.loopEnd).toBeGreaterThan(info.loopStart);
+      expect(sourceHash(new Uint8Array(readFileSync(`assets/music/${track}.mid`)))).toBe(info.source);
+    });
+  }
+});
+
+// Which track a place plays (see src/musicmap.ts).
+describe('music by place', () => {
+  const TOWN = { place: { town: 'saltwick' }, title: false, boss: false };
+  const FLOOR = { place: { path: 'shore', floor: 1 }, title: false, boss: false };
+
+  const PLAYS: [string, Parameters<typeof trackFor>[0], string][] = [
+    ['the title screen', { place: { town: 'saltwick' }, title: true, boss: false }, TITLE_TRACK],
+    ['a town with no track of its own', TOWN, TOWN_TRACK],
+    ['an area floor with no track of its own', FLOOR, AREA_TRACK],
+    // a boss floor with no boss track yet falls back while the boss stands
+    ['a boss floor with no boss track yet', { place: { path: 'shore', floor: 3 }, title: false, boss: true }, AREA_TRACK],
+  ];
+
+  it('falls back to the theme, the town track, or the area track', () => {
+    for (const [what, place, track] of PLAYS) expect(trackFor(place)).toBe(track);
+  });
+
+  it('points every place at a track that is baked', () => {
+    expect(Object.values(PLACE_TRACKS).filter((t) => !(t in index.tracks))).toEqual([]);
+    expect(Object.keys(PLACE_TRACKS).filter((id) => !isTownId(id) && !pathById(id))).toEqual([]);
+  });
+});

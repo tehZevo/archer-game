@@ -1,0 +1,606 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { arena, climb, dummy, ground, memoryStorage, release, step, tap } from './helpers';
+import {
+  addChat, bubbleFor, bubbleMs, chat, CHAT_MAX, cleanChat, clearBubbles, LOG_SHOW_MS, logLines, SELF, wrap } from '../src/chat';
+import {
+  CHEER, cheer, cheerLeftMs, cheersLeft, cheerTarget, expMult, loadCheer, nextCheerMs, spendCheer } from '../src/cheer';
+import { killMob } from '../src/combat';
+import { newTrack } from '../src/ghost';
+import { cheerPlayer, gotCheer, roster, say } from '../src/net';
+import { snapshot } from '../src/save';
+import { game, gotoPlace, player } from '../src/state';
+import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
+import { HATS } from '../src/hatart';
+import { FALL, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_WALK, IDLE, JUMP, stackRows, WALK } from '../src/layered';
+import { NPC_R, wallet } from '../src/economy';
+import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, stepLook } from '../src/look';
+import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
+import { npcFrame } from '../src/npcart';
+import { clearSave, save } from '../src/save';
+import {
+  openStylist, shownLook, ST_ROWS_W, ST_TOP, styleChanged, STYLE_FEE, stylist, stylistBox, stylistRows,
+  STYLIST_ROWS, stylistTap } from '../src/stylist';
+import { clearUnlocks, isBasic, isUnlocked, offeredAt, TOWN_LOOKS } from '../src/townlooks';
+import { placeName, START, TOWNS } from '../src/world';
+import {
+  achKey, achUi, bump, cleanRecord, clearAchievements, GOLD_OUTFIT, isDone, record, runBonus, visitArea } from '../src/achievements';
+import { damage } from '../src/combat';
+
+import { COIN_LIFE, drops } from '../src/economy';
+import { startRun } from '../src/save';
+
+
+// What your archer looks like, the chat log, and the awards that track a run.
+
+describe('text chat', () => {
+  beforeEach(() => {
+    chat.log.length = 0;
+    clearBubbles();
+  });
+  afterEach(() => {
+    chat.typing = false;
+    chat.log.length = 0;
+    clearBubbles();
+  });
+
+  it('keeps only what the font can draw, upper-cased and capped', () => {
+    expect(cleanChat('  hi, there!  \u{1F600} ok?')).toBe('HI, THERE! OK?');
+    expect(cleanChat('x'.repeat(200)).length).toBe(CHAT_MAX);
+    expect(cleanChat('   ')).toBe('');
+  });
+
+  it('wraps on words, and blank lines are not sent', () => {
+    expect(wrap('HELLO THERE FRIEND', 11)).toEqual(['HELLO THERE', 'FRIEND']);
+    expect(wrap('A'.repeat(25), 10).length).toBe(3);
+    say('   ');
+    expect(chat.log.length).toBe(0);
+  });
+
+  it('old lines leave the log, unless you are typing', () => {
+    const t = 1e6;
+    addChat('peer1', 'BOB', 'HI', '#ff0000', t);
+    const later = t + LOG_SHOW_MS + 1;
+    expect(logLines(later).some((l) => l.id === 'peer1')).toBe(false);
+    chat.typing = true;
+    expect(logLines(later).some((l) => l.id === 'peer1')).toBe(true);
+  });
+});
+
+describe('cheers (/cheer <player> gives them +10% EXP)', () => {
+  beforeEach(() => loadCheer(null));
+  afterEach(() => {
+    loadCheer(null);
+    roster.clear();
+  });
+
+  it('/cheer lines are read as cheers, anything else is chat', () => {
+    expect(cheerTarget('/cheer Robin')).toBe('Robin');
+    expect(cheerTarget('  /CHEER  ')).toBe('');
+    expect(cheerTarget('/cheerful')).toBe(null);
+    expect(cheerTarget('cheer robin')).toBe(null);
+  });
+
+  it('one comes back an hour after you first spend from a full stock', () => {
+    const t = 1_000_000_000_000;
+    spendCheer(t);
+    spendCheer(t + 1);
+    spendCheer(t + 2);
+    expect(nextCheerMs(t + 60_000)).toBe(CHEER.RECHARGE_MS - 60_000);
+    expect(cheersLeft(t + CHEER.RECHARGE_MS - 1)).toBe(0);
+    expect(cheersLeft(t + CHEER.RECHARGE_MS)).toBe(1);
+    expect(cheersLeft(t + 2.5 * CHEER.RECHARGE_MS)).toBe(2);
+    expect(cheersLeft(t + 9 * CHEER.RECHARGE_MS)).toBe(3);
+  });
+
+  describe('cheering someone', () => {
+    function robinAndRobertAreHere(): void {
+      roster.names.set('p1', 'ROBIN');
+      roster.tracks.set('p1', newTrack());
+      roster.names.set('p2', 'ROBERT');
+      roster.tracks.set('p2', newTrack());
+    }
+
+    it('a name must match exactly one player in the channel', () => {
+      robinAndRobertAreHere();
+      cheerPlayer('rob'); // two start with it: not a match
+      expect(cheersLeft()).toBe(3);
+      cheerPlayer('robi'); // one does
+      expect(cheersLeft()).toBe(2);
+      expect(chat.log.at(-1)?.text).toBe('YOU CHEERED ROBIN! 2 LEFT');
+    });
+
+    it('someone not in your channel says so, and costs nothing', () => {
+      cheerPlayer('robin');
+      expect(cheersLeft()).toBe(3);
+      expect(chat.log.at(-1)?.text.startsWith('NO PLAYER ROBIN')).toBe(true);
+    });
+
+    it('with none left, you hear when the next comes back', () => {
+      robinAndRobertAreHere();
+      for (const name of ['ROBERT', 'robin', 'robin', 'robin']) cheerPlayer(name);
+      expect(cheersLeft()).toBe(0);
+      expect(chat.log.at(-1)?.text).toBe('NO CHEERS LEFT · NEXT IN 60M');
+    });
+
+    it('a /cheer line is never said aloud', () => {
+      robinAndRobertAreHere();
+      say('/cheer robin');
+      expect(chat.log.some((l) => l.id === SELF)).toBe(false);
+      expect(bubbleFor(SELF, performance.now())).toBeFalsy();
+    });
+  });
+
+  describe('being cheered', () => {
+    /** The EXP from killing one enemy worth 100. */
+    function expFromAKill(): number {
+      const m = game.mobs.find((x) => !x.training)!;
+      m.exp = 100;
+      const before = player.exp;
+      killMob(m);
+      return player.exp - before;
+    }
+
+    beforeEach(() => {
+      release();
+      gotoPlace(climb(2));
+      player.level = 10;
+      player.exp = 0;
+      player.expNext = 1e9;
+    });
+
+    it('gives +10% EXP on kills, and says who', () => {
+      expect(expMult()).toBe(1);
+      expect(cheerLeftMs()).toBe(0);
+      expect(expFromAKill()).toBe(100);
+      gotCheer('robin');
+      expect(expFromAKill()).toBe(110);
+      expect(chat.log.at(-1)?.text).toBe('ROBIN CHEERED YOU! +10% EXP FOR 30M');
+      expect(cheer.from).toBe('ROBIN');
+    });
+
+    it('cheers and the buff are saved', () => {
+      gotCheer('robin');
+      const saved = snapshot().cheer;
+      expect(saved.until).toBeGreaterThan(Date.now());
+      loadCheer(null);
+      expect(cheerLeftMs()).toBe(0);
+      loadCheer(saved);
+      expect(cheerLeftMs()).toBeGreaterThan(0);
+    });
+  });
+});
+
+const POSE_NAMES = Object.keys(GRIDS) as (keyof typeof GRIDS)[];
+
+// Your archer's look: the stylist that changes it, and the sprites it paints.
+describe('looks: hair style, hair colour, skin and outfit', () => {
+  it('a bad saved look falls back to the default, a good one is kept', () => {
+    expect(cleanLook({ style: 99, hair: -1, skin: 'x' })).toEqual(DEFAULT_LOOK);
+    expect(cleanLook({ style: 2, hair: 3, skin: 1, outfit: 4 }).hair).toBe(3);
+  });
+
+  it('stepping a look wraps around', () => {
+    expect(stepLook(DEFAULT_LOOK, 'style', -1).style).toBe(LOOK_COUNTS.style - 1);
+  });
+});
+
+describe('body types', () => {
+  /** Hair pixels below the chin (row 10 down) of the standing frame. */
+  const hairDownTheBack = (body: number): number =>
+    styled(GRIDS.idle[0], 'idle', 0, body).slice(10).join('').replace(/[^hH]/g, '').length;
+
+  it('the default style gives her hair down her back, and him a short cut', () => {
+    expect(hairDownTheBack(0)).toBeGreaterThan(0);
+    expect(hairDownTheBack(1)).toBe(0);
+  });
+});
+
+describe('town extras (each town\'s stylist offers its own, which seeing unlocks everywhere)', () => {
+  const extras = Object.values(TOWN_LOOKS).flat();
+  const ids = extras.map((e) => `${e.k}:${e.i}`);
+
+  it('extras are real looks, each offered by one town only', () => {
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const e of extras) {
+      expect(e.i).toBeLessThan(LOOK_COUNTS[e.k]);
+      expect(isBasic(e.k, e.i)).toBe(false);
+    }
+  });
+
+  it('between them they cover every style and colour that isn\'t basic', () => {
+    for (const kind of ['style', 'hair'] as const) {
+      for (let i = 0; i < LOOK_COUNTS[kind]; i++) if (!isBasic(kind, i)) expect(ids).toContain(`${kind}:${i}`);
+    }
+  });
+});
+
+describe('the stylist', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    setMyLook(DEFAULT_LOOK);
+    clearUnlocks();
+    clearSave();
+    arena(1);
+  });
+  afterEach(() => {
+    stylist.open = false;
+    menu.open = false;
+    setMyLook(DEFAULT_LOOK);
+    clearUnlocks();
+    clearSave();
+    release();
+    vi.unstubAllGlobals();
+  });
+
+  describe('from the main menu (making your archer)', () => {
+    function openFromMenu(): void {
+      initMenu(() => {}, START);
+      menu.sel = items().indexOf('look');
+      menuKey('enter');
+    }
+
+    it('LOOK opens the stylist on the BODY row, and Esc closes it, not the menu', () => {
+      openFromMenu();
+      expect(stylist.open).toBe(true);
+      expect(stylist.sel).toBe(0);
+      expect(stylist.town).toBe(null);
+      expect(stylistRows()[0]).toBe('BODY');
+      menuKey('escape');
+      expect(stylist.open).toBe(false);
+      expect(menu.open).toBe(true);
+    });
+
+    it('arrows step the picked row: the body, then the hair style, then the colour', () => {
+      openFromMenu();
+      menuKey('right');
+      expect(myLook().body).toBe(1);
+      menuKey('down');
+      menuKey('right');
+      expect(myLook().style).toBe(1);
+      menuKey('down');
+      menuKey('left');
+      expect(myLook().hair).toBe(BASIC.hair! - 1);
+      // the look is kept on this device
+      expect(cleanLook(JSON.parse(localStorage.getItem('archer-game:look') ?? '{}')).hair).toBe(BASIC.hair! - 1);
+    });
+
+    it('tapping a row\'s right half steps it forward, the left half back; outside closes', () => {
+      openFromMenu();
+      const box = stylistBox(320, 180);
+      const rowY = (i: number): number => box.y + ST_TOP + i * 14 + 3;
+      const skin = myLook().skin;
+      stylistTap(box.x + ST_ROWS_W - 10, rowY(3), 320, 180);
+      expect(myLook().skin).toBe((skin + 1) % LOOK_COUNTS.skin);
+      expect(stylist.sel).toBe(3);
+      stylistTap(box.x + 10, rowY(3), 320, 180);
+      expect(myLook().skin).toBe(skin);
+      stylistTap(2, 2, 320, 180);
+      expect(stylist.open).toBe(false);
+    });
+
+    it('once your archer is made (saved), the LOOK row is locked', () => {
+      save();
+      openFromMenu();
+      expect(lookLocked()).toBe(true);
+      expect(disabled('look')).toBe(true);
+      expect(stylist.open).toBe(false);
+    });
+  });
+
+  describe('in town', () => {
+    const stylistNpc = () => game.floor.npcs!.find((n) => n.kind === 'stylist')!;
+    const town = (): string => placeName(game.floor.place);
+
+    function visitStylist(): void {
+      gotoPlace(START);
+      const npc = stylistNpc();
+      player.x = npc.x;
+      player.y = npc.y - player.h;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+      player.climb = null;
+      tap('up');
+    }
+
+    it('every town has one, standing clear of portals, ladders and ropes', () => {
+      for (const t of TOWNS) {
+        gotoPlace({ town: t.id });
+        const f = game.floor, npc = stylistNpc();
+        expect(npc, t.name).toBeTruthy();
+        const busy = [
+          ...f.portals.map((q) => [q.x - q.w / 2 - 10, q.x + q.w / 2 + 10]),
+          ...f.ladders.map((l) => [l.x - 7, l.x + 7]),
+          ...f.ropes.map((r) => [r.x - 7, r.x + 7]),
+        ];
+        for (const [left, right] of busy) expect(npc.x + NPC_R <= left || npc.x - NPC_R >= right, t.name).toBe(true);
+      }
+    });
+
+    it('Up beside the stylist opens the window: it knows the town, its looks are new, and there is no BODY row', () => {
+      visitStylist();
+      expect(stylist.open).toBe(true);
+      expect(stylist.town).toBe(town());
+      expect(stylist.fresh).toBeGreaterThan(0);
+      expect(stylistRows()[0]).toBe('HAIR');
+      expect(stylistRows()).not.toContain('BODY');
+    });
+
+    it('arrows try a look on without keeping it, and DONE keeps it for the fee', () => {
+      setMyLook({ ...DEFAULT_LOOK, body: 1 });
+      visitStylist();
+      tap('right');
+      expect(shownLook().style).toBe(1);
+      expect(myLook().style).toBe(0);
+      expect(styleChanged()).toBe(true);
+      wallet.coins = STYLE_FEE + 5;
+      stylist.sel = stylistRows().indexOf('DONE');
+      tap('z');
+      expect(stylist.open).toBe(false);
+      expect(myLook().style).toBe(1);
+      expect(myLook().body).toBe(1); // unchanged
+      expect(wallet.coins).toBe(5);
+    });
+
+    it('keeping the new look needs the fee', () => {
+      visitStylist();
+      tap('right');
+      wallet.coins = STYLE_FEE - 1;
+      stylist.sel = stylistRows().indexOf('DONE');
+      tap('z');
+      expect(stylist.open).toBe(true);
+      expect(myLook().style).toBe(0);
+      expect(wallet.coins).toBe(STYLE_FEE - 1);
+      expect(stylist.note).not.toBe('');
+    });
+
+    describe('hats', () => {
+      /** Step the HAT row to hat `n` and press DONE. */
+      function buyHat(n: number): void {
+        stylist.sel = stylistRows().indexOf('HAT');
+        for (let i = 0; i < n; i++) tap('right');
+        stylist.sel = stylistRows().indexOf('DONE');
+        tap('z');
+      }
+
+      it('making your archer has no HAT row', () => {
+        openStylist(null);
+        expect(stylistRows()).not.toContain('HAT');
+      });
+
+      it('putting a hat on costs its price plus the fee', () => {
+        visitStylist();
+        wallet.coins = HATS[0].price + STYLE_FEE + 5;
+        buyHat(1);
+        expect(myLook().hat).toBe(1);
+        expect(wallet.coins).toBe(5);
+      });
+
+      it('taking a hat off costs just the fee', () => {
+        setMyLook({ ...DEFAULT_LOOK, hat: 3 });
+        visitStylist();
+        wallet.coins = STYLE_FEE;
+        buyHat(LOOK_COUNTS.hat - 3); // wraps round to NONE
+        expect(myLook().hat).toBe(0);
+        expect(wallet.coins).toBe(0);
+      });
+
+      it('without the gold for the hat, nothing changes', () => {
+        visitStylist();
+        wallet.coins = HATS[1].price;
+        buyHat(2);
+        expect(myLook().hat).toBe(0);
+        expect(wallet.coins).toBe(HATS[1].price);
+      });
+
+      it('a hat sits on the circlet in every pose with the head upright, and none while diving', () => {
+        for (const pose of POSE_NAMES) {
+          for (const [i, g] of GRIDS[pose].entries()) {
+            const at = HAT_AT[pose][i];
+            if (pose === 'dive' || pose === 'roll' || pose === 'spin') expect(at, pose).toBe(null);
+            else expect(g[at!.y].slice(at!.x, at!.x + 5), pose).toBe('ggggg');
+          }
+        }
+      });
+    });
+
+    describe('its own extra', () => {
+      function tryTheExtra(): { k: 'style' | 'hair'; i: number } {
+        gotoPlace(START);
+        const extra = TOWN_LOOKS[town()][0];
+        setMyLook({ ...DEFAULT_LOOK, [extra.k]: extra.i - 1 });
+        openStylist(town());
+        stylist.sel = STYLIST_ROWS.indexOf(extra.k === 'style' ? 'HAIR' : 'HAIR COLOUR');
+        tap('right');
+        return extra;
+      }
+
+      it('is offered there, and X closes the window having seen it, which unlocks it for good', () => {
+        const extra = tryTheExtra();
+        expect(shownLook()[extra.k]).toBe(extra.i);
+        tap('x');
+        expect(stylist.open).toBe(false);
+        expect(game.pause).toBeFalsy();
+        expect(isUnlocked(extra.k, extra.i)).toBe(true);
+        expect(offeredAt(null)(extra.k, extra.i)).toBe(true);
+      });
+
+      it('a second visit has nothing new', () => {
+        tryTheExtra();
+        tap('x');
+        openStylist(town());
+        expect(stylist.fresh).toBe(0);
+      });
+
+      it('without the unlock, only that town offers it', () => {
+        const extra = TOWN_LOOKS[placeName(START)][0];
+        expect(offeredAt(null)(extra.k, extra.i)).toBe(false);
+        expect(offeredAt(placeName(START))(extra.k, extra.i)).toBe(true);
+      });
+    });
+  });
+});
+
+describe('the archer\'s sprites', () => {
+  it('a climb steps with the height climbed, not with time', () => {
+    expect(poseCycle('climb', 100, 0.5)).toBe(poseCycle('climb', 100, 0));
+    expect(poseCycle('climb', 108, 0)).not.toBe(poseCycle('climb', 100, 0));
+  });
+
+  it('a town NPC waves when you are near', () => {
+    const times = Array.from({ length: 400 }, (_, i) => i * 0.025);
+    const frames = new Set(times.map((t) => npcFrame(t, true, 1.3)));
+    expect(frames.has(3)).toBe(true);
+    expect(frames.has(2)).toBe(false);
+  });
+
+  // The layered sprite (behind the dev toggle) is drawn from the same sketches
+  // the baked sheets are, so each pose is checked against its sketch's frames.
+  describe('each pose stacks up to its sketch', () => {
+    const POSES: [string, () => Promise<{ FRAMES: string[][]; W?: number; H?: number; OX?: number; OY?: number; first?: number }>][] = [
+      ['the male idle', async () => shift(await import('../specs/rendering/player-sketches/big.mjs'), 1)],
+      ['the male walk', async () => import('../specs/rendering/player-sketches/walk.mjs')],
+      ['the male jump', async () => import('../specs/rendering/player-sketches/jump.mjs')],
+      ['the male fall', async () => shift(await import('../specs/rendering/player-sketches/jump.mjs'), 1)],
+      ['the female idle', async () => shift(await import('../specs/rendering/player-sketches/fem.mjs'), 1)],
+      ['the female walk', async () => import('../specs/rendering/player-sketches/femwalk.mjs')],
+      ['the female jump', async () => import('../specs/rendering/player-sketches/femjump.mjs')],
+      ['the female fall', async () => shift(await import('../specs/rendering/player-sketches/femjump.mjs'), 1)],
+    ];
+
+    /** The sketch's frames from `n` on (her idle is drawn turned left). */
+    function shift(s: { FRAMES: string[][] }, n: number): { FRAMES: string[][] } {
+      return { ...s, FRAMES: s.FRAMES.map((_, i) => s.FRAMES[(i + n) % s.FRAMES.length]) };
+    }
+
+    it('the two bodies share the sketch frames their pose is built from', async () => {
+      const drawn = {
+        'the male idle': IDLE, 'the male walk': WALK, 'the male jump': JUMP, 'the male fall': FALL,
+        'the female idle': FEMALE_IDLE, 'the female walk': FEMALE_WALK, 'the female jump': FEMALE_JUMP,
+        'the female fall': FEMALE_FALL,
+      };
+      for (const [pose, load] of POSES) {
+        const sketch = await load();
+        const frames = drawn[pose as keyof typeof drawn];
+        for (const [i, f] of frames.entries()) {
+          expect(stackRows(f, sketch.W, sketch.H, sketch.OX, sketch.OY)).toEqual(sketch.FRAMES[i]);
+        }
+      }
+    });
+  });
+});
+
+// Achievements are counted across runs, and unlock run bonuses and a cosmetic.
+describe('achievements', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    clearAchievements();
+    arena();
+    player.exp = 0; // so no level-up banner covers an achievement's
+  });
+  afterEach(() => {
+    clearAchievements();
+    drops.length = 0;
+    wallet.coins = 0;
+    wallet.hp = 0;
+    if (achUi.open) achKey('escape');
+    game.pause = null;
+    release();
+    vi.unstubAllGlobals();
+  });
+
+  describe('counting', () => {
+    it('a kill counts, and unlocks FIRST BLOOD', () => {
+      damage(dummy(100, 1), 10);
+      step(1); // the hit lands on its own beat
+      expect(record.stats.kills).toBe(1);
+      expect(isDone('kill1')).toBe(true);
+      expect(game.banner?.sub).toBe('FIRST BLOOD');
+    });
+
+    it('an elite kill counts as a kill and as an elite', () => {
+      const e = dummy(100, 1);
+      e.elite = true;
+      damage(e, 10);
+      step(1); // the hit lands on its own beat
+      expect(record.stats.kills).toBe(1);
+      expect(record.stats.elites).toBe(1);
+      expect(isDone('elite1')).toBe(true);
+    });
+
+    it('the done list is stored apart from the save', () => {
+      bump('bosses', 10);
+      expect(isDone('boss10')).toBe(true);
+      expect(JSON.parse(localStorage.getItem('archer-game:achievements')!).done).toContain('boss10');
+    });
+
+    it('each area counts once, and coins you pick up count as earned', () => {
+      visitArea('Sunlit Shore');
+      visitArea('Sunlit Shore');
+      visitArea('Whispering Woods');
+      expect(record.areas.filter((a) => a === 'Sunlit Shore').length).toBe(1);
+      step(1); // one frame on this floor first: coins left from an earlier floor are cleared on the first frame
+      drops.length = 0;
+      drops.push({ x: player.x, y: ground().y, vy: 0, v: 40, t: COIN_LIFE, landed: true });
+      const before = record.stats.coins;
+      tap('x');
+      expect(record.stats.coins).toBe(before + 40);
+    });
+
+    it('taking the way up counts a floor', () => {
+      const before = record.stats.floors, up = game.floor.portal;
+      player.x = up.x;
+      player.y = up.y - player.h;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+      player.climb = null;
+      tap('up');
+      expect(record.stats.floors).toBe(before + 1);
+    });
+
+    it('a bad stored record is cleaned', () => {
+      expect(cleanRecord({ stats: { kills: -5, coins: 'x' } }).stats.kills).toBe(0);
+      expect(cleanRecord({ areas: [1, 'A', 'A'] }).areas).toEqual(['A']);
+      expect(cleanRecord({ done: ['nope', 'kill1'] }).done).toEqual(['kill1']);
+    });
+  });
+
+  describe('rewards', () => {
+    it('run bonuses add up the unlocked rewards, and a new run starts with them', () => {
+      bump('bosses', 1); // GIANT SLAYER: 100 coins
+      expect(runBonus()).toEqual({ coins: 100, potions: 0, sp: 0 });
+      bump('kills', 500); // HUNTER: 5 potions
+      const coins = wallet.coins, hp = wallet.hp, sp = player.sp;
+      startRun();
+      expect(wallet.coins).toBe(coins + 100);
+      expect(wallet.hp).toBe(hp + 5);
+      expect(player.sp).toBe(sp);
+    });
+
+    it('beating 10 bosses (WARDEN) puts the gold outfit on offer', () => {
+      for (let i = 0; i < LOOK_COUNTS.outfit; i++) {
+        expect(stepLook({ ...DEFAULT_LOOK, outfit: i }, 'outfit', 1).outfit).not.toBe(GOLD_OUTFIT);
+      }
+      bump('bosses', 10);
+      expect(stepLook({ ...DEFAULT_LOOK, outfit: GOLD_OUTFIT - 1 }, 'outfit', 1).outfit).toBe(GOLD_OUTFIT);
+    });
+  });
+
+  describe('the achievements list', () => {
+    it('Left twice from the stats page pages round to AWARDS, Down walks it, Esc resumes', () => {
+      tap('escape');
+      tap('left');
+      tap('left');
+      expect(game.pause?.page).toBe('awards');
+      tap('down');
+      expect(achUi.sel).toBe(1);
+      tap('escape');
+      expect(game.pause).toBeFalsy();
+    });
+
+    it('the main menu has an AWARDS row', () => {
+      expect(items()).toContain('awards');
+    });
+  });
+});
