@@ -16,7 +16,7 @@ import { npcFrame } from './npcart';
 const GOLD = '#ffd166', DARK_GOLD = '#c9952f', HI = '#eaf2ff', DIM = '#8ea3c2';
 
 /** How long a drop's last warning lasts, and how long one in/out pulse takes. */
-export const FADE_T = 5, FADE_CYCLE = 2;
+export const FADE_T = 30, FADE_CYCLE = 2;
 /** A drop about to go: its alpha eases from full to a quarter and back, one
  *  full pulse every FADE_CYCLE seconds, so it breathes away rather than flashing. */
 export const fadeAlpha = (t: number): number =>
