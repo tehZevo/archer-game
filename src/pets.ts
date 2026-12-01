@@ -114,26 +114,30 @@ export function updatePet(dt: number): void {
   if (pet.target && !stillThere(pet.target)) pet.target = null;
   pet.target ??= findTarget(def, c);
   if (!pet.target) { home(false, dt); return; }
+  // the fetch is a dip to the pile: the pet's x comes from following you, so it
+  // drops straight down rather than running sideways across the platform
   const t = pet.target, at = t.kind === 'coin' ? t.c : t.d;
-  if (fly(at.x, at.y - 6, def.speed * dt)) { grab(t); pet.target = null; }
+  if (fly(pet.x, at.y - 6, def.speed * dt)) { grab(t); pet.target = null; }
 }
 
 const stillThere = (t: Target): boolean =>
   t.kind === 'coin' ? drops.includes(t.c) : gearDrops.includes(t.d) && takeable(t.d.item);
 
 /** The nearest landed coin pile (and, when it fetches items, piece of gear) in
- *  reach of you: the scoop radius at your feet, or the kind's own range once
- *  you've bought RANGE. */
+ *  reach of the pet: the scoop radius around where it is, or the kind's own
+ *  range once you've bought RANGE. */
 function findTarget(def: PetDef, c: PetCustoms): Target | null {
   let best = c.range ? def.range : SCOOP_RADIUS, found: Target | null = null;
-  const near = (x: number, y: number): boolean => {
-    const d = Math.hypot(x - player.x, y - (player.y + player.h));
+  // a column, not a circle: the pet hovers at head height, so reach is how far
+  // to the side of it a pile sits, and anything below it is in reach
+  const near = (x: number): boolean => {
+    const d = Math.abs(x - pet.x);
     if (d >= best) return false;
     best = d;
     return true;
   };
-  if (c.coins) for (const coin of drops) if (coin.landed && near(coin.x, coin.y)) found = { kind: 'coin', c: coin };
-  if (c.items) for (const d of gearDrops) if (takeable(d.item) && near(d.x, d.y)) found = { kind: 'gear', d };
+  if (c.coins) for (const coin of drops) if (coin.landed && near(coin.x)) found = { kind: 'coin', c: coin };
+  if (c.items) for (const d of gearDrops) if (takeable(d.item) && near(d.x)) found = { kind: 'gear', d };
   return found;
 }
 
