@@ -4,7 +4,7 @@
 // fixed shoulders like his; her hair trails a pixel behind on the strides
 // and settles as she passes, so it bounces with each step.
 import { poke } from './png.mjs';
-import { BACK_ARM, body, FRONT_ARM, HAIR_BACK, HAIR_FRONT, HEAD_F, LASHES, OX, PAL, stack, SWAY, W, H } from './fem.mjs';
+import { BACK_ARM, body, FRONT_ARM, HAIR_BACK, HAIR_FRONT, HEAD_DY, HEAD_F, LASHES, lower, OX, PAL, stack, SWAY, W, H } from './fem.mjs';
 import { swingArm } from './walk.mjs';
 export { PAL, OX, W, H };
 export { OY } from './fem.mjs';
@@ -44,7 +44,7 @@ const LEGS = {
 /** A step's body layer (no arms, from the scarf down) as [x, y, rows]. */
 function stepBody(legs, { flare = false } = {}) {
   const g = flare ? poke(body(0), SWAY) : body(0);
-  return [0, 16, [...g.slice(16, 24), ...legs]];
+  return [0, 17, [...g.slice(17, 24), ...legs]];
 }
 // `swing` as his; `lag` is how far her hair trails (as in her idle: 1 is a
 // pixel behind her).
@@ -58,7 +58,7 @@ const STEPS = [
 export const WALK = STEPS.map(([legs, o]) => ({ body: stepBody(legs, o), swing: o.swing, lag: o.lag }));
 
 export const FRAMES = WALK.map(({ body: b, swing, lag }) => stack([
-  HAIR_BACK[lag], swingArm(BACK_ARM, -swing), b, [0, 0, poke(HEAD_F, LASHES)], HAIR_FRONT[lag], swingArm(FRONT_ARM, swing),
+  lower(HAIR_BACK[lag]), swingArm(BACK_ARM, -swing), b, [0, HEAD_DY, poke(HEAD_F, LASHES)], lower(HAIR_FRONT[lag]), swingArm(FRONT_ARM, swing),
 ]));
 export const MS = FRAMES.map(() => 225); // as his
 export const NAME = 'Walk (female)';

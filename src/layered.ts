@@ -159,21 +159,21 @@ const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
 
 /* ---------------- female idle ----------------
    His idle on her body: narrower shoulders, a belted waist, a skirt
-   flaring to just above the knee, 1px shorter (her head sits a pixel lower). Her
+   flaring out from the belt, 2px shorter (her head sits two pixels lower). Her
    long wavy hair hangs in front and back layers, and from the jaw down
    swings a frame behind her body's turn. */
 // cels:female (written by `npm run cels` from fem.mjs: edit the sketch, not these)
 const FEMALE_BODY = {
-  left: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 3r 2R Z 2c Q 4.', '2. Z R Q 2c C v r R C 2c Q 4.', '. Z r 4. X v R Z v X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
-  mid: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
-  right: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '. Z r 4. X 3v R X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
-  midStir: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
-  rightStir: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '2. Z R 3. X 3v R X 7.', '7. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+  left: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 3r 2R Z 2c Q 4.', '2. Z R Q 2c C v r R C 2c Q 4.', '. Z r 4. X v R Z v X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+  mid: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+  right: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '. Z r 4. X 3v R X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+  midStir: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+  rightStir: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '2. Z R 3. X 3v R X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
 };
 const FEMALE_HAIR_BACK: Record<-1 | 0 | 1, Cel> = {
-  [-1]: cel(-5, -1, ['9. 9o .', '7. 2o 2h 4i 3h .', '5. 2o h 3i 4h H 2h .', '3. 2o 2h i 2h H 5h H h .', '4. o 6h H 5h H .', '3. o 8h H 4h H .', '3. o 8h H 5h .', '2. o 10h H 3h H .', '2. o 14h H .', '. o 2h H 4h H 4h H 3h .', '. o 2h H 4h H 4h H 3h .', '2. o 2h H 4h H 4h H 2h .', '2. o 2h H 4h H 4h H 2h .', '2. o 3h H 4h H 4h 2H .', '2. o 3h H 4h H 4h 2H .', '3. o 2h H 4h H 4h H h H', '3. o 2h H 4h H 4h H 2h', '2. o 2h H 4h H 4h H 3h', '. o 3h H 4h H 4h H 3h', 'o 3h H 4h H 4h H 3h o', 'o 3h H h o 2h H 4h H 3h o', '. o 2h H o . o h H 2h . h H 3h .', '2. o h o 3. o h H 3. h H h 2.', '3. o 5. o 5. H 3.']),
-  [0]: cel(-6, -1, ['10. 9o', '8. 2o 2h 4i 3h', '6. 2o h 3i 4h H 2h', '4. 2o 2h i 2h H 5h H h', '5. o 6h H 5h H', '4. o 8h H 4h H', '4. o 8h H 5h', '3. o 10h H 3h H', '3. o 14h H', '2. o 2h H 4h H 4h H 3h', '2. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 2h', '3. o 2h H 4h H 4h H 2h', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h H h', '2. o 3h H 4h H 4h H 2h', '. o 4h H 4h H 4h H 2h', 'o 4h H 4h H 4h H 2h o', 'o 4h H o 3h H 4h H 2h o', '. o 3h o . o 2h H h . 2h H 2h .', '2. o h o 3. o 2h 3. 2h H 2.', '3. o 5. o 5. h 3.']),
-  [1]: cel(-7, -1, ['11. 9o', '9. 2o 2h 4i 3h', '7. 2o h 3i 4h H 2h', '5. 2o 2h i 2h H 5h H h', '6. o 6h H 5h H', '5. o 8h H 4h H', '5. o 8h H 5h', '4. o 10h H 3h H', '4. o 14h H', '3. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 3h', '4. o 2h H 4h H 4h H 2h', '4. o 2h H 4h H 4h H 2h', '4. o 3h H 4h H 4h 2H', '4. o 3h H 4h H 4h 2H', '3. o 4h H 4h H 4h H .', '3. o 4h H 4h H 4h H .', '2. o 4h H 4h H 4h H h .', '. o H 4h H 4h H 4h H h .', 'o H 4h H 4h H 4h H 2h .', 'o H 4h o 4h H o 3h H 2h .', '. o 3h o . o 3h o . o 2h H h 2.', '2. o h o 3. o h o 3. 3h 3.', '3. o 5. o 5. h 4.']),
+  [-1]: cel(-5, -1, ['9. 9o .', '7. 2o 2h 4i 3h .', '5. 2o h 3i 4h H 2h .', '3. 2o 2h i 2h H 5h H h .', '4. o 6h H 5h H .', '3. o 8h H 4h H .', '3. o 8h H 5h .', '2. o 10h H 3h H .', '2. o 14h H .', '. o 2h H 4h H 4h H 3h .', '. o 2h H 4h H 4h H 3h .', '2. o 2h H 4h H 4h H 2h .', '2. o 2h H 4h H 4h H 2h .', '2. o 3h H 4h H 4h 2H .', '2. o 3h H 4h H 4h 2H .', '3. o 2h H 4h H 4h H h H', '3. o 2h H 4h H 4h H 2h', '2. o 2h H 4h H 4h H 3h', '. o 3h H 4h H 4h H 3h', 'o 3h H 4h H 4h H 3h o', 'o 3h H h o 2h H 4h H 3h o', '. o 2h H o . o h H 2h . h H 3h .', '2. o h o 3. o h o 3. h H h 2.', '3. o 5. o 5. H 3.']),
+  [0]: cel(-6, -1, ['10. 9o', '8. 2o 2h 4i 3h', '6. 2o h 3i 4h H 2h', '4. 2o 2h i 2h H 5h H h', '5. o 6h H 5h H', '4. o 8h H 4h H', '4. o 8h H 5h', '3. o 10h H 3h H', '3. o 14h H', '2. o 2h H 4h H 4h H 3h', '2. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 2h', '3. o 2h H 4h H 4h H 2h', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h H h', '2. o 3h H 4h H 4h H 2h', '. o 4h H 4h H 4h H 2h', 'o 4h H 4h H 4h H 2h o', 'o 4h H o 3h H 4h H 2h o', '. o 3h o . o 2h H h . 2h H 2h .', '2. o h o 3. o h o 3. 2h H 2.', '3. o 5. o 5. h 3.']),
+  [1]: cel(-7, -1, ['11. 9o', '9. 2o 2h 4i 3h', '7. 2o h 3i 4h H 2h', '5. 2o 2h i 2h H 5h H h', '6. o 6h H 5h H', '5. o 8h H 4h H', '5. o 8h H 5h', '4. o 10h H 3h H', '4. o 14h H', '3. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 3h', '4. o 2h H 4h H 4h H 2h', '4. o 2h H 4h H 4h H 2h', '4. o 3h H 4h H 4h 2H', '4. o 3h H 4h H 4h 2H', '3. o 4h H 4h H 4h H .', '3. o 4h H 4h H 4h H .', '2. o 4h H 4h H 4h H h .', '. o H 4h H 4h H 4h H h .', 'o H 4h H 4h H 4h H 2h .', 'o H 4h o 4h H 4h H 2h .', '. o 3h o . o 3h H . 3h H h 2.', '2. o h o 3. o h o 3. 3h 3.', '3. o 5. o 5. h 4.']),
 };
 const FEMALE_HAIR: Record<-1 | 0 | 1, Cel> = {
   [-1]: cel(-1, -1, ['5. 9o 8.', '3. 2o 2h 4i 3h 2o 6.', '2. o h 3i 4h H 4h o 5.', '. 2h i 2h H 5h H 4h o 4.', 'o 6h H 5h H 3h o 4.', '8h H 4h H 4h o 3.', '8h H 5h H 3h o 3.', '9h 3H 3h H 2h o 3.', '8h H 3. H 3h H h o 3.', 'H 4h H 2h 7. H . H o 3.', 'H 4h H h H 9. H o 3.', 'h H 2h 4H 9. H o 3.', 'h H h H 12. H 2h o 2.', '2h 2H 13. H 2h o .', '17. o 2h o .', '18. o 2h o', '17. o 2h o .', '17. 2h o 2.', '16. 3o 3.']),
@@ -183,12 +183,12 @@ const FEMALE_HAIR: Record<-1 | 0 | 1, Cel> = {
 // end cels
 
 const femArms = (turn: -1 | 0 | 1): { back: Cel; front: Cel } => ({
-  back: cel(12 - turn, 19, ['p 2.', 's p D', '2s D', '2S D', '2D .']),
-  front: cel(5 + turn, 19, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']),
+  back: cel(12 - turn, 20, ['p 2.', 's p D', '2s D', '2S D', '2D .']),
+  front: cel(5 + turn, 20, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']),
 });
 /** A frame of hers: the body turned `turn`, the hair lagging at `lag` (the turn before). */
 const femFrame = (body: Cel, turn: -1 | 0 | 1, lag: -1 | 0 | 1, face: LayerFrame['face'] = 'lashes'): LayerFrame => ({
-  body, ...femArms(turn), head: [0, 1], face, hands: [[13 - turn, 22], [6 + turn, 22]],
+  body, ...femArms(turn), head: [0, 2], face, hands: [[13 - turn, 23], [6 + turn, 23]],
   hair: FEMALE_HAIR[lag], hairBack: FEMALE_HAIR_BACK[lag],
 });
 
@@ -245,18 +245,18 @@ export const WALK: LayerFrame[] = WALK_FRAMES.map(walkFrame);
    so it bounces with each step. From femwalk.mjs. */
 // cels:femwalk (written by `npm run cels` from femwalk.mjs: edit the sketch, not these)
 const FEMALE_WALK_FRAMES = [
-  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '5. Y p P p P p P Y 7.', '5. Y p P p P p Y 8.', '4. F 5f F 9.', '4. 8F 8.']),
-    back: cel(12, 19, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(5, 19, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0, lag: 0 as const },
-  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '4. Y p P p 2Y 3P Y 6.', '3. F Y p P Y 2. Y 2P Y 6.', '3. 4F 3. F 3f F 5.', '10. 6F 4.']),
-    back: cel(10, 19, ['2. p 2.', '. s p D .', '2s D 2.', '2S D 2.', '2D 3.']), front: cel(5, 19, ['D p 4.', '. D s p 2.', '2. D 2s D', '2. D 2S D', '3. 2D .']), swing: 2, lag: 1 as const },
-  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '6. Y p P Y 2P Y 7.', '5. F f Y p P Y P Y 7.', '5. 4F 3f F 7.', '8. 6F 6.']),
-    back: cel(12, 19, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(5, 19, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0, lag: 0 as const },
-  { body: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. 12X 4.', '4. Y 3P 2Y p P p Y 6.', '3. F Y 2P Y 2. Y p P Y 6.', '3. 4F 3. F 3f F 5.', '10. 6F 4.']),
-    back: cel(12, 19, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(3, 19, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), swing: -2, lag: 1 as const },
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '5. Y p P p P p P Y 7.', '5. Y p P p P p Y 8.', '4. F 5f F 9.', '4. 8F 8.']),
+    back: cel(12, 20, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(5, 20, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0, lag: 0 as const },
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '4. Y p P p 2Y 3P Y 6.', '3. F Y p P Y 2. Y 2P Y 6.', '3. 4F 3. F 3f F 5.', '10. 6F 4.']),
+    back: cel(10, 20, ['2. p 2.', '. s p D .', '2s D 2.', '2S D 2.', '2D 3.']), front: cel(5, 20, ['D p 4.', '. D s p 2.', '2. D 2s D', '2. D 2S D', '3. 2D .']), swing: 2, lag: 1 as const },
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z R 3. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y p P Y 2P Y 7.', '5. F f Y p P Y P Y 7.', '5. 4F 3f F 7.', '8. 6F 6.']),
+    back: cel(12, 20, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(5, 20, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0, lag: 0 as const },
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '4. Y 3P 2Y p P p Y 6.', '3. F Y 2P Y 2. Y p P Y 6.', '3. 4F 3. F 3f F 5.', '10. 6F 4.']),
+    back: cel(12, 20, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(3, 20, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), swing: -2, lag: 1 as const },
 ];
 // end cels
 export const FEMALE_WALK: LayerFrame[] = FEMALE_WALK_FRAMES.map(({ body, back, front, swing, lag }) => ({
-  body, back, front, head: [0, 1], face: 'lashes', hands: [[13 - swing, 22], [6 + swing, 22]],
+  body, back, front, head: [0, 2], face: 'lashes', hands: [[13 - swing, 23], [6 + swing, 23]],
   hair: FEMALE_HAIR[lag], hairBack: FEMALE_HAIR_BACK[lag],
 }));
 export const WALK_FRAME_S = 0.225; // MapleStory's 180ms, slowed 20%

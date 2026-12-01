@@ -16,8 +16,8 @@ const cel = ([x, y, rows]) => `cel(${x}, ${y}, [${rows.map((r) => `'${rle(r)}'`)
 
 const BLOCKS = {
   female() {
-    const body = (t, stir) => [0, 16, (stir ? poke(fem.body(t), fem.SWAY) : fem.body(t)).slice(16)];
-    // hair is drawn at the head's offset, a pixel lower in her frames
+    const body = (t, stir) => [0, 17, (stir ? poke(fem.body(t), fem.SWAY) : fem.body(t)).slice(17)];
+    // hair is drawn at the head's offset (her head pixels are the sketch's HEAD_F rows less one)
     const hair = (set) => [-1, 0, 1].map((l) => { const [x, y, rows] = set[l]; return `  [${l}]: ${cel([x, y - 1, rows])},`; });
     return [
       'const FEMALE_BODY = {',
