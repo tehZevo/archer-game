@@ -8,6 +8,8 @@ import { poke } from '../specs/rendering/player-sketches/png.mjs';
 import * as fem from '../specs/rendering/player-sketches/fem.mjs';
 import * as walk from '../specs/rendering/player-sketches/walk.mjs';
 import * as femwalk from '../specs/rendering/player-sketches/femwalk.mjs';
+import * as jump from '../specs/rendering/player-sketches/jump.mjs';
+import * as femjump from '../specs/rendering/player-sketches/femjump.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
@@ -40,6 +42,15 @@ const BLOCKS = {
       ...femwalk.WALK.map(({ body, swing, lag }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing}, lag: ${lag} as const },`),
       '];',
     ];
+  },
+  jump() {
+    const step = ({ body, swing }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(BACK_ARM, -swing))}, front: ${cel(walk.swingArm(FRONT_ARM, swing))}, swing: ${swing} },`;
+    return ['const JUMP_FRAMES = [', ...jump.JUMP.map(step), '];', 'const FALL_FRAMES = [', ...jump.FALL.map(step), '];'];
+  },
+  femjump() {
+    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
+    const step = ({ body, swing, hair }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing},\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
+    return ['const FEMALE_JUMP_FRAMES = [', ...femjump.JUMP.map(step), '];', 'const FEMALE_FALL_FRAMES = [', ...femjump.FALL.map(step), '];'];
   },
 };
 

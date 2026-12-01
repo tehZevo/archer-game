@@ -261,10 +261,56 @@ export const FEMALE_WALK: LayerFrame[] = FEMALE_WALK_FRAMES.map(({ body, back, f
 }));
 export const WALK_FRAME_S = 0.225; // MapleStory's 180ms, slowed 20%
 
+/* ---------------- jump and fall ----------------
+   His jump tucks the leading knee and trails the other leg; his fall lets
+   both legs dangle and the scarf tail flap up. From jump.mjs. */
+// cels:jump (written by `npm run cels` from jump.mjs: edit the sketch, not these)
+const JUMP_FRAMES = [
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', '. Z r 3. X 4v R Z X 6.', '2. Z 3. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 4P Y 5.', '4. Y 3p Y . Y 4P Y 4.', '4. Y 2p Y 3. F 3f F 4.', '3. F 2f F 4. 5F 4.', '3. 5F 12.']),
+    back: cel(11, 18, ['2. p 2.', '. s p D .', '2s D 2.', '2S D 2.', '2D 3.']), front: cel(4, 18, ['D p 4.', '. D s p 2.', '2. D 2s D', '2. D 2S D', '3. 2D .']), swing: 2 },
+];
+const FALL_FRAMES = [
+  { body: cel(0, 12, ['20.', '2Z 18.', '2R Z 17.', 'Z 5R 8r R Z 4.', '3Z R c Z 6r 2R Z c Q 3.', '3. Q 4c C 2v r R C 2c Q 3.', '6. X 4v R Z X 6.', '6. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 3P Y 6.', '4. Y 3p Y . Y 3P Y 5.', '4. Y 3p Y . Y 3P Y 5.', '4. F 3f F . F 3f F 5.', '5. 4F 2. 4F 5.']),
+    back: cel(12, 18, ['. p 2.', '. s p D', '2s D .', '2S D .', '2D 2.']), front: cel(4, 18, ['D p 3.', 'D s p 2.', '. D 2s D', '. D 2S D', '2. 2D .']), swing: 1 },
+  { body: cel(0, 12, ['Z 19.', 'R Z 18.', '2R Z 17.', 'Z 5R 8r R Z 4.', '. 2Z R c Z 6r 2R Z c Q 3.', '3. Q 4c C 2v r R C 2c Q 3.', '6. X 4v R Z X 6.', '6. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 3P Y 6.', '4. Y 3p Y . Y 3P Y 5.', '4. Y 3p Y . Y 3P Y 5.', '4. F 3f F . F 3f F 5.', '5. 4F 2. 4F 5.']),
+    back: cel(12, 18, ['. p 2.', '. s p D', '2s D .', '2S D .', '2D 2.']), front: cel(4, 18, ['D p 3.', 'D s p 2.', '. D 2s D', '. D 2S D', '2. 2D .']), swing: 1 },
+];
+// end cels
+export const JUMP: LayerFrame[] = JUMP_FRAMES.map(walkFrame);
+export const FALL: LayerFrame[] = FALL_FRAMES.map(walkFrame);
+export const FALL_FPS = 7; // as today's sprite
+/* Hers: on the fall her hair lifts, flared out and waving, and her skirt
+   billows. From femjump.mjs. */
+// cels:femjump (written by `npm run cels` from femjump.mjs: edit the sketch, not these)
+const FEMALE_JUMP_FRAMES = [
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '4. Y 3p Y . Y 4P Y 4.', '4. Y 2p Y 3. F 3f F 4.', '3. F 2f F 4. 5F 4.', '3. 5F 12.']),
+    back: cel(10, 20, ['2. p 2.', '. s p D .', '2s D 2.', '2S D 2.', '2D 3.']), front: cel(5, 20, ['D p 4.', '. D s p 2.', '2. D 2s D', '2. D 2S D', '3. 2D .']), swing: 2,
+    hairBack: cel(-6, -1, ['10. 9o', '8. 2o 2h 4i 3h', '6. 2o h 3i 4h H 2h', '4. 2o 2h i 2h H 5h H h', '5. o 6h H 5h H', '4. o 8h H 4h H', '4. o 8h H 5h', '3. o 10h H 3h H', '3. o 14h H', '2. o 2h H 4h H 4h H 3h', '2. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 2h', '3. o 2h H 4h H 4h H 2h', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h 2H', '3. o 3h H 4h H 4h H h', '2. o 3h H 4h H 4h H 2h', '. o 4h H 4h H 4h H 2h', 'o 4h H 4h H 4h H 2h o', 'o 4h H o 3h H 4h H 2h o', '. o 3h o . o 2h H h . 2h H 2h .', '2. o h o 3. o h o 3. 2h H 2.', '3. o 5. o 5. h 3.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '17. o 2h o', '16. o H h o .', '16. H h o 2.', '15. 3o 3.']) },
+];
+const FEMALE_FALL_FRAMES = [
+  { body: cel(0, 14, ['20.', '. 2Z 17.', '. 2R Z 16.', '. Z 5R 6r R Z 5.', '. 3Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '7. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '4. X 10V X 4.', '4. 12X 4.', '5. Y 2p Y . Y 2P Y 6.', '5. Y 2p Y . Y 2P Y 6.', '4. F 3f F . F 3f F 5.', '5. 4F 2. 4F 5.']),
+    back: cel(11, 20, ['. p 2.', '. s p D', '2s D .', '2S D .', '2D 2.']), front: cel(5, 20, ['D p 3.', 'D s p 2.', '. D 2s D', '. D 2S D', '2. 2D .']), swing: 1,
+    hairBack: cel(-6, -1, ['10. 9o', '8. 2o 2h 4i 3h', '6. 2o h 3i 4h H 2h', '4. 2o 2h i 2h H 5h H h', '5. o 6h H 5h H', '4. o 8h H 4h H', '4. o 8h H 5h', '2. 2o 10h H 3h H', '2. o 15h H', '. o 3h H 4h H 4h H 3h', '. o 3h H 4h H 4h H 3h', '. o 4h H 4h H 4h H 2h', '. o 4h H 4h H 4h H 2h', 'o h H 3h o H 4h H 4h 2H', '. o H 2h o . o 3h H . H 3h H .', '2. o h o 3. o h H 3. H h H 2.', '3. o 5. o 5. h 3.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', 'h o 2H 13. H 2h o', '17. H h o .', '17. 3o .']) },
+  { body: cel(0, 14, ['. Z 18.', '. R Z 17.', '. 2R Z 16.', '. Z 5R 6r R Z 5.', '2. 2Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '7. X 2v R Z X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '5. Y 2p Y . Y 2P Y 6.', '5. Y 2p Y . Y 2P Y 6.', '4. F 3f F . F 3f F 5.', '5. 4F 2. 4F 5.']),
+    back: cel(11, 20, ['. p 2.', '. s p D', '2s D .', '2S D .', '2D 2.']), front: cel(5, 20, ['D p 3.', 'D s p 2.', '. D 2s D', '. D 2S D', '2. 2D .']), swing: 1,
+    hairBack: cel(-7, -1, ['11. 9o', '9. 2o 2h 4i 3h', '7. 2o h 3i 4h H 2h', '5. 2o 2h i 2h H 5h H h', '6. o 6h H 5h H', '5. o 8h H 4h H', '4. o 9h H 5h', '3. o 11h H 3h H', '2. o 16h H', '2. o 3h H 4h H 4h H 3h', '. o 4h H 4h H 4h H 3h', '2. o 4h H 4h H 4h H 2h', '. o H 4h H 4h H 4h H 2h', '2. o H 4h H 4h H 4h 2H', '2o h H 2h o h H 3h 2H 4h 2H', '. o h H h o . o H 2h H . H 3h H . H', '2. o H o 3. o 2h 3. 3h 3.', '3. o 5. o 5. h 4.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '17. o h o .', '16. 3o 2.']) },
+];
+// end cels
+const femAirFrame = ({ body, back, front, swing, hair, hairBack }: { body: Cel; back: Cel; front: Cel; swing: number; hair: Cel; hairBack: Cel }): LayerFrame => ({
+  body, back, front, head: [0, 2], face: 'lashes', hands: [[13 - swing, 23], [6 + swing, 23]], hair, hairBack,
+});
+export const FEMALE_JUMP: LayerFrame[] = FEMALE_JUMP_FRAMES.map(femAirFrame);
+export const FEMALE_FALL: LayerFrame[] = FEMALE_FALL_FRAMES.map(femAirFrame);
+
 /** A look's frame for a pose at cycle time t (s). Poses not drawn yet show
  *  the idle. */
 export function layerFrame(l: Look, pose: string, t: number): LayerFrame {
   if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
+  if (pose === 'jump') return (l.body === 0 ? FEMALE_JUMP : JUMP)[0];
+  if (pose === 'fall') { const f = l.body === 0 ? FEMALE_FALL : FALL; return f[Math.floor(t * FALL_FPS) % f.length]; }
   const idle = idleFor(l);
   return idle[idleIndex(t)];
 }
