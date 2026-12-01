@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { arena } from './helpers';
 import { player } from '../src/state';
-import { HIT_DIST, spatial } from '../src/audio';
+import { HIT_DIST, HIT_FLOOR, spatial } from '../src/audio';
 import index from '../assets/music/music.json';
 import { sourceHash } from '../scripts/soundfonts';
 import { AREA_TRACK, PLACE_TRACKS, TITLE_TRACK, TOWN_TRACK, trackFor } from '../src/musicmap';
@@ -58,7 +58,7 @@ describe('a hit\'s place in the mix', () => {
     expect(half.vol).toBeCloseTo(0.5);
     expect(half.pan).toBeCloseTo(0.5); // out to the right, so to the right ear
     const far = spatial({ x: 100 - HIT_DIST * 2, y: 230 }, 1);
-    expect(far.vol).toBe(0);
+    expect(far.vol).toBe(HIT_FLOOR); // and never quieter than the floor
     expect(far.pan).toBe(-1); // and past the falloff range, it's fully panned
   });
 });

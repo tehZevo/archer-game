@@ -14,13 +14,16 @@ const tone = (f: number, dur: number, type: OscillatorType, vol: number, to?: nu
 
 /** How far out a hit still reads at full volume: roughly a screen's width. */
 export const HIT_DIST = 480;
+/** The quietest a hit ever gets: a mob at the far end of the screen should
+ *  still be clearly audible, so the falloff flattens out here. */
+export const HIT_FLOOR = 0.4;
 
 /** Where a sound at a point of the world sits in the mix: quieter the further
  *  away it is, and panned to whichever side of you it's on. */
 export function spatial(at: { x: number; y: number }, base: number): { vol: number; pan: number } {
   const dx = at.x - player.x, dy = at.y - (player.y + player.h);
   return {
-    vol: base * (1 - Math.min(Math.hypot(dx, dy) / HIT_DIST, 1)),
+    vol: base * Math.max(HIT_FLOOR, 1 - Math.min(Math.hypot(dx, dy) / HIT_DIST, 1)),
     pan: clamp(dx / HIT_DIST, -1, 1),
   };
 }
