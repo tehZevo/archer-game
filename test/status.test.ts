@@ -4,7 +4,7 @@ import { damage } from '../src/combat';
 import { P } from '../src/config';
 import { setKey } from '../src/input';
 import { game, gotoPlace, player } from '../src/state';
-import { applyStatus, CHILL_SLOW, DOT, MAX_STACKS, slowFactor, STATUS, updateStatus } from '../src/status';
+import { applyStatus, areaStatus, CHILL_SLOW, DOT, MAX_STACKS, slowFactor, STATUS, updateStatus } from '../src/status';
 
 describe('status effects', () => {
   beforeEach(() => {
@@ -79,6 +79,11 @@ describe('status effects', () => {
       expect(chilled).toBeGreaterThan(0);
       expect(chilled).toBeLessThan(free * 0.9);
     });
+  });
+
+  it('the Mushroom Grotto\'s element is poison', () => {
+    gotoPlace({ path: 'grotto', floor: 1 });
+    expect(areaStatus()).toBe('poison');
   });
 
   it('burn hurts an enemy each second, and can finish it', () => {
