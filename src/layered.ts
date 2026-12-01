@@ -159,7 +159,7 @@ const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
 
 /* ---------------- female idle ----------------
    His idle on her body: narrower shoulders, a belted waist, a skirt
-   flaring to the knee, 1px shorter (her head sits a pixel lower). Her
+   flaring to just above the knee, 1px shorter (her head sits a pixel lower). Her
    long wavy hair hangs in front and back layers, and from the jaw down
    swings a frame behind her body's turn. */
 // cels:female (written by `npm run cels` from fem.mjs: edit the sketch, not these)
