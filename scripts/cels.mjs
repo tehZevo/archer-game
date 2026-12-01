@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { poke } from '../specs/rendering/player-sketches/png.mjs';
 import * as fem from '../specs/rendering/player-sketches/fem.mjs';
 import * as walk from '../specs/rendering/player-sketches/walk.mjs';
+import * as femwalk from '../specs/rendering/player-sketches/femwalk.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
@@ -15,8 +16,8 @@ const cel = ([x, y, rows]) => `cel(${x}, ${y}, [${rows.map((r) => `'${rle(r)}'`)
 
 const BLOCKS = {
   female() {
-    const body = (t, stir) => [0, 16, (stir ? poke(fem.body(t), fem.SWAY) : fem.body(t)).slice(16)];
-    // hair is drawn at the head's offset, a pixel lower in her frames
+    const body = (t, stir) => [0, 17, (stir ? poke(fem.body(t), fem.SWAY) : fem.body(t)).slice(17)];
+    // hair is drawn at the head's offset (her head pixels are the sketch's HEAD_F rows less one)
     const hair = (set) => [-1, 0, 1].map((l) => { const [x, y, rows] = set[l]; return `  [${l}]: ${cel([x, y - 1, rows])},`; });
     return [
       'const FEMALE_BODY = {',
@@ -30,6 +31,13 @@ const BLOCKS = {
     return [
       'const WALK_FRAMES = [',
       ...walk.WALK.map(({ body, swing }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(BACK_ARM, -swing))}, front: ${cel(walk.swingArm(FRONT_ARM, swing))}, swing: ${swing} },`),
+      '];',
+    ];
+  },
+  femwalk() {
+    return [
+      'const FEMALE_WALK_FRAMES = [',
+      ...femwalk.WALK.map(({ body, swing, lag }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing}, lag: ${lag} as const },`),
       '];',
     ];
   },

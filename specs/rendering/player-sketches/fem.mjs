@@ -6,7 +6,11 @@ import { poke, rle } from './png.mjs';
 import { HEAD, PAL } from './big.mjs';
 export { PAL };
 
-const HEAD_F = ['.'.repeat(20), ...HEAD, ...Array(12).fill('.'.repeat(20))]; // a row lower, padded to the frame
+export const HEAD_F = ['.'.repeat(20), ...HEAD, ...Array(12).fill('.'.repeat(20))]; // a row lower, padded to the frame
+/** Her head and hair are drawn this much lower again (2px under his in all):
+ *  their rows here (HEAD_F, the hair, the lashes) are a pixel above where
+ *  they land in her frame. */
+export const HEAD_DY = 1;
 
 export const BODY_ROWS = {
   [-1]: ['3. Z R c Z 3r 2R Z 2c Q 4.', '2. Z R Q 2c C v r R C 2c Q 4.', '. Z r 4. X v R Z v X 7.'],
@@ -14,28 +18,27 @@ export const BODY_ROWS = {
   1: ['3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '. Z r 4. X 3v R X 7.'],
 };
 export const body = (turn) => [
-  ...Array(16).fill('20.'),
+  ...Array(17).fill('20.'),
   '4. Z 2R 6r R Z 5.', // scarf round the neck
   ...BODY_ROWS[turn],
   '2. Z 4. Y 2n y n Y 7.', // a narrow belted waist
-  '6. X 6V X 6.', // a skirt flaring out to the knee
-  '5. X 8V X 5.',
-  '4. X 10V X 4.',
+  '5. X 8V X 5.', // a short skirt flaring out from the belt
   '4. 12X 4.',
   '6. Y 2p Y 2p Y 7.', // slim legs
+  '6. Y p P Y P p Y 7.',
   '6. F 3f F 3f F 5.',
   '6. 4F . 4F 5.',
 ].map(rle);
 
-const FRONT_ARM = [5, 19, ['Dp..', 'Dsp.', 'DssD', 'DSSD', '.DD.']];
-const BACK_ARM = [12, 19, ['p..', 'spD', 'ssD', 'SSD', 'DD.']];
+export const FRONT_ARM = [5, 20, ['Dp..', 'Dsp.', 'DssD', 'DSSD', '.DD.']];
+export const BACK_ARM = [12, 20, ['p..', 'spD', 'ssD', 'SSD', 'DD.']];
 
 // Hair is its own pair of sprites, free of the 20x28 frame: the back hair
 // behind everything, the front hair (crown, bangs, a lock over the shoulder)
 // over the head. She's drawn on a W x H canvas with her body at (OX, OY).
 export const W = 30, H = 30, OX = 8;
 export const OY = 2;
-function stack(layers) {
+export function stack(layers) {
   const out = Array.from({ length: H }, () => Array(W).fill('.'));
   for (const [lx, ly, rows] of layers) rows.forEach((r, y) => [...r].forEach((ch, x) => {
     const X = lx + x + OX, Y = ly + y + OY;
@@ -55,7 +58,7 @@ const CROWN_STRANDS = new Set(['3,5', '4,6', '5,7', '6,7', '7,8', '2,10', '3,11'
 const cellsOf = (mask) => new Set(Object.entries(mask).flatMap(([r, sp]) => sp.flatMap(([a, b]) => span(a, b).map((c) => `${r},${c}`))));
 function hairCel(mask, other) {
   const on = cellsOf(mask), solid = cellsOf(other);
-  const fig = (r, c) => (HEAD_F[r]?.[c] ?? '.') !== '.' || (BODY0[r]?.[c] ?? '.') !== '.';
+  const fig = (r, c) => (HEAD_F[r]?.[c] ?? '.') !== '.' || (BODY0[r + HEAD_DY]?.[c] ?? '.') !== '.';
   const cells = [...on].map((k) => k.split(',').map(Number));
   const r0 = Math.min(...cells.map(([r]) => r)), r1 = Math.max(...cells.map(([r]) => r));
   const c0 = Math.min(...cells.map(([, c]) => c)), c1 = Math.max(...cells.map(([, c]) => c));
@@ -111,18 +114,21 @@ export const HAIR_FRONT = Object.fromEntries([-1, 0, 1].map((l) => [l, hairCel(s
 
 // Lashes: the eye's top row runs a pixel past its outer corner, then flicks
 // up a pixel. The back brow loses its outer pixel to keep clear of the flick.
-const LASHES = [[10, 7, 'o'], [9, 6, 'o'], [9, 7, 's'], [10, 14, 'o'], [9, 15, 'o']];
+export const LASHES = [[10, 7, 'o'], [9, 6, 'o'], [9, 7, 's'], [10, 14, 'o'], [9, 15, 'o']];
 // Eyes shut: a dark line across each eye, running out past the corners like
 // the lashes.
 const BLINK = [[9, 7, 's'], [10, 8, 'ss'], [10, 12, 'ss'], [11, 7, 'oooss'], [11, 12, 'ooo'], [12, 8, 'ss'], [12, 12, 'ss']];
-export const SWAY = [[19, 1, '.ZR'], [20, 2, '.']];
+export const SWAY = [[20, 1, '.ZR'], [21, 2, '.']];
+
+/** A hair layer where it lands in her frame. */
+export const lower = ([x, y, rows]) => [x, y + HEAD_DY, rows];
 
 const frame = (turn, lag, { blink = false, sway = false } = {}) => stack([
-  HAIR_BACK[lag],
+  lower(HAIR_BACK[lag]),
   [BACK_ARM[0] - turn, BACK_ARM[1], BACK_ARM[2]],
   [0, 0, sway ? poke(body(turn), SWAY) : body(turn)],
-  [0, 0, poke(HEAD_F, blink ? BLINK : LASHES)],
-  HAIR_FRONT[lag],
+  [0, HEAD_DY, poke(HEAD_F, blink ? BLINK : LASHES)],
+  lower(HAIR_FRONT[lag]),
   [FRONT_ARM[0] + turn, FRONT_ARM[1], FRONT_ARM[2]],
 ]);
 
