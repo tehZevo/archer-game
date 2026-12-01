@@ -36,6 +36,12 @@ export function linksOpen(): void {
   for (let i = 0; i < 90 && linkHeld('double-shot'); i++) step(1);
 }
 
+/** Step until `done()`, giving up after `frames` (half a second) so a fetch
+ *  that never lands fails on its assertion instead of spinning the suite. */
+export function settle(done: () => boolean, frames = 30): void {
+  for (let i = 0; i < frames && !done(); i++) step(1);
+}
+
 /** Every key the tests press. */
 const KEYS = ['left', 'right', 'up', 'down', 'c', 'd', 'z', 'q', 'w', 'e', 'r', 'escape'];
 

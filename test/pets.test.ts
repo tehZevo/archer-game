@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arena, ground, memoryStorage, step } from './helpers';
+import { arena, ground, memoryStorage, settle, step } from './helpers';
 import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
 import { CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
@@ -18,7 +18,7 @@ function pile(dx: number, v: number) {
 
 /** A weapon lying at your feet. */
 function lyingGear() {
-  return { item: gearFor('weapon', 1), x: player.x + 12, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE };
+  return { item: gearFor('weapon', 1), x: player.x - PET.BACK, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE };
 }
 
 /** Every pet upgrade bought, with only COINS switched on. */
@@ -98,7 +98,7 @@ describe('fetching coins', () => {
   });
 
   it('a pet fetches a nearby pile into your wallet, and comes back', () => {
-    pile(12, 7);
+    pile(-PET.BACK, 7);
     wait(1);
     expect(wallet.coins).toBe(7);
     expect(drops.length).toBe(0);
@@ -111,6 +111,21 @@ describe('fetching coins', () => {
     wait(2);
     expect(drops).toEqual([far]);
     expect(wallet.coins).toBe(0);
+  });
+
+  it('reaches a pile at its own feet, not just at yours', () => {
+    pile(-20, 6); // 8px behind the pet, 20px behind you
+    settle(() => wallet.coins > 0);
+    expect(drops.length).toBe(0);
+    expect(wallet.coins).toBe(6);
+  });
+
+  it('it dips to the pile instead of running sideways to it', () => {
+    pile(-20, 6);
+    const x = pet.x;
+    step(1); // the frame it commits to the fetch
+    expect(drops.length).toBe(1);
+    expect(Math.abs(pet.x - x)).toBeLessThan(1); // it drops, it doesn't run
   });
 
   it('the Swift Owl reaches farther', () => {
@@ -142,7 +157,7 @@ describe('pet perks', () => {
     const onFloor = lyingGear();
     gearDrops.push(onFloor);
     step(1);
-    while (!carrying.length) step(1); // the fetch takes a few frames
+    settle(() => carrying.length > 0); // the fetch takes a few frames
     // the tile is seen leaving: it starts where it lay and heads for the pet
     const inAir = carrying[0];
     expect(gearDrops.length).toBe(0);
@@ -159,7 +174,7 @@ describe('pet perks', () => {
     for (let i = 0; i < SLOTS; i++) inventory.push({ what: 'gear', gear: gearFor('weapon', 5) });
     const stuck = lyingGear(); // a Lv.1 piece: no upgrade, and nowhere to put it
     gearDrops.push(stuck);
-    pile(12, 7); // so the coin beside it is the next thing to fetch
+    pile(-PET.BACK, 7); // so the coin beside it is the next thing to fetch
     wait(1);
     expect(gearDrops).toEqual([stuck]);
     expect(wallet.coins).toBe(7);
