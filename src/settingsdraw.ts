@@ -10,6 +10,7 @@ const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2';
 export function settingValue(row: SettingRow): string {
   if (row === 'sound' || row === 'music') return settings[row] ? `${settings[row]}/${VOLUME_MAX}` : 'OFF';
   if (row === 'dmgNums') return settings.dmgNums ? 'ON' : 'OFF';
+  if (row === 'smoothing') return settings.smoothing ? 'ON' : 'OFF';
   return '';
 }
 

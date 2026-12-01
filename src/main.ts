@@ -10,7 +10,8 @@ import { advance, blend, MAX_DT } from './loop';
 import { drawBlended } from './interp';
 import { render, resize } from './render';
 import { bindMenuClicks } from './pausemenu';
-import { cv } from './canvas';
+import { applySmoothing, cv } from './canvas';
+import { settings } from './settings';
 import { buildTouch } from './touch';
 import * as net from './net';
 import * as boost from './boost';
@@ -57,6 +58,7 @@ function frame(now: number): void {
 buildTouch();
 bindMenuClicks(cv);
 resize();
+applySmoothing(settings.smoothing); // the stored crisp-or-smooth look, before the first frame
 gotoPlace(START);
 addEventListener('resize', resize);
 // saved progress loads at boot (the HUD behind the menu shows it); the floor resumes on Play

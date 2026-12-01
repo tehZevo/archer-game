@@ -1,4 +1,5 @@
 import { closeKeys, keysKey, keysTap, keysUi, openKeys } from './keys';
+import { applySmoothing } from './canvas';
 
 /* ============================================================
    SETTINGS
@@ -18,10 +19,12 @@ export interface Settings {
   music: number;
   /** Show damage numbers over enemies (and you). */
   dmgNums: boolean;
+  /** Upscale the canvas with a smooth bilinear filter instead of crisp pixels. */
+  smoothing: boolean;
 }
 
 export const VOLUME_MAX = 10;
-export const DEFAULT_SETTINGS: Settings = { sound: 8, music: 6, dmgNums: true };
+export const DEFAULT_SETTINGS: Settings = { sound: 8, music: 6, dmgNums: true, smoothing: false };
 const STORE = 'archer-game:settings';
 
 /** Validate stored settings: anything missing or malformed falls back to the default. */
@@ -35,6 +38,7 @@ export function cleanSettings(v: unknown): Settings {
     sound: vol(o.sound, DEFAULT_SETTINGS.sound),
     music: vol(o.music, DEFAULT_SETTINGS.music),
     dmgNums: typeof o.dmgNums === 'boolean' ? o.dmgNums : DEFAULT_SETTINGS.dmgNums,
+    smoothing: typeof o.smoothing === 'boolean' ? o.smoothing : DEFAULT_SETTINGS.smoothing,
   };
 }
 
@@ -48,10 +52,10 @@ export function saveSettings(): void {
 }
 
 /* ---------------- the window ---------------- */
-export type SettingRow = 'sound' | 'music' | 'dmgNums' | 'keys' | 'done';
-export const SETTING_ROWS: SettingRow[] = ['sound', 'music', 'dmgNums', 'keys', 'done'];
+export type SettingRow = 'sound' | 'music' | 'dmgNums' | 'smoothing' | 'keys' | 'done';
+export const SETTING_ROWS: SettingRow[] = ['sound', 'music', 'dmgNums', 'smoothing', 'keys', 'done'];
 export const SETTING_NAMES: Record<SettingRow, string> = {
-  sound: 'SOUND', music: 'MUSIC', keys: 'KEYS', dmgNums: 'DAMAGE NUMBERS', done: 'DONE',
+  sound: 'SOUND', music: 'MUSIC', keys: 'KEYS', dmgNums: 'DAMAGE NUMBERS', smoothing: 'SMOOTHING', done: 'DONE',
 };
 
 export const settingsUi = { open: false, sel: 0 };
@@ -61,6 +65,7 @@ export function openSettings(): void { settingsUi.open = true; settingsUi.sel = 
 export function stepSetting(row: SettingRow, d: number): void {
   if (row === 'sound' || row === 'music') settings[row] = Math.max(0, Math.min(VOLUME_MAX, settings[row] + d));
   else if (row === 'dmgNums') settings.dmgNums = !settings.dmgNums;
+  else if (row === 'smoothing') { settings.smoothing = !settings.smoothing; applySmoothing(settings.smoothing); }
   else return;
   saveSettings();
 }
