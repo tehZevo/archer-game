@@ -7,7 +7,7 @@ import type { Fx, MobType, SkillDef, SkillKey } from './types';
    trapezoidal integration so jump height is frame-rate proof.
    ============================================================ */
 export const P = {
-  WAVE_EVERY: 5,       // s between enemy waves (each brings half the floor's mob budget)
+  WAVE_EVERY: 10,      // s between enemy waves (each brings half the floor's mob budget)
   WAVE_MIN: 0.5,       // a platform keeps at least this much of its default group...
   WAVE_MAX: 1.5,       // ...and at most this much, so a wave has room to land
   WATT_BASE: 5,        // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
