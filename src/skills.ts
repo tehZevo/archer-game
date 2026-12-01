@@ -127,7 +127,7 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   // The air forms cool on their ground form's ".air" slot (see cdSlot), so the
   // Dive's 3s timer is the Q.air one, not one named after it. This happens
   // before the cast's own cooldown starts, so a linked skill is not shortened.
-  if (linked) {
+  if (linked && !SKILLS[kind].noShave) {
     player.cd['crystal-tide'] = Math.max(0, player.cd['crystal-tide'] - 1);
     player.cd['rising-arrows.air'] = Math.max(0, player.cd['rising-arrows.air'] - 1);
     player.cd['rush-toss'] = Math.max(0, player.cd['rush-toss'] - 1);

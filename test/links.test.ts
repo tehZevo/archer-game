@@ -215,6 +215,18 @@ describe('the link cooldown shave', () => {
     // nothing reads), so the combo brings the Dive back early.
     expect(player.cd['rush-toss.air']).toBeLessThan(2); // and it shaves this one
   });
+
+  it('a linked Feather Step leaves the cooldowns whole', () => {
+    learn('feather-step');
+    jump();
+    tap('d');
+    step(1); // the first step is mid-use, so a second one links off it
+    player.cd['rush-toss.air'] = 5; // a launcher for the link to shave
+    tap('d');
+    untilQueuedFires();
+    // Feather Step is exempt from the shave, so the launcher comes back whole.
+    expect(player.cd['rush-toss.air']).toBeGreaterThan(4);
+  });
 });
 
 describe('a chained Q carries instead of tossing', () => {
