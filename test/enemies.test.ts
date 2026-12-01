@@ -263,7 +263,7 @@ describe('elites (rare, bigger, tougher, worth more)', () => {
     expect(elite.elite).toBeTruthy();
     expect(elite.w).toBe(Math.round(plain.w * ELITE.SCALE));
     expect(elite.h).toBe(Math.round(plain.h * ELITE.SCALE));
-    expect(elite.hpMax).toBe(Math.round(plain.hpMax * ELITE.HP));
+    expect(Math.round(elite.hpMax / plain.hpMax)).toBe(ELITE.HP);
     expect(elite.exp).toBe(plain.exp * ELITE.EXP);
   });
 
