@@ -44,6 +44,9 @@ export interface SkillDef {
   delay?: number;
   /** The skills a press during this one's cast links into (see links.ts). */
   linksInto?: SkillKey[];
+  /** Linking into this skill leaves the long cooldowns (and Blitz) unshaved,
+   *  so the combo's tempo comes from the skills you land, not the hops. */
+  noShave?: boolean;
   /** Not listed on the skills screen's job tab (the starter attack). */
   hidden?: boolean;
   /** MP cost per cast, and damage as a percent. */
