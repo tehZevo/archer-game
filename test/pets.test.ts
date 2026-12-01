@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, ground, memoryStorage, step } from './helpers';
 import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
-import { bag, BAG_SIZE, equip, gearDrops, gearFor } from '../src/gear';
+import { bag, BAG_SIZE, CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
 import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, toggleCustom } from '../src/pets';
 import { apply, clearSave, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -40,12 +40,14 @@ beforeEach(() => {
   drops.length = 0;
   flying.length = 0;
   gearDrops.length = 0;
+  carrying.length = 0;
   clearPets();
   wallet.coins = 0;
 });
 afterEach(() => {
   drops.length = 0;
   gearDrops.length = 0;
+  carrying.length = 0;
   bag.length = 0;
   player.hp = player.hpMax;
 });
@@ -135,9 +137,16 @@ describe('pet perks', () => {
   it('the Leaf Sprite fetches gear', () => {
     choosePet('sprite');
     toggleCustom('sprite', 'items');
-    gearDrops.push(lyingGear());
-    wait(1);
+    const onFloor = lyingGear();
+    gearDrops.push(onFloor);
+    step(1);
+    while (!carrying.length) step(1); // the fetch takes a few frames
+    // the tile is seen leaving: it starts where it lay and heads for the pet
+    const inAir = carrying[0];
     expect(gearDrops.length).toBe(0);
+    expect(inAir.item).toBe(onFloor.item);
+    expect(inAir.byPet).toBe(true);
+    expect([inAir.x, inAir.y]).toEqual([onFloor.x, onFloor.y]);
   });
 
   it('a full bag: it moves on past a piece it can\'t stow', () => {

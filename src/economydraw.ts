@@ -1,10 +1,11 @@
 import { ctx } from './canvas';
 import { game, player } from './state';
+import { pet } from './pets';
 import { labelShadow, text, textWidth } from './font';
 import { SKILLS } from './config';
 import { activeSkill } from './progress';
 import { keyName } from './input';
-import { gearDrops } from './gear';
+import { CARRY_T, carrying, gearDrops, type GearItem } from './gear';
 import { drops, FLY_T, flying, npcNear, RESPEC_PRICES, shop, shopStock, TRAINER_ITEMS, TRAINER_SLOTS, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
@@ -43,20 +44,32 @@ function pile(px: number, py: number, v: number): void {
   }
 }
 
+/** The tile a piece of gear is drawn as; its colour says weapon or armour. */
+function crate(x: number, y: number, item: GearItem): void {
+  const col = item.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
+  ctx.fillStyle = '#00000080'; ctx.fillRect(x - 5, y - 8, 11, 11);
+  ctx.fillStyle = col; ctx.fillRect(x - 4, y - 7, 9, 9);
+  ctx.fillStyle = '#00000060'; ctx.fillRect(x - 2, y - 5, 5, 5);
+}
+
 /** Gear lying on the floor: a small crate-coloured tile with its name above
  *  it, blinking out the way a coin pile does. */
 export function drawGearDrops(): void {
   for (const d of gearDrops) {
     if (d.t < 5 && Math.floor(d.t * 6) % 2 === 0) continue;
     const x = Math.round(d.x), y = Math.round(d.y);
-    const col = d.item.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
-    ctx.fillStyle = '#00000080'; ctx.fillRect(x - 5, y - 8, 11, 11);
-    ctx.fillStyle = col; ctx.fillRect(x - 4, y - 7, 9, 9);
-    ctx.fillStyle = '#00000060'; ctx.fillRect(x - 2, y - 5, 5, 5);
+    crate(x, y, d.item);
     const label = `${d.item.name} Lv.${d.item.lvl}`;
     labelShadow(ctx);
-    text(ctx, label, x - textWidth(label) / 2, y - 18, 1, col, 'left');
+    text(ctx, label, x - textWidth(label) / 2, y - 18, 1, d.item.kind === 'weapon' ? '#c9a26a' : '#8ea3c2', 'left');
     labelShadow(ctx, false);
+  }
+  // A piece just taken rides the air to whoever took it: the pet fetches its
+  // find back to your shoulder, so it goes to the pet, not to you.
+  for (const c of carrying) {
+    const k = Math.min(1, c.t / CARRY_T), e = k * k * (3 - 2 * k);
+    const tx = c.byPet ? pet.x : player.x, ty = c.byPet ? pet.y : player.y + player.h / 2;
+    crate(Math.round(c.x + (tx - c.x) * e), Math.round(c.y + (ty - c.y) * e), c.item);
   }
 }
 

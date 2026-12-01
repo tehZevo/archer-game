@@ -125,6 +125,12 @@ export interface GearDrop {
 export const GEAR_CHANCE = 1 / 12;
 
 export const gearDrops: GearDrop[] = [];
+/** A piece just picked up, on its way into your hands (the item is already
+ *  yours, this is the sight of it leaving the floor): t counts up to CARRY_T.
+ *  A pet fetches it, so it flies to the pet; you take it where you stand. */
+export interface Carrying { x: number; y: number; item: GearItem; t: number; byPet: boolean }
+export const carrying: Carrying[] = [];
+export const CARRY_T = 0.25; // s, the same flight a coin pile takes
 /** A piece rests this many px above the floor (its tile's footing). */
 const GEAR_LIFT = 4;
 /** The floor the drops lie on: they are left behind with it, like coins. */
@@ -138,7 +144,8 @@ export function dropGear(m: Mob): void {
 
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
 export function updateGear(dt: number): void {
-  if (onFloor !== game.floor) { gearDrops.length = 0; onFloor = game.floor; }
+  if (onFloor !== game.floor) { gearDrops.length = 0; carrying.length = 0; onFloor = game.floor; }
+  for (let i = carrying.length - 1; i >= 0; i--) if ((carrying[i].t += dt) >= CARRY_T) carrying.splice(i, 1);
   const picking = pressed('pick-up'); // gear is picked up with X, not on contact
   for (let i = gearDrops.length - 1; i >= 0; i--) {
     const d = gearDrops[i];
@@ -153,11 +160,13 @@ export function updateGear(dt: number): void {
 }
 
 /** Take a piece off the floor: worn if it's an upgrade, else bagged. False
- *  (and it stays lying there) when it's no upgrade and the bag is full. */
-export function takeGear(d: GearDrop): boolean {
+ *  (and it stays lying there) when it's no upgrade and the bag is full.
+ *  `byPet` (the pet fetching it) sends the tile flying to the pet. */
+export function takeGear(d: GearDrop, byPet = false): boolean {
   const on = isUpgrade(d.item);
   if (!equip(d.item)) return false;
   gearDrops.splice(gearDrops.indexOf(d), 1);
+  carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
   logMsg(`${on ? 'Equipped' : 'Bagged'} ${d.item.name} Lv.${d.item.lvl}`);
   return true;
 }
