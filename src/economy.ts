@@ -1,13 +1,12 @@
 import { bump } from './achievements';
 import { P, SKILLS, startsLearned } from './config';
-import { game, player } from './state';
+import { game, levelCurve, player } from './state';
 import { pressed } from './input';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { openStylist } from './stylist';
 import { openBoard } from './quests';
 import { lastTown, placeName } from './world';
-import { coinMult } from './floormods';
 import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
@@ -62,15 +61,17 @@ export const POTION_CD = 0.6;    // s between potions
 export const PRICES = { hp: 30, mp: 30 };
 export const CARRY_MAX = 99;     // potions of each kind
 
-/** Coins a defeated enemy drops: more on higher floors (by its level). */
+/** Coins a defeated enemy drops: an exponential 10 at Lv.1 to 1000 at Lv.100
+ *  (the same curve as enemy HP), each pile 80–100% of that. */
+export const COIN_1 = 10, COIN_100 = 1000;
 export function coinValue(level: number, r = Math.random()): number {
-  const lo = level + 1, hi = 2 * level + 2;
-  return lo + Math.floor(r * (hi - lo + 1));
+  const base = COIN_1 * (COIN_100 / COIN_1) ** levelCurve(level);
+  return Math.round(base * (0.8 + 0.2 * r));
 }
 
 export function dropCoins(m: Mob): void {
   sameFloor();
-  drops.push({ x: m.x, y: m.y + m.h - 6, vy: -150, v: Math.round(coinValue(m.level) * coinMult()), t: COIN_LIFE, landed: false });
+  drops.push({ x: m.x, y: m.y + m.h - 6, vy: -150, v: coinValue(m.level), t: COIN_LIFE, landed: false });
 }
 
 let potT = 0;

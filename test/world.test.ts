@@ -4,7 +4,7 @@ import { TOWN_MIN_H } from '../src/floorframe';
 import { miniRect, MINI_SCALE } from '../src/minimap';
 import { CAM, MOB_TYPES, P, TILE, WORLD } from '../src/config';
 import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
-import { coinMult, grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
+import { grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
 import { gear, gearFor } from '../src/gear';
 import { isIcy, isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
@@ -653,7 +653,6 @@ describe('icy ground (a property of the cold areas)', () => {
   it('an icy floor pays its flat coin rate', () => {
     gotoPlace({ path: 'mirror', floor: 1 });
     expect(modLine()).toBe('');
-    expect(coinMult()).toBe(1);
     drops.length = 0;
     const m = dummy(100);
     m.level = 10;

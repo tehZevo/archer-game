@@ -28,12 +28,11 @@ export const hasMod = (m: FloorMod): boolean => !!game.floor.mods?.includes(m);
 /** Your grip on the ground (1 = normal): the cold areas are slippery on every floor. */
 export const grip = (): number => (isIcy(game.floor.place) ? ICE_GRIP : 1);
 
-/** Coins are worth more on a modified floor. */
-export const coinMult = (): number => (game.floor.mods ?? []).reduce((k, m) => k * FLOOR_MODS[m].coins, 1);
-
-/** "ICY +50% COINS", for the HUD (empty on a normal floor). */
+/** "ICY +50% COINS", for the HUD (empty on a normal floor). A modifier's
+ *  coin bonus is its own `coins` in the pool above, so the line reads off it. */
 export function modLine(): string {
   const mods = game.floor.mods ?? [];
   if (!mods.length) return '';
-  return `${mods.map((m) => FLOOR_MODS[m].label).join(' ')} +${Math.round((coinMult() - 1) * 100)}% COINS`;
+  const bonus = mods.reduce((p, m) => p + (FLOOR_MODS[m].coins - 1), 0);
+  return `${mods.map((m) => FLOOR_MODS[m].label).join(' ')}${bonus ? ` +${Math.round(bonus * 100)}% COINS` : ''}`;
 }
