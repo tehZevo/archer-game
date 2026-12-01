@@ -1,6 +1,6 @@
 import { AREA_MOB_CAP, MOB_TYPES, VARIANT_CHANCE, WORLD, TILE } from './config';
 import { net, roomId } from './net';
-import { areaOf, isPathEnd, isTown, lastTown, nextPlace, pathById, placeKey, placeName, type LayoutMix, type Place } from './world';
+import { areaOf, isTown, lastTown, mobLevel, nextPlace, pathById, placeKey, placeName, placeWithFloor, type LayoutMix, type Place } from './world';
 import { chance, hashStr, intIn, pick, range, seeded } from './rng';
 import { surfaceYAt } from './surface';
 import { rollMods } from './floormods';
@@ -210,7 +210,9 @@ function floorPortals(rng: () => number, place: Place, ground: Platform, tops: P
   // the last block is placed with room for it (see placePlatform)
   const landing = clear.length ? clear[Math.floor(rng() * clear.length)] : top;
   const portal: Portal = { x: centre(landing), y: landing.y, w: PORTAL_W, h: 56, to: nextPlace(place) };
-  if (isPathEnd(place)) portal.label = placeName(portal.to); // the way into the town names it
+  // every portal says where it goes and the level the destination fields, so
+  // you know how far up you are and how tough it is before you step through
+  portal.label = `${placeWithFloor(portal.to)} · ${mobLevel(portal.to)}+`;
   // it takes you to the town below and asks before it sends you; it steps
   // in from the far end until it clears any climb landing on the ground
   let backX = WORLD.w - 4 * TILE;
