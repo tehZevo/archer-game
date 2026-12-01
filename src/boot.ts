@@ -8,7 +8,8 @@
    and window.bootDone hands the canvas over to the game.
    ============================================================ */
 import { outlinedText, text } from './font';
-import { BASE_H, BASE_W } from './viewsize';
+import { applySmoothing, ctx, present } from './canvas';
+import { BASE_H, BASE_W, storedSmoothing } from './viewsize';
 
 /** The share of the bar the bundle's download fills. */
 const DOWNLOAD = 0.5;
@@ -19,11 +20,9 @@ const STRIPE = 3;
 const BG = '#0a1322', LINE = '#2b3a55', WELL = '#050a14', TEAL = '#4fd8c4', TEAL_DARK = '#3fb8a6';
 const GOLD = '#ffd166', TXT = '#dbe6f5';
 
-const canvas = document.getElementById('c') as HTMLCanvasElement;
-const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-canvas.width = BASE_W;
-canvas.height = BASE_H;
-ctx.imageSmoothingEnabled = false;
+// The game's own surface (canvas.ts), sized for the saved smoothing level: the
+// page's 240×180 canvas, and for LOW an offscreen 240×180 blitted 2x onto it.
+applySmoothing(storedSmoothing());
 
 /** What the screen shows: the label's lines and how full the bar is (0..1). */
 let lines = ['Loading game...'];
@@ -55,6 +54,7 @@ function paint(): void {
     ctx.fillStyle = i % (STRIPE + 1) === STRIPE ? TEAL_DARK : TEAL;
     ctx.fillRect(x + i, y, 1, BAR_H);
   }
+  present(); // LOW: the 240×180 frame goes to the screen at 2x
   requestAnimationFrame(paint);
 }
 

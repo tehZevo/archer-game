@@ -3,6 +3,7 @@ import { text } from './font';
 import { ACTIONS, keyName } from './input';
 import { KEY_ROWS, keysBox, keysH, keysUi, KEYS_ROW, KEYS_TOP, KEYS_W } from './keys';
 import { SET_ROW, SET_TOP, SET_W, setH, SETTING_NAMES, SETTING_ROWS, settings, settingsBox, settingsUi, VOLUME_MAX, type SettingRow } from './settings';
+import { SMOOTHING_NAMES } from './viewsize';
 
 const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2';
 
@@ -10,7 +11,7 @@ const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2';
 export function settingValue(row: SettingRow): string {
   if (row === 'sound' || row === 'music') return settings[row] ? `${settings[row]}/${VOLUME_MAX}` : 'OFF';
   if (row === 'dmgNums') return settings.dmgNums ? 'ON' : 'OFF';
-  if (row === 'smoothing') return settings.smoothing ? 'ON' : 'OFF';
+  if (row === 'smoothing') return SMOOTHING_NAMES[settings.smoothing];
   return '';
 }
 

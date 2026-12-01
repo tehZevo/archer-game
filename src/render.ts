@@ -1,7 +1,7 @@
 import { WORLD } from './config';
-import { BASE_H, BASE_W } from './viewsize';
+import { BASE_H, BASE_W, smoothOn } from './viewsize';
 import { corpses } from './deaths';
-import { ctx } from './canvas';
+import { applySmoothing, ctx, present } from './canvas';
 import { cameraPixel, game, playerNudgeX } from './state';
 import { drawDecorLive, drawTopsLive, floorLayers } from './floorlayer';
 import { quakes } from './boss';
@@ -15,13 +15,8 @@ import { drawBoxes } from './hitboxes';
 import { drawCorpse, drawDummyDps, drawGhosts, drawMob, drawMobBar, drawPlayer, drawPlayerDeath } from './drawentities';
 import { drawDmg, drawFx, drawQuake, drawShot, UNDER_FX } from './drawfx';
 
-const SCALE = 1;
-
 export function resize(): void {
-  ctx.canvas.width = BASE_W * SCALE;
-  ctx.canvas.height = BASE_H * SCALE;
-  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-  ctx.imageSmoothingEnabled = false;
+  applySmoothing(settings.smoothing); // sizes the canvas to the level (see canvas.ts)
   game.view.w = BASE_W;
   game.view.h = BASE_H;
   WORLD.h = Math.max(BASE_H, WORLD.h);
@@ -30,7 +25,7 @@ export function resize(): void {
 /** Draw one frame: the backdrop, then the world in camera space, back to front, then the HUD. */
 export function render(): void {
   const { w, h } = game.view;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = smoothOn(settings.smoothing);
   ctx.clearRect(0, 0, w, h);
   const ts = tileset();
   const cam = cameraPixel();
@@ -71,4 +66,5 @@ export function render(): void {
   if (dev.hitboxes) drawBoxes();
   ctx.restore();
   drawHUD();
+  present(); // LOW: the finished 240×180 frame goes to the screen at 2x
 }
