@@ -85,9 +85,8 @@ export const DEATHS: Record<string, DeathRecipe> = {
 /** Fallback for an enemy with no recipe of its own. */
 export const PLAIN_DEATH = R('legsup', 'dust', ['#c8d0dc', '#ffffff'], 5);
 
-/** The recipe an enemy dies by (a variant goes the way its base does). */
-export const deathOf = (t: MobType): DeathRecipe =>
-  DEATHS[t.n] ?? (t.of ? DEATHS[t.of] : undefined) ?? PLAIN_DEATH;
+/** The recipe an enemy dies by. */
+export const deathOf = (t: MobType): DeathRecipe => DEATHS[t.n] ?? PLAIN_DEATH;
 
 /** How long a death plays, s. */
 export const DEATH_T = 1.1;

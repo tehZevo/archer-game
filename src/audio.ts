@@ -1,14 +1,10 @@
 // UI and gameplay sounds, layered from synth.ts's voices. Enemies' hits and
 // deaths live in mobvoices.ts.
 
-import { MOB_TYPES } from './config';
 import { mobDeath, mobHit } from './mobvoices';
 import { allow, noise, osc } from './synth';
 
 export { MOB_SOUNDS } from './mobvoices';
-
-/** A variant (a Blue Crab) without a voice of its own sounds like its parent. */
-const voiced = (name: string): string => MOB_TYPES.find((t) => t.n === name)?.of ?? name;
 
 /** The old one-oscillator blip, for the small UI sounds. */
 const tone = (f: number, dur: number, type: OscillatorType, vol: number, to?: number, at = 0): void =>
@@ -122,9 +118,9 @@ export const sfx = {
   },
   hit: (): void => tone(220, 0.08, 'square', 0.12, 140),
   /** Each enemy's own impact (see mobvoices.ts): a slime and a golem should not sound the same. */
-  mobHit: (name: string): void => mobHit(voiced(name)),
+  mobHit: (name: string): void => mobHit(name),
   /** Each enemy's own death; an elite or a boss lands with a boom. */
-  mobDeath: (name: string, big = false): void => mobDeath(voiced(name), big),
+  mobDeath: (name: string, big = false): void => mobDeath(name, big),
   levelUp,
   /** A quest handed in: a short bright reward chime. */
   reward: (): void => { tone(523, 0.12, 'triangle', 0.2); tone(784, 0.18, 'triangle', 0.2, undefined, 0.11); },
