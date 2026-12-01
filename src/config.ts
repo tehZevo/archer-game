@@ -142,7 +142,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'double-shot': { id: 'double-shot', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest'], upgrades: 'quick-shot', name: 'Double Shot', job: 1, learn: true,
        cd: 0, use: 0.2, delay: 0.4, mp: 5, dmg: 80, hits: 2, targets: 3,
        desc: 'Hits the 3 closest enemies in range twice' },
-  'feather-step': { id: 'feather-step', key: 'd', linksInto: ['feather-step', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, name: 'Feather Step', job: 1, learn: true,
+  'feather-step': { id: 'feather-step', key: 'd', linksInto: ['feather-step', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, noShave: true, name: 'Feather Step', job: 1, learn: true,
        cd: 0, use: 0.3, delay: 0, mp: 10, dmg: 0,
        desc: 'A mid-air second jump that launches you forward' },
   'rush-toss': { id: 'rush-toss', key: 'q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'rush-toss'), 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], keyed: true, bar: true, name: 'Rush Toss', job: 2,

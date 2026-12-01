@@ -9,7 +9,7 @@ import { drawHUD } from './hud';
 import { drawCoins, drawGearDrops, drawNpcs } from './economydraw';
 import { drawPet } from './petdraw';
 import { settings } from './settings';
-import { drawBackground, drawPortal, tileset } from './drawworld';
+import { drawBackground, drawPortal, drawPortalLabel, tileset } from './drawworld';
 import { dev } from './dev';
 import { drawBoxes } from './hitboxes';
 import { drawCorpse, drawDummyDps, drawGhosts, drawMob, drawMobBar, drawPlayer, drawPlayerDeath } from './drawentities';
@@ -51,6 +51,7 @@ export function render(): void {
   game.fx.filter((f) => UNDER_FX.has(f.type)).forEach(drawFx);
   ctx.drawImage(layers.tiles, 0, 0);
   ctx.drawImage(layers.rigging, 0, 0);
+  game.floor.portals.forEach(drawPortalLabel); // over the foreground, so it reads
   game.mobs.filter((m) => m.airTime > 0).forEach(drawMob);
   quakes.forEach(drawQuake);
   game.shots.forEach(drawShot);
