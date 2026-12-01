@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { arena, climb, dummy, ground, release, step, tap } from './helpers';
+import { arena, climb, dummy, ground, release, SNAIL, step, tap } from './helpers';
 import { TOWN_MIN_H } from '../src/floorframe';
 import { miniRect, MINI_SCALE } from '../src/minimap';
 import { CAM, MOB_TYPES, P, TILE, WORLD } from '../src/config';
@@ -220,7 +220,7 @@ describe('enemy waves', () => {
     for (let i = 0; i < 6; i++) {
       let m = game.mobs.find((q) => q.spawn === hot);
       if (!m) {
-        spawnMob(hot, MOB_TYPES[0]);
+        spawnMob(hot, SNAIL);
         m = game.mobs[game.mobs.length - 1];
       }
       killMob(m);
@@ -511,14 +511,14 @@ describe('the map', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
     expect(mobLevel({ path: 'shore', floor: 3 })).toBe(5);
     expect(mobLevel({ path: 'woods', floor: 1 })).toBe(6);
-    expect(mobLevel({ path: 'woods', floor: 5 })).toBe(15);
-    expect(mobLevel({ path: 'reef', floor: 8 })).toBe(80);
+    expect(mobLevel({ path: 'woods', floor: 5 })).toBe(10);
+    expect(mobLevel({ path: 'reef', floor: 8 })).toBe(75);
   });
 
-  it('the world runs from Lv.1 to Lv.100', () => {
+  it('the world runs from Lv.1 to Lv.95', () => {
     const ends = PATHS.flatMap((p) => [mobLevel({ path: p.id, floor: 1 }), mobLevel({ path: p.id, floor: p.floors })]);
     expect(Math.min(...ends)).toBe(1); // Sunlit Shore 1
-    expect(Math.max(...ends)).toBe(100); // Starfall Observatory 9, and its two peers
+    expect(Math.max(...ends)).toBe(95); // Chapel Spire 9
   });
 
   it('every path\'s levels start above the paths leading into its town', () => {

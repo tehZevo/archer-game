@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arena, climb, dummy, ground, memoryStorage, step, tap } from './helpers';
+import { arena, climb, dummy, ground, memoryStorage, SNAIL, step, tap } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { confirmUi } from '../src/confirm';
 import { visitSage } from '../src/sage';
@@ -465,7 +465,7 @@ describe('enemy levels and EXP', () => {
     arena(playerLevel);
     gotoPlace(climb(floor));
     game.mobs = [];
-    spawnMob({ x: 100, y: ground().y, types: ['Garden Snail'] } as never, MOB_TYPES[0]);
+    spawnMob({ x: 100, y: ground().y, types: ['Garden Snail'] } as never, SNAIL);
     return game.mobs[0].exp;
   }
   it('an enemy\'s EXP comes from its floor, not your level', () => {
@@ -484,13 +484,13 @@ describe('enemy levels and EXP', () => {
   it('a spawned enemy has its own level and HP, whatever your level', () => {
     arena(1);
     gotoPlace(climb(3)); // Beach 2
-    spawnMob(game.floor.spawns[0], MOB_TYPES[0]);
+    spawnMob(game.floor.spawns[0], SNAIL);
     const first = game.mobs[game.mobs.length - 1];
-    expect(first.level).toBe(MOB_TYPES[0].lvl);
-    expect(first.exp).toBe(mobExp(MOB_TYPES[0].lvl));
+    expect(first.level).toBe(SNAIL.lvl);
+    expect(first.exp).toBe(mobExp(SNAIL.lvl));
 
     player.level = 40;
-    spawnMob(game.floor.spawns[0], MOB_TYPES[0]);
+    spawnMob(game.floor.spawns[0], SNAIL);
     expect(game.mobs[game.mobs.length - 1].hpMax).toBe(first.hpMax);
   });
 

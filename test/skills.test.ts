@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { arena, climb, dummy, ground, linksOpen, release, step, stockFervor, tap } from './helpers';
+import { arena, climb, dummy, ground, linksOpen, release, SNAIL, step, stockFervor, tap } from './helpers';
 import { FX_DUR, MOB_TYPES, P, WORLD } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
@@ -123,7 +123,7 @@ describe('Skyward Assault', () => {
 
 describe('Double Shot', () => {
   it('draws the bow, then hits every enemy in range twice', () => {
-    arena();
+    arena(SNAIL.lvl); // at the snails' level, so none of your arrows miss
     const far = dummy(190), near = dummy(130), mid = dummy(160);
     game.dmgNums.length = 0;
     tap('z');
@@ -678,11 +678,12 @@ describe('rush carry', () => {
   it('an enemy you carry can\'t hurt you, even held right against you', () => {
     arena(20);
     player.ranks['rush-toss'] = true;
-    spawnMob({ x: player.x + 24, y: ground().y, types: [MOB_TYPES[0].name] } as never, MOB_TYPES[0]);
+    spawnMob({ x: player.x + 24, y: ground().y, types: [SNAIL.name] } as never, SNAIL);
     const m = game.mobs[game.mobs.length - 1];
     m.hp = m.hpMax = 1e9;
-    const hp = player.hp;
     setKey('rush-toss', true); // hold Q: keep carrying it
+    step(1);                   // the rush lifts it, and its bite lands
+    const hp = player.hp;      // from here on, it's carried and harmless
     let framesCarried = 0;
     const slideFrames = Math.round(useTime('rush-toss') / P.STEP);
     for (let i = 0; i < slideFrames; i++) { // the length of the carry
