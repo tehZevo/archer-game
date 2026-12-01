@@ -135,7 +135,9 @@ export function drawMobBar(m: Mob): void {
   // the enemy you're hitting, named under its bar so you know what you're hitting
   if (m === shotBox(1)[0]) {
     const line = `LV.${m.level} ${m.name}`, wpx = tinyWidth(line);
-    tinyText(ctx, line, bx + bw / 2 - wpx / 2, by + 6, '#eaf2ff');
+    const x = bx + bw / 2 - wpx / 2;
+    tinyText(ctx, line, x + 1, by + 7, '#000'); // 1px down and right, like the HUD's
+    tinyText(ctx, line, x, by + 6, '#eaf2ff');
   }
 }
 
