@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { arena, climb, release, tap } from './helpers';
+import { arena, climb, release, SNAIL, tap } from './helpers';
 import { killMob } from '../src/combat';
 import { MOB_TYPES } from '../src/config';
 import { NPC_R, wallet } from '../src/economy';
@@ -120,7 +120,7 @@ describe('quest progress', () => {
 
   it('killing an enemy in the world advances its quest', () => {
     gotoPlace(climb(1));
-    spawnMob({ x: 100, y: game.floor.platforms[0].y, types: ['Garden Snail'] } as never, MOB_TYPES[0]);
+    spawnMob({ x: 100, y: game.floor.platforms[0].y, types: ['Garden Snail'] } as never, SNAIL);
     killMob(game.mobs[game.mobs.length - 1]);
     expect(quests[0].have).toBe(1);
   });

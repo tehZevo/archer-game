@@ -5,6 +5,7 @@ import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
 import { DRAWN, hasMobArt } from '../src/mobart';
 import { areaMobs, floorMobs } from '../src/floor';
+import { PATHS } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
@@ -61,10 +62,12 @@ describe('enemy movement', () => {
 describe('enemy types', () => {
   const beach = areaMobs('Sunlit Shore').map((m) => m.n);
 
-  it('areas without a set of their own use the general pool', () => {
-    const pool = areaMobs('Nowhere');
-    expect(pool.length).toBeGreaterThanOrEqual(2);
-    for (const m of pool) expect(!m.areas || m.areas.includes('*')).toBe(true);
+  it('every area fields its own 2-3 enemies', () => {
+    for (const p of PATHS) {
+      const fielded = areaMobs(p.name);
+      expect(fielded.length, p.name).toBeGreaterThanOrEqual(2);
+      expect(fielded.length, p.name).toBeLessThanOrEqual(3);
+    }
   });
 
   it('every enemy has at least one area to spawn in', () => {

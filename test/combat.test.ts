@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arena, dummy, ground, step } from './helpers';
+import { arena, CRAB, dummy, ground, SNAIL, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { capAdd, hurtPlayer } from '../src/boss';
 import { clearGear, equip, gearFor } from '../src/gear';
@@ -352,9 +352,9 @@ describe('getting hit (bumps you up and back, away from the enemy)', () => {
 
 describe('damage growth (attack is the weapon watt × DEX)', () => {
   /** A Garden Snail spawned where you are; returns its damage. */
-  function snailDamage(): number {
+  function enemyDamage(type = SNAIL): number {
     game.mobs.length = 0;
-    spawnMob({ x: 100, y: ground().y, types: ['Garden Snail'] } as never, MOB_TYPES[0]);
+    spawnMob({ x: 100, y: ground().y, types: [type.n] } as never, type);
     return game.mobs[0].dmg;
   }
   afterEach(() => gotoPlace(START));
@@ -369,8 +369,8 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
 
   it('a Lv.1 enemy hits for 50-100% of its base damage', () => {
     arena(1);
-    const max = LV_1_DMG * (MOB_TYPES[0].dmg / 3);
-    const dmg = snailDamage();
+    const max = LV_1_DMG * (CRAB.dmg / 3);
+    const dmg = enemyDamage(CRAB);
     expect(dmg).toBeGreaterThanOrEqual(Math.round(max * 0.5));
     expect(dmg).toBeLessThanOrEqual(Math.round(max));
   });
@@ -378,9 +378,9 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
   it('a higher-floor enemy hits for 50-100% of its own level\'s damage', () => {
     arena(1);
     gotoPlace({ path: 'meadows', floor: 11 });
-    const growth = (LV_100_DMG / LV_1_DMG) ** ((MOB_TYPES[0].lvl - 1) / LEVEL_SPAN);
-    const max = LV_1_DMG * growth * (MOB_TYPES[0].dmg / 3);
-    const dmg = snailDamage();
+    const growth = (LV_100_DMG / LV_1_DMG) ** ((SNAIL.lvl - 1) / LEVEL_SPAN);
+    const max = LV_1_DMG * growth * (SNAIL.dmg / 3);
+    const dmg = enemyDamage();
     expect(dmg).toBeGreaterThanOrEqual(Math.round(max * 0.5));
     expect(dmg).toBeLessThanOrEqual(Math.round(max));
   });

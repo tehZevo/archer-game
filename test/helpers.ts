@@ -15,6 +15,13 @@ import { clearPlayerDeath } from '../src/deaths';
 import { nextPlace, START, type Place } from '../src/world';
 import type { Mob, Platform } from '../src/types';
 
+/** The roster's first enemy, the one most tests spawn. Looking it up by name
+ *  keeps the tests independent of the roster's order. */
+export const SNAIL = MOB_TYPES.find((m) => m.n === 'Garden Snail')!;
+
+/** The Beach's Lv.1 enemy, for tests that care about an enemy's level. */
+export const CRAB = MOB_TYPES.find((m) => m.n === 'Enemy Crab')!;
+
 /** Run the game for `n` fixed steps (frames). */
 export function step(n = 1): void {
   for (let i = 0; i < n; i++) tick();
@@ -114,7 +121,7 @@ export function stockFervor(n = P.TEMPEST_FERVOR): void {
 /** A practice target: a Garden Snail at `x` on the ground that doesn't move,
  *  with `hp` health (a million by default, so it survives most tests). */
 export function dummy(x: number, hp = 1e6): Mob {
-  spawnMob({ x, y: ground().y, types: ['Garden Snail'] } as never, MOB_TYPES[0]);
+  spawnMob({ x, y: ground().y, types: ['Garden Snail'] } as never, SNAIL);
   const mob = game.mobs[game.mobs.length - 1];
   mob.hp = hp;
   mob.hpMax = hp;
