@@ -1,13 +1,14 @@
 import { cheer, loadCheer } from './cheer';
-import { CARRY_MAX, resetWallet, START_POTIONS, wallet } from './economy';
+import { resetWallet, START_POTIONS, wallet } from './economy';
 import { cleanPlace, lastTown, START, type Place } from './world';
 import { loadQuests, quests } from './quests';
 import type { Quest } from './quests';
 import { clearPets, loadPets, pet, type PetCustoms, type PetKind } from './pets';
 import { chair, clearChair, loadChair, type ChairKind } from './chairs';
-import { bag, BAG_SIZE, gear } from './gear';
-import type { GearItem, GearKind } from './gear';
-import { runBonus } from './achievements';
+import { gear } from './gear';
+import { CARRY_MAX, inventory, SLOTS } from './inventory';
+import type { GearSlot, Item } from './inventory';
+import type { GearItem, GearKind } from './gear';import { runBonus } from './achievements';
 import { LEGACY_KEYS, SKILLS } from './config';
 import { game, player } from './state';
 import { expToNext, jobOf, MAX_LEVEL, recalcStats, STAT_KEYS, upgradesOf } from './progress';
@@ -24,7 +25,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 const KEY = 'archer-game:save';
-const VERSION = 5; // 4: the starting kit (3 HP + 3 MP potions); 5: skill ids are named slugs
+const VERSION = 6; // 4: the starting kit (3 HP + 3 MP potions); 5: skill ids are slugs; 6: the bag is a 30-slot grid
 export const SAVE_EVERY = 5; // s between autosaves
 
 export interface SaveData {
@@ -39,8 +40,9 @@ export interface SaveData {
   job?: number;
   /** The town you resume in (its id, see world.ts): the latest one you passed. */
   town: string;
-  /** Coins and potions (absent in older saves: start empty). */
+  /** Coins (absent in older saves: start empty). The potions are a stack in `inv`. */
   coins?: number;
+  /** v5 and earlier: the potions, before the grid held them as stacks. */
   potions?: { hp: number; mp: number };
   /** Active quests (absent in older saves: none). */
   quests?: Quest[];
@@ -57,8 +59,10 @@ export interface SaveData {
   cheer?: { n: number; since: number; until: number; from: string };
   /** The equipped weapon and armor (absent in older saves: nothing worn). */
   gear?: { weapon: GearItem | null; armor: GearItem | null };
-  /** Spare gear (absent in older saves: an empty bag). */
+  /** v5 and earlier: spare gear in a 4-slot bag, before the grid replaced it. */
   bag?: GearItem[];
+  /** What the 30-slot grid holds (absent in older saves: an empty grid). */
+  inv?: Item[];
 }
 
 /** localStorage when available (absent in headless tests unless stubbed). */
@@ -72,12 +76,12 @@ export function snapshot(): SaveData {
     level: player.level, exp: Math.floor(player.exp), ap: player.ap, sp: player.sp,
     stats: { ...player.stats }, ranks: { ...player.ranks }, job: player.job.job,
     town: lastTown(game.floor.place),
-    coins: wallet.coins, potions: { hp: wallet.hp, mp: wallet.mp },
+    coins: wallet.coins,
     quests: quests.map((q) => ({ ...q })),
     pets: [...pet.owned], petKind: pet.kind, petCustoms: pet.customs, petBought: [...pet.bought],
     chair: chair.kind,
     gear: { weapon: gear.weapon, armor: gear.armor },
-    bag: bag.map((i) => ({ ...i })),
+    inv: inventory.map((i) => ({ ...i }) as Item),
     cheer: { ...cheer },
   };
 }
@@ -87,6 +91,14 @@ const cleanGear = (v: unknown, kind: GearKind): GearItem | null => {
   const i = v as GearItem | undefined;
   if (!i || i.kind !== kind || !i.name) return null;
   return { kind, name: i.name, lvl: int(i.lvl, 1, MAX_LEVEL, 1) };
+};
+
+/** Rebuild one inventory slot (a piece of gear, or a stack of potions). */
+const cleanItem = (v: unknown): Item | null => {
+  const i = v as Item | undefined;
+  if (i?.what === 'potion') return { what: 'potion', potion: i.potion === 'mp' ? 'mp' : 'hp', count: int(i.count, 0, CARRY_MAX, 0) };
+  const gear = cleanGear(i?.gear, (i?.gear as GearItem | undefined)?.kind === 'armor' ? 'armor' : 'weapon');
+  return gear ? { what: 'gear', gear } : null;
 };
 
 const int = (v: unknown, lo: number, hi: number, dflt: number): number => {
@@ -110,6 +122,14 @@ export function migrate(d: SaveData): SaveData {
   if (v < 3 && !d.town) d.town = 'mossgate';
   // v3 had no starting kit; v4 gives you potions, so an old save keeps what it stored
   // v4 stored the old skill ids: LEGACY_KEYS maps them to the slugs (above)
+  // v5 carried a 4-slot bag and separate potion counts; v6 is one grid of both
+  if (v < 6 && !d.inv) {
+    d.inv = [
+      ...(d.bag ?? []).map((g): GearSlot => ({ what: 'gear', gear: g })),
+      { what: 'potion', potion: 'hp', count: d.potions?.hp ?? START_POTIONS },
+      { what: 'potion', potion: 'mp', count: d.potions?.mp ?? START_POTIONS },
+    ];
+  }
   d.v = VERSION;
   return d;
 }
@@ -136,18 +156,16 @@ export function apply(d: unknown): Place | null {
   recalcStats();
   player.hp = player.hpMax; player.mp = player.mpMax;
   wallet.coins = int(s.coins, 0, 1e9, 0);
-  wallet.hp = int(s.potions?.hp, 0, CARRY_MAX, START_POTIONS);
-  wallet.mp = int(s.potions?.mp, 0, CARRY_MAX, START_POTIONS);
   loadQuests(s.quests);
   loadPets(s.pets, s.petKind, s.petCustoms, s.petBought);
   loadChair(s.chair);
   loadCheer(s.cheer);
   gear.weapon = cleanGear(s.gear?.weapon, 'weapon');
   gear.armor = cleanGear(s.gear?.armor, 'armor');
-  bag.length = 0;
-  for (const v of Array.isArray(s.bag) ? s.bag.slice(0, BAG_SIZE) : []) {
-    const i = cleanGear(v, (v as GearItem)?.kind === 'armor' ? 'armor' : 'weapon');
-    if (i) bag.push(i);
+  inventory.length = 0;
+  for (const v of Array.isArray(s.inv) ? s.inv.slice(0, SLOTS) : []) {
+    const i = cleanItem(v);
+    if (i) inventory.push(i);
   }
   // resume in the saved town (the start if it's gone from the map)
   return cleanPlace({ town: s.town }) ?? START;

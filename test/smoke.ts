@@ -27,10 +27,10 @@ import { advanceJob, canAdvance, skillStats, spendSp, expToNext, isLearned, root
 import { skillScreen, tabSkills, visibleTabs } from '../src/skillscreen';
 
 let failures = 0;
-function check(name: string, cond: boolean): void {
+function check(name: string, cond: boolean, detail?: string): void {
   const ok = cond;
   if (!ok) failures++;
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : '  → ' + detail}`);
 }
 
 function step(n = 1): void {
@@ -141,13 +141,13 @@ check('esc pauses the game', !!game.pause && game.waveT === wave0 && player.rege
 const vit0 = player.stats.vit, hp0 = player.hpMax;
 tap('down'); tap('z'); // VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);
-tap('right'); // the next page
-check('Right from the Esc menu\'s stats page pages to SKILLS, on your job tab', game.pause?.page === 'skills' && skillScreen.tab === 1 && visibleTabs().join() === '0,1');
+tap('right'); tap('right'); // past the BAG page, to the next one
+check('Right from the Esc menu\'s stats page pages to SKILLS, on your job tab', game.pause?.page === 'skills' && skillScreen.tab === 1 && visibleTabs().join() === '0,1', `page ${game.pause?.page} tab ${skillScreen.tab} tabs ${visibleTabs().join()}`);
 const wRow = tabSkills(1).indexOf('rising-arrows');
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
 check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 1);
-tap('q');
+tap('q'); tap('q'); // back over the BAG page
 check('Q pages back to the stats page', game.pause?.page === 'stats');
 tap('escape');
 check('esc resumes', !game.pause);

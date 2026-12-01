@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, ground, memoryStorage, step } from './helpers';
 import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
-import { bag, BAG_SIZE, CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
+import { CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
+import { SLOTS, inventory } from '../src/inventory';
 import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, SCOOP_RADIUS, toggleCustom } from '../src/pets';
 import { apply, clearSave, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -48,7 +49,7 @@ afterEach(() => {
   drops.length = 0;
   gearDrops.length = 0;
   carrying.length = 0;
-  bag.length = 0;
+  inventory.length = 0;
   player.hp = player.hpMax;
 });
 
@@ -150,12 +151,12 @@ describe('pet perks', () => {
     expect([inAir.x, inAir.y]).toEqual([onFloor.x, onFloor.y]);
   });
 
-  it('a full bag: it moves on past a piece it can\'t stow', () => {
+  it('a full inventory: it moves on past a piece it can\'t stow', () => {
     choosePet('sprite');
     toggleCustom('sprite', 'items');
     step(1);
-    equip(gearFor('weapon', 5)); // you wear a Lv.5 bow, and the bag is full
-    for (let i = 0; i < BAG_SIZE; i++) bag.push(gearFor('weapon', 5));
+    equip(gearFor('weapon', 5)); // the grid is full
+    for (let i = 0; i < SLOTS; i++) inventory.push({ what: 'gear', gear: gearFor('weapon', 5) });
     const stuck = lyingGear(); // a Lv.1 piece: no upgrade, and nowhere to put it
     gearDrops.push(stuck);
     pile(12, 7); // so the coin beside it is the next thing to fetch
