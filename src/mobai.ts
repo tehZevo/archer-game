@@ -53,7 +53,7 @@ export function updateMobs(dt: number): void {
       if (!carried(m)) contact(m, dt); // one you're carrying can't hurt you
     }
     if (m.airTime > 0 || !m.fly) fall(m, dt);
-    else m.y = clamp(m.y, 0, WORLD.h - m.h); // hover at a fixed height; the float is purely visual (see drawMob)
+    else m.y = clamp(m.y, 0, hoverFloor(m) - m.h); // hover over the platform under it; the float is purely visual (see drawMob)
     m.x += m.vx * dt;
     // never off the edge of its own platform (knockback, pushes and chases
     // included); half a pixel in, so its middle never sits right on the edge
@@ -117,6 +117,16 @@ function contact(m: Mob, dt: number): void {
     if (hurtPlayer(m.dmg, m.x, m.level)) maybeInflict(player, INFLICT.mob);
   }
   m.atkCd = Math.max(0, m.atkCd - dt);
+}
+
+/** The ground a flyer hovers over: its own platform's surface under it. A
+ *  slope's height changes across its width, so tracking that (rather than a
+ *  fixed world floor) is what keeps a flyer on top of a ramp. The world's floor
+ *  when there's nothing under it. */
+function hoverFloor(m: Mob): number {
+  const home = (p: Platform): boolean => p.block === m.spawn?.block;
+  const s = surfaceBetween(m.x, m.w, m.y + m.h - STICK, m.y + m.h + STICK, null, home);
+  return s ? surfaceYAt(s, m.x) : WORLD.h;
 }
 
 /** Gravity and a swept landing that follows slopes up/down by STICK px. A

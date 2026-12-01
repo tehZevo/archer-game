@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { arena, climb, dummy, ground, release, step } from './helpers';
+import { arena, BEE, climb, dummy, ground, release, step } from './helpers';
 import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
 import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
@@ -10,6 +10,7 @@ import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
 import { update } from '../src/update';
+import { surfaceYAt } from '../src/physics';
 import type { Mob } from '../src/types';
 
 describe('enemy movement', () => {
@@ -299,5 +300,27 @@ describe('hitstun', () => {
     step(1); // the first hit lands
     expect(m.hurt).toBeGreaterThan(3 * HITSTUN);
     expect(m.hurt).toBeLessThanOrEqual(4 * HITSTUN);
+  });
+});
+
+describe('flying enemies', () => {
+  /** A Bee hovering over the floor's first ramp, mid-slope. */
+  function overRamp() {
+    arena(15);
+    game.floor.spawns = [];
+    const ramp = game.floor.platforms.find((p) => p.slope && !p.inner)!;
+    const x = ramp.x + ramp.w / 2;
+    spawnMob({ x, y: surfaceYAt(ramp, x), types: ['Bee'], block: ramp.block } as never, BEE);
+    const m = game.mobs[0];
+    m.spd = 0; // and it stays put, so the test reads one spot
+    return { m, ramp, x };
+  }
+
+  it('hover over a slope, rather than sinking through it', () => {
+    const { m, ramp, x } = overRamp();
+    expect(m.y + m.h).toBeLessThanOrEqual(surfaceYAt(ramp, x) + 0.5); // it starts on the surface
+    m.y += 3; // sunk into the slope, as a fixed hover height leaves it
+    step(1);
+    expect(m.y + m.h).toBeLessThanOrEqual(surfaceYAt(ramp, m.x) + 0.5); // lifted back onto it
   });
 });
