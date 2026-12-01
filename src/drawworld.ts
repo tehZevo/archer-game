@@ -50,23 +50,34 @@ function portalSprite(filter: string, f: number): HTMLCanvasElement {
   return c;
 }
 
-export function drawPortal(p: Portal): void {
-  const t = performance.now() / 1000, f = Math.floor(t * PORTAL_FPS) % PORTAL_FRAMES;
+/** The portal's spinning frame, tinted for a way down and for a sealed one. */
+function portalFrame(p: Portal): { s: HTMLCanvasElement; tinted: HTMLCanvasElement } {
+  const f = Math.floor((performance.now() / 1000) * PORTAL_FPS) % PORTAL_FRAMES;
   const s = art(`portal/${f}`);
-  const down = !!p.down;
   // a way down glows a different colour; a sealed one (boss still up) is dark
-  const filter = !portalOpen(p) ? 'grayscale(1) brightness(0.55)' : down ? 'hue-rotate(150deg)' : 'none';
-  ctx.drawImage(portalSprite(filter, f), Math.round(p.x - s.width / 2), Math.round(p.y - s.height)); // it spins in place: no bob
-  if (p.label) {
-    // centred over the portal, but kept inside the world (town names are long)
-    const half = textWidth(p.label) / 2 + 2;
-    const lx = clamp(p.x, half, WORLD.w - half);
-    // a way up from town also says the level it's meant for (under the name),
-    // coloured by how you measure up
-    const ly = Math.round(p.y - s.height - (p.lvl ? 18 : 9));
-    labelShadow(ctx);
-    text(ctx, p.label, Math.round(lx), ly, 1, down ? '#8fe3c4' : '#e6d6ff', 'center');
-    if (p.lvl) text(ctx, `LV.${p.lvl}+`, Math.round(lx), ly + 9, 1, levelCol(p.lvl), 'center');
-    labelShadow(ctx, false);
-  }
+  const filter = !portalOpen(p) ? 'grayscale(1) brightness(0.55)' : p.down ? 'hue-rotate(150deg)' : 'none';
+  return { s, tinted: portalSprite(filter, f) };
+}
+
+export function drawPortal(p: Portal): void {
+  const { s, tinted } = portalFrame(p);
+  ctx.drawImage(tinted, Math.round(p.x - s.width / 2), Math.round(p.y - s.height)); // it spins in place: no bob
+}
+
+/** The portal's name (and the level a way up is meant for). Drawn after the
+ *  foreground layers, so the tiles and rigging in front of it don't clip it. */
+export function drawPortalLabel(p: Portal): void {
+  if (!p.label) return;
+  const { s } = portalFrame(p);
+  const down = !!p.down;
+  // centred over the portal, but kept inside the world (town names are long)
+  const half = textWidth(p.label) / 2 + 2;
+  const lx = clamp(p.x, half, WORLD.w - half);
+  // a way up from town also says the level it's meant for (under the name),
+  // coloured by how you measure up
+  const ly = Math.round(p.y - s.height - (p.lvl ? 18 : 9));
+  labelShadow(ctx);
+  text(ctx, p.label, Math.round(lx), ly, 1, down ? '#8fe3c4' : '#e6d6ff', 'center');
+  if (p.lvl) text(ctx, `LV.${p.lvl}+`, Math.round(lx), ly + 9, 1, levelCol(p.lvl), 'center');
+  labelShadow(ctx, false);
 }
