@@ -176,13 +176,15 @@ function spawnStart(): void {
   game.floor.spawns.forEach((z) => spawnGroup(z, z.cap ?? 1));
 }
 
-/** An enemy wave: half the floor's budget, rounded up. Every platform below its
- *  floor is topped up first, and whatever the wave has left lands on platforms
- *  picked at random, none past its ceiling. */
+/** An enemy wave: half of what the floor is missing from its budget, so a floor
+ *  at full strength gets nothing and a stripped platform gets back half of what
+ *  it lost. Every platform below its floor is topped up first, and whatever the
+ *  wave has left lands on platforms picked at random, none past its ceiling. */
 export function spawnWave(): void {
   const zones = game.floor.spawns;
   const alive = (z: Spawn): number => game.mobs.filter((m) => m.spawn === z).length;
-  let left = Math.ceil(floorBudget() / 2);
+  const missing = floorBudget() - zones.reduce((n, z) => n + alive(z), 0);
+  let left = Math.max(0, Math.ceil(missing / 2));
   for (const z of [...zones].sort((a, b) => alive(a) - alive(b))) {
     const want = Math.min(left, waveFloor(z) - alive(z));
     spawnGroup(z, want);
