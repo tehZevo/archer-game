@@ -569,7 +569,7 @@ describe('jobs and the Sage', () => {
     expect(confirmUi.yes).toBe(true);
   });
 
-  it('taking the 2nd job unlocks its skills and adds 5% HP and MP', () => {
+  it('taking the 2nd job unlocks its skills and adds 100 HP and MP', () => {
     archerAt(10);
     player.ranks['nimble'] = false;
     const hp = player.hpMax, mp = player.mpMax;
@@ -577,20 +577,20 @@ describe('jobs and the Sage', () => {
     confirmUi.open = false;
     confirmUi.onYes();
     expect(player.job.job).toBe(2);
-    expect(player.hpMax).toBe(Math.round(hp * 1.05));
-    expect(player.mpMax).toBe(Math.round(mp * 1.05));
+    expect(player.hpMax).toBe(hp + 100);
+    expect(player.mpMax).toBe(mp + 100);
     expect(skillStatus('nimble').label).not.toBe('SEE THE SAGE');
   });
 
 
 
-  it('by the 4th job the bonus is +30% in all, and there is no job after it', () => {
+  it('by the 4th job the bonus is +400 in all, and there is no job after it', () => {
     archerAt(60);
     advanceJob();
     advanceJob();
     advanceJob();
     expect(player.job.job).toBe(4);
-    expect(player.job.hpmp).toBe(0.3);
+    expect(player.job.hpmp).toBe(400);
     expect(nextJob()).toBeFalsy();
     expect(canAdvance()).toBe(false);
   });

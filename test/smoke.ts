@@ -129,7 +129,7 @@ check('Lv.10 has 9 AP and 2 SP to spend', player.level === 10 && player.ap === 9
 check('Lv.10 makes you eligible, but 2nd job skills wait for the Sage', canAdvance() && player.job.job === 1 && !skillRows().some((r) => r.key === 'rising-arrows'));
 {
   const hp = player.hpMax;
-  check('the Sage advances you to the 2nd job, +5% HP', advanceJob() && player.job.job === 2 && player.hpMax === Math.round(hp * 1.05) && skillRows().some((r) => r.key === 'rising-arrows'),
+  check('the Sage advances you to the 2nd job, +100 HP', advanceJob() && player.job.job === 2 && player.hpMax === hp + 100 && skillRows().some((r) => r.key === 'rising-arrows'),
     `job ${player.job.job} hp ${hp} -> ${player.hpMax}`);
   check('...and not again until Lv.30', !canAdvance() && !advanceJob());
 }
