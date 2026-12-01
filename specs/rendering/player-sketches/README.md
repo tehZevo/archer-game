@@ -43,5 +43,6 @@ Run `node render.mjs` in this folder (Node only, no dependencies). It rewrites `
 
 - `big.mjs`: the base frame and the idle, stacked from layers (back arm, body, head, front arm).
 - `emo.mjs`: the emotes, as changes to the base face.
+- `fem.mjs`: her idle: his head a pixel lower with lashes, a narrower belted body with a knee-length skirt, and long wavy hair in back and front layers on a bigger canvas (the hair swings a frame behind her turn). `node render.mjs big fem` shows her beside him.
 - `ab.mjs`: the merged palette (and the earlier small-head version).
 - `png.mjs`: a tiny PNG writer and grid helpers. Rows are written run-length style: `'3. o 2h'` means three empty cells, an outline cell, then two hair cells.

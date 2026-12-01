@@ -3,10 +3,13 @@
 import { writeFileSync } from 'node:fs';
 import { check, hex, png } from './png.mjs';
 
-const W = 20, H = 28, Z = 8, GAP = 4;
+const Z = 8, GAP = 4;
 const names = process.argv.slice(2).length ? process.argv.slice(2) : ['big', 'emo'];
 const cands = [];
-for (const n of names) { const m = await import(`./${n}.mjs`); check(n, m.FRAMES, W, H); cands.push(m); }
+for (const n of names) { const m = await import(`./${n}.mjs`); cands.push({ W: 20, H: 28, OX: 0, ...m }); check(n, m.FRAMES, m.W ?? 20, m.H ?? 28); }
+// Candidates may draw on a bigger canvas (hair past the frame): OX is where
+// their 20-wide body starts, and everyone stands on the same floor.
+const W = Math.max(...cands.map((c) => c.W)), H = Math.max(...cands.map((c) => c.H)), OXM = Math.max(...cands.map((c) => c.OX));
 
 const cols = Math.max(...cands.map((c) => c.FRAMES.length));
 const cw = W * Z + GAP * Z, rh = H * Z + GAP * Z;
@@ -21,15 +24,16 @@ cands.forEach((c, ci) => {
     const col = c.PAL[ch]; if (!col) throw new Error(`no colour ${ch}`);
     for (let a = 0; a < z; a++) for (let b = 0; b < z; b++) put(ox + x * z + b, oy + y * z + a, hex(col));
   }));
-  c.FRAMES.forEach((f, fi) => draw(f, fi * cw + GAP * Z / 2, ci * rh + GAP * Z / 2, Z));
-  draw(c.FRAMES[0], cols * cw + GAP, ci * rh + GAP * Z / 2, 2);
+  const dx = OXM - c.OX, dy = H - c.H;
+  c.FRAMES.forEach((f, fi) => draw(f, fi * cw + GAP * Z / 2 + dx * Z, ci * rh + GAP * Z / 2 + dy * Z, Z));
+  draw(c.FRAMES[0], cols * cw + GAP + dx * 2, ci * rh + GAP * Z / 2 + dy * 2, 2);
 });
 writeFileSync(new URL('./preview.png', import.meta.url), png(IW, IH, px));
 
 // animated HTML: each frame as a data-URL PNG, cycled by its own timings
 const frameUrl = (c, f) => {
-  const b = Buffer.alloc(W * H * 4);
-  f.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') b.set([...hex(c.PAL[ch]), 255], (y * W + x) * 4); }));
+  const b = Buffer.alloc(W * H * 4), dx = OXM - c.OX, dy = H - c.H;
+  f.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') b.set([...hex(c.PAL[ch]), 255], ((y + dy) * W + x + dx) * 4); }));
   return 'data:image/png;base64,' + png(W, H, b).toString('base64');
 };
 const data = cands.map((c) => ({ name: c.NAME, ms: c.MS, frames: c.FRAMES.map((f) => frameUrl(c, f)) }));
