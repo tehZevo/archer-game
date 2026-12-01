@@ -62,9 +62,9 @@ function stack(layers) {
   return out.map((r) => r.join(''));
 }
 
-/** A frame with the body turned `turn`: the front arm slides with it, the
- *  back arm stays tucked behind. */
-const frame = (turn) => stack([BACK_ARM, [0, 0, body(turn)], [0, 0, HEAD], [FRONT_ARM[0] + turn, FRONT_ARM[1], FRONT_ARM[2]]]);
+/** A frame with the body turned `turn`: the front arm slides with it and the
+ *  back arm the other way, so the arms swing. */
+const frame = (turn) => stack([[BACK_ARM[0] - turn, BACK_ARM[1], BACK_ARM[2]], [0, 0, body(turn)], [0, 0, HEAD], [FRONT_ARM[0] + turn, FRONT_ARM[1], FRONT_ARM[2]]]);
 
 export const BASE = frame(0);
 const LEFT = frame(-1), RIGHT = frame(1);

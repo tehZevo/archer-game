@@ -114,10 +114,11 @@ const HEAD_CIRCLET = { x: 7, y: 3 };
 /* ---------------- male idle (frame pixels) ----------------
    The body is turned a little toward his front (our right): the arm on
    our left is in front of the body, the other tucked behind it. Every
-   0.6s the body turns a pixel (center, right, center, left): the head,
-   the torso's outline and the back arm stay while the front of the
-   torso (scarf knot and drape, mantle opening, buckle) and the front arm
-   slide. The scarf tail stirs on two frames; one blinks. */
+   0.6s the body turns a pixel (center, right, center, left): the head
+   and the torso's outline stay while the front of the torso (scarf knot
+   and drape, mantle opening, buckle) and the front arm slide, and the
+   back arm swings the other way. The scarf tail stirs on two frames;
+   one blinks. */
 
 /** The body from the scarf down, without the arms, turned left, centred or
  *  right; the "Stir" ones curl the scarf tail back on a breath of wind. */
@@ -134,14 +135,19 @@ const BODY = {
     '6. X 6V X 3.', '6. X 6V X 3.', '6. 8X 3.', '5. Y 3p Y 3p Y 3.', '5. Y p P p Y p P p Y 3.', '5. F 3f F 3f F 3.', '5. F 4f F 4f F .', '5. 5F . 5F .']),
 };
 
-/** The arms: bracer, forearm, round hand. The back one stays tucked behind
- *  the body; the front one, its hand outlined both sides, turns with it. */
-const BACK_ARM = cel(13, 18, ['2p D', '2s D', '2s D', '2S D', '2D .']);
+/** The arms: bracer, forearm, round hand. They swing as the body turns: the
+ *  front one (its hand outlined both sides) with it, the back one, tucked
+ *  behind the body, the other way. */
+const backArm = (turn: number): Cel => cel(13 - turn, 18, ['2p D', '2s D', '2s D', '2S D', '2D .']);
 const frontArm = (turn: number): Cel => cel(4 + turn, 18, ['D 2p .', 'D 2s .', 'D 2s D', 'D 2S D', '. 2D .']);
-const FRONT_ARM: Record<-1 | 0 | 1, Cel> = { [-1]: frontArm(-1), 0: frontArm(0), 1: frontArm(1) };
+const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
+  [-1]: { back: backArm(-1), front: frontArm(-1) },
+  0: { back: backArm(0), front: frontArm(0) },
+  1: { back: backArm(1), front: frontArm(1) },
+};
 
 const idleFrame = (body: Cel, turn: -1 | 0 | 1, face: LayerFrame['face'] = 'neutral'): LayerFrame => ({
-  body, back: BACK_ARM, front: FRONT_ARM[turn], head: [0, 0], face, hands: [[14, 21], [5 + turn, 21]],
+  body, ...ARMS[turn], head: [0, 0], face, hands: [[14 - turn, 21], [5 + turn, 21]],
 });
 
 /** The male idle, starting centred so a still archer (frame 0) stands square. */
