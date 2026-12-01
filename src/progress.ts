@@ -46,15 +46,15 @@ export const expBar = (): { text: string; pct: number } =>
    at Lv.1 and advances twice more before the Lv.100 cap. */
 export const JOBS: JobDef[] = [
   { job: 1, level: 1,  name: 'Archer',         title: '1st Job', hpmp: 0 },
-  { job: 2, level: 10, name: 'Fleetfoot',      title: '2nd Job', hpmp: 0.05 },
-  { job: 3, level: 30, name: 'Windrunner',     title: '3rd Job', hpmp: 0.15 },
-  { job: 4, level: 60, name: 'Stormcaller',    title: '4th Job', hpmp: 0.30 },
+  { job: 2, level: 10, name: 'Fleetfoot',      title: '2nd Job', hpmp: 100 },
+  { job: 3, level: 30, name: 'Windrunner',     title: '3rd Job', hpmp: 200 },
+  { job: 4, level: 60, name: 'Stormcaller',    title: '4th Job', hpmp: 400 },
 ];
 
 /* The Sage (in every town) advances you: reaching a job's level only makes
    you eligible; you take the job by visiting the Sage, which unlocks that
-   job's skills and adds to your HP and MP (+5% at the 2nd job, +10% more at
-   the 3rd, +15% more at the 4th: +30% in all). */
+   job's skills and adds to your HP and MP (+100 at the 2nd job, +200 at the
+   3rd, +400 at the 4th: the same flat amount to both pools). */
 
 /** The job the Sage would advance you to next (null at the last). */
 export const nextJob = (): JobDef | null => JOBS[JOBS.findIndex((j) => j.job === player.job.job) + 1] ?? null;
@@ -127,10 +127,10 @@ export function recalcStats(): void {
   // base attack is the weapon's watt × your DEX: a stronger bow and every
   // point of DEX both scale the whole number (see gear.baseWatt)
   player.war = baseWatt() * player.dex;
-  // the Sage's job advancements add a share on top (see JOBS)
-  const job = 1 + (player.job?.hpmp ?? 0);
-  player.hpMax = Math.round(base.hpMax * (1 + s.vit * STAT_GAIN.vit) * job); // VIT is a % bonus so it keeps pace with level
-  player.mpMax = Math.round((base.mpMax + s.spi * STAT_GAIN.spi) * job);
+  // the Sage's job advancements add a flat amount to both pools (see JOBS)
+  const bonus = player.job?.hpmp ?? 0;
+  player.hpMax = Math.round(base.hpMax * (1 + s.vit * STAT_GAIN.vit)) + bonus; // VIT is a % bonus so it keeps pace with level
+  player.mpMax = Math.round(base.mpMax + s.spi * STAT_GAIN.spi) + bonus;
 }
 
 /** Spend one AP to raise a core stat. */

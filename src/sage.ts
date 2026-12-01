@@ -15,12 +15,12 @@ export function visitSage(): void {
   const n = nextJob();
   if (!n) { bannerMsg('THE SAGE', 'I HAVE TAUGHT YOU ALL I KNOW'); return; }
   if (player.level < n.level) { bannerMsg('THE SAGE', `RETURN TO ME AT LV.${n.level}`); return; }
-  const gain = Math.round((n.hpmp - player.job.hpmp) * 100);
+  const gain = n.hpmp - player.job.hpmp;
   openConfirm(`${n.title.toUpperCase()}: ${n.name.toUpperCase()}?`, () => {
     if (!advanceJob()) return;
     game.fx.push({ type: 'levelUp', x: player.x, y: player.y + player.h, t: 0.9, follow: true });
     sfx.levelUp();
-    bannerMsg(n.name.toUpperCase(), `+${gain}% HP/MP - NEW SKILLS (K)`);
-    logMsg(`The Sage made you a <b>${n.name}</b>: +${gain}% HP and MP, and new skills to learn`);
+    bannerMsg(n.name.toUpperCase(), `+${gain} HP/MP - NEW SKILLS (K)`);
+    logMsg(`The Sage made you a <b>${n.name}</b>: +${gain} HP and MP, and new skills to learn`);
   });
 }
