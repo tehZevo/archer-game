@@ -24,6 +24,7 @@ import { activeSkill, expBar, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
 import { bubbleUp } from './combat';
+import { shotBox } from './skillfx';
 import { stylist } from './stylist';
 import { drawStylist } from './stylistdraw';
 import { drawSkillEditor, skillEditor } from './skilleditor';
@@ -293,6 +294,22 @@ function drawStatusEffects(pad: number, y: number): number {
   return ey;
 }
 
+/** The enemy your next shot takes: its level and name, across the top of the
+ *  HUD (the bars, buffs and minimap are all taken). Shown whenever the Z slot
+ *  has a target, so you always know what you're hitting. Bosses keep their own
+ *  bar (see drawBossBar), which this sits alongside. */
+function drawTarget(): void {
+  const [m] = shotBox();
+  if (!m) return;
+  const { w } = game.view;
+  const line = `LV.${m.level} ${m.name}`;
+  const wpx = tinyWidth(line);
+  const x = (w - wpx) / 2, y = 6;
+  ctx.fillStyle = '#00000080';
+  ctx.fillRect(x - 3, y - 2, wpx + 6, TINY_H + 4);
+  tinyText(ctx, line, x, y, '#eaf2ff');
+}
+
 /** The full-screen panel open over the HUD (if any), else the transient banner. */
 function drawOverlays(w: number, h: number): void {
   if (dev.open) { drawDev(); return; }
@@ -321,6 +338,7 @@ function drawHUDItems(): void {
   const pad = 6;
 
   drawBuffs(pad, drawTopLeft(pad) + 2);
+  drawTarget();
   drawBossBar(w, h);
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
