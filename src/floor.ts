@@ -50,12 +50,12 @@ export const groupSize = (tiles: number): number => Math.max(5, Math.min(10, 5 +
 /** Floor layouts (each floor rolls one from its own seeded stream, so the
  *  classic layout of a floor doesn't shift):
  *  - stack: 4 wide blocks, each placed near the one below (the classic climb);
- *  - zigzag: 5 narrow blocks that switch sides, a switchback up the screen;
+ *  - zigzag: 4 blocks that switch sides, a switchback up the screen;
  *  - open: 3 long, low blocks spanning most of the map, with more enemies
  *    roaming the ground. */
 export const LAYOUTS = {
   stack:  { weight: 5, count: 4, minW: 12, maxW: 24, shapes: SHAPES, groundCap: 5 },
-  zigzag: { weight: 3, count: 5, minW: 7, maxW: 10, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'], groundCap: 5 },
+  zigzag: { weight: 3, count: 4, minW: 14, maxW: 18, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'], groundCap: 5 },
   open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill', 'ramp', 'swell'], groundCap: 7 },
 };
 export type Layout = keyof typeof LAYOUTS;
