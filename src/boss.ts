@@ -115,7 +115,7 @@ export function summon(m: Mob): void {
     const s = game.mobs[game.mobs.length - 1];
     s.aggro = true;
   }
-  if (n > 0) { sfx.hit(); logMsg(`${m.name} calls for help!`); }
+  if (n > 0) { sfx.hit({ x: m.x, y: m.y + m.h }); logMsg(`${m.name} calls for help!`); }
 }
 
 
@@ -233,7 +233,7 @@ export function bossMove(m: Mob, dt: number, lo: number, hi: number): void {
       // ground near it gets hit
       if (b.air && m.vy === 0) {
         quakes.push({ x: m.x, y: m.y + m.h, t: QUAKE_T });
-        sfx.hit();
+        sfx.hit({ x: m.x, y: m.y + m.h });
         const feet = player.y + player.h;
         if (player.onGround && Math.abs(d) < BOSS.QUAKE_R + m.w / 2 && Math.abs(feet - (m.y + m.h)) < 20) hurtPlayer(Math.round(m.dmg * BOSS.QUAKE_DMG), m.x, m.level);
         rest(m);

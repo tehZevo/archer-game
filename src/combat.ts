@@ -150,7 +150,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   // every hit's number comes with its own hit sound, in this enemy's voice
   // (4 hits, 4 sounds; allow() caps a crowd's worth landing at once), but the
   // cast's spark rides its first hit only
-  sfx.mobHit(target.name);
+  sfx.mobHit(target.name, { x: target.x, y: target.y + target.h });
   const bang = k === 0;
   if (target.training) {
     // it shows the hit and its number, then shrugs it off: no knock, no death

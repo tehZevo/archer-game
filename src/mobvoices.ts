@@ -5,6 +5,12 @@
 // thwack over a body sound and a little vocal, never a bare beep.
 
 import { allow, clank, noise, osc } from './synth';
+import { spatial } from './audio';
+import { player } from './state';
+
+/** A hit's level and stereo spot, worked out from where it lands (see audio.ts). */
+/** A hit's level and stereo spot, worked out from where it lands (see audio.ts). */
+interface Spat { vol: number; pan: number }
 
 /** What an enemy is made of, which decides the body of its hit and its death. */
 export type Material = 'soft' | 'shell' | 'metal' | 'stone' | 'goo' | 'wing' | 'spirit' | 'crystal' | 'plant' | 'bone';
@@ -107,55 +113,55 @@ function seeded(name: string): () => number {
 
 /** The cry: the enemy's own pitch and waveform, softened by a lowpass so a
  *  square or saw reads as a voice, not a beep. Long and wavering on a death. */
-function cry(v: MobVoice, vol: number, dying: boolean, at = 0): void {
+function cry(v: MobVoice, vol: number, dying: boolean, at = 0, pan?: number): void {
   const dur = dying ? v.d * 3.5 + 0.12 : v.d;
   osc({
     at, type: v.t, f: v.f * (dying ? 1.15 : 1), to: v.s * (dying ? 0.55 : 1), dur, vol,
-    vib: dying ? [9 + v.f / 200, v.f * 0.04] : undefined, attack: dying ? 0.015 : 0.004,
+    vib: dying ? [9 + v.f / 200, v.f * 0.04] : undefined, attack: dying ? 0.015 : 0.004, pan,
     filter: { type: 'lowpass', f: Math.min(5000, v.f * 4), q: 2 }, detune: dying ? 12 : undefined,
   });
 }
 
 /** The impact a hit makes on each material (the body under the arrow's thwack). */
-const IMPACT: Record<Material, (v: MobVoice) => void> = {
-  soft: () => {
-    noise({ dur: 0.09, vol: 0.32, filter: { type: 'lowpass', f: 1100, to: 300 } });
-    osc({ type: 'sine', f: 150, to: 55, dur: 0.1, vol: 0.3 });
+const IMPACT: Record<Material, (v: MobVoice, s: Spat) => void> = {
+  soft: (_v, s) => {
+    noise({ dur: 0.09, vol: 0.32 * s.vol, filter: { type: 'lowpass', f: 1100, to: 300 } });
+    osc({ type: 'sine', f: 150, to: 55, dur: 0.1, vol: 0.3 * s.vol });
   },
-  shell: (v) => {
-    noise({ dur: 0.035, vol: 0.28, filter: { type: 'bandpass', f: 3200, q: 3 } });
-    osc({ type: 'square', f: v.f * 1.4, to: v.f * 0.7, dur: 0.05, vol: 0.08, filter: { type: 'lowpass', f: 2400 } });
-    noise({ dur: 0.07, vol: 0.2, filter: { type: 'lowpass', f: 700 } });
+  shell: (v, s) => {
+    noise({ dur: 0.035, vol: 0.28 * s.vol, filter: { type: 'bandpass', f: 3200, q: 3 } });
+    osc({ type: 'square', f: v.f * 1.4, to: v.f * 0.7, dur: 0.05, vol: 0.08 * s.vol, filter: { type: 'lowpass', f: 2400 } });
+    noise({ dur: 0.07, vol: 0.2 * s.vol, filter: { type: 'lowpass', f: 700 } });
   },
-  metal: (v) => clank(v.f * 2.2, 0.16, 0, 0.28),
-  stone: () => {
-    noise({ dur: 0.14, vol: 0.38, filter: { type: 'lowpass', f: 600, to: 150 }, drive: 0.4 });
-    noise({ dur: 0.05, vol: 0.18, filter: { type: 'bandpass', f: 1400, q: 2 } });
-    osc({ type: 'sine', f: 110, to: 42, dur: 0.16, vol: 0.32 });
+  metal: (v, s) => clank(v.f * 2.2, 0.16 * s.vol, 0, 0.28, s.pan),
+  stone: (_v, s) => {
+    noise({ dur: 0.14, vol: 0.38 * s.vol, filter: { type: 'lowpass', f: 600, to: 150 }, drive: 0.4 });
+    noise({ dur: 0.05, vol: 0.18 * s.vol, filter: { type: 'bandpass', f: 1400, q: 2 } });
+    osc({ type: 'sine', f: 110, to: 42, dur: 0.16, vol: 0.32 * s.vol });
   },
-  goo: () => {
-    noise({ dur: 0.12, vol: 0.3, filter: { type: 'lowpass', f: 2200, to: 260, q: 6 } });
-    osc({ type: 'sine', f: 320, to: 120, dur: 0.1, vol: 0.18, vib: [40, 40] });
+  goo: (_v, s) => {
+    noise({ dur: 0.12, vol: 0.3 * s.vol, filter: { type: 'lowpass', f: 2200, to: 260, q: 6 } });
+    osc({ type: 'sine', f: 320, to: 120, dur: 0.1, vol: 0.18 * s.vol, vib: [40, 40] });
   },
-  wing: () => {
-    noise({ dur: 0.1, vol: 0.24, filter: { type: 'bandpass', f: 1600, q: 1.5 }, flutter: 40 });
-    osc({ type: 'sine', f: 180, to: 80, dur: 0.06, vol: 0.18 });
+  wing: (_v, s) => {
+    noise({ dur: 0.1, vol: 0.24 * s.vol, filter: { type: 'bandpass', f: 1600, q: 1.5 }, flutter: 40 });
+    osc({ type: 'sine', f: 180, to: 80, dur: 0.06, vol: 0.18 * s.vol });
   },
-  spirit: (v) => {
-    noise({ dur: 0.14, vol: 0.18, filter: { type: 'bandpass', f: 900, to: 3500, q: 3 } });
-    osc({ type: 'sine', f: v.f * 1.5, to: v.f * 2, dur: 0.12, vol: 0.08, detune: 25 });
+  spirit: (v, s) => {
+    noise({ dur: 0.14, vol: 0.18 * s.vol, filter: { type: 'bandpass', f: 900, to: 3500, q: 3 } });
+    osc({ type: 'sine', f: v.f * 1.5, to: v.f * 2, dur: 0.12, vol: 0.08 * s.vol, detune: 25 });
   },
-  crystal: (v) => {
-    noise({ dur: 0.03, vol: 0.22, filter: { type: 'highpass', f: 5000 } });
-    [1, 2.4, 3.9].forEach((m, i) => osc({ type: 'sine', f: v.f * 2 * m, dur: 0.2 / (1 + i), vol: 0.09 / (1 + i) }));
+  crystal: (v, s) => {
+    noise({ dur: 0.03, vol: 0.22 * s.vol, filter: { type: 'highpass', f: 5000 } });
+    [1, 2.4, 3.9].forEach((m, i) => osc({ type: 'sine', f: v.f * 2 * m, dur: 0.2 / (1 + i), vol: 0.09 / (1 + i) * s.vol }));
   },
-  plant: () => {
-    noise({ dur: 0.1, vol: 0.22, filter: { type: 'bandpass', f: 2800, q: 1.2 }, flutter: 55 });
-    noise({ dur: 0.06, vol: 0.22, filter: { type: 'lowpass', f: 800 } });
+  plant: (_v, s) => {
+    noise({ dur: 0.1, vol: 0.22 * s.vol, filter: { type: 'bandpass', f: 2800, q: 1.2 }, flutter: 55 });
+    noise({ dur: 0.06, vol: 0.22 * s.vol, filter: { type: 'lowpass', f: 800 } });
   },
-  bone: () => {
-    noise({ dur: 0.025, vol: 0.28, filter: { type: 'bandpass', f: 2200, q: 5 } });
-    noise({ at: 0.03, dur: 0.025, vol: 0.2, filter: { type: 'bandpass', f: 1700, q: 5 } });
+  bone: (_v, s) => {
+    noise({ dur: 0.025, vol: 0.28 * s.vol, filter: { type: 'bandpass', f: 2200, q: 5 } });
+    noise({ at: 0.03, dur: 0.025, vol: 0.2 * s.vol, filter: { type: 'bandpass', f: 1700, q: 5 } });
   },
 };
 
@@ -221,12 +227,12 @@ const STOCK: MobVoice = { f: 220, d: 0.08, t: 'square', s: 140, m: 'soft' };
 const voiceOf = (name: string): MobVoice => MOB_SOUNDS[name] ?? STOCK;
 
 /** An arrow landing on an enemy: the thwack, the body's impact, a grunt. */
-export function mobHit(name: string): void {
+export function mobHit(name: string, at?: { x: number; y: number }): void {
   if (!allow('hit', 3, 45)) return;
-  const v = voiceOf(name);
-  noise({ dur: 0.04, vol: 0.26, filter: { type: 'bandpass', f: 1900, q: 1.2 } }); // the thwack
-  IMPACT[v.m](v);
-  cry(v, 0.06, false, 0.01);
+  const v = voiceOf(name), sp = spatial(at ?? { x: player.x, y: player.y + player.h }, 1);
+  noise({ dur: 0.04, vol: 0.26 * sp.vol, pan: sp.pan, filter: { type: 'bandpass', f: 1900, q: 1.2 } }); // the thwack
+  IMPACT[v.m](v, sp);
+  cry(v, 0.06 * sp.vol, false, 0.01, sp.pan);
 }
 
 /** An enemy dying: its wail, its material coming apart, and the poof as it
