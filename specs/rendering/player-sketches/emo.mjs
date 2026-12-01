@@ -6,7 +6,11 @@ export { PAL };
 
 // face rows: 7 forehead, 8 brows, 9-11 eyes (near 8-9, far 12-13), 12-13 mouth, 14 chin
 const SHUT = [[9, 8, 'ss'], [9, 12, 'ss'], [11, 8, 'ss'], [11, 12, 'ss']];
-const face = (cells) => poke(BASE, cells);
+/** The emotes were drawn on the earlier eyes (lash, iris and pupil, white
+ *  and iris) and carry their own mouths, so each starts from those eyes with
+ *  the resting mouth cleared. */
+const EMO_BASE = poke(BASE, [[9, 8, 'oo'], [9, 12, 'oo'], [10, 8, 'Ee'], [10, 12, 'Ee'], [11, 8, 'wE'], [11, 12, 'wE'], [13, 10, 'ss']]);
+const face = (cells) => poke(EMO_BASE, cells);
 
 // brows: outline-dark, free to angle into the forehead row (7) and the lash row (9)
 const NOBROW = [[8, 7, 'sss'], [8, 12, 'ss']];

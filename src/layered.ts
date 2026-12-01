@@ -41,7 +41,8 @@ const cel = (x: number, y: number, rows: string[]): Cel => ({ x, y, rows: rows.m
    Fixed letters keep their colour; the rest follow the look (layerPalette). */
 const FIXED: Record<string, string> = {
   o: '#1b2235', // outline
-  e: '#1b2235', E: '#3f8fd8', w: '#ffffff', // pupil, iris, eye white
+  e: '#000000', b: '#24497e', E: '#3f8fd8', w: '#ffffff', // pupil, the iris's dark top, iris, glint
+  m: '#6a3a2a', // mouth
   v: '#e0d2aa', V: '#bba882', X: '#6e6048', // shirt, shadow, outline
   p: '#6a5040', P: '#4e3a2e', Y: '#2e2219', // trousers and bracers, shadow, outline
   f: '#3e3028', F: '#1c1410', // boots, outline
@@ -86,10 +87,11 @@ const HEAD = cel(1, 1, [
   '3. o 2S 6s S o 2.', // chin
 ]);
 
-/** Faces, over the head: brows, eyes (lash, iris and pupil, white and iris), mouth. */
+/** Faces, over the head: brows; eyes (pupil and glint, the iris's dark top
+ *  and the pupil, the iris and its corner); a row of skin; a small mouth. */
 const FACES = {
-  neutral: cel(7, 8, ['3H 2. 2H', '. 2o 2. 2o', '. E e 2. E e', '. w E 2. w E', '3. 2S 2.']),
-  blink: cel(7, 8, ['3H 2. 2H', '7.', '. 2o 2. 2o', '7.', '3. 2S 2.']),
+  neutral: cel(7, 8, ['3H 2. 2H', '. e w 2. e w', '. b e 2. b e', '. E o 2. E o', '7.', '3. 2m 2.']),
+  blink: cel(7, 8, ['3H 2. 2H', '7.', '. 2o 2. 2o', '7.', '7.', '3. 2m 2.']),
 };
 
 /** Hair, over the head. One style so far (#689 adds the rest). */

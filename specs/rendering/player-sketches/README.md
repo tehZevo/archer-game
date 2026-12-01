@@ -13,9 +13,10 @@ Sketches for the player sprite redesign (#390), starting with the male body. The
 - **Hands:** round (the corners under them cut). The front hand is outlined on both sides.
 - **Face**, laid out so it can carry emotes:
   - a free forehead row above the brows, so they can rise or slant
-  - brows that can angle into the forehead row and the lash row
-  - eyes 2×3 each (lash, iris and pupil, white and iris); the iris is its own palette slot so eye colour can be recoloured
-  - a 2-row mouth that can open
+  - brows that can angle into the forehead row and the eyes' top row
+  - eyes 2×3 each, with no lash line (a black lash on top read as a heavy, unamused lid): a black pupil with a white glint, the iris's dark top beside a pupil 2px tall, then the iris and a dark corner. The iris is its own palette slot so eye colour can be recoloured.
+  - a small dark mouth, 2px, set a row of skin below the eyes (like MapleStory's). Emotes may use both mouth rows to open it.
+  - the emotes were drawn on an earlier eye (lash, iris and pupil, white and iris) and still start from it
 - **Weapons:** none in the base sprite. The sprite will be split into layers later (weapons, hats and so on).
 - **Idle:** the legs stay full height. Every 0.6s the body turns a pixel (left, center, right, center): the head, the torso's outline and the back arm stay still while the front of the torso (scarf knot and drape, mantle opening, buckle) and the front arm slide together. The scarf tail stirs, and he blinks once a cycle.
 - **Emotes** (MapleStory's F1–F7 set, as original art):

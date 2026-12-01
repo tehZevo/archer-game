@@ -1,13 +1,14 @@
 // The male base frame and idle, built from layers stacked back to front:
 // back arm, body, head, front arm. The head is big (rows 1-14) with room for
-// emotes: 2x3 eyes, a free row above the brows, a 2-row mouth. The body is
+// emotes: 2x3 eyes, a free row above the brows, a small mouth set apart below. The body is
 // turned a little toward his front (our right): the arm on our left is in
 // front of the body, the one on our right tucked behind it, and the scarf is
 // knotted on the facing side.
 import { poke, rle } from './png.mjs';
 import { PAL as AB } from './ab.mjs';
 
-export const PAL = { ...AB, w: '#ffffff', M: '#b8323a', u: '#f0a49a', t: '#8fd0ff', G: '#7a6a9a' };
+// e: pupil (pure black), b: the iris's dark top, m: the mouth
+export const PAL = { ...AB, e: '#000000', b: '#24497e', m: '#6a3a2a', w: '#ffffff', M: '#b8323a', u: '#f0a49a', t: '#8fd0ff', G: '#7a6a9a' };
 
 export const HEAD = [
   '20.',
@@ -19,11 +20,11 @@ export const HEAD = [
   '. o h H 6h 5s h o 3.', // fringe
   '. o h H 3h 9s o 3.', // forehead (room for raised brows)
   '. o h H h 2s 3H 2s 2H 2s o 3.', // brows
-  '. o h S 4s 2o 2s 2o 2s o 3.', // eyes: lashes
-  '. o S s S 3s E e 2s E e 2s o 3.', // iris, pupil; the ear
-  '. o h S 4s w E 2s w E 2s o 3.', // white, iris
-  '2. o S 6s 2S 4s o 3.', // mouth (2 rows)
-  '3. o S 10s o 4.',
+  '. o h S 4s e w 2s e w 2s o 3.', // eyes: pupil and glint...
+  '. o S s S 3s b e 2s b e 2s o 3.', // ...the iris's dark top and the pupil (the ear)...
+  '. o h S 4s E o 2s E o 2s o 3.', // ...the iris and its corner
+  '2. o S 12s o 3.', // a row of skin between the eyes and the mouth
+  '3. o S 5s 2m 3s o 4.', // mouth: a small dark line
   '4. o 2S 6s S o 5.', // chin
 ].map(rle);
 
@@ -70,7 +71,7 @@ const LEFT = frame(-1), RIGHT = frame(1);
 
 /** The scarf tail curls back on a breath of wind. */
 export const sway = (g) => poke(g, [[18, 0, 'ZR.'], [19, 0, 'Z..']]);
-/** Eyes shut: the lash line drops to the iris row. */
+/** Eyes shut: a dark line across the middle of each eye. */
 const blink = (g) => poke(g, [[9, 8, 'ss'], [9, 12, 'ss'], [10, 8, 'oo'], [10, 12, 'oo'], [11, 8, 'ss'], [11, 12, 'ss']]);
 
 export const FRAMES = [LEFT, BASE, sway(RIGHT), sway(BASE), LEFT, BASE, RIGHT, blink(BASE)];
