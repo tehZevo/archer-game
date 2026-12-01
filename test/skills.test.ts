@@ -1123,6 +1123,20 @@ describe('Ember Rain', () => {
     player.x = 140;
   }
 
+  it('strikes 6 enemies stacked in the column, sparing the 7th', () => {
+    highUp();
+    // one column of seven, all well inside the reach, so the target cap is the
+    // only thing deciding who is hit (the sort takes them nearest-below first)
+    const stack = Array.from({ length: 7 }, (_, i) => {
+      const m = dummy(140);
+      m.y = player.y + player.h + 10 + i;
+      return m;
+    });
+    tap('e');
+    step(6);
+    expect(stack.filter((m) => m.hp < 1e6).length).toBe(6);
+  });
+
   it('reaches 88px below your feet (it was 176)', () => {
     highUp();
     const near = dummy(140);
