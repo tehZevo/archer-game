@@ -137,7 +137,8 @@ const tap = (k: string): void => { setKey(k, false); setKey(k, true); step(1); s
 tap('escape');
 const wave0 = game.waveT, regen0 = player.regenT;
 step(10);
-check('esc pauses the game', !!game.pause && game.waveT === wave0 && player.regenT === regen0);
+check('esc pauses the game', !!game.pause && game.waveT === wave0 && player.regenT === regen0,
+  `paused ${!!game.pause} waveT ${game.waveT} vs ${wave0} regenT ${player.regenT} vs ${regen0}`);
 const vit0 = player.stats.vit, hp0 = player.hpMax;
 tap('down'); tap('z'); // VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);

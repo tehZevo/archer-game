@@ -8,6 +8,7 @@ import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
 import { baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
 import { SLOTS, inventory } from '../src/inventory';
+import { WORN_SLOTS } from '../src/pausemenu';
 
 /** The gear levels sitting in the grid (a slot's `count` for a potion stack). */
 const levels = (i = -1): number[] | number => {
@@ -262,12 +263,20 @@ describe('equipment', () => {
     expect(inventory).toHaveLength(SLOTS);
   });
 
+  it('taking a piece off into a full grid says so, and it stays on', () => {
+    equip(gearFor('weapon', 10));
+    wear(0); // put it on, so the grid's first slot is the one it came from
+    while (inventory.length < SLOTS) inventory.push({ what: 'gear', gear: gearFor('armor', 1) });
+    expect(unequip('weapon')).toBe(false);
+    expect(gear.weapon?.lvl).toBe(10);
+  });
+
   it('in the Esc menu, Z on a piece puts it on and X throws it away', () => {
     equip(gearFor('weapon', 20));
     equip(gearFor('weapon', 7)); // into the grid, above the Lv.20
     tap('escape');
     game.pause!.page = 'inventory';
-    game.pause!.row = 1; // the Lv.7 bow, the grid's second slot
+    game.pause!.row = WORN_SLOTS + 1; // the grid's second slot, the Lv.7 bow
 
     tap('z');
     expect(gear.weapon?.lvl).toBe(7);

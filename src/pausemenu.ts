@@ -2,10 +2,11 @@ import { critChance, critMult, critOverflow } from './combat';
 import { ctx } from './canvas';
 import { game, player } from './state';
 import { dev, resetStats } from './dev';
-import { spendStat, STAT_INFO, STAT_KEYS, statTotal } from './progress';
+import { spendStat, STAT_INFO, STAT_KEYS, statTotal, recalcStats } from './progress';
 import { armorSoak, gear, unequip, wear, weaponWatt } from './gear';
-import type { GearItem } from './gear';
+import type { GearKind } from './gear';
 import { SLOTS, inventory } from './inventory';
+import type { Item } from './inventory';
 import { settingsKey, settingsTap, settingsUi, SETTING_ROWS } from './settings';
 import { drawSettings } from './settingsdraw';
 import { achUi } from './achievements';
@@ -75,14 +76,13 @@ const ROW = 9, TOP = 52;
 const LIST = { x: 6, w: 96 }, NOTE = { x: 108, w: 126 };
 
 /** What each row of the stats page is, top to bottom. */
-type StatRow = { kind: 'stat'; i: number } | { kind: 'worn'; slot: 'weapon' | 'armor' } | { kind: 'reset' };
+type StatRow = { kind: 'stat'; i: number } | { kind: 'reset' };
 
-/** The stats page's rows: the stats, what you wear, and (in dev mode) RESET,
- *  which refunds the stats. What you carry moved to its own tab. */
+/** The stats page's rows: the stats, plus (in dev mode) RESET, which refunds
+ *  them. What you wear and carry lives on the BAG page. */
 export function statRows(): StatRow[] {
   return [
     ...STAT_KEYS.map((_, i): StatRow => ({ kind: 'stat', i })),
-    { kind: 'worn', slot: 'weapon' }, { kind: 'worn', slot: 'armor' },
     ...(dev.on ? [{ kind: 'reset' } as StatRow] : []),
   ];
 }
@@ -90,25 +90,16 @@ export function statRows(): StatRow[] {
 /** A row's y: the gear sits a little apart from the stats above it. */
 const rowY = (r: number): number => TOP + r * ROW + (r >= STAT_KEYS.length ? 4 : 0);
 
-/** Z on a stats-page row: spend a point, take off what's worn, or (dev)
- *  reset the stats. */
+/** Z on a stats-page row: spend a point, or (dev) reset the stats. */
 export function spendRow(m: PauseMenu): void {
   const r = statRows()[m.row];
   if (!r) return;
   if (r.kind === 'stat') spendStat(STAT_KEYS[r.i]);
-  else if (r.kind === 'worn') unequip(r.slot);
   else resetStats();
 }
 
-/** Slot and level only (the full name shows in the notes). */
-const short = (i: GearItem): string => `${i.kind === 'weapon' ? 'WEAPON' : 'ARMOR'} LV.${i.lvl}`;
-
 function rowLabel(r: StatRow): { label: string; col: string; value?: string } {
   if (r.kind === 'stat') return { label: STAT_INFO[STAT_KEYS[r.i]].name, col: DIM, value: `${statTotal(STAT_KEYS[r.i])}` };
-  if (r.kind === 'worn') {
-    const it = gear[r.slot];
-    return { label: it ? short(it) : r.slot === 'weapon' ? 'NO WEAPON' : 'NO ARMOR', col: it ? HI : DIM };
-  }
   return { label: 'RESET STATS', col: GOLD };
 }
 
@@ -116,10 +107,7 @@ function rowLabel(r: StatRow): { label: string; col: string; value?: string } {
 function rowNote(r: StatRow | undefined): string {
   if (!r) return '';
   if (r.kind === 'stat') return `${STAT_INFO[STAT_KEYS[r.i]].name}: ${STAT_INFO[STAT_KEYS[r.i]].desc}${player.ap ? '. Z: spend a point' : ''}`;
-  if (r.kind === 'reset') return 'Reset your stats: every point spent comes back as AP';
-  const it = gear[r.slot];
-  if (!it) return 'Nothing worn';
-  return it.kind === 'weapon' ? `${it.name} Lv.${it.lvl}: ${Math.round(weaponWatt(it))} attack. Z: take off` : `${it.name} Lv.${it.lvl}: soaks ${Math.round(armorSoak(it) * 100)}% damage. Z: take off`;
+  return 'Reset your stats: every point spent comes back as AP';
 }
 
 function drawStats(m: PauseMenu): void {
@@ -159,62 +147,97 @@ function wrap(s: string, n: number): string[] {
   return out;
 }
 
-/* ---- the inventory page ---- */
+/* ---- the bag page: what you wear, then what you carry ----
+   One list of slots: the weapon and armour you wear across the top, then the
+   30-slot grid of spares below. The cursor walks all of them, and Z means the
+   same thing anywhere: this piece goes on, and what it replaces takes the
+   freed slot. Taking a worn piece off needs a free grid slot, which is why
+   the two live on the same screen. */
 
-/** The grid's shape: 30 slots as 6 cells across, 5 down. The gap between
- *  rows carries each cell's label, so it is wider than a gutter. */
-export const GRID = { cols: 6, rows: 5, cell: 16, gap: 7 };
-/** The grid's box (screen space), centred under the strip. */
-export function gridBox(): { x: number; y: number; w: number; h: number } {
+/** The worn slots, left to right. */
+const WORN: GearKind[] = ['weapon', 'armor'];
+/** How many of the page's slots are the pair you wear (the rest is the grid). */
+export const WORN_SLOTS = WORN.length;
+/** The page's slots: the two you wear, then the grid's 30. */
+export const SLOT_COUNT = WORN_SLOTS + SLOTS;
+
+const CELL = 14, GAP = 6, COLS = 6, ROWS = 5;
+/** The space between the two worn cells, wide enough for their labels. */
+const WORN_GAP = 40;
+
+/** A rectangle in screen space. */
+interface Box { x: number; y: number; w: number; h: number }
+
+/** The worn pair's box, centred under the strip. */
+function wornBox(): Box {
   const { w } = game.view;
-  const gw = GRID.cols * GRID.cell + (GRID.cols - 1) * GRID.gap;
-  const gh = GRID.rows * GRID.cell + (GRID.rows - 1) * GRID.gap;
-  return { x: Math.floor((w - gw) / 2), y: STRIP_H + 14, w: gw, h: gh };
+  const gw = WORN_SLOTS * CELL + (WORN_SLOTS - 1) * WORN_GAP;
+  return { x: Math.floor((w - gw) / 2), y: STRIP_H + 14, w: gw, h: CELL };
 }
 
-/** The slot at grid index `i`, as a rectangle. */
-function cellRect(i: number): { x: number; y: number; w: number; h: number } {
-  const b = gridBox();
-  const col = i % GRID.cols, row = Math.floor(i / GRID.cols);
+/** The grid's box, below them. */
+function gridBox(): Box {
+  const { w } = game.view;
+  const gw = COLS * CELL + (COLS - 1) * GAP;
+  const gh = ROWS * CELL + (ROWS - 1) * GAP;
+  return { x: Math.floor((w - gw) / 2), y: STRIP_H + 40, w: gw, h: gh };
+}
+
+/** The page's slot at cursor `i`, as a rectangle. */
+function slotRect(i: number): Box {
+  if (i < WORN_SLOTS) {
+    const b = wornBox();
+    return { x: b.x + i * (CELL + WORN_GAP), y: b.y, w: CELL, h: CELL };
+  }
+  const b = gridBox(), g = i - WORN_SLOTS;
   return {
-    x: b.x + col * (GRID.cell + GRID.gap), y: b.y + row * (GRID.cell + GRID.gap),
-    w: GRID.cell, h: GRID.cell,
+    x: b.x + (g % COLS) * (CELL + GAP), y: b.y + Math.floor(g / COLS) * (CELL + GAP),
+    w: CELL, h: CELL,
   };
 }
 
+/** What the cursor's slot holds. A worn piece and a grid piece are the same
+ *  kind of thing here, which is what lets Z do one job on any of them. */
+const slotItem = (i: number): Item | null =>
+  i < WORN_SLOTS ? (gear[WORN[i]] && { what: 'gear', gear: gear[WORN[i]]! }) : inventory[gridSlot(i)] ?? null;
+
+/** The grid slot a cursor below the worn pair points at. */
+const gridSlot = (i: number): number => i - WORN_SLOTS;
+
 /** The one icon every item wears, until each kind gets its own art. */
 function itemIcon(x: number, y: number): void {
-  ctx.fillStyle = '#3a4c68'; ctx.fillRect(x + 3, y + 3, 10, 10);
-  ctx.fillStyle = '#8ea3c2'; ctx.fillRect(x + 3, y + 3, 10, 2);
-  ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 11, 11);
+  ctx.fillStyle = '#3a4c68'; ctx.fillRect(x + 3, y + 3, 8, 8);
+  ctx.fillStyle = '#8ea3c2'; ctx.fillRect(x + 3, y + 3, 8, 2);
+  ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 9, 9);
 }
 
-/** What a slot reads as, in the gap under its cell: a potion shows its kind,
- *  a piece of gear its level (the full name is in the line below the grid). */
+/** What a slot reads as, in the gap under its cell. The worn pair name the
+ *  slot they fill; a stack shows its kind, a spare its level. */
 const slotLabel = (i: number): string => {
-  const s = inventory[i];
+  if (i < WORN_SLOTS) return WORN[i].toUpperCase();
+  const s = inventory[gridSlot(i)];
   if (!s) return '';
   return s.what === 'potion' ? s.potion.toUpperCase() : `L${s.gear.lvl}`;
 };
 
 /** The selected slot's full description, shown under the grid. */
 function slotNote(i: number): string {
-  const s = inventory[i];
-  if (!s) return 'Empty slot';
+  const s = slotItem(i);
+  if (!s) return i < WORN_SLOTS ? `${WORN[i].toUpperCase()}: nothing worn` : 'Empty slot';
   return s.what === 'potion'
     ? `${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores 40% ${s.potion.toUpperCase()}`
-    : `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `soaks ${Math.round(armorSoak(s.gear) * 100)}% damage`}`;
+    : `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `soaks ${Math.round(armorSoak(s.gear) * 100)}% damage`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
 }
 
-function drawInventory(m: PauseMenu): void {
+function drawBag(m: PauseMenu): void {
   const { w, h } = game.view, b = gridBox();
   text(ctx, `INVENTORY ${inventory.length}/${SLOTS}`, w / 2, STRIP_H + 5, 1, GOLD, 'center');
-  for (let i = 0; i < SLOTS; i++) {
-    const r = cellRect(i), on = m.row === i;
+  for (let i = 0; i < SLOT_COUNT; i++) {
+    const r = slotRect(i), on = m.row === i;
     ctx.fillStyle = '#0d1526'; ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.strokeStyle = on ? GOLD : '#2e3d57'; ctx.lineWidth = 1;
     ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
-    if (inventory[i]) itemIcon(r.x, r.y);
+    if (slotItem(i)) itemIcon(r.x, r.y);
     const label = slotLabel(i);
     // the label sits in the gap under the cell, not inside it
     if (label) text(ctx, label, r.x + r.w / 2, r.y + r.h + 1, 1, on ? HI : DIM, 'center');
@@ -224,21 +247,25 @@ function drawInventory(m: PauseMenu): void {
   text(ctx, 'UP/DOWN MOVE  Z WEARS  ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
 }
 
-/** The grid's cursor moving with the arrow keys, wrapping round the 30 slots. */
+/** The cursor moving with the arrow keys, wrapping round every slot. */
 export function moveSlot(m: PauseMenu, d: -1 | 1): void {
-  m.row = (m.row + d + SLOTS) % SLOTS;
+  m.row = (m.row + d + SLOT_COUNT) % SLOT_COUNT;
 }
 
-/** Z on the inventory page: put the selected piece on (potions do nothing). */
+/** Z on a slot: put the selected piece on, or take the worn one off. Both
+ *  swap, so the piece being replaced lands in the slot that freed up. */
 export function wearSlot(m: PauseMenu): void {
-  if (inventory[m.row]?.what === 'gear') { wear(m.row); m.row = Math.min(m.row, inventory.length - 1); }
+  if (m.row < WORN_SLOTS) unequip(WORN[m.row]);
+  else if (wear(gridSlot(m.row))) m.row = Math.min(m.row, WORN_SLOTS + inventory.length - 1);
 }
 
-/** X on the inventory page: throw the selected piece away. */
+/** X on a slot: throw what it holds away. */
 export function throwRow(m: PauseMenu): void {
-  if (!inventory[m.row]) return;
-  inventory.splice(m.row, 1);
-  m.row = Math.min(m.row, Math.max(0, inventory.length - 1));
+  if (!slotItem(m.row)) return;
+  if (m.row < WORN_SLOTS) gear[WORN[m.row]] = null;
+  else inventory.splice(gridSlot(m.row), 1);
+  m.row = Math.min(m.row, SLOT_COUNT - 1);
+  recalcStats(); // throwing off what you wear leaves you bare
 }
 
 /* ---- the strip and the whole menu ---- */
@@ -285,7 +312,7 @@ export function drawPause(): void {
   const { w, h } = game.view;
   ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
   if (m.page === 'stats') drawStats(m);
-  else if (m.page === 'inventory') drawInventory(m);
+  else if (m.page === 'inventory') drawBag(m);
   else if (m.page === 'skills') drawSkillScreen();
   else if (m.page === 'settings') drawSettings(w, h, true);
   else if (m.page === 'awards') drawAchievements(w, h, STRIP_H);
