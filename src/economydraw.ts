@@ -6,7 +6,7 @@ import { SKILLS } from './config';
 import { activeSkill } from './progress';
 import { keyName } from './input';
 import { CARRY_T, carrying, gearDrops, type GearItem } from './gear';
-import { drops, FLY_T, flying, npcNear, RESPEC_PRICES, shop, shopStock, TRAINER_ITEMS, TRAINER_SLOTS, trainer, wallet } from './economy';
+import { drops, FLY_T, flying, npcNear, RESPEC_PRICES, sellPrice, shop, shopStock, stockCount, TRAINER_ITEMS, TRAINER_SLOTS, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
 import { art } from './artsheets';
@@ -166,9 +166,10 @@ export function drawShop(): void {
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(bx + 4.5, y - 3.5, bw - 9, 13); }
     const afford = wallet.coins >= it.price;
     text(ctx, it.key ? `${it.name} - ${keyName(it.key)}` : it.name, bx + 9, y, 1, HI, 'left');
-    if (it.kind === 'hp' || it.kind === 'mp') text(ctx, `x${wallet[it.kind]}`, bx + 112, y, 1, DIM, 'left');
+    text(ctx, `x${stockCount(it)}`, bx + 112, y, 1, DIM, 'left');
     text(ctx, `${it.price}G`, bx + bw - 9, y, 1, afford ? GOLD : '#e07a8a', 'right');
   });
-  text(ctx, 'Z BUY   ESC CLOSE', w / 2, by + bh - 24, 1, DIM, 'center');
-  text(ctx, stock[shop.sel].desc, w / 2, by + bh - 12, 1, '#5d708f', 'center');
+  const row = stock[shop.sel];
+  text(ctx, 'Z BUY   X SELL   ESC CLOSE', w / 2, by + bh - 24, 1, DIM, 'center');
+  text(ctx, `${row.desc}  -  SELLS ${sellPrice(row)}G`, w / 2, by + bh - 12, 1, '#5d708f', 'center');
 }

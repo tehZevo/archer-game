@@ -3,8 +3,8 @@ import { arena, dummy, memoryStorage, release, step, tap } from './helpers';
 import { P } from '../src/config';
 import { killMob } from '../src/combat';
 import {
-  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, NPC_R, PRICES, RESPEC_PRICES, shop, shopStock,
-  POTION_CD, START_POTIONS, trainer, TRAINER_ITEMS, wallet } from '../src/economy';
+  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, NPC_R, PRICES, RESPEC_PRICES, sellPrice, shop,
+  shopStock, POTION_CD, START_POTIONS, trainer, TRAINER_ITEMS, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
 import { addPotion, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
@@ -185,6 +185,33 @@ describe('the shop', () => {
     tap('escape');
     expect(shop.open).toBe(false);
     expect(game.pause).toBeFalsy();
+  });
+
+  it('X sells the selected row for half its price', () => {
+    clearGear();
+    standAt(keeper());
+    tap('up');
+    const stock = shopStock(), bow = stock.find((r) => r.kind === 'weapon')!;
+
+    // the shop sells the town's own bow; selling it takes the whole piece off
+    // the grid and pays half what it costs
+    equip({ ...bow.item! });
+    wallet.coins = 0;
+    shop.sel = stock.indexOf(bow);
+    tap('x');
+    expect(wallet.coins).toBe(sellPrice(bow));
+    expect(inventory).toHaveLength(0);
+  });
+
+  it('selling an empty row is refused', () => {
+    clearGear();
+    standAt(keeper());
+    tap('up');
+    const stock = shopStock(), bow = stock.find((r) => r.kind === 'weapon')!;
+    wallet.coins = 0;
+    shop.sel = stock.indexOf(bow);
+    tap('x');
+    expect(wallet.coins).toBe(0);
   });
 });
 
