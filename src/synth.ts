@@ -110,6 +110,8 @@ function chain(a: AudioContext, src: AudioNode, v: Base, t0: number): void {
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + atk);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(v.dur, atk + 0.01));
+  // the voice's own chain (source, filter, drive, tremolo) feeds the envelope
+  node.connect(g);
   // a world-positioned sound (an enemy's hit) sits left/right of centre
   let out: AudioNode = g;
   if (v.pan) {
