@@ -8,6 +8,7 @@ import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
 import { START } from '../src/world';
 import { cast } from '../src/skills';
+import { shotBox } from '../src/skillfx';
 import { useTime } from '../src/castrules';
 import { dev } from '../src/dev';
 import { sfx } from '../src/audio';
@@ -479,5 +480,20 @@ describe('a miss against you', () => {
     expect(player.invulnQuiet).toBe(true);
     step(1);
     expect(player.invuln).toBeLessThan(MISS_IFRAMES);
+  });
+});
+
+describe('the enemy you are hitting (the HUD names it)', () => {
+  beforeEach(() => arena(1));
+
+  it('is the closest one the Z slot reaches, the same one its volley takes', () => {
+    const near = dummy(140), far = dummy(170);
+    expect(shotBox()).toEqual([near]); // the HUD's line reads this mob
+    expect(shotBox(2)).toEqual([near, far]); // and a multi-target shot takes them nearest first
+  });
+
+  it('is nobody once they are past the shot\'s reach', () => {
+    dummy(100 + P.SHOT_REACH + 10);
+    expect(shotBox()).toEqual([]);
   });
 });

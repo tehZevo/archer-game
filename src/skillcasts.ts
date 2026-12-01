@@ -12,7 +12,7 @@ import { atkSpeed, useTime } from './castrules';
 import { applyStatus } from './status';
 import { barrageTargets } from './skills';
 import { DROP_BACK, TIDE_FRAMES, tideArrives } from './fxsprites';
-import { alive, eachShot, fxUnder, nearest, pose, setPose } from './skillfx';
+import { alive, eachShot, fxUnder, nearest, pose, setPose, shotBox } from './skillfx';
 
 import type { Mob, SkillKey, SkillRank } from './types';
 
@@ -32,7 +32,7 @@ function twinShot(r: SkillRank): void {
   endHover();
   pose('shoot', 'double-shot');
   const face = player.face;
-  const tg = nearest(player.x + face * P.SHOT_REACH / 2, player.y + player.h / 2 + 9, P.SHOT_REACH, 54, r.targets);
+  const tg = shotBox(r.targets);
   later(P.Z_WINDUP / atkSpeed(), () => {
     sfx.shoot();
     const mx = player.x + face * 8, my = player.y + 13;

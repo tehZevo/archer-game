@@ -1,4 +1,5 @@
 import { game, later, player } from './state';
+import { P } from './config';
 import { hitbox, NUM_GAP } from './combat';
 import { useTime } from './castrules';
 import type { CastName, FxKind, Mob, SkillKey } from './types';
@@ -23,6 +24,12 @@ export function nearest(cx: number, cy: number, w: number, h: number, n: number)
     .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x))
     .slice(0, n);
 }
+
+/** The box the Z slot (Quick Shot and Double Shot) picks its targets from:
+ *  SHOT_REACH ahead of the way you face. The HUD reads the enemy you're
+ *  hitting off this same box (see hud.ts). */
+export const shotBox = (n = 1): Mob[] =>
+  nearest(player.x + player.face * P.SHOT_REACH / 2, player.y + player.h / 2 + 9, P.SHOT_REACH, 54, n);
 
 /** A cast whose beats are spread over time: `fn` runs once per beat `gap` apart
  *  from `start` (the default cadence, `NUM_GAP`). Pass a `gap` when the volley
