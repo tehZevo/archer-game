@@ -5,10 +5,10 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   release(); arena(30); game.pause = { page: 'stats', row: 0 };
   setKey('down', true);
   const frames = Math.ceil((REPEAT_DELAY + 2 * REPEAT_RATE) / P.STEP) + 1;
-  for (let i = 0; i < frames; i++) tick();
-  const moved = game.pause.row;
+  let moved = 0, last = game.pause.row;
+  for (let i = 0; i < frames; i++) { tick(); if (game.pause.row !== last) moved++; last = game.pause.row; }
   setKey('down', false); step(5);
-  check('holding Down in the Esc menu repeats the move, releasing stops it', moved >= 3 && game.pause.row === moved, `moved ${moved}`);
+  check('holding Down in the Esc menu repeats the move, releasing stops it', moved >= 3 && game.pause.row === last, `moved ${moved}`);
   game.pause = null;
 
   // local only: the code rows are skipped and can't be used

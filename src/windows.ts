@@ -140,8 +140,9 @@ function statsInput(m: PauseMenu, dt: number): void {
   if (pressed('x')) throwRow(m);
 }
 
-/** The inventory page: Up/Down moves the cursor round the grid, Z wears the
- *  selected piece, X throws it away (Left/Right page, as on every other page). */
+/** The bag page: Up/Down moves the cursor over the worn pair and the grid,
+ *  Z wears the selected piece (or takes the worn one off), X throws it away.
+ *  Left/Right page, as on every other page. */
 function bagInput(m: PauseMenu, dt: number): void {
   if (repeated('up', dt)) moveSlot(m, -1);
   if (repeated('down', dt)) moveSlot(m, 1);

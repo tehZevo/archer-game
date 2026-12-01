@@ -52,7 +52,7 @@ export const armorSoak = (i: GearItem): number => Math.min(40, 5 + i.lvl) / 100;
 /** The two slots. Both start empty (naked and bowless at Lv.1). */
 export const gear = { weapon: null as GearItem | null, armor: null as GearItem | null };
 
-/** True when `item` is worth putting on over what is in its slot. */
+/** True when `item` beats what is in its slot (the bag's sort order). */
 export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
@@ -79,8 +79,9 @@ export function wear(i: number): boolean {
 /** Take off what is in a slot, into the grid (if there is room). */
 export function unequip(kind: GearKind): boolean {
   const item = gear[kind];
-  if (!item || invFull()) return false;
-  gear[kind] = null; addGear(item);
+  if (!item) return false;
+  if (!addGear(item)) { logMsg('Your bag is full'); return false; } // it stays on
+  gear[kind] = null;
   recalcStats(); // back to the 10-watt bow you always have
   return true;
 }
@@ -143,15 +144,14 @@ export function updateGear(dt: number): void {
   }
 }
 
-/** Take a piece off the floor: worn if it's an upgrade, else bagged. False
- *  (and it stays lying there) when it's no upgrade and the bag is full.
- *  `byPet` (the pet fetching it) sends the tile flying to the pet. */
+/** Take a piece off the floor into the grid. False (and it stays lying there)
+ *  when the grid is full. `byPet` (the pet fetching it) sends the tile flying
+ *  to the pet. */
 export function takeGear(d: GearDrop, byPet = false): boolean {
-  const on = isUpgrade(d.item);
   if (!equip(d.item)) return false;
   gearDrops.splice(gearDrops.indexOf(d), 1);
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
-  logMsg(`${on ? 'Equipped' : 'Bagged'} ${d.item.name} Lv.${d.item.lvl}`);
+  logMsg(`Bagged ${d.item.name} Lv.${d.item.lvl}`);
   return true;
 }
 
