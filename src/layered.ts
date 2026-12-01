@@ -14,8 +14,8 @@ import { art } from './artsheets';
    the weapons to come.
    Long hair also has a back layer, behind everything; hair may reach past
    the 20x28 frame, into the stacking canvas's padding.
-   Only the idles exist so far: every other pose shows the idle until
-   it's drawn. The art comes from specs/rendering/player-sketches
+   Only the idles and his walk exist so far: every other pose shows the
+   idle until it's drawn. The art comes from specs/rendering/player-sketches
    (big.mjs for him, fem.mjs for her).
    ============================================================ */
 
@@ -147,8 +147,10 @@ const BODY = {
 /** The arms: bracer, forearm, round hand. They swing as the body turns: the
  *  front one (its hand outlined both sides) with it, the back one, tucked
  *  behind the body, the other way. */
-const backArm = (turn: number): Cel => cel(13 - turn, 18, ['p 2.', 's p D', '2s D', '2S D', '2D .']);
-const frontArm = (turn: number): Cel => cel(4 + turn, 18, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']);
+const BACK_ARM_ROWS = ['p 2.', 's p D', '2s D', '2S D', '2D .'];
+const FRONT_ARM_ROWS = ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .'];
+const backArm = (turn: number): Cel => cel(13 - turn, 18, BACK_ARM_ROWS);
+const frontArm = (turn: number): Cel => cel(4 + turn, 18, FRONT_ARM_ROWS);
 const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
   [-1]: { back: backArm(-1), front: frontArm(-1) },
   0: { back: backArm(0), front: frontArm(0) },
@@ -160,6 +162,7 @@ const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
    flaring to the knee, 1px shorter (her head sits a pixel lower). Her
    long wavy hair hangs in front and back layers, and from the jaw down
    swings a frame behind her body's turn. */
+// cels:female (written by `npm run cels` from fem.mjs: edit the sketch, not these)
 const FEMALE_BODY = {
   left: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 3r 2R Z 2c Q 4.', '2. Z R Q 2c C v r R C 2c Q 4.', '. Z r 4. X v R Z v X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. X 10V X 4.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
   mid: cel(0, 16, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '6. X 6V X 6.', '5. X 8V X 5.', '4. X 10V X 4.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
@@ -177,6 +180,7 @@ const FEMALE_HAIR: Record<-1 | 0 | 1, Cel> = {
   [0]: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '17. o 2h o', '16. o H h o .', '16. H h o 2.', '15. 3o 3.']),
   [1]: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '16. h H h o .', '15. 2h H o 2.', '15. h H o 3.', '14. 3o 4.']),
 };
+// end cels
 
 const femArms = (turn: -1 | 0 | 1): { back: Cel; front: Cel } => ({
   back: cel(12 - turn, 19, ['p 2.', 's p D', '2s D', '2S D', '2D .']),
@@ -208,6 +212,42 @@ export const IDLE_FRAME_S = 0.6;
 
 /** The idle frame at cycle time t (s). */
 export const idleIndex = (t: number): number => Math.floor(t / IDLE_FRAME_S) % IDLE.length;
+
+/* ---------------- male walk ----------------
+   Four steps after MapleStory's, at 225ms a frame (its 180ms, slowed): passing
+   (legs together under him), a stride (one leg planted ahead, the other
+   kicked up behind), passing (legs crossing), the other stride. The head
+   holds still; the arms swing opposite the legs, the shoulders staying put
+   while the arm leans (the hand `swing` px forward for the front arm, back
+   for the back one), hanging straight as the legs pass. The shirt's back
+   edge reaches a pixel further than the idle's, to show under the
+   swinging arm. From walk.mjs. */
+// cels:walk (written by `npm run cels` from walk.mjs: edit the sketch, not these)
+const WALK_FRAMES = [
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', '. Z r 3. X 4v R Z v X 5.', '2. Z 3. Y 3n y 3n Y 5.', '6. X 7V X 5.', '6. X 7V X 5.', '6. 9X 5.', '5. Y 3p Y 3p Y 6.', '5. Y p P p P p P Y 7.', '5. Y p P p P p Y 8.', '4. F 5f F 9.', '4. 8F 8.']),
+    back: cel(13, 18, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(4, 18, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0 },
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', 'Z R 4. X 4v R Z v X 5.', 'Z 5. Y 3n y 3n Y 5.', '6. X 7V X 5.', '6. X 7V X 5.', '6. 9X 5.', '5. Y 3p Y 3P Y 6.', '4. Y p P p 2Y 3P Y 6.', '3. F Y p P Y 2. Y 2P Y 6.', '3. 4F 3. F 3f F 5.', '10. 6F 4.']),
+    back: cel(11, 18, ['2. p 2.', '. s p D .', '2s D 2.', '2S D 2.', '2D 3.']), front: cel(4, 18, ['D p 4.', '. D s p 2.', '2. D 2s D', '2. D 2S D', '3. 2D .']), swing: 2 },
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', 'Z R 4. X 4v R Z v X 5.', 'Z 5. Y 3n y 3n Y 5.', '6. X 7V X 5.', '6. X 7V X 5.', '6. 9X 5.', '5. Y 3p Y 3P Y 6.', '6. Y p P Y 2P Y 7.', '5. F f Y p P Y P Y 7.', '5. 4F 3f F 7.', '8. 6F 6.']),
+    back: cel(13, 18, ['p 2.', 's p D', '2s D', '2S D', '2D .']), front: cel(4, 18, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']), swing: 0 },
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', '. Z r 3. X 4v R Z v X 5.', '2. Z 3. Y 3n y 3n Y 5.', '6. X 7V X 5.', '6. X 7V X 5.', '6. 9X 5.', '5. Y 3P Y 3p Y 6.', '4. Y 3P 2Y p P p Y 6.', '3. F Y 2P Y 2. Y p P Y 6.', '3. 4F 3. F 3f F 5.', '10. 6F 4.']),
+    back: cel(13, 18, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(2, 18, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), swing: -2 },
+];
+// end cels
+
+const walkFrame = ({ body, back, front, swing }: { body: Cel; back: Cel; front: Cel; swing: number }): LayerFrame => ({
+  body, back, front, head: [0, 0], face: 'neutral', hands: [[14 - swing, 21], [5 + swing, 21]],
+});
+export const WALK: LayerFrame[] = WALK_FRAMES.map(walkFrame);
+export const WALK_FRAME_S = 0.225; // MapleStory's 180ms, slowed 20%
+
+/** A look's frames for a pose, and the one showing at cycle time t (s). Her
+ *  walk isn't drawn yet, nor any other pose: they show the idle. */
+export function layerFrame(l: Look, pose: string, t: number): LayerFrame {
+  if (pose === 'walk' && l.body === 1) return WALK[Math.floor(t / WALK_FRAME_S) % WALK.length];
+  const idle = idleFor(l);
+  return idle[idleIndex(t)];
+}
 
 /** Each layer of a frame, back to front, with its top-left in frame pixels
  *  (the hat goes in between, see drawLayered). */
@@ -265,15 +305,15 @@ export const LAYER_PAD = 8;
 const PAD = LAYER_PAD;
 let stackCv: HTMLCanvasElement | null = null;
 
-/** The idle frame at cycle time t stacked into one image, hat and all (on a
+/** A pose's frame at cycle time t stacked into one image, hat and all (on a
  *  canvas reused every call, so draw it before stacking another). Stacking
  *  first lets a tint or fade wash the whole archer as one. `left` and `top`
  *  place the image from the archer's feet, facing right. */
-export function drawLayered(look: Look, t: number): { img: HTMLCanvasElement; left: number; top: number } {
+export function drawLayered(look: Look, t: number, pose = 'idle'): { img: HTMLCanvasElement; left: number; top: number } {
   if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD; }
   const x = stackCv.getContext('2d') as CanvasRenderingContext2D;
   x.clearRect(0, 0, stackCv.width, stackCv.height);
-  const f = idleFor(look)[idleIndex(t)], { under, over } = frameCels(f);
+  const f = layerFrame(look, pose, t), { under, over } = frameCels(f);
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), PAD + c.x + dx, PAD + c.y + dy);
   under.forEach(put);
   if (look.hat) {

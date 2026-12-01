@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, memoryStorage, release, tap } from './helpers';
 import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
-import { FEMALE_IDLE, IDLE, stackRows } from '../src/layered';
+import { FEMALE_IDLE, IDLE, stackRows, WALK } from '../src/layered';
 import { NPC_R, wallet } from '../src/economy';
 import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, lookPalette, myLook, setMyLook, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
@@ -345,6 +345,13 @@ describe('the new layered sprite (behind the dev toggle)', () => {
     IDLE.forEach((f, i) => {
       const drawn = sketch.FRAMES[(i + 1) % IDLE.length];
       expect(stackRows(f)).toEqual(drawn);
+    });
+  });
+
+  it('its male walk stacks up to the sketch, frame by frame', async () => {
+    const sketch = await import('../specs/rendering/player-sketches/walk.mjs');
+    WALK.forEach((f, i) => {
+      expect(stackRows(f)).toEqual(sketch.FRAMES[i]);
     });
   });
 
