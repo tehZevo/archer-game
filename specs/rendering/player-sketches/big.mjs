@@ -52,8 +52,8 @@ export const body = (turn) => [
 
 /** Arms, as [x, y, rows]: bracer, forearm, round hand. The front one is
  *  outlined on both sides of the hand; the back one shows past the body. */
-export const FRONT_ARM = [4, 18, ['Dpp.', 'Dss.', 'DssD', 'DSSD', '.DD.']];
-export const BACK_ARM = [13, 18, ['ppD', 'ssD', 'ssD', 'SSD', 'DD.']];
+export const FRONT_ARM = [4, 18, ['Dp..', 'Dsp.', 'DssD', 'DSSD', '.DD.']];
+export const BACK_ARM = [13, 18, ['p..', 'spD', 'ssD', 'SSD', 'DD.']];
 
 /** Layers stacked back to front, each [x, y, rows] ('.' is clear). */
 function stack(layers) {

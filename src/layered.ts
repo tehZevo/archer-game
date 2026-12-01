@@ -138,8 +138,8 @@ const BODY = {
 /** The arms: bracer, forearm, round hand. They swing as the body turns: the
  *  front one (its hand outlined both sides) with it, the back one, tucked
  *  behind the body, the other way. */
-const backArm = (turn: number): Cel => cel(13 - turn, 18, ['2p D', '2s D', '2s D', '2S D', '2D .']);
-const frontArm = (turn: number): Cel => cel(4 + turn, 18, ['D 2p .', 'D 2s .', 'D 2s D', 'D 2S D', '. 2D .']);
+const backArm = (turn: number): Cel => cel(13 - turn, 18, ['p 2.', 's p D', '2s D', '2S D', '2D .']);
+const frontArm = (turn: number): Cel => cel(4 + turn, 18, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']);
 const ARMS: Record<-1 | 0 | 1, { back: Cel; front: Cel }> = {
   [-1]: { back: backArm(-1), front: frontArm(-1) },
   0: { back: backArm(0), front: frontArm(0) },
