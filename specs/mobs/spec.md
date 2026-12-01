@@ -22,6 +22,17 @@ A mob's damage is a roll of 50–100% of its level's maximum, so two mobs of a k
 
 An area's level band is a short run of levels, and its small mob set sits at spread points within it: the lightest at the bottom, the heaviest at the top. The area's **boss** is the top walking row of that set, grown huge, and keeps that row's level.
 
+## Spawning
+
+A floor's platforms share one **mob budget**: the sum of their default group sizes. A fresh floor starts with every platform at its cap, and a wave arrives on a single global timer, bringing half of what the floor is missing from that budget. Platforms below their minimum fill first, and whatever the wave has left lands on platforms picked at random.
+
+- **A minimum per platform.** Every platform keeps a floor of enemies (half its default group) even when you strip it, so the floor never goes quiet.
+- **A maximum per platform.** No platform runs past its ceiling (half again its default group) however long you leave it.
+- **One global respawn clock.** A single interval drives the whole floor — no per-platform timers, and nothing that speeds up with how fast you kill.
+- **A capped total.** Because the budget is shared, the mobs on one platform come at the expense of the others, which is what pushes you to circulate rather than camp.
+
+The boss and the training dummy sit outside the wave; boss floors and towns use the same cycle as the combat floors.
+
 ## Why
 
 The roster is the game's enemy list — 100-odd creatures, each individually tunable and nameable — rather than a handful of species re-skinned by floor.
