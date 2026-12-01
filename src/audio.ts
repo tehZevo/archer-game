@@ -134,4 +134,6 @@ export const sfx = {
   },
   portal: (): void => tone(330, 0.3, 'sine', 0.2, 990),
   coin: (): void => { tone(988, 0.06, 'square', 0.1); tone(1319, 0.14, 'square', 0.1, undefined, 0.055); },
+  /** Up beside an NPC: a short, friendly chirp as their window opens. */
+  npc: (): void => { tone(587, 0.07, 'triangle', 0.14); tone(880, 0.11, 'triangle', 0.12, undefined, 0.06); },
 };
