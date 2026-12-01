@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { arena, climb, dummy, ground, release, step } from './helpers';
 import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
-import { ELITE, MOB_TYPES, P, VARIANT_CHANCE } from '../src/config';
+import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
 import { DRAWN, hasMobArt } from '../src/mobart';
-import { MOB_GEN } from '../src/sprites';
-import { VARIANT_ART } from '../src/variantart';
-import { areaMobs, floorMobs, pickVariant } from '../src/floor';
+import { areaMobs, floorMobs } from '../src/floor';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
@@ -69,8 +67,8 @@ describe('enemy types', () => {
     for (const m of pool) expect(!m.areas || m.areas.includes('*')).toBe(true);
   });
 
-  it('every base enemy has at least one area to spawn in', () => {
-    const orphaned = MOB_TYPES.filter((m) => !m.of && !m.areas?.length).map((m) => m.n);
+  it('every enemy has at least one area to spawn in', () => {
+    const orphaned = MOB_TYPES.filter((m) => !m.areas?.length).map((m) => m.n);
     expect(orphaned).toEqual([]);
   });
 
@@ -181,62 +179,28 @@ describe('chasing', () => {
   });
 });
 
-describe('enemy variants (cousins of an area\'s enemies that turn up in their place)', () => {
-  const variants = MOB_TYPES.filter((m) => m.of);
-  const typeNamed = (name: string) => MOB_TYPES.find((m) => m.n === name)!;
-  const drawnVariants = Object.keys(VARIANT_ART);
-  /** Which pixels of a sprite's first frame are filled, as a string of 0s and 1s. */
-  function silhouette(name: string): string {
-    const g = MOB_GEN[name]().frames[0].g;
-    let mask = '';
-    for (let i = 0; i < g.w * g.h; i++) mask += g.px[i * 4 + 3] ? '1' : '0';
-    return mask;
-  }
+describe('the roster (every enemy stands on its own, with no variants)', () => {
+  const areas = [...new Set(MOB_TYPES.flatMap((m) => m.areas ?? []))].filter((a) => a !== '*');
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-    game.mobs.length = 0;
+  it('every enemy names the areas it lives in', () => {
+    for (const m of MOB_TYPES) expect(m.areas?.length ?? 0).toBeGreaterThan(0);
   });
 
-
-
-
-
-  it('every variant is of a real (non-variant) enemy, and lives where that enemy does', () => {
-    for (const v of variants) {
-      const parent = typeNamed(v.of!);
-      expect(parent).toBeTruthy();
-      expect(parent.of).toBeFalsy();
-      expect(v.areas?.length).toBeGreaterThan(0);
-      for (const area of v.areas!) expect(parent.areas).toContain(area);
+  it('an area fields at most AREA_MOB_CAP of the enemies that live there', () => {
+    for (const area of areas) {
+      const fielded = areaMobs(area);
+      expect(fielded.length).toBeLessThanOrEqual(AREA_MOB_CAP);
+      for (const m of fielded) expect(m.areas).toContain(area);
     }
   });
 
-  it('variants are never one of a floor\'s two types', () => {
-    const areas = [...new Set(MOB_TYPES.flatMap((m) => m.areas ?? []))].filter((a) => a !== '*');
-    for (const area of areas) for (const m of areaMobs(area)) expect(m.of).toBeFalsy();
-  });
-
-  it('usually the enemy itself spawns; now and then its variant does instead', () => {
-    const snail = typeNamed('Garden Snail');
-    expect(pickVariant(snail, 'Whispering Woods', VARIANT_CHANCE + 0.01)).toBe(snail);
-    expect(pickVariant(snail, 'Whispering Woods', 0).n).toBe('Red Snail');
-  });
-
-  it('a variant only turns up in its own areas', () => {
-    const gull = typeNamed('Gull');
-    expect(pickVariant(gull, 'Sunlit Shore', 0)).toBe(gull);
-    expect(pickVariant(gull, 'Endless Sky', 0).n).toBe('Storm Gull');
-  });
-
-  it('waves spawn variants', () => {
+  it('a wave spawns the enemy its zone names', () => {
     gotoPlace(climb(2));
     game.mobs.length = 0;
-    for (const zone of game.floor.spawns) zone.types = ['Enemy Crab'];
-    vi.spyOn(Math, 'random').mockReturnValue(0.01); // every roll picks the variant
+    for (const zone of game.floor.spawns) zone.types = ['Blue Crab'];
     spawnWave();
     expect(game.mobs.length).toBeGreaterThan(0);
-    for (const m of game.mobs) expect(m.type.of).toBeTruthy();
+    for (const m of game.mobs) expect(m.type.n).toBe('Blue Crab');
   });
 });
 

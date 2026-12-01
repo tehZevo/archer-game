@@ -164,7 +164,7 @@ describe('a boss fight', () => {
       const deckMiddle = (): number => deck.x + deck.w / 2;
 
       beforeEach(() => {
-        deck = { x: WORLD.w / 2 - 60, y: ground.y - 48, w: 120, h: 16 };
+        deck = { x: WORLD.w / 2 - 30, y: ground.y - 48, w: 60, h: 16 };
         game.floor.platforms.push(deck);
       });
 
@@ -196,7 +196,7 @@ describe('a boss fight', () => {
       });
 
       it('a slam from the platform jumps down to you below', () => {
-        const below = deck.x + deck.w + 40;
+        const below = deck.x + deck.w + 20;
         standAt(below);
         bossOnDeck();
         boss.boss = { act: 'windSlam', t: 0.01, cd: 9, air: false } as never;
