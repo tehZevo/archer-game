@@ -11,6 +11,7 @@ import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorSoak } from './gear';
+import { addPotion, clearInventory, potionCount, setPotions } from './inventory';
 import type { GearItem } from './gear';
 import { mobLevel } from './world';
 import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
@@ -27,12 +28,30 @@ import type { Floor, Mob, Npc, SkillKey } from './types';
    keeper (pets.ts).
    ============================================================ */
 
-/** What you carry (saved). You start with a small kit of potions. */
+/** What you carry (saved). Coins live here; the potions are a stack in the
+ *  inventory grid, read and written through these accessors. You start with a
+ *  small kit of potions. */
 export const START_POTIONS = 3;
-export const wallet = { coins: 0, hp: START_POTIONS, mp: START_POTIONS };
+export const wallet = {
+  coins: 0,
+  get hp(): number { return potionCount('hp'); },
+  set hp(n: number) { setPotions('hp', n); },
+  get mp(): number { return potionCount('mp'); },
+  set mp(n: number) { setPotions('mp', n); },
+};
+
+/** The kit every run begins with: two stacks at the start of the grid. */
+function startingKit(): void {
+  clearInventory();
+  addPotion('hp', START_POTIONS);
+  addPotion('mp', START_POTIONS);
+}
+
+// the accessors have no storage of their own, so the grid opens holding the kit
+startingKit();
 
 /** Back to the starting kit: a fresh start clears your gold and potions too. */
-export function resetWallet(): void { wallet.coins = 0; wallet.hp = START_POTIONS; wallet.mp = START_POTIONS; }
+export function resetWallet(): void { wallet.coins = 0; startingKit(); }
 
 /** A pile of coins on the floor. */
 export interface Coin { x: number; y: number; vy: number; v: number; t: number; landed: boolean }
@@ -59,7 +78,6 @@ export const PICK_R = 16;        // px from your centre a pile can be picked up
 export const POTION_HEAL = 0.4;  // a potion restores 40% of max HP / MP
 export const POTION_CD = 0.6;    // s between potions
 export const PRICES = { hp: 30, mp: 30 };
-export const CARRY_MAX = 99;     // potions of each kind
 
 /** Coins a defeated enemy drops: an exponential 10 at Lv.1 to 1000 at Lv.100
  *  (the same curve as enemy HP), each pile 80–100% of that. */
@@ -230,16 +248,15 @@ export function buy(kind: ShopKind): boolean {
   const row = shopStock().find((r) => r.kind === kind);
   if (!row) return false;
   if (wallet.coins < row.price) return false;
-  // gear goes on if it beats what you wear, else into the bag (see gear.ts)
+  // gear goes straight into the inventory grid (see gear.ts)
   if (row.item) {
-    if (!equip({ ...row.item })) return false; // no upgrade, and the bag is full
+    if (!equip({ ...row.item })) return false; // the grid is full
     wallet.coins -= row.price;
     return true;
   }
   const pot = kind as 'hp' | 'mp';
-  if (wallet[pot] >= CARRY_MAX) return false;
+  if (!addPotion(pot)) return false; // the stack is full
   wallet.coins -= row.price;
-  wallet[pot]++;
   return true;
 }
 

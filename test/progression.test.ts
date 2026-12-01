@@ -6,7 +6,14 @@ import { visitSage } from '../src/sage';
 import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
-import { bag, BAG_SIZE, baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
+import { baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
+import { SLOTS, inventory } from '../src/inventory';
+
+/** The gear levels sitting in the grid (a slot's `count` for a potion stack). */
+const levels = (i = -1): number[] | number => {
+  const l = inventory.map((s) => (s.what === 'gear' ? s.gear.lvl : s.count));
+  return i < 0 ? l : l[i];
+};
 import { apply, clearSave, hasSave, load, migrate, save, snapshot } from '../src/save';
 import { gainExp, game, gotoPlace, player, spawnMob } from '../src/state';
 import { lastTown, samePlace, START } from '../src/world';
@@ -215,6 +222,7 @@ describe('equipment', () => {
 
   it('a Lv.10 bow is a 6-watt bow: its watt is your attack', () => {
     expect(equip(gearFor('weapon', 10))).toBe(true);
+    wear(0); // worn from the grid, it is your attack
     expect(baseWatt()).toBeCloseTo(6.57, 2);
     expect(player.war).toBeCloseTo(65.65, 1); // the bow's watt × 10 DEX
 
@@ -226,52 +234,47 @@ describe('equipment', () => {
     expect(hit.v).toBeGreaterThan(player.war * 0.6 * 0.9); // Double Shot's 60%, less variance
   });
 
-  it('a weaker piece goes in the bag; a stronger one goes on, putting the old one in the bag', () => {
-    equip(gearFor('weapon', 10));
+  it('every piece goes into the grid, whatever its level, and nothing goes on', () => {
+    expect(equip(gearFor('weapon', 10))).toBe(true);
+    expect(gear.weapon).toBeNull(); // pickup no longer auto-equips
     expect(equip(gearFor('weapon', 4))).toBe(true);
-    expect(gear.weapon?.lvl).toBe(10);
-    expect(bag.map((i) => i.lvl)).toEqual([4]);
+    expect(levels()).toEqual([10, 4]);
 
-    expect(equip(gearFor('weapon', 20))).toBe(true);
-    expect(gear.weapon?.lvl).toBe(20);
-    expect(bag.map((i) => i.lvl)).toEqual([4, 10]);
+    expect(equip(gearFor('armor', 20))).toBe(true);
+    expect(levels()).toEqual([10, 4, 20]);
   });
 
-  it('wearing a spare swaps it with what you had on; taking a piece off bags it', () => {
+  it('wearing a piece swaps what you had on into the grid; taking it off puts it back', () => {
     equip(gearFor('weapon', 10));
-    equip(gearFor('weapon', 20)); // bag: [Lv.10]
+    equip(gearFor('weapon', 20)); // the grid: [Lv.10, Lv.20]
     expect(wear(0)).toBe(true);
     expect(gear.weapon?.lvl).toBe(10);
-    expect(bag.map((i) => i.lvl)).toEqual([20]);
+    expect(levels()).toEqual([20]); // the Lv.10 bow left the grid, the Lv.20 took its place
 
     expect(unequip('weapon')).toBe(true);
     expect(gear.weapon).toBeNull();
-    expect(bag).toHaveLength(2);
+    expect(levels()).toEqual([20, 10]);
   });
 
-  it('with the bag full, a lesser piece is left where it lies, but an upgrade still goes on', () => {
-    equip(gearFor('weapon', 20));
-    equip(gearFor('armor', 2));
-    while (bag.length < BAG_SIZE) bag.push(gearFor('armor', 1));
+  it('with the grid full, the next piece is left where it lies', () => {
+    while (inventory.length < SLOTS) inventory.push({ what: 'gear', gear: gearFor('armor', 1) });
     expect(equip(gearFor('weapon', 3))).toBe(false);
-    expect(bag).toHaveLength(BAG_SIZE);
-
-    expect(equip(gearFor('weapon', 25))).toBe(true);
-    expect(gear.weapon?.lvl).toBe(25);
+    expect(inventory).toHaveLength(SLOTS);
   });
 
-  it('in the Esc menu, Z on a spare puts it on and X throws it away', () => {
+  it('in the Esc menu, Z on a piece puts it on and X throws it away', () => {
     equip(gearFor('weapon', 20));
-    equip(gearFor('weapon', 7)); // into the bag
+    equip(gearFor('weapon', 7)); // into the grid, above the Lv.20
     tap('escape');
-    game.pause!.row = STAT_KEYS.length + 2; // the bag sits under the stats
+    game.pause!.page = 'inventory';
+    game.pause!.row = 1; // the Lv.7 bow, the grid's second slot
 
     tap('z');
     expect(gear.weapon?.lvl).toBe(7);
-    expect(bag[0]?.lvl).toBe(20);
+    expect(levels(0)).toBe(20); // the Lv.20 bow took its slot back
 
     tap('x');
-    expect(bag).toHaveLength(0);
+    expect(inventory).toHaveLength(0);
     expect(gear.weapon?.lvl).toBe(7);
     expect(game.pause).toBeTruthy();
     tap('escape');
@@ -279,6 +282,7 @@ describe('equipment', () => {
 
   it('armor soaks a share of each hit', () => {
     expect(equip(gearFor('armor', 30))).toBe(true);
+    wear(0);
     expect(gearSoak()).toBe(0.35);
     player.invuln = 0;
     hurtPlayer(100, undefined, player.level);
@@ -330,10 +334,10 @@ describe('equipment', () => {
       player.y = drop.y - player.h;
       player.onGround = true;
       step(1);
-      expect(gear[drop.item.kind]).toBeNull();
+      expect(gear[drop.item.kind]).toBeNull(); // it lies there until you pick it up
 
       tap('x');
-      expect(gear[drop.item.kind]).not.toBeNull();
+      expect(inventory).toHaveLength(1); // it goes into the grid, not onto you
       expect(gearDrops).toHaveLength(0);
     });
 
@@ -354,16 +358,18 @@ describe('equipment', () => {
       vi.unstubAllGlobals();
     });
 
-    it('your gear and your bag survive a reload', () => {
+    it('your gear and your inventory survive a reload', () => {
       equip(gearFor('weapon', 20));
+      wear(0);
       equip(gearFor('armor', 34));
-      equip(gearFor('weapon', 7));
+      wear(0);
+      equip(gearFor('weapon', 7)); // a spare, left in the grid
       save();
       clearGear();
       load();
       expect(gear.weapon?.name).toBe(gearFor('weapon', 20).name);
       expect(gear.armor?.lvl).toBe(34);
-      expect(bag).toEqual([gearFor('weapon', 7)]);
+      expect(inventory).toEqual([{ what: 'gear', gear: gearFor('weapon', 7) }]);
     });
   });
 });
@@ -502,6 +508,7 @@ describe('stats', () => {
     clearGear();
     const plain = player.war; // a bare 5-watt bow × 10 DEX
     equip(gearFor('weapon', 40));
+    wear(0);
     expect(player.war).toBeGreaterThan(plain);
     expect(player.war).toBeCloseTo(16.27 * 10, 0); // a Lv.40 bow's watt × 10 DEX
   });

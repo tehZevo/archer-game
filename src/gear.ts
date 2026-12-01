@@ -1,20 +1,20 @@
 import { P } from './config';
 import { MAX_LEVEL, recalcStats } from './progress';
 import { COIN_LIFE, fallDrop } from './economy';
+import { addGear, clearInventory, invFull, inventory } from './inventory';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
 import type { Floor, Mob } from './types';
 
 /* ============================================================
  * Equipment: a weapon and an armor piece, one equipped per slot,
- * plus a small bag of spares.
+ * plus a 30-slot inventory of spares (see inventory.ts).
  *
- * An upgrade goes straight on and the piece it replaces goes in the
- * bag; a lesser piece goes in the bag too, while there is room. Each
- * piece keeps its own name and level, and the Esc menu swaps a spare
- * back on (see wear). Gear is scaled to the level it is found or
- * bought at, so a bow picked up in the Craggy Mountains is worth more
- * than one bought on the Beach.
+ * Every piece you pick up goes into the inventory; what you wear is
+ * only what you put on from there. Each piece keeps its own name and
+ * level, and is scaled to the level it is found or bought at, so a
+ * bow picked up in the Craggy Mountains is worth more than one
+ * bought on the Beach.
  * ============================================================ */
 
 export type GearKind = 'weapon' | 'armor';
@@ -56,54 +56,38 @@ export const gear = { weapon: null as GearItem | null, armor: null as GearItem |
 export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
-/** Spare pieces, in the order they were picked up. */
-export const BAG_SIZE = 4;
-export const bag: GearItem[] = [];
-export const bagFull = (): boolean => bag.length >= BAG_SIZE;
+/** True when picking this piece up would succeed: the grid has room. */
+export const takeable = (_item: GearItem): boolean => !invFull();
 
-/** True when picking this piece up would succeed: an upgrade goes straight on,
- *  a lesser piece needs room in the bag. */
-export const takeable = (item: GearItem): boolean => isUpgrade(item) || !bagFull();
-
-/** Put a piece on if it is an upgrade (the old one goes in the bag, room
- *  permitting), else stow it in the bag. False when it fit nowhere. */
+/** Put a piece of gear in the inventory grid. False when it is full. */
 export function equip(item: GearItem): boolean {
-  if (!takeable(item)) return false;
-  if (isUpgrade(item)) {
-    const old = gear[item.kind];
-    gear[item.kind] = item;
-    if (old && !bagFull()) bag.push(old);
-    recalcStats(); // the new bow's watt is your attack now (see recalcStats)
-    return true;
-  }
-  bag.push(item);
-  return true;
+  return addGear(item);
 }
 
-/** Put on the bag's i-th piece, whatever its level; what it replaces
- *  takes its place in the bag. */
+/** Put on the grid's i-th piece, whatever its level; what it replaces
+ *  takes its place in the grid. */
 export function wear(i: number): boolean {
-  const item = bag[i];
-  if (!item) return false;
-  const old = gear[item.kind];
-  gear[item.kind] = item;
-  if (old) bag[i] = old; else bag.splice(i, 1);
+  const slot = inventory[i];
+  if (!slot || slot.what !== 'gear') return false;
+  const old = gear[slot.gear.kind];
+  gear[slot.gear.kind] = slot.gear;
+  if (old) slot.gear = old; else inventory.splice(i, 1);
   recalcStats(); // the piece you just put on is your attack now
   return true;
 }
 
-/** Take off what is in a slot, into the bag (if there is room). */
+/** Take off what is in a slot, into the grid (if there is room). */
 export function unequip(kind: GearKind): boolean {
   const item = gear[kind];
-  if (!item || bagFull()) return false;
-  gear[kind] = null; bag.push(item);
+  if (!item || invFull()) return false;
+  gear[kind] = null; addGear(item);
   recalcStats(); // back to the 10-watt bow you always have
   return true;
 }
 
-/** Wipe the slots and the bag back to nothing (a new run). */
+/** Wipe the slots and the grid back to nothing (a new run). */
 export function clearGear(): void {
-  gear.weapon = null; gear.armor = null; bag.length = 0;
+  gear.weapon = null; gear.armor = null; clearInventory();
   recalcStats();
 }
 

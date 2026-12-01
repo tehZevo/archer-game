@@ -14,7 +14,7 @@ import { keysUi } from './keys';
 import { helpKey } from './linkhelp';
 import { openSkillEditor, skillEditor, skillEditorInput } from './skilleditor';
 import { atTabEdge, skillScreenKey } from './skillscreen';
-import { openPause, pageSettingsKey, spendRow, statRows, throwRow, turnPage } from './pausemenu';
+import { openPause, moveSlot, pageSettingsKey, spendRow, statRows, throwRow, turnPage, wearSlot } from './pausemenu';
 import type { PauseMenu } from './types';
 
 /**
@@ -113,6 +113,7 @@ function pauseInput(m: PauseMenu, dt: number): void {
   if (pressed('crystal-tide')) { turnPage(1); return; }
   for (const [k, d] of [['left', -1], ['right', 1]] as const) if (pressed(k) && arrowsTurn(m, k)) { turnPage(d); return; }
   if (m.page === 'stats') { statsInput(m, dt); return; }
+  if (m.page === 'inventory') { bagInput(m, dt); return; }
   if (pressed('pick-up')) { game.pause = null; return; }
   if (m.page === 'skills') {
     for (const k of NAV) if (pressed(k)) skillScreenKey(k);
@@ -136,5 +137,14 @@ function statsInput(m: PauseMenu, dt: number): void {
   if (repeated('up', dt)) m.row = (m.row + n - 1) % n;
   if (repeated('down', dt)) m.row = (m.row + 1) % n;
   if (confirmed()) spendRow(m);
+  if (pressed('x')) throwRow(m);
+}
+
+/** The inventory page: Up/Down moves the cursor round the grid, Z wears the
+ *  selected piece, X throws it away (Left/Right page, as on every other page). */
+function bagInput(m: PauseMenu, dt: number): void {
+  if (repeated('up', dt)) moveSlot(m, -1);
+  if (repeated('down', dt)) moveSlot(m, 1);
+  if (confirmed()) wearSlot(m);
   if (pressed('x')) throwRow(m);
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, CRAB, dummy, ground, SNAIL, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { capAdd, hurtPlayer } from '../src/boss';
-import { clearGear, equip, gearFor } from '../src/gear';
+import { clearGear, equip, gearFor, wear } from '../src/gear';
 import { critChance, critMult, critOverflow, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
@@ -365,6 +365,7 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
     expect(player.war).toBeCloseTo(50, 9);
     // the bow's watt is the level term: a Lv.21 bow is worth ~9.16
     equip(gearFor('weapon', 21));
+    wear(0); // and it goes on from the grid
     expect(player.war).toBeCloseTo(9.16 * 10, 0);
   });
 

@@ -5,7 +5,8 @@ import { killMob } from '../src/combat';
 import {
   buy, COIN_LIFE, coinValue, drops, FLY_T, flying, NPC_R, PRICES, RESPEC_PRICES, shop, shopStock,
   POTION_CD, START_POTIONS, trainer, TRAINER_ITEMS, wallet } from '../src/economy';
-import { clearGear, gear } from '../src/gear';
+import { clearGear, equip, gear, gearFor } from '../src/gear';
+import { addPotion, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -168,7 +169,8 @@ describe('the shop', () => {
     shop.sel = stock.indexOf(bow);
     tap('z');
     expect(wallet.coins).toBe(0);
-    expect(gear.weapon?.name).toBe(bow.item?.name);
+    // it goes into the inventory, not straight onto your back
+    expect(inventory).toEqual([{ what: 'gear', gear: bow.item }]);
 
     wallet.coins = armor.price - 1;
     shop.sel = stock.indexOf(armor);
@@ -278,5 +280,33 @@ describe('a drop about to go out', () => {
     expect(fadeAlpha(3)).toBeCloseTo(1);
     expect(fadeAlpha(2)).toBeCloseTo(0.25);
     expect(fadeAlpha(1)).toBeCloseTo(1);
+  });
+});
+
+describe('the inventory', () => {
+  beforeEach(() => {
+    release();
+    arena(5);
+    clearGear();
+  });
+
+  it('holds 30 slots, gear one per slot and a potion stack as one slot', () => {
+    expect(SLOTS).toBe(30);
+    equip(gearFor('weapon', 10));
+    addPotion('hp', 5);
+    expect(inventory).toEqual([
+      { what: 'gear', gear: gearFor('weapon', 10) },
+      { what: 'potion', potion: 'hp', count: 5 },
+    ]);
+    expect(wallet.hp).toBe(5); // the wallet reads the grid's stack
+    addPotion('hp', 2);
+    expect(inventory).toHaveLength(2); // the stack grows, it doesn't add a slot
+    expect(wallet.hp).toBe(7);
+  });
+
+  it('the 31st piece is the one that does not fit', () => {
+    for (let i = 0; i < SLOTS - 1; i++) expect(equip(gearFor('weapon', 1))).toBe(true);
+    expect(equip(gearFor('weapon', 2))).toBe(true); // the 30th slot
+    expect(equip(gearFor('weapon', 3))).toBe(false);
   });
 });

@@ -469,6 +469,7 @@ describe('skills screen', () => {
       player.job = JOBS[1]; // tiers 0 and 1 showing
       press('escape');
       press('e');
+      press('e'); // past the BAG page, onto SKILLS
     });
 
     it('Right from the first tier goes to the next tier', () => {
@@ -484,10 +485,10 @@ describe('skills screen', () => {
       expect(game.pause?.page).toBe('settings');
     });
 
-    it('Left on the first tier turns back to STATS', () => {
+    it('Left on the first tier turns back to the BAG page', () => {
       skillScreen.tab = 0;
       press('left');
-      expect(game.pause?.page).toBe('stats');
+      expect(game.pause?.page).toBe('inventory');
     });
   });
 
@@ -643,10 +644,11 @@ describe('settings', () => {
     expect(menu.open).toBe(true);
   });
 
-  it('in the Esc menu, E twice pages to SETTINGS, with the game still paused', () => {
+  it('in the Esc menu, E three times pages to SETTINGS, with the game still paused', () => {
     arena();
     const time = game.time;
     tap('escape');
+    tap('e');
     tap('e');
     tap('e');
     expect(game.pause?.page).toBe('settings');
@@ -659,6 +661,7 @@ describe('settings', () => {
     tap('escape');
     tap('e');
     tap('e');
+    tap('e');
     tap('right');
     expect(game.pause?.page).toBe('settings');
     expect(settings.sound).toBe(6);
@@ -669,6 +672,7 @@ describe('settings', () => {
     tap('escape');
     tap('e');
     tap('e');
+    tap('e');
     settingsUi.sel = SETTING_ROWS.indexOf('keys');
     tap('left');
     expect(game.pause?.page).toBe('skills');
@@ -677,6 +681,7 @@ describe('settings', () => {
   it('on the SETTINGS page, Right on the DONE row turns on to AWARDS', () => {
     arena();
     tap('escape');
+    tap('e');
     tap('e');
     tap('e');
     settingsUi.sel = SETTING_ROWS.indexOf('done');
