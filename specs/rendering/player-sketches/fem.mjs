@@ -107,6 +107,9 @@ function swing(mask, dx) {
   }
   return out;
 }
+/** A hair style's two layers {back, front} from the masks' options: shorter
+ *  and flared further, it reads as lifted (her fall). */
+export const hairPair = (b = {}, f = {}) => ({ back: hairCel(backMask(b), frontMask(f)), front: hairCel(frontMask(f), backMask(b)) });
 /** The hair layers for each lag (-1, 0, 1), in frame pixels. */
 const BODY0 = body(0);
 export const HAIR_BACK = Object.fromEntries([-1, 0, 1].map((l) => [l, hairCel(swing(backMask(), -l), swing(frontMask(), -l))]));

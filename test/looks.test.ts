@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, memoryStorage, release, tap } from './helpers';
 import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
-import { FEMALE_IDLE, FEMALE_WALK, IDLE, stackRows, WALK } from '../src/layered';
+import { FALL, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_WALK, IDLE, JUMP, stackRows, WALK } from '../src/layered';
 import { NPC_R, wallet } from '../src/economy';
 import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, lookPalette, myLook, setMyLook, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
@@ -352,6 +352,30 @@ describe('the new layered sprite (behind the dev toggle)', () => {
     const sketch = await import('../specs/rendering/player-sketches/walk.mjs');
     WALK.forEach((f, i) => {
       expect(stackRows(f)).toEqual(sketch.FRAMES[i]);
+    });
+  });
+
+  it('its male jump stacks up to the sketch', async () => {
+    const sketch = await import('../specs/rendering/player-sketches/jump.mjs');
+    expect(stackRows(JUMP[0])).toEqual(sketch.FRAMES[0]);
+  });
+
+  it('its male fall stacks up to the sketch, frame by frame', async () => {
+    const sketch = await import('../specs/rendering/player-sketches/jump.mjs');
+    FALL.forEach((f, i) => {
+      expect(stackRows(f)).toEqual(sketch.FRAMES[1 + i]);
+    });
+  });
+
+  it('its female jump stacks up to the sketch', async () => {
+    const sketch = await import('../specs/rendering/player-sketches/femjump.mjs');
+    expect(stackRows(FEMALE_JUMP[0], sketch.W, sketch.H, sketch.OX, sketch.OY)).toEqual(sketch.FRAMES[0]);
+  });
+
+  it('its female fall stacks up to the sketch, frame by frame', async () => {
+    const sketch = await import('../specs/rendering/player-sketches/femjump.mjs');
+    FEMALE_FALL.forEach((f, i) => {
+      expect(stackRows(f, sketch.W, sketch.H, sketch.OX, sketch.OY)).toEqual(sketch.FRAMES[1 + i]);
     });
   });
 
