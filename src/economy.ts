@@ -255,6 +255,7 @@ export function talk(): boolean {
   if (n.kind === 'board') openBoard(lastTown(game.floor.place));
   if (n.kind === 'sage') visitSage();
   if (n.kind === 'chairs') openChairShop();
+  sfx.npc(); // you hear the window open, not just see it
   return true;
 }
 
