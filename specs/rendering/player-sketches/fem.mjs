@@ -20,9 +20,9 @@ export const body = (turn) => [
   '2. Z 4. Y 2n y n Y 7.', // a narrow belted waist
   '6. X 6V X 6.', // a skirt flaring out to the knee
   '5. X 8V X 5.',
-  '4. X 10V X 4.',
   '4. 12X 4.',
   '6. Y 2p Y 2p Y 7.', // slim legs
+  '6. Y p P Y P p Y 7.',
   '6. F 3f F 3f F 5.',
   '6. 4F . 4F 5.',
 ].map(rle);

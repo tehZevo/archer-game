@@ -1,6 +1,6 @@
 // Her walk: his steps (walk.mjs) on her body, at the same pace: passing, a
 // stride, passing, the other stride. Her legs show only below the skirt
-// (rows 25-27), so each step is three rows of them. The arms lean from
+// (rows 24-27), so each step is four rows of them: his, less the hips. The arms lean from
 // fixed shoulders like his; her hair trails a pixel behind on the strides
 // and settles as she passes, so it bounces with each step.
 import { poke } from './png.mjs';
@@ -13,34 +13,38 @@ export { OY } from './fem.mjs';
 const LEGS = {
   // passing: the legs together under her, the back foot trailing a little
   passOne: [
-    '......YpPpPpY.......',
-    '.....FfffffF........',
-    '.....FFFFFFFF.......',
+    '.....YpPpPpPY.......',
+    '.....YpPpPpY........',
+    '....FfffffF.........',
+    '....FFFFFFFF........',
   ],
   // the stride: the far leg planted ahead, the near one kicked up behind
   strideFar: [
-    '....YpPY.YPPY.......',
-    '..FfFF...FfffF......',
-    '.........FFFFFF.....',
+    '....YpPpYYPPPY......',
+    '...FYpPY..YPPY......',
+    '...FFFF...FfffF.....',
+    '..........FFFFFF....',
   ],
   // passing: the legs crossing under her, the near foot just lifting behind
   passTwo: [
     '......YpPYPPY.......',
-    '.....FfFFfffF.......',
+    '.....FfYpPYPY.......',
+    '.....FFFFfffF.......',
     '........FFFFFF......',
   ],
   // the other stride: near leg planted ahead, far leg kicked up behind
   strideNear: [
-    '....YPPY.YpPY.......',
-    '..FfFF...FfffF......',
-    '.........FFFFFF.....',
+    '....YPPPYYpPpY......',
+    '...FYPPY..YpPY......',
+    '...FFFF...FfffF.....',
+    '..........FFFFFF....',
   ],
 };
 
 /** A step's body layer (no arms, from the scarf down) as [x, y, rows]. */
 function stepBody(legs, { flare = false } = {}) {
   const g = flare ? poke(body(0), SWAY) : body(0);
-  return [0, 16, [...g.slice(16, 25), ...legs]];
+  return [0, 16, [...g.slice(16, 24), ...legs]];
 }
 // `swing` as his; `lag` is how far her hair trails (as in her idle: 1 is a
 // pixel behind her).
