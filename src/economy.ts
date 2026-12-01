@@ -11,7 +11,7 @@ import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorSoak } from './gear';
-import { addPotion, clearInventory, potionCount, setPotions } from './inventory';
+import { addPotion, clearInventory, inventory, potionCount, setPotions } from './inventory';
 import type { GearItem } from './gear';
 import { mobLevel } from './world';
 import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
@@ -177,6 +177,15 @@ export type ShopKind = 'hp' | 'mp' | 'weapon' | 'armor';
 /** Gear costs more the higher up the tower it is made for. */
 export const gearPrice = (lvl: number): number => 40 + lvl * 25;
 
+/** What the shopkeeper pays for a row: half what it costs to buy. */
+export const sellPrice = (row: ShopRow): number => Math.round(row.price / 2);
+
+/** How many of a stock row you carry: the whole stack for a potion, the
+ *  matching pieces lying in the grid for a piece of gear. */
+export const stockCount = (row: ShopRow): number =>
+  row.item ? inventory.filter((s) => s.what === 'gear' && s.gear.name === row.name).length
+    : wallet[row.kind as 'hp' | 'mp'];
+
 /** The shopkeeper's stock: potions, plus a weapon and an armor
  *  piece built for this town's level, so each town sells its own tier. */
 export function shopStock(): ShopRow[] {
@@ -260,6 +269,18 @@ export function buy(kind: ShopKind): boolean {
   return true;
 }
 
+/** Sell the selected row: a whole piece of gear off the grid, one potion off
+ *  its stack. The stock is the same on both sides of the counter, so the row
+ *  you pick is what you sell. False when you have none of it. */
+export function sell(row: ShopRow): boolean {
+  if (!stockCount(row)) return false;
+  if (row.item) inventory.splice(inventory.findIndex((s) => s.what === 'gear' && s.gear.name === row.name), 1);
+  else wallet[row.kind as 'hp' | 'mp']--;
+  wallet.coins += sellPrice(row);
+  sfx.coin();
+  return true;
+}
+
 /** Up beside an NPC talks to them (the shopkeeper opens the shop). */
 export function talk(): boolean {
   if (!player.onGround || player.climb || !pressed('up')) return false;
@@ -276,13 +297,15 @@ export function talk(): boolean {
   return true;
 }
 
-/** Shop input: Up/Down pick, Z/Enter buys, Esc or X closes. */
+/** Shop input: Up/Down pick, Z buys, X sells what you have of that row,
+ *  Esc closes. */
 export function shopInput(): void {
   const stock = shopStock(), n = stock.length;
   if (pressed('up')) shop.sel = (shop.sel + n - 1) % n;
   if (pressed('down')) shop.sel = (shop.sel + 1) % n;
   if (pressed('double-shot') || pressed('enter') || pressed(' ')) buy(stock[shop.sel].kind);
-  if (pressed('escape') || pressed('pick-up')) shop.open = false;
+  if (pressed('x')) sell(stock[shop.sel]);
+  if (pressed('escape')) shop.open = false;
 }
 
 /** The trainer's menu: Up/Down picks a service, Z takes it, Esc or X closes.
