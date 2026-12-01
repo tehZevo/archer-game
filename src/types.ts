@@ -158,16 +158,14 @@ export interface Spawn {
   types: string[];
   /** Surface spots (tile centres) a mob can appear on; defaults to (x, y). */
   spots?: { x: number; y: number }[];
-  /** Max mobs alive from this zone at once (default 1). */
+  /** The platform's default group (see groupSize): a wave keeps each
+   *  platform between WAVE_MIN and WAVE_MAX of this. */
   cap?: number;
   /** Patrol bounds (the platform's walkable extent). */
   minX?: number;
   maxX?: number;
   /** The platform block the zone sits on (undefined = the ground). */
   block?: number;
-  /** Recent kills here (halves every wave). A hot zone refills less and its
-   *  enemies turn up on the other platforms instead (see spawnWave). */
-  heat?: number;
 }
 
 export interface Mob {
