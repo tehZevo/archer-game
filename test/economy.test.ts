@@ -3,9 +3,10 @@ import { arena, dummy, memoryStorage, release, step, tap } from './helpers';
 import { P } from '../src/config';
 import { killMob } from '../src/combat';
 import {
-  buy, coinValue, drops, FLY_T, flying, NPC_R, PRICES, RESPEC_PRICES, shop, shopStock,
+  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, NPC_R, PRICES, RESPEC_PRICES, shop, shopStock,
   POTION_CD, START_POTIONS, trainer, TRAINER_ITEMS, wallet } from '../src/economy';
 import { clearGear, gear } from '../src/gear';
+import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { mobLevel, START } from '../src/world';
@@ -265,5 +266,17 @@ describe('saving the wallet', () => {
     expect(wallet.coins).toBe(0);
     expect(wallet.hp).toBe(START_POTIONS);
     expect(wallet.mp).toBe(START_POTIONS);
+  });
+});
+
+describe('a drop about to go out', () => {
+  it('is solid, then breathes on a 2s cycle once its last seconds start', () => {
+    expect(fadeAlpha(COIN_LIFE)).toBe(1); // a fresh pile is solid
+    expect(fadeAlpha(FADE_T)).toBe(1); // and stays so to the last
+    // one pulse: full down to a quarter and back, over FADE_CYCLE seconds
+    expect(fadeAlpha(4)).toBeCloseTo(0.25);
+    expect(fadeAlpha(3)).toBeCloseTo(1);
+    expect(fadeAlpha(2)).toBeCloseTo(0.25);
+    expect(fadeAlpha(1)).toBeCloseTo(1);
   });
 });
