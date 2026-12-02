@@ -26,6 +26,8 @@ export interface Packet {
   f: number;
   /** Samples, oldest first. */
   s: Sample[];
+  /** The sender's name, so a ghost is labelled from its first packet. */
+  n?: string;
 }
 
 export const SAMPLE_MS = 100;  // 10 samples/s of motion...
@@ -101,8 +103,10 @@ export class Recorder {
   private lastSample = -Infinity;
   private lastSend = -Infinity;
 
-  /** Call every frame; returns a packet when one is due, else null. */
-  tick(now: number, x: number, y: number, vx: number, vy: number, pose: Pose, face: number): Packet | null {
+  /** Call every frame; returns a packet when one is due, else null. `name`
+   *  rides along so a ghost is labelled from its very first packet, before its
+   *  own name tag (the `who` store) has reached us. */
+  tick(now: number, x: number, y: number, vx: number, vy: number, pose: Pose, face: number, name = ''): Packet | null {
     if (now - this.lastSample >= SAMPLE_MS) {
       this.lastSample = now;
       this.buf.push({ t: now, s: [Math.round(x), Math.round(y), Math.round(vx), Math.round(vy), Math.max(0, POSES.indexOf(pose))] });
@@ -111,6 +115,6 @@ export class Recorder {
     this.lastSend = now;
     const s = this.buf.map(({ t, s }) => [Math.round(t - now), ...s] as Sample);
     this.buf = [];
-    return { t: Math.round(now), f: face < 0 ? -1 : 1, s };
+    return { t: Math.round(now), f: face < 0 ? -1 : 1, s, n: name };
   }
 }

@@ -293,13 +293,14 @@ export function drawGhosts(): void {
     drawArcher(look ?? DEFAULT_LOOK, g.x, feet, g.face, g.pose, now / 1000, 0.85, g.since,
       look ? undefined : col, false);
     const name = roster.names.get(id);
+    // under her feet, in the tiny font the mob labels use: it stays out of the
+    // way of the bubble above her head and reads on any tile
     if (name) {
-      const nx = Math.round(g.x), ny = Math.round(g.y) - 10;
-      // 1px dark outline so the tag reads over any background
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) text(ctx, name, nx + dx, ny + dy, 1, '#0d1424', 'center');
-      text(ctx, name, nx, ny, 1, col, 'center');
+      const nx = Math.round(g.x) - tinyWidth(name) / 2, ny = Math.round(feet) + 2;
+      tinyText(ctx, name, nx + 1, ny + 1, '#000'); // 1px down and right, like the mob's
+      tinyText(ctx, name, nx, ny, col);
     }
-    drawBubble(id, g.x, g.y - (name ? 12 : 2), now);
+    drawBubble(id, g.x, g.y - 2, now);
     drawEmote(id, g.x, g.y, g.face, now);
   }
 }
