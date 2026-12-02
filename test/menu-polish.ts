@@ -131,7 +131,7 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   check('without a code, the typed key is used', normalize(ev('ArrowLeft')) === 'left' && normalize(ev('X')) === 'x');
   check('labels are QWERTY until the layout is known', keyName('double-shot') === 'Z' && keyName('rush-toss') === 'Q');
   setLayout({ KeyZ: 'w', KeyQ: 'a', KeyW: 'z', KeyA: 'q' });
-  check('on AZERTY the labels show what the keys type', keyName('double-shot') === 'W' && keyName('rush-toss') === 'A' && keyName('rising-arrows') === 'Z' && keyName('escape') === 'ESCAPE');
+  check('on AZERTY the labels show what the keys type', keyName('double-shot') === 'W' && keyName('rush-toss') === 'A' && keyName('rising-arrows') === 'Z' && keyName('escape') === 'ESC');
   setLayout({});
   // rooms by hour: floors carry the UTC hour you entered them; towns never do; layouts ignore it
   check('the hour stamp is the UTC hour, YYYYMMDDHH', hourStamp(Date.UTC(2026, 10, 24, 14, 59, 59)) === '2026112414' && hourStamp(Date.UTC(2026, 10, 24, 15, 0, 0)) === '2026112415');
