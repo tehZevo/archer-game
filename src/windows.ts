@@ -24,13 +24,15 @@ import type { PauseMenu } from './types';
  * Returns true when one took this frame's input (the world doesn't step).
  */
 export function windowInput(dt: number): boolean {
+  // the confirm dialog stacks on top of an open NPC window (the sage's
+  // ADVANCE asks before the menu closes)
+  if (confirmUi.open) { confirmInput(); return true; }
   if (shop.open) { shopInput(); return true; }
   if (trainer.open) { trainerInput(); return true; }
   if (petShop.open) { petShopInput(); return true; }
   if (chairShop.open) { chairShopInput(); return true; }
   if (stylist.open) { stylistInput(); return true; }
   if (board.open) { boardInput(); return true; }
-  if (confirmUi.open) { confirmInput(); return true; }
   if (deathUi.open) { deathInput(); return true; }
   // the settings window (from the title menu)
   if (settingsUi.open) { settingsInput(); return true; }
