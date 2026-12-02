@@ -25,7 +25,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 const KEY = 'archer-game:save';
-const VERSION = 6; // 4: the starting kit (3 HP + 3 MP potions); 5: skill ids are slugs; 6: the bag is a 30-slot grid
+const VERSION = 7; // 4: the starting kit (3 HP + 3 MP potions); 5: skill ids are slugs; 6: the bag is a 30-slot grid; 7: SPI and LUK merge into WIS
 export const SAVE_EVERY = 5; // s between autosaves
 
 export interface SaveData {
@@ -142,6 +142,9 @@ export function migrate(d: SaveData): SaveData {
       { what: 'potion', potion: 'mp', count: d.potions?.mp ?? START_POTIONS },
     ];
   }
+  // v7 merges SPI and LUK into one WIS; an old save keeps its better investment
+  if (v < 7 && d.stats && d.stats.wis === undefined)
+    d.stats.wis = Math.max(d.stats.spi ?? 0, d.stats.luk ?? 0);
   d.v = VERSION;
   return d;
 }

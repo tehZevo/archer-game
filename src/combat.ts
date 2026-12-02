@@ -23,10 +23,10 @@ const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** The Aqua Barrier passive only holds while you carry more than AQUA_FERVOR stacks. */
 export const bubbleUp = (): boolean => isLearned('aqua-barrier') && game.player.fervor > P.AQUA_FERVOR;
-/** Base 15% crit, raised 2% a point by LUK and 5% a stack by Fervor. */
+/** Base 15% crit, raised 2% a point by WIS and 5% a stack by Fervor. */
 export const CRIT_PER_POINT = 0.02;
 const rawCrit = (stacks = game.player.fervor): number =>
-  0.15 + game.player.stats.luk * CRIT_PER_POINT + stacks * P.FERVOR_CRIT;
+  0.15 + game.player.stats.wis * CRIT_PER_POINT + stacks * P.FERVOR_CRIT;
 export const critChance = (stacks?: number): number => Math.min(1, rawCrit(stacks));
 /** Crit chance past 100%: every 1% over turns into 1% more crit damage. */
 export const critOverflow = (stacks?: number): number => Math.max(0, rawCrit(stacks) - 1);

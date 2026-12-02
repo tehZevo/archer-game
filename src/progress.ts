@@ -100,15 +100,14 @@ export function statsForLevel(level: number): { hpMax: number; mpMax: number; de
 }
 
 /* ---------------- core stats ----------------
-   Four stats upgraded with ability points (AP). Each point buys a different
-   aspect: DEX attack, VIT health, SPI mana, LUK crit. */
+   Three stats upgraded with ability points (AP). Each point buys a different
+   aspect: DEX attack, VIT health, WIS crit and mana. */
 export const AP_PER_LEVEL = 1;
 
 export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
   dex: { name: 'DEX', desc: 'Attack: weapon watt times DEX' },
   vit: { name: 'VIT', desc: 'Max HP +5%' },
-  spi: { name: 'SPI', desc: 'Max MP' },
-  luk: { name: 'LUK', desc: 'Crit chance +2% a point, to 100%; extra points add crit damage' },
+  wis: { name: 'WIS', desc: 'Max MP +2% and crit chance +2% a point, to 100%; extra points add crit damage' },
 };
 
 export const STAT_KEYS = Object.keys(STAT_INFO) as StatKey[];
@@ -119,8 +118,9 @@ export const STAT_KEYS = Object.keys(STAT_INFO) as StatKey[];
 export const statTotal = (key: StatKey): number => P.STAT_START + player.stats[key];
 
 /** Per-point contribution of each stat. DEX is the raw attack multiplier, so
- *  a point buys a full point of it (see recalcStats). */
-export const STAT_GAIN: Record<StatKey, number> = { dex: 1, vit: 0.05, spi: 4, luk: 0.4 };
+ *  a point buys a full point of it (see recalcStats). WIS is a % of the base
+ *  MP pool, the way VIT is of HP, so it keeps pace with level. */
+export const STAT_GAIN: Record<StatKey, number> = { dex: 1, vit: 0.05, wis: 0.02 };
 
 /** Recompute the live derived stats from base growth + core stat points. */
 export function recalcStats(): void {
@@ -133,7 +133,7 @@ export function recalcStats(): void {
   // the Sage's job advancements add a flat amount to both pools (see JOBS)
   const bonus = player.job?.hpmp ?? 0;
   player.hpMax = Math.round(base.hpMax * (1 + s.vit * STAT_GAIN.vit)) + bonus; // VIT is a % bonus so it keeps pace with level
-  player.mpMax = Math.round(base.mpMax + s.spi * STAT_GAIN.spi) + bonus;
+  player.mpMax = Math.round(base.mpMax * (1 + s.wis * STAT_GAIN.wis)) + bonus;
 }
 
 /** Spend one AP to raise a core stat. */

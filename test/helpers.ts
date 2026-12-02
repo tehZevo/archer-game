@@ -91,7 +91,7 @@ export function arena(level = 1, x = 100): void {
 
   player.level = level;
   player.job = jobForLevel(level);
-  player.stats = { dex: 0, vit: 0, spi: 0, luk: 0 };
+  player.stats = { dex: 0, vit: 0, wis: 0 };
   recalcStats();
   for (const k of Object.keys(player.ranks) as (keyof typeof player.ranks)[]) {
     player.ranks[k] = ['quick-shot', 'double-shot', 'feather-step', 'rush-toss', 'rising-arrows'].includes(k);

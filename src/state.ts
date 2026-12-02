@@ -71,7 +71,7 @@ export const player: Player = {
   expNext: expToNext(1),
   sp: 1, // one to start: Feather Step is bought with SP from Lv.1
   ap: 0,
-  stats: { dex: 0, vit: 0, spi: 0, luk: 0 },
+  stats: { dex: 0, vit: 0, wis: 0 },
   dex: start.dex,
   war: baseWatt() * start.dex, // the starting bow is a 5-watt bow: 5 × 5 DEX
   job: jobForLevel(1),

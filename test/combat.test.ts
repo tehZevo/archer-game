@@ -391,38 +391,38 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
 describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit damage)', () => {
   beforeEach(() => {
     arena(20);
-    player.stats.luk = 0;
+    player.stats.wis = 0;
     recalcStats();
   });
   afterEach(() => {
     vi.restoreAllMocks();
-    player.stats.luk = 0;
+    player.stats.wis = 0;
     recalcStats();
   });
 
   it('crits start at 15%, and each point adds 2%', () => {
     expect(critChance()).toBeCloseTo(0.15, 9);
-    player.stats.luk = 10;
+    player.stats.wis = 10;
     expect(critChance()).toBeCloseTo(0.35, 9);
   });
 
   it('the base 15% counts toward the cap, so 43 points fills it', () => {
-    player.stats.luk = 43;
+    player.stats.wis = 43;
     expect(critChance()).toBe(1);
   });
 
   it('crits hit for 2x below the cap', () => {
-    player.stats.luk = 10;
+    player.stats.wis = 10;
     expect(critMult()).toBe(2);
   });
 
   it('48 LUK is 11% past the cap', () => {
-    player.stats.luk = 48;
+    player.stats.wis = 48;
     expect(critOverflow()).toBeCloseTo(0.11, 9);
   });
 
   it('crit chance past the cap turns into crit damage: 48 LUK crits for 2.11x', () => {
-    player.stats.luk = 48;
+    player.stats.wis = 48;
     expect(critMult()).toBeCloseTo(2.11, 9);
   });
 
@@ -433,7 +433,7 @@ describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit dam
   });
 
   it('Fervor past the cap turns into crit damage too: 43 LUK and 6 stacks crit for 2.3x', () => {
-    player.stats.luk = 43;
+    player.stats.wis = 43;
     player.fervor = 6;
     expect(critMult()).toBeCloseTo(2.31, 9);
     player.fervor = 0;
@@ -444,11 +444,11 @@ describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit dam
     m.level = 20;
     // the same roll for both hits: under 15% it is no crit at 0 LUK; at 60 LUK every hit crits
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
-    player.stats.luk = 0;
+    player.stats.wis = 0;
     damage(m, 1);
     step(1); // the hit lands on its own beat
     const plain = 1e6 - m.hp;
-    player.stats.luk = 60;
+    player.stats.wis = 60;
     m.hp = 1e6;
     damage(m, 1);
     step(1);

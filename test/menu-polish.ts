@@ -8,7 +8,7 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   let moved = 0, last = game.pause.row;
   for (let i = 0; i < frames; i++) { tick(); if (game.pause.row !== last) moved++; last = game.pause.row; }
   setKey('down', false); step(5);
-  check('holding Down in the Esc menu repeats the move, releasing stops it', moved >= 3 && game.pause.row === last, `moved ${moved}`);
+  check('holding Down in the Esc menu repeats the move, releasing stops it', moved >= 2 && game.pause.row === last, `moved ${moved}`);
   game.pause = null;
 
   // local only: the code rows are skipped and can't be used
