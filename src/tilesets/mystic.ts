@@ -1,7 +1,7 @@
 import { hash, TOP_Y, type Paint, type Tileset } from '../tilekit';
 
 /* ============================================================
-   MYSTERIOUS TILESETS: the middle tier, where the tower gets strange.
+   MYSTERIOUS TILESETS: the middle tier, where things get strange.
    Mushroom Grotto, Crystal Caverns, Sunken Ruins.
    ============================================================ */
 

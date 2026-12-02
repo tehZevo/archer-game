@@ -27,7 +27,7 @@ export const CHAIR_KINDS: Record<ChairKind, ChairDef> = {
   stool: { name: 'STOOL', price: 300, desc: 'A SIMPLE THREE-LEGGED STOOL' },
   wooden: { name: 'WOODEN CHAIR', price: 1500, desc: 'A STURDY LADDER-BACK CHAIR' },
   armchair: { name: 'ARMCHAIR', price: 5000, desc: 'DEEP RED VELVET, GOLD PIPING' },
-  throne: { name: 'THRONE', price: 15000, desc: 'FIT FOR A QUEEN OF THE TOWER' },
+  throne: { name: 'THRONE', price: 15000, desc: 'FIT FOR A QUEEN' },
 };
 
 /** The chair you carry (null: none yet), and whether you're sitting on it. */

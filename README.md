@@ -1,6 +1,6 @@
 # Verdant Bound
 
-A vanilla-TypeScript, canvas-based vertical platformer: a classic MMO-flavoured archer climbing a tower.
+A vanilla-TypeScript, canvas-based vertical platformer: a classic MMO-flavoured archer climbing through Eurekaland.
 
 **[Play it in the browser](https://tehzevo.github.io/verdant-bound/)** — no install, no account. The latest release runs at that link; [`/dev`](https://tehzevo.github.io/verdant-bound/dev/) runs the tip of `master`.
 
