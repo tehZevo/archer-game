@@ -24,7 +24,8 @@ export const townPlanFor = (town: string): TownPlan =>
  *  - plaza: two decks over the ground (a balcony over the west one), the way down on the east one;
  *  - loft: the two decks, plus a loft over the west deck's right side holding the way down;
  *  - market: two stall decks either side, a bridge between them up top;
- *  - terrace: two terraces stepping up to the right, and a ledge off to the right.
+ *  - terrace: two terraces stepping up to the right, and a ledge off to the right;
+ *  - rest: a deck, a terrace and a bridge, and a shopkeeper (see buildRest).
  * Every town has at least two decks just over the ground with its people
  * spread across them, at heights a tile apart. Every level has two or three
  * tiles of headroom under the next one up. Houses,
@@ -108,13 +109,15 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
   return { x: at(22), y: high.top };
 }
 
-/** A rest: half the art of a town. A deck with a ladder, a terrace to its
- *  right, and a bridge between them up top holding the way down. No shop, no
- *  sage, no quest board: the ways up stand on the ground below. */
+/** A rest: half the art of a town. A deck with a ladder and the shopkeeper, a
+ *  terrace to its right, and a bridge between them up top holding the way down.
+ *  The shop is the one service it keeps; no sage, no quest board. The ways up
+ *  stand on the ground below. */
 function buildRest(k: TownKit): { x: number; y: number } {
-  const { G, T, level, at, ladder, rope, deco } = k;
+  const { G, T, level, at, ladder, rope, npc, deco } = k;
   const deck = level(7, 8, 1);
   ladder(7, deck.top, G);
+  npc('shop', at(11) + 4, deck.top);
   const terrace = level(21, 8, 1);
   rope(28, terrace.top, G);
   const bridge = level(13, 6, 2);
