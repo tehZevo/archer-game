@@ -79,13 +79,12 @@ describe('enemy types', () => {
   describe('on a Beach floor', () => {
     const beachFloors = [2, 3, 4];
 
-    it('the floor fields two different beach enemies, and its platforms use only those', () => {
+    it('the floor fields a beach pair, and its platforms use only those', () => {
       for (const n of beachFloors) {
         gotoPlace(climb(n));
         const spawns = game.floor.spawns;
         const pair = spawns[spawns.length - 1].types; // the ground's zone has both
         expect(pair.length).toBe(2);
-        expect(pair[0]).not.toBe(pair[1]);
         for (const name of pair) expect(beach).toContain(name);
         for (const zone of spawns) for (const t of zone.types) expect(pair).toContain(t);
       }
@@ -105,13 +104,14 @@ describe('enemy types', () => {
     });
   });
 
-  it('a floor\'s pair is fixed by its seed', () => {
-    const sequence = () => {
-      let i = 0;
-      return () => [0.1, 0.9, 0.5][i++ % 3];
-    };
-    const place = { path: 'shore', floor: 2 };
-    expect(floorMobs(place, sequence())).toEqual(floorMobs(place, sequence()));
+  it('the pair climbs the area\'s mobs as you go up', () => {
+    const lvl = (floor: number): number[] => floorMobs({ path: 'shore', floor })
+      .map((n) => MOB_TYPES.find((m) => m.n === n)!.lvl);
+    const [first, mid, last] = [1, 2, 3].map(lvl);
+    expect(first[0]).toBeLessThan(last[0]); // the bottom floor fields its weakest mob
+    expect(mid[0]).toBeGreaterThanOrEqual(first[0]); // and each floor is no weaker
+    expect(last[0]).toBeGreaterThanOrEqual(mid[0]);
+    expect(first[1]).toBeGreaterThanOrEqual(first[0]); // the pair straddles upward
   });
 });
 

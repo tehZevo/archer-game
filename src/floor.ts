@@ -21,14 +21,19 @@ export function areaMobs(area: string): MobType[] {
     .slice(0, AREA_MOB_CAP);
 }
 
-/** A floor's two enemy types, picked from its area's set (same for everyone
- *  in the room: own seeded stream, so layouts don't shift). Each platform
- *  then fields one of them or both (see generateFloor). */
-export function floorMobs(place: Place, seed: () => number): [string, string] {
-  const pool = areaMobs(areaOf(place)).map((m) => m.n);
-  const a = Math.floor(seed() * pool.length);
-  const b = (a + 1 + Math.floor(seed() * (pool.length - 1))) % pool.length;
-  return [pool[a], pool[b]];
+/** A floor's two enemy types, in the order the area's mobs climb. Its mobs
+ *  (sorted by level) give 2n-1 slots — one mob, then a pair, then the next
+ *  mob — spread evenly over the path's floors, so the pairing climbs as you
+ *  do. The pair straddles, which keeps the ground slab busy while the blocks
+ *  above set the ramp. */
+export function floorMobs(place: { path: string; floor: number }): [string, string] {
+  const pool = areaMobs(areaOf(place)).slice().sort((a, b) => a.lvl - b.lvl);
+  const last = pool.length - 1;
+  const floors = pathById(place.path)?.floors ?? pool.length;
+  // how far up the path this floor is, 0..1 (a one-floor path is the whole way)
+  const up = floors > 1 ? Math.min((place.floor - 1) / (floors - 1), 1) : 1;
+  const i = Math.min(Math.floor(up * last), last);
+  return [pool[i].n, pool[Math.min(i + 1, last)].n];
 }
 
 /** Enemies in a platform's group, by its walkable tiles: 4 on the
@@ -227,7 +232,7 @@ export function generateFloor(place: Place): Floor {
   if (isTown(place)) return trim(townFloor(place.town, rng));
   const ground = groundSlab();
   const mrng = seeded(hashStr(seedId + '-mobs'));
-  const pair = floorMobs(place, mrng);
+  const pair = floorMobs(place);
   const c: Climb = { ground, platforms: [ground], ropes: [], ladders: [] };
   const spawns: Spawn[] = [];
   const layout = pickLayout(seeded(hashStr(seedId + '-layout')), pathById(place.path)?.layouts);
