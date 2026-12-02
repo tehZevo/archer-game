@@ -42,6 +42,6 @@ export function drawChairShop(): void {
     text(ctx, mine ? 'YOURS' : `${def.price}G`, bx + bw - 9, y + 9, 1, mine ? MINE : wallet.coins >= def.price ? GOLD : POOR, 'right');
   });
   const sel = CHAIR_LIST[chairShop.sel];
-  text(ctx, chair.kind === sel ? 'F TO SIT' : 'ESC CLOSE', w / 2, by + bh - 20, 1, DIM, 'center');
+  if (chair.kind === sel) text(ctx, 'F TO SIT', w / 2, by + bh - 20, 1, DIM, 'center');
   text(ctx, CHAIR_KINDS[sel].desc, w / 2, by + bh - 9, 1, '#5d708f', 'center');
 }
