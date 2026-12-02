@@ -16,6 +16,7 @@
     "bake:music": "node scripts/esbuild.mjs scripts/bakemusic.ts .tmp/bakemusic.cjs --node && node .tmp/bakemusic.cjs",
     "fxpreview": "node scripts/esbuild.mjs scripts/fxpreview.ts .tmp/fxpreview.cjs --node && node .tmp/fxpreview.cjs",
     "cels": "node scripts/cels.mjs",
+    "release": "npm version --no-git-tag-version && git commit -am \"v$npm_package_version\" && git push && git push --tags",
     "test:watch": "vitest"
   },
   "devDependencies": {
