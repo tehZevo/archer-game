@@ -8,6 +8,7 @@ import { dev, devStops } from './dev';
 import { stylist, stylistKey } from './stylist';
 import { board, boardInput } from './quests';
 import { confirmInput, confirmUi } from './confirm';
+import { warpInput, warpUi } from './warp';
 import { deathInput, deathUi } from './deathui';
 import { settingsKey, settingsUi } from './settings';
 import { keysUi } from './keys';
@@ -27,6 +28,7 @@ export function windowInput(dt: number): boolean {
   // the confirm dialog stacks on top of an open NPC window (the sage's
   // ADVANCE asks before the menu closes)
   if (confirmUi.open) { confirmInput(); return true; }
+  if (warpUi.open) { warpInput(); return true; }
   if (shop.open) { shopInput(); return true; }
   if (trainer.open) { trainerInput(); return true; }
   if (petShop.open) { petShopInput(); return true; }
@@ -66,7 +68,7 @@ export function windowInput(dt: number): boolean {
 /** True while any of those windows is open (so Enter belongs to it, not the chat line). */
 export function windowOpen(): boolean {
   return shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open
-    || deathUi.open || settingsUi.open || achUi.open || dev.open || skillEditor.open || !!game.pause;
+    || warpUi.open || deathUi.open || settingsUi.open || achUi.open || dev.open || skillEditor.open || !!game.pause;
 }
 
 

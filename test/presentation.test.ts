@@ -556,7 +556,8 @@ describe('achievements', () => {
       player.vy = 0;
       player.onGround = true;
       player.climb = null;
-      tap('up');
+      tap('up'); // the summit portal's warp list, and the way up is on top
+      tap('z');
       expect(record.stats.floors).toBe(before + 1);
     });
 

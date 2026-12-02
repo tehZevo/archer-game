@@ -5,6 +5,8 @@ import { chairShop } from './chairs';
 import { drawChairShop } from './chairdraw';
 import { drawPetShop } from './petdraw';
 import { confirmUi, drawConfirm } from './confirm';
+import { warpUi } from './warp';
+import { drawWarp } from './warpdraw';
 import { deathUi, drawDeath } from './deathui';
 import { drawBoard, drawShop, drawTrainer, questLines, walletLine } from './economydraw';
 import { board } from './quests';
@@ -301,6 +303,7 @@ function drawOverlays(w: number, h: number): void {
   // the confirm dialog stacks on top of an open NPC window (the sage's
   // ADVANCE asks before the menu closes)
   if (confirmUi.open) { drawConfirm(); return; }
+  if (warpUi.open) { drawWarp(); return; }
   if (shop.open) { drawShop(); return; }
   if (trainer.open) { drawTrainer(); return; }
   if (petShop.open) { drawPetShop(); return; }
@@ -328,7 +331,7 @@ function drawHUDItems(): void {
   drawMinimap(); // under the skill bar
   const ey = drawStatusEffects(pad, drawBottomBars());
   drawChatLog(ey);
-  if (dev.open || game.pause || shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open) hudShadow(false); // full-screen panels have their own backdrops
+  if (dev.open || game.pause || shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open || warpUi.open) hudShadow(false); // full-screen panels have their own backdrops
   drawOverlays(w, h);
 }
 

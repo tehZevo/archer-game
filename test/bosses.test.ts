@@ -76,7 +76,8 @@ describe('a boss fight', () => {
     const up = game.floor.portals.find((q) => !q.down)!;
     standAt(up.x);
     player.y = up.y - player.h;
-    tap('up');
+    tap('up'); // the summit portal opens its warp list...
+    tap('z'); // ...and the row on top is the way up
   }
 
   /** Put the boss at x on the ground, starting the given move. */

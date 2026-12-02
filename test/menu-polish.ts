@@ -294,7 +294,8 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   // beaten: the way up opens
   killMob(boss);
   player.x = up.x; player.y = up.y - player.h; player.vx = player.vy = 0; player.onGround = true; player.climb = null;
-  tap('up');
+  tap('up'); // the summit portal opens its warp list; the way up is on top
+  tap('z');
   check('beating the boss clears it and the way up opens', !bossAlive() && samePlace(game.floor.place, climb(endN + 1)));
   player.hpMax = player.hp = hp0;
   // looks: hair style, hair colour, skin and outfit; set from the menu or the town stylist
