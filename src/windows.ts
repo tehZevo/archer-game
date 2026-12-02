@@ -106,7 +106,7 @@ function pageSettingsInput(): void {
 }
 
 /** The Esc menu's pages. Up/Down move the cursor and climb the page's stack
- *  (see nav.ts), Left/Right switch tabs, Z acts, X is the page's secondary. */
+ *  (see nav.ts), Left/Right switch tabs, Z acts. */
 function pauseInput(m: PauseMenu, dt: number): void {
   // an open item menu takes the keys before the page does
   if (m.page === 'inventory' && m.menu) { menuInput(m); return; }
@@ -114,8 +114,8 @@ function pauseInput(m: PauseMenu, dt: number): void {
   else if (repeated('down', dt)) move(m, 'down');
   else if (pressed('left')) move(m, 'left');
   else if (pressed('right')) move(m, 'right');
-  // X is the page's primary action, the same as Z
-  const go = confirmed() || pressed('x');
+  // Z acts on the row (the stats page's one key, see #848)
+  const go = confirmed();
   if (m.page === 'stats') { if (go) spendRow(m); }
   else if (m.page === 'inventory') { if (go) openMenu(m); }
   else if (m.page === 'skills') { if (go) skillScreenKey('enter'); }

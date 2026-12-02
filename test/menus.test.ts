@@ -389,9 +389,9 @@ describe('the Esc menu\'s HELP page', () => {
     expect(linkable().length).toBeGreaterThan(0);
   });
 
-  it('X confirms, the same as Z', () => {
+  it('Z is the page\'s one key', () => {
     tap('h');
-    tap('x');
+    tap('z');
     expect(isList()).toBe(true);
   });
 });

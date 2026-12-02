@@ -107,15 +107,15 @@ function drawNpc(n: Npc, near: boolean): void {
 export function drawTrainer(): void {
   const { w, h } = game.view;
   ctx.fillStyle = '#050a14c8'; ctx.fillRect(0, 0, w, h);
-  const bw = 208, bh = 66, bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
+  const bw = 208, bh = 52 + SAGE_ITEMS.length * 14, bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
   ctx.fillStyle = '#101a2e'; ctx.fillRect(bx, by, bw, bh);
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
   text(ctx, 'SAGE', w / 2, by + 6, 1, GOLD, 'center');
   text(ctx, `${wallet.coins}G`, bx + bw - 6, by + 6, 1, GOLD, 'right');
   SAGE_ITEMS.forEach((label, i) => {
     const y = by + 24 + i * 14, sel = trainer.sel === i;
-    const cost = label === 'RESPEC' ? RESPEC_PRICE : 0;
-    const now = label === 'RESPEC' ? `${player.sp} SP` : nextJob()?.name ?? 'AT THE TOP';
+    const cost = label === 'ADVANCE' ? 0 : RESPEC_PRICE; // both resets cost the same
+    const now = label === 'ADVANCE' ? nextJob()?.name ?? 'AT THE TOP' : label === 'RESKILL' ? `${player.sp} SP` : `${player.ap} AP`;
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(bx + 4.5, y - 3.5, bw - 9, 13); }
     text(ctx, `${label}  > ${now}`, bx + 9, y, 1, HI, 'left');
     text(ctx, cost ? `${cost}G` : '', bx + bw - 9, y, 1, wallet.coins >= cost ? GOLD : '#e07a8a', 'right');

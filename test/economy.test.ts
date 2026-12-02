@@ -267,13 +267,13 @@ describe('the sage', () => {
     release();
   });
 
-  it('Up beside the sage opens his two services', () => {
+  it('Up beside the sage opens his three services', () => {
     gotoPlace({ town: 'mossgate' });
     standAt(coach());
     tap('up');
     expect(trainer.open).toBe(true);
     expect(trainer.sel).toBe(0);
-    expect(SAGE_ITEMS).toEqual(['ADVANCE', 'RESPEC']);
+    expect(SAGE_ITEMS).toEqual(['ADVANCE', 'RESKILL', 'RESTAT']);
     tap('down');
     expect(trainer.sel).toBe(1);
     tap('escape');
@@ -292,7 +292,7 @@ describe('the sage', () => {
     player.sp = 0;
     wallet.coins = RESPEC_PRICE;
     tap('up');
-    trainer.sel = SAGE_ITEMS.length - 1;
+    trainer.sel = SAGE_ITEMS.indexOf('RESKILL');
     tap('z');
     expect(player.stats.dex).toBe(0);
     expect(player.ap).toBe(4);
@@ -301,6 +301,26 @@ describe('the sage', () => {
     expect(player.ranks['double-shot']).toBe(false);
     expect(player.ranks['feather-step']).toBe(false);
     expect(wallet.coins).toBe(0);
+  });
+
+  it('RESTAT takes the stat points back and keeps the skills', () => {
+    gotoPlace({ town: 'mossgate' });
+    standAt(coach());
+    player.level = 12;
+    player.job = JOBS[1];
+    player.ranks['double-shot'] = true;
+    player.stats.dex = 4;
+    player.ap = 3;
+    player.sp = 5;
+    wallet.coins = RESPEC_PRICE;
+    tap('up');
+    trainer.sel = SAGE_ITEMS.indexOf('RESTAT');
+    tap('z');
+    expect(player.stats.dex).toBe(0);
+    expect(player.ap).toBe(7); // the 4 spent points come back, and cost nothing to respend
+    expect(player.sp).toBe(5); // the skills are untouched
+    expect(player.ranks['double-shot']).toBe(true);
+    expect(wallet.coins).toBe(0); // one payment, however many points
   });
 });
 
