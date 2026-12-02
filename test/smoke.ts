@@ -144,10 +144,13 @@ tap('down'); tap('z'); // VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);
 tap('right'); tap('right'); // past the BAG page, to the next one
 check('Right from the Esc menu\'s stats page pages to SKILLS, on your job tab', game.pause?.page === 'skills' && skillScreen.tab === 1 && visibleTabs().join() === '0,1', `page ${game.pause?.page} tab ${skillScreen.tab} tabs ${visibleTabs().join()}`);
+// Rising Arrows is the airborne follow-up to Rush Toss, so the rush is bought first.
+tap('z'); // Q: Rush Toss
+check('the skills screen spends SP to learn Rush Toss', isLearned('rush-toss') && player.sp === 1);
 const wRow = tabSkills(1).indexOf('rising-arrows');
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
-check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 1);
+check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 0);
 tap('left'); tap('left'); tap('left'); // down the tiers, then back over the BAG page
 check('Left pages back to the stats page', game.pause?.page === 'stats');
 tap('escape');
@@ -174,6 +177,7 @@ const offGrid = (Object.keys(SKILLS) as (keyof typeof SKILLS)[])
   .filter(([, use]) => Math.abs(use * 10 - Math.round(use * 10)) > 1e-9)
   .map(([k]) => k);
 check('every skill use time is a multiple of 100ms', offGrid.length === 0, offGrid.join(', '));
+player.ranks['rush-toss'] = 0;
 check('Rush Toss learned at Lv.5', !isLearned('rush-toss'));
 player.ranks['rising-arrows'] = 0;
 check('Rising Arrows not known until picked', !isLearned('rising-arrows'));
