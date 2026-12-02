@@ -1,5 +1,5 @@
 import { P } from './config';
-import { MAX_LEVEL, recalcStats } from './progress';
+import { MAX_LEVEL, recalcStats, statTotal } from './progress';
 import { COIN_LIFE, fallDrop } from './economy';
 import { addGear, addTrophy, clearInventory, invFull, inventory, itemLabel, type FloorItem } from './inventory';
 import { game, logMsg, player } from './state';
@@ -59,6 +59,15 @@ export const gear = { weapon: null as GearItem | null, armor: null as GearItem |
 export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
+/** The VIT you need in the arm to draw a weapon: 40% of its level, rounded
+ *  up, so the bow you can lift is a build choice (a Lv.96 Longbow wants 39).
+ *  Armour has no requirement: one gate, one slot. */
+export const req = (item: GearItem): number =>
+  item.kind === 'weapon' ? Math.ceil(item.lvl * 0.4) : 0;
+
+/** True when your VIT is enough to put `item` on. */
+export const liftable = (item: GearItem): boolean => statTotal('vit') >= req(item);
+
 /** True when picking this up would succeed: a stack always has room for one
  *  more, a piece of gear needs a free slot. */
 export const takeable = (item: FloorItem): boolean => item.what === 'trophy' || !invFull();
@@ -68,11 +77,11 @@ export function equip(item: GearItem): boolean {
   return addGear(item);
 }
 
-/** Put on the grid's i-th piece, whatever its level; what it replaces
- *  takes its place in the grid. */
+/** Put on the grid's i-th piece, if your VIT is enough to lift it; what it
+ *  replaces takes its place in the grid. */
 export function wear(i: number): boolean {
   const slot = inventory[i];
-  if (!slot || slot.what !== 'gear') return false;
+  if (!slot || slot.what !== 'gear' || !liftable(slot.gear)) return false;
   const old = gear[slot.gear.kind];
   gear[slot.gear.kind] = slot.gear;
   if (old) slot.gear = old; else inventory.splice(i, 1);
