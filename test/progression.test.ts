@@ -64,41 +64,34 @@ describe('the Z slot', () => {
     expect(skillStats('double-shot').targets).toBe(3);
   });
 
-  it('Bolt Flurry is not offered before Double Shot', () => {
+  it('Bolt Flurry is not offered at the 3rd job', () => {
     arena(60);
-    player.ranks['double-shot'] = false;
+    player.ranks['double-shot'] = true;
     player.sp = 1;
     expect(skillRows().some((r) => r.key === 'bolt-flurry')).toBe(false);
-  });
-
-  it('Bolt Flurry upgrades Double Shot on Z', () => {
-    arena(60);
-    player.sp = 1;
-    spendSkill('bolt-flurry');
-    expect(activeSkill('quick-shot').id).toBe('bolt-flurry');
   });
 });
 
 describe('skill upgrades', () => {
   it('are offered only once their base skill is learned', () => {
-    arena(60);
+    arena(30);
     player.sp = 1;
-    player.ranks['double-shot'] = false;
-    expect(skillRows().some((r) => r.key === 'bolt-flurry')).toBe(false);
+    player.ranks['rising-arrows'] = false;
+    expect(skillRows().some((r) => r.key === 'skyward-assault')).toBe(false);
 
-    player.ranks['double-shot'] = true;
-    const row = skillRows().find((r) => r.key === 'bolt-flurry');
+    player.ranks['rising-arrows'] = true;
+    const row = skillRows().find((r) => r.key === 'skyward-assault');
     expect(row?.action).toMatch(/^Upgrade/);
   });
 
   it('take one SP, and replace the base skill on its key', () => {
-    arena(60);
-    player.ranks['double-shot'] = true;
+    arena(30);
+    player.ranks['rising-arrows'] = true;
     player.sp = 1;
-    expect(spendSkill('bolt-flurry')).toBe(true); // Double Shot -> Bolt Flurry
-    expect(player.ranks['bolt-flurry']).toBe(true);
+    expect(spendSkill('skyward-assault')).toBe(true); // Rising Arrows -> Skyward Assault
+    expect(player.ranks['skyward-assault']).toBe(true);
     expect(player.sp).toBe(0);
-    expect(activeSkill('double-shot').id).toBe('bolt-flurry');
+    expect(activeSkill('rising-arrows').id).toBe('skyward-assault');
   });
 
   it('never offer ranks in movement skills', () => {
@@ -129,17 +122,6 @@ describe('the skill tree', () => {
     expect(row('ember-rain')?.action).toMatch(/^Learn/);
   });
 
-  it('locks Cyclone Sweep until Skyward Assault is mastered', () => {
-    arena(60);
-    player.ranks['rising-arrows'] = true;
-    player.ranks['skyward-assault'] = false;
-    expect(row('cyclone-sweep')?.action).toBe('');
-    expect(row('cyclone-sweep')?.need).toContain('Skyward Assault');
-
-    player.ranks['skyward-assault'] = true;
-    expect(row('cyclone-sweep')?.action).toMatch(/^Learn/);
-  });
-
   it('locks Aqua Barrier until Fervor is learned', () => {
     arena(30);
     player.ranks['fervor'] = false;
@@ -150,24 +132,17 @@ describe('the skill tree', () => {
     expect(row('aqua-barrier')?.action).toMatch(/^Learn/);
   });
 
-  it('offers Bolt Flurry as the one upgrade on Z, and none of the retired ones', () => {
-    arena(60);
-    player.ranks['double-shot'] = true;
+  it('offers Skyward Assault as the one upgrade on W, and none of the retired ones', () => {
+    arena(30);
+    player.ranks['rising-arrows'] = true;
     player.sp = 2;
     const offered = skillRows().map((r) => r.key);
-    expect(offered).toContain('bolt-flurry');
+    expect(offered).toContain('skyward-assault');
     expect(offered).not.toContain('RA');
 
-    spendSkill('bolt-flurry');
-    expect(activeSkill('quick-shot').id).toBe('bolt-flurry');
-    expect(skillRows().filter((r) => r.slot === 'quick-shot')).toHaveLength(1);
-  });
-
-  it('offers Skyward Assault as the upgrade on W', () => {
-    arena(15);
-    player.ranks['rising-arrows'] = true;
-    player.ranks['skyward-assault'] = true;
+    spendSkill('skyward-assault');
     expect(activeSkill('rising-arrows').id).toBe('skyward-assault');
+    expect(skillRows().filter((r) => r.slot === 'rising-arrows')).toHaveLength(1);
   });
 });
 
@@ -634,21 +609,19 @@ describe('jobs and the Sage', () => {
 
 
 
-  it('by the 4th job the bonus is +400 in all, and there is no job after it', () => {
+  it('by the 3rd job the bonus is +200 in all, and there is no job after it', () => {
     archerAt(60);
     advanceJob();
     advanceJob();
-    advanceJob();
-    expect(player.job.job).toBe(4);
-    expect(player.job.hpmp).toBe(400);
+    expect(player.job.job).toBe(3);
+    expect(player.job.hpmp).toBe(200);
     expect(nextJob()).toBeFalsy();
     expect(canAdvance()).toBe(false);
   });
 
   describe('saved jobs', () => {
-    function fourthJobSave(): ReturnType<typeof snapshot> {
+    function thirdJobSave(): ReturnType<typeof snapshot> {
       archerAt(60);
-      advanceJob();
       advanceJob();
       advanceJob();
       const saved = snapshot();
@@ -657,17 +630,22 @@ describe('jobs and the Sage', () => {
     }
 
     it('your job is saved', () => {
-      apply(fourthJobSave());
-      expect(player.job.job).toBe(4);
+      apply(thirdJobSave());
+      expect(player.job.job).toBe(3);
     });
 
     it('a saved job never runs ahead of its level', () => {
-      apply({ ...fourthJobSave(), job: 4, level: 20 });
+      apply({ ...thirdJobSave(), job: 3, level: 20 });
       expect(player.job.job).toBe(2);
     });
 
+    it('a save from the dropped 4th job loads as the 3rd', () => {
+      apply({ ...thirdJobSave(), job: 4, level: 60 });
+      expect(player.job.job).toBe(3);
+    });
+
     it('a save without a job starts at the 1st', () => {
-      apply({ ...fourthJobSave(), job: undefined });
+      apply({ ...thirdJobSave(), job: undefined });
       expect(player.job.job).toBe(1);
     });
   });
