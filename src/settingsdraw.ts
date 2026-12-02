@@ -27,7 +27,6 @@ export function drawSettings(w: number, h: number, paged = false): void {
     const y = b.y + SET_TOP + i * SET_ROW, sel = settingsUi.sel === i;
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(b.x + 4.5, y - 3.5, SET_W - 9, 13); }
     if (row === 'keys') { text(ctx, 'KEYS', b.x + 9, y, 1, DIM, 'left'); text(ctx, 'EDIT', b.x + SET_W - 9, y, 1, sel ? GOLD : HI, 'right'); return; }
-    if (row === 'done') { text(ctx, SETTING_NAMES[row], b.x + SET_W / 2, y, 1, sel ? GOLD : HI, 'center'); return; }
     text(ctx, SETTING_NAMES[row], b.x + 9, y, 1, DIM, 'left');
     const R = b.x + SET_W - 9;
     text(ctx, '<', R - 44, y, 1, sel ? GOLD : DIM, 'left');
