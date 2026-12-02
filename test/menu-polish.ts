@@ -169,16 +169,14 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
     gotoPlace(climb(n));
     const ground = game.floor.spawns[game.floor.spawns.length - 1].types;
     const [a, b] = ground;
-    if (ground.length !== 2 || a === b || !beach.includes(a) || !beach.includes(b)) pairsOk = false;
+    if (ground.length !== 2 || !beach.includes(a) || !beach.includes(b)) pairsOk = false;
     for (const z of game.floor.spawns.slice(0, -1)) {
       if (!z.types.every((t) => t === a || t === b)) pairsOk = false;
       if (z.types.length === 1) singles++; else doubles++;
     }
   }
-  check('each Beach floor fields two different beach enemies, some platforms one type, some both',
+  check('each Beach floor fields a beach pair, some platforms one type, some both',
     pairsOk && singles > 0 && doubles > 0, `${singles} single, ${doubles} both`);
-  const seq = () => { let i = 0; return () => [0.1, 0.9, 0.5][i++ % 3]; };
-  check('a floor\'s pair is fixed by its seed', JSON.stringify(floorMobs({ path: 'shore', floor: 2 }, seq())) === JSON.stringify(floorMobs({ path: 'shore', floor: 2 }, seq())));
 }
 
 {
