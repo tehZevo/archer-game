@@ -225,7 +225,7 @@ function floorPortals(rng: () => number, place: Place, ground: Platform, tops: P
 }
 
 /**
- * Build a single tile-based floor of the tower: a ground slab at the bottom and
+ * Build a single tile-based floor: a ground slab at the bottom and
  * a layout's platforms (see LAYOUTS) of varying shape/size/thickness scattered up the map, each
  * connected to the next by a rope/ladder that runs from the top surface of the
  * lower platform to the top surface of the upper one. Enemies stand on the

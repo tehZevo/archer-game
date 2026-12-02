@@ -185,7 +185,7 @@ export interface ShopRow {
 
 export type ShopKind = 'hp' | 'mp' | 'weapon' | 'armor';
 
-/** Gear costs more the higher up the tower it is made for, and a weapon costs
+/** Gear costs more the higher up the world it is made for, and a weapon costs
  *  more than the armour piece it is paired with. */
 export const gearPrice = (lvl: number, kind: GearKind = 'weapon'): number =>
   kind === 'weapon' ? 40 + lvl * 25 : 30 + lvl * 20;

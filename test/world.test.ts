@@ -793,7 +793,7 @@ describe('the camera on a fresh floor', () => {
     expect(feet).toBeLessThan(game.cam.y + game.view.h * CAM.bottom);
   });
 
-  it('on every floor up the tower', () => {
+  it('on every floor', () => {
     const off: number[] = [];
     for (const n of [1, 3, 5, 8, 10]) {
       gotoPlace(climb(n));

@@ -107,12 +107,12 @@ export const P = {
 } as const;
 
 /* ---------------- world / map ----------------
-   The tower is taller than it is wide: a vertical climb of floors.
+   A floor is taller than it is wide: a vertical climb of platforms.
    All geometry snaps to a TILE-pixel grid so the world is tile based. */
 export const WORLD = { w: 640, h: 640 };
 
 /* ---------------- areas ---------------- */
-/* The tower is divided into named regions, one per town block: floors 1-9
+/* The map is divided into named regions, one per town block: floors 1-9
    (capped by the town on 10) are the Beach, floors 11-19 the Forest, and so
    on, cycling every 10 floors. */
 
