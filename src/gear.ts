@@ -45,9 +45,12 @@ export function gearFor(kind: GearKind, lvl: number): GearItem {
 export const weaponWatt = (i: GearItem): number =>
   P.WATT_BASE * (P.WATT_MAX / P.WATT_BASE) ** ((i.lvl - 1) / (MAX_LEVEL - 1));
 
-/** An armor piece soaks this share of the damage taken, capped so you never
- *  become invincible: 6% at Lv.1, 40% from Lv.35 on. */
-export const armorSoak = (i: GearItem): number => Math.min(40, 5 + i.lvl) / 100;
+/** An armour piece's DEF: the flat amount of damage it takes off a hit. It
+ *  scales exponentially with the level it's made for — 4 at Lv.1, 1200 at
+ *  Lv.100 — so it tracks mob damage and stays worth about the same share
+ *  (a third) of a hit at every level. */
+export const armorDef = (i: GearItem): number =>
+  P.DEF_BASE * (P.DEF_END / P.DEF_BASE) ** ((i.lvl - 1) / (MAX_LEVEL - 1));
 
 /** The two slots. Both start empty (naked and bowless at Lv.1). */
 export const gear = { weapon: null as GearItem | null, armor: null as GearItem | null };
@@ -176,4 +179,4 @@ export function takeGear(d: GearDrop, byPet = false): boolean {
 /** The equipped weapon's watt (10 with no weapon): the base attack's attack
  *  term. Multiplied by DEX in combat.baseAttack. */
 export const baseWatt = (): number => (gear.weapon ? weaponWatt(gear.weapon) : P.WATT_BASE);
-export const gearSoak = (): number => (gear.armor ? armorSoak(gear.armor) : 0);
+export const gearDef = (): number => (gear.armor ? armorDef(gear.armor) : 0);

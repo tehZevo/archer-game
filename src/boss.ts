@@ -6,7 +6,7 @@ import { CHASE_TURN } from './mobai';
 import { qAttack } from './castrules';
 import { areaOf, isPathEnd } from './world';
 import { mobExp, passiveBonus } from './progress';
-import { gearSoak } from './gear';
+import { gearDef } from './gear';
 import { bubbleUp, missChance } from './combat';
 import { sfx } from './audio';
 import type { Mob, MobType, Portal, Spawn } from './types';
@@ -136,9 +136,9 @@ export const HIT_IFRAMES = 1.0;
 /** Hurt the player (unless they're still flashing from the last hit). True if it landed.
  *  Hit by something at `fromX`, they're bumped a little up and back, away from it (on top of their own momentum)
  *  (not while climbing, hovering in Skyward Assault, or in the middle of a Q). The attacker's level sets
- *  how often it misses (see missChance). `soak` off (a fall, say) takes the hit
+ *  how often it misses (see missChance). `def` off (a fall, say) takes the hit
  *  at full strength, whatever armor you wear. */
-export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0, soak = true): boolean {
+export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0, def = true): boolean {
   if (player.invuln > 0 || player.hp <= 0) return false; // no hitting an archer who's down
   if (Math.random() < missChance(attackerLvl, player.level)) {
     // a missed attack shows "MISS" over the player, like the player's own misses
@@ -158,9 +158,9 @@ export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0, soak = 
     player.vy = capAdd(player.vy, -P.HIT_HOP);
     player.onGround = false;
   }
-  // armor soaks a share of the hit, then the Aqua Barrier (while it's up) a flat share of the rest
+  // armor takes its flat DEF off the hit, then the Aqua Barrier (while it's up) a share of the rest
   const bubble = bubbleUp() ? passiveBonus('aqua-barrier') : 0;
-  dmg = Math.max(1, Math.round(dmg * (1 - (soak ? gearSoak() : 0)) * (1 - bubble)));
+  dmg = Math.max(1, Math.round((dmg - (def ? gearDef() : 0)) * (1 - bubble)));
   player.hp = Math.max(0, player.hp - dmg);
   player.combatT = P.COMBAT_TIME;
   player.invuln = HIT_IFRAMES;

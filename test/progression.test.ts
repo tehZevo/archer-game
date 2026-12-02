@@ -6,7 +6,7 @@ import { visitSage } from '../src/sage';
 import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
-import { baseWatt, clearGear, dropTable, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
+import { baseWatt, clearGear, dropTable, equip, gear, gearDrops, gearFor, gearDef, unequip, wear } from '../src/gear';
 import { SLOTS, addTrophy, inventory, trophyCount } from '../src/inventory';
 import { WORN_SLOTS } from '../src/pausemenu';
 
@@ -212,7 +212,7 @@ describe('equipment', () => {
     expect(gear.weapon).toBeNull();
     expect(gear.armor).toBeNull();
     expect(baseWatt()).toBe(5);
-    expect(gearSoak()).toBe(0);
+    expect(gearDef()).toBe(0);
   });
 
 
@@ -289,13 +289,13 @@ describe('equipment', () => {
     tap('escape');
   });
 
-  it('armor soaks a share of each hit', () => {
+  it('armor takes a flat DEF off each hit', () => {
     expect(equip(gearFor('armor', 30))).toBe(true);
     wear(0);
-    expect(gearSoak()).toBe(0.35);
+    expect(gearDef()).toBeCloseTo(21, 0); // 4 × 300 at Lv.30, not the 35% it used to be
     player.invuln = 0;
     hurtPlayer(100, undefined, player.level);
-    expect(player.hp).toBe(player.hpMax - 65);
+    expect(player.hp).toBe(player.hpMax - 79);
   });
 
   describe('drops', () => {
