@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # to dispatch the Pages deploy (see the last step)
 
 jobs:
   build:
@@ -38,3 +39,9 @@ jobs:
           else
             gh release create "$tag" verdant-bound.zip --title "$tag" --generate-notes
           fi
+      - name: Deploy the release to Pages
+        # A release made with GITHUB_TOKEN doesn't start the Deploy workflow's
+        # `release: published` trigger, so ask for it directly.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml
