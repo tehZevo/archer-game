@@ -71,7 +71,7 @@ When an issue is picked up, link the PR to it (`Fixes #<n>` / `Closes #<n>` in t
 
 ## Specs
 
-Design specs live in [`specs/`](specs/). Agents must not update the specs except by explicit user request. Before starting work on a feature, read the spec for it (and any related spec) and keep referring back to it during the work so the implementation matches the intended behavior. Organize them as follows:
+Design specs live in [`specs/`](specs/). Agents must not update the specs except by explicit user request. Before planning a new feature or updating an existing one — before writing the issue, not after the code reads ambiguously — read the spec for it (and any related spec) and keep referring back to it during the work so the implementation matches the intended behavior. The specs describe the target design, which is often more generous than today's data: `world/spec.md` says the map is a graph of towns joined by paths, so a town already leads into several areas, and a type with singular fields (`Path.from`) does not mean the world is a straight tree. Organize them as follows:
 
 - **Group by feature or concept** — each spec is one directory under `specs/` named for the feature it describes (e.g. `specs/platforms/`, `specs/skills/`).
 - **One `spec.md` per directory** describing the *target behavior* — what the feature should do from the player's perspective, not how the code is structured.
