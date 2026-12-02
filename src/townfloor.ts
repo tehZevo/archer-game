@@ -1,5 +1,5 @@
 import { WORLD, TILE } from './config';
-import { pathsFrom, pathsInto, placeName, townDepth, townIndex, type Place } from './world';
+import { pathsFrom, pathsInto, placeName, townIndex, type Place } from './world';
 import type { Rng } from './rng';
 import { makeShape } from './floorshape';
 import { GEN_H, groundSlab } from './floorframe';
@@ -140,7 +140,7 @@ export function townFloor(town: string, rng: Rng): Floor {
   const rope = (col: number, top: number, bottom: number): void => { ropes.push({ x: at(col), y1: top, y2: bottom }); };
   const npc = (kind: Npc['kind'], x: number, y: number): void => {
     const name = { shop: 'SHOP', trainer: 'TRAINER', stylist: 'STYLIST', board: 'QUESTS', pets: 'PETS', sage: 'SAGE', chairs: 'CHAIRS' }[kind];
-    if (kind === 'trainer' && townDepth(town) < 2) return; // trainers from the third town up
+    if (kind === 'trainer') return; // trainers are off the maps for now (see #831)
     if (kind === 'chairs' && !hasChairs(town)) return;
     npcs.push({ x, y, kind, name });
   };
