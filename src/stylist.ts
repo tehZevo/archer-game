@@ -27,13 +27,14 @@ export const CREATE_ROWS = ['BODY', 'HAIR', 'HAIR COLOUR', 'SKIN', 'OUTFIT', 'DO
 /** The look field each creation row changes (no hats: those come from a stylist). */
 const CREATE_KEYS = ['body', 'style', 'hair', 'skin', 'outfit'] as const;
 
-/** `town`: whose stylist this is (null: creating a character from the menu); `fresh`: how
- *  many of its extras just unlocked; `draft`: the look being tried on in town; `note`: a
- *  line under the title (e.g. not enough gold). */
-export const stylist = { open: false, sel: 0, town: null as string | null, fresh: 0, draft: null as Look | null, note: '' };
+/** `town`: whose stylist this is (null: creating a character from the menu);
+ *  `draft`: the look being tried on in town; `note`: a line under the title
+ *  (e.g. not enough gold). */
+export const stylist = { open: false, sel: 0, town: null as string | null, draft: null as Look | null, note: '' };
 
 export function openStylist(town: string | null = null): void {
-  Object.assign(stylist, { open: true, sel: 0, town, fresh: town ? unlockTown(town) : 0, draft: town ? { ...myLook() } : null, note: '' });
+  Object.assign(stylist, { open: true, sel: 0, town, draft: town ? { ...myLook() } : null, note: '' });
+  if (town) unlockTown(town);
 }
 
 /** The rows on show, and the look field each changes (undefined: DONE). */

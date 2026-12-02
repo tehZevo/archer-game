@@ -321,7 +321,8 @@ describe('the stylist', () => {
       visitStylist();
       expect(stylist.open).toBe(true);
       expect(stylist.town).toBe(town());
-      expect(stylist.fresh).toBeGreaterThan(0);
+      const extra = TOWN_LOOKS[town()][0];
+      expect(isUnlocked(extra.k, extra.i)).toBe(true);
       expect(stylistRows()[0]).toBe('HAIR');
       expect(stylistRows()).not.toContain('BODY');
     });
@@ -426,10 +427,10 @@ describe('the stylist', () => {
       });
 
       it('a second visit has nothing new', () => {
-        tryTheExtra();
+        const extra = tryTheExtra();
         tap('x');
         openStylist(town());
-        expect(stylist.fresh).toBe(0);
+        expect(isUnlocked(extra.k, extra.i)).toBe(true);
       });
 
       it('without the unlock, only that town offers it', () => {

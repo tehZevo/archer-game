@@ -74,6 +74,5 @@ export function drawPetShop(): void {
   ctx.fillStyle = DIM;
   if (top > 0) for (let k = 0; k < 3; k++) ctx.fillRect(bx + bw - 7 - k, by + 20 - k, 2 * k + 1, 1);
   if (top + PET_SHOP_ROWS < SHOP_ROWS.length) for (let k = 0; k < 3; k++) ctx.fillRect(bx + bw - 7 - k, by + 22 + PET_SHOP_ROWS * ROW - 2 + k, 2 * k + 1, 1);
-  text(ctx, 'ESC CLOSE', w / 2, by + bh - 14, 1, DIM, 'center');
-  text(ctx, caption(row), w / 2, by + bh - 3, 1, '#5d708f', 'center');
+  text(ctx, caption(row), w / 2, by + bh - 12, 1, '#5d708f', 'center');
 }

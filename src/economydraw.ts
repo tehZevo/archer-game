@@ -6,7 +6,7 @@ import { nextJob } from './progress';
 import { keyName } from './input';
 import { CARRY_T, carrying, gearDrops } from './gear';
 import { itemLabel, type FloorItem } from './inventory';
-import { drops, FLY_T, flying, npcNear, RESPEC_PRICE, SAGE_ITEMS, sellPrice, shop, shopRows, stockCount, trainer, wallet } from './economy';
+import { drops, FLY_T, flying, npcNear, RESPEC_PRICE, SAGE_ITEMS, shop, shopRows, stockCount, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
 import { art } from './artsheets';
@@ -120,7 +120,6 @@ export function drawTrainer(): void {
     text(ctx, `${label}  > ${now}`, bx + 9, y, 1, HI, 'left');
     text(ctx, cost ? `${cost}G` : '', bx + bw - 9, y, 1, wallet.coins >= cost ? GOLD : '#e07a8a', 'right');
   });
-  text(ctx, 'ESC CLOSE', w / 2, by + bh - 12, 1, DIM, 'center');
 }
 
 /** The quest board's window: your quests (with progress), then postings. */
@@ -142,7 +141,6 @@ export function drawBoard(): void {
     text(ctx, `${tag}  ${active === null ? `${q.need} ` : ''}${q.mob}`, bx + 9, y, 1, col, 'left');
     text(ctx, `${q.exp}XP ${q.coins}G`, bx + bw - 9, y, 1, GOLD, 'right');
   });
-  text(ctx, 'ESC CLOSE', w / 2, by + bh - 12, 1, DIM, 'center');
 }
 
 /** HUD lines for your active quests: [text, finished]. */
@@ -209,7 +207,6 @@ export function drawShop(): void {
   if (!rows.length) text(ctx, 'YOUR BAG IS EMPTY', w / 2, by + head + 6, 1, DIM, 'center');
 
   const row = rows[Math.min(shop.sel, rows.length - 1)];
-  text(ctx, 'ESC CLOSE', w / 2, by + bh - 24, 1, DIM, 'center');
-  text(ctx, row ? (buying ? `${row.desc}  -  SELLS ${sellPrice(row)}G` : row.desc) : 'NOTHING TO SELL',
+  text(ctx, row ? row.desc : 'NOTHING TO SELL',
     w / 2, by + bh - 12, 1, '#5d708f', 'center');
 }
