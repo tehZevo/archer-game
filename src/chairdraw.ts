@@ -21,7 +21,7 @@ export function drawChair(kind: ChairKind, x: number, feet: number, face: number
 }
 
 /** The chair merchant's window (screen space): the four chairs, cheapest
- *  first, with their prices (or YOURS on the one you carry). */
+ *  first, with their prices (OWNED on one you have, YOURS on the one you carry). */
 export function drawChairShop(): void {
   const { w, h } = game.view;
   ctx.fillStyle = '#050a14c8'; ctx.fillRect(0, 0, w, h);
@@ -38,8 +38,8 @@ export function drawChairShop(): void {
     const s = art(`chair/${kind}`);
     ctx.drawImage(s, bx + 8, y + ROW - 3 - s.height);
     text(ctx, def.name, bx + 30, y + 9, 1, HI, 'left');
-    const mine = chair.kind === kind;
-    text(ctx, mine ? 'YOURS' : `${def.price}G`, bx + bw - 9, y + 9, 1, mine ? MINE : wallet.coins >= def.price ? GOLD : POOR, 'right');
+    const mine = chair.owned.includes(kind), active = chair.kind === kind;
+    text(ctx, active ? 'YOURS' : mine ? 'OWNED' : `${def.price}G`, bx + bw - 9, y + 9, 1, mine ? MINE : wallet.coins >= def.price ? GOLD : POOR, 'right');
   });
   const sel = CHAIR_LIST[chairShop.sel];
   if (chair.kind === sel) text(ctx, 'F TO SIT', w / 2, by + bh - 20, 1, DIM, 'center');
