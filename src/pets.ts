@@ -14,10 +14,11 @@ import type { Floor } from './types';
    floats behind your shoulder and, whenever a coin pile is lying
    near you, flies over, grabs it and sends the coins your way (as
    if you'd picked it up yourself), so you can keep fighting. Each
-   kind has its own range and speed, and some have a knack of their
-   own: fetching gear, or drinking an HP potion for you when you're
-   low. You can own several; one at a time follows you. Your own pet
-   only (others don't see it). Saved with your coins.
+   kind has its own price, flight speed and reach, and the four
+   customizations you buy at the keeper (coins, gear, range and
+   potions) are what it can do. You can own several; one at a time
+   follows you. Your own pet only (others don't see it). Saved with
+   your coins.
    ============================================================ */
 
 export type { PetKind };
@@ -40,16 +41,14 @@ export interface PetDef {
   speed: number;
   /** it goes for piles within this many px of you */
   range: number;
-  /** the customizations this kind starts switched on */
-  customs: PetCustoms;
   desc: string;
 }
 
 export const PET_KINDS: Record<PetKind, PetDef> = {
-  goldfinch: { name: 'GOLDFINCH', price: 400, speed: 150, range: 130, customs: { coins: true, items: false, range: false, potions: false }, desc: 'FETCHES COINS NEAR YOU' },
-  owl: { name: 'SWIFT OWL', price: 1500, speed: 240, range: 220, customs: { coins: true, items: false, range: false, potions: false }, desc: 'FETCHES COINS FASTER, FROM FARTHER' },
-  sprite: { name: 'LEAF SPRITE', price: 3000, speed: 170, range: 150, customs: { coins: true, items: true, range: false, potions: false }, desc: 'FETCHES COINS AND GEAR' },
-  puff: { name: 'STAR PUFF', price: 5000, speed: 150, range: 130, customs: { coins: true, items: false, range: false, potions: true }, desc: 'FETCHES COINS, DRINKS HP POTIONS FOR YOU' },
+  goldfinch: { name: 'GOLDFINCH', price: 400, speed: 150, range: 130, desc: 'A SMALL BIRD, HAPPY TO HELP' },
+  owl: { name: 'SWIFT OWL', price: 1500, speed: 240, range: 220, desc: 'FLIES FAST, AND FROM FARTHER' },
+  sprite: { name: 'LEAF SPRITE', price: 3000, speed: 170, range: 150, desc: 'A LEAFY COMPANION' },
+  puff: { name: 'STAR PUFF', price: 5000, speed: 150, range: 130, desc: 'A DRIFTING MOTE OF A STAR' },
 };
 
 /** The four customizations, in the order the keeper lists them. */
