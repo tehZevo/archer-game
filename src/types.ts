@@ -157,6 +157,17 @@ export interface MobType {
   areas?: string[];
   /** The trophy this kind is known for, e.g. 'Green Shell' (see #750). */
   drop?: string;
+  /** Chances to raise above the shared defaults for a generous mob (see gear.ts). */
+  drops?: Partial<DropTable>;
+}
+
+/** What one kill rolls. Each piece is rolled on its own, so a kill can drop
+ *  more than one thing; the rates default to `P` and a mob's `drops` row
+ *  overrides them (see gear.ts's `dropTable`). */
+export interface DropTable {
+  trophy: number;
+  weapon: number;
+  armor: number;
 }
 
 /** A spawn zone: one per platform that has enemies. Waves top it up to `cap`. */

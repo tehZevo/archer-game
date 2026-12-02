@@ -4,7 +4,7 @@ import { COIN_LIFE, fallDrop } from './economy';
 import { addGear, addTrophy, clearInventory, invFull, inventory, itemLabel, type FloorItem } from './inventory';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
-import type { Floor, Mob } from './types';
+import type { DropTable, Floor, Mob } from './types';
 
 /* ============================================================
  * Equipment: a weapon and an armor piece, one equipped per slot,
@@ -94,9 +94,10 @@ export function clearGear(): void {
 }
 
 /* ---------------- Drops ----------------
- * A defeated enemy sometimes leaves its trophy behind (see the `drop` on each
- * MOB_TYPES row, #750). It falls to the floor under it and sits there until
- * you walk over it, then stacks in the bag. */
+ * A defeated enemy rolls its drop table: its trophy (see the `drop` on each
+ * MOB_TYPES row, #750) plus a weapon and an armour piece, each on its own.
+ * Whatever lands falls to the floor under the body and sits there until you
+ * walk over it, then stacks in the bag. */
 
 export interface GearDrop {
   item: FloorItem;
@@ -107,8 +108,16 @@ export interface GearDrop {
   t: number;
 }
 
-/** Roughly one enemy in twelve; a boss always leaves one. */
-export const GEAR_CHANCE = 1 / 12;
+/** What a mob with no `drops` of its own rolls: the trophy at one in twelve,
+ *  each piece of gear at one in a hundred and twenty. */
+export const DEFAULT_DROPS: DropTable = {
+  trophy: P.TROPHY_CHANCE, weapon: P.GEAR_CHANCE, armor: P.GEAR_CHANCE,
+};
+
+/** The table one kill rolls: the defaults, with whatever the mob overrides.
+ *  A boss takes everything. */
+export const dropTable = (m: Mob): DropTable =>
+  m.boss ? { trophy: 1, weapon: 1, armor: 1 } : { ...DEFAULT_DROPS, ...m.type.drops };
 
 export const gearDrops: GearDrop[] = [];
 /** A piece just picked up, on its way into your hands (the item is already
@@ -122,10 +131,15 @@ const GEAR_LIFT = 4;
 /** The floor the drops lie on: they are left behind with it, like coins. */
 let onFloor: Floor | null = null;
 
+/** Roll the mob's table and drop what lands: one pile per piece, all three
+ *  can land on the same kill. Gear is made for the enemy's level. */
 export function dropGear(m: Mob): void {
-  if (Math.random() > (m.boss ? 1 : GEAR_CHANCE)) return;
-  const trophy: FloorItem = { what: 'trophy', trophy: m.type.drop ?? 'Trophy', count: 1 };
-  gearDrops.push({ item: trophy, x: m.x, y: m.y + m.h - GEAR_LIFT, vy: -150, landed: false, t: COIN_LIFE });
+  const t = dropTable(m), y = m.y + m.h - GEAR_LIFT;
+  const drop = (item: FloorItem): void =>
+    gearDrops.push({ item, x: m.x, y, vy: -150, landed: false, t: COIN_LIFE });
+  if (Math.random() < t.trophy) drop({ what: 'trophy', trophy: m.type.drop ?? 'Trophy', count: 1 });
+  if (Math.random() < t.weapon) drop({ what: 'gear', gear: gearFor('weapon', m.level) });
+  if (Math.random() < t.armor) drop({ what: 'gear', gear: gearFor('armor', m.level) });
 }
 
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
