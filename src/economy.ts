@@ -15,7 +15,7 @@ import { addPotion, clearInventory, inventory, potionCount, setPotions } from '.
 import type { GearItem, GearKind } from './gear';
 import type { Sellable } from './inventory';
 import { mobLevel } from './world';
-import { activeSkill, recalcStats, SP_PER_LEVEL, STAT_KEYS, upgradesOf } from './progress';
+import { recalcStats, SP_PER_LEVEL, STAT_KEYS } from './progress';
 import { shopTabBox } from './economydraw';
 import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
 
