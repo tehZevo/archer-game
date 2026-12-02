@@ -1,7 +1,7 @@
 import { P } from './config';
 import { MAX_LEVEL, recalcStats } from './progress';
 import { COIN_LIFE, fallDrop } from './economy';
-import { addGear, clearInventory, invFull, inventory } from './inventory';
+import { addGear, addTrophy, clearInventory, invFull, inventory, itemLabel, type FloorItem } from './inventory';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
 import type { Floor, Mob } from './types';
@@ -56,8 +56,9 @@ export const gear = { weapon: null as GearItem | null, armor: null as GearItem |
 export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
-/** True when picking this piece up would succeed: the grid has room. */
-export const takeable = (_item: GearItem): boolean => !invFull();
+/** True when picking this up would succeed: a stack always has room for one
+ *  more, a piece of gear needs a free slot. */
+export const takeable = (item: FloorItem): boolean => item.what === 'trophy' || !invFull();
 
 /** Put a piece of gear in the inventory grid. False when it is full. */
 export function equip(item: GearItem): boolean {
@@ -93,12 +94,12 @@ export function clearGear(): void {
 }
 
 /* ---------------- Drops ----------------
- * A defeated enemy sometimes leaves a piece behind, scaled to its own
- * level. It falls to the floor under it and sits there until you walk over it;
- * an upgrade goes straight on (see equip), a lesser piece into the bag. */
+ * A defeated enemy sometimes leaves its trophy behind (see the `drop` on each
+ * MOB_TYPES row, #750). It falls to the floor under it and sits there until
+ * you walk over it, then stacks in the bag. */
 
 export interface GearDrop {
-  item: GearItem;
+  item: FloorItem;
   x: number; y: number;
   /** It pops up and falls like a coin pile until it lands. */
   vy: number; landed: boolean;
@@ -113,7 +114,7 @@ export const gearDrops: GearDrop[] = [];
 /** A piece just picked up, on its way into your hands (the item is already
  *  yours, this is the sight of it leaving the floor): t counts up to CARRY_T.
  *  A pet fetches it, so it flies to the pet; you take it where you stand. */
-export interface Carrying { x: number; y: number; item: GearItem; t: number; byPet: boolean }
+export interface Carrying { x: number; y: number; item: FloorItem; t: number; byPet: boolean }
 export const carrying: Carrying[] = [];
 export const CARRY_T = 0.25; // s, the same flight a coin pile takes
 /** A piece rests this many px above the floor (its tile's footing). */
@@ -123,8 +124,8 @@ let onFloor: Floor | null = null;
 
 export function dropGear(m: Mob): void {
   if (Math.random() > (m.boss ? 1 : GEAR_CHANCE)) return;
-  const kind: GearKind = Math.random() < 0.5 ? 'weapon' : 'armor';
-  gearDrops.push({ item: gearFor(kind, m.level), x: m.x, y: m.y + m.h - GEAR_LIFT, vy: -150, landed: false, t: COIN_LIFE });
+  const trophy: FloorItem = { what: 'trophy', trophy: m.type.drop ?? 'Trophy', count: 1 };
+  gearDrops.push({ item: trophy, x: m.x, y: m.y + m.h - GEAR_LIFT, vy: -150, landed: false, t: COIN_LIFE });
 }
 
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
@@ -148,10 +149,11 @@ export function updateGear(dt: number): void {
  *  when the grid is full. `byPet` (the pet fetching it) sends the tile flying
  *  to the pet. */
 export function takeGear(d: GearDrop, byPet = false): boolean {
-  if (!equip(d.item)) return false;
+  if (!takeable(d.item)) return false;
+  if (d.item.what === 'gear') equip(d.item.gear); else addTrophy(d.item.trophy, d.item.count);
   gearDrops.splice(gearDrops.indexOf(d), 1);
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
-  logMsg(`Bagged ${d.item.name} Lv.${d.item.lvl}`);
+  logMsg(`Bagged ${itemLabel(d.item)}`);
   return true;
 }
 

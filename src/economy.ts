@@ -13,7 +13,7 @@ import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorSoak } from './gear';
 import { addPotion, clearInventory, inventory, potionCount, setPotions } from './inventory';
 import type { GearItem, GearKind } from './gear';
-import type { Item } from './inventory';
+import type { Sellable } from './inventory';
 import { mobLevel } from './world';
 import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
 import type { Floor, Mob, Npc, SkillKey } from './types';
@@ -203,14 +203,14 @@ export const stockCount = (row: ShopRow): number =>
 
 /** What an item is worth new: gear by the level it was made for and its kind,
  *  a potion by its shelf price. */
-export const itemValue = (item: Item): number =>
+export const itemValue = (item: Sellable): number =>
   item.what === 'gear' ? gearPrice(item.gear.lvl, item.gear.kind) : PRICES[item.potion];
 
 /** What the shopkeeper pays for one of them: half its value. */
-export const itemSellPrice = (item: Item): number => Math.round(itemValue(item) / 2);
+export const itemSellPrice = (item: Sellable): number => Math.round(itemValue(item) / 2);
 
 /** The line under an item's name: what it does. */
-export const itemDesc = (item: Item): string =>
+export const itemDesc = (item: Sellable): string =>
   item.what === 'potion' ? `RESTORES ${Math.round(POTION_HEAL * 100)}% ${item.potion.toUpperCase()}`
     : item.gear.kind === 'weapon' ? `${Math.round(weaponWatt(item.gear))} WATT`
       : `SOAKS ${Math.round(armorSoak(item.gear) * 100)}% DAMAGE`;
@@ -218,16 +218,22 @@ export const itemDesc = (item: Item): string =>
 /** The shop's sell list: everything in the bag, in the grid's own order, so a
  *  mob's drop sells in any town. */
 export function sellList(): ShopRow[] {
-  return inventory.map((item, slot) => ({
-    kind: item.what === 'gear' ? item.gear.kind : item.potion,
-    name: item.what === 'gear' ? item.gear.name : `${item.potion.toUpperCase()} POTION`,
-    key: '',
-    desc: itemDesc(item),
-    price: itemSellPrice(item),
-    item: item.what === 'gear' ? item.gear : undefined,
-    slot,
-    count: item.what === 'gear' ? 1 : item.count,
-  }));
+  const rows: ShopRow[] = [];
+  // Trophies are kept, not sold, so they skip the shop's list.
+  inventory.forEach((item, slot) => {
+    if (item.what === 'trophy') return;
+    rows.push({
+      kind: item.what === 'gear' ? item.gear.kind : item.potion,
+      name: item.what === 'gear' ? item.gear.name : `${item.potion.toUpperCase()} POTION`,
+      key: '',
+      desc: itemDesc(item),
+      price: itemSellPrice(item),
+      item: item.what === 'gear' ? item.gear : undefined,
+      slot,
+      count: item.what === 'gear' ? 1 : item.count,
+    });
+  });
+  return rows;
 }
 
 /** The list the window shows right now: the shop's stock, or your bag. */

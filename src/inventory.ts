@@ -19,7 +19,16 @@ export type PotionKind = 'hp' | 'mp';
 export interface GearSlot { what: 'gear'; gear: GearItem }
 /** A slot holding a stack of one kind of potion. */
 export interface PotionStack { what: 'potion'; potion: PotionKind; count: number }
-export type Item = GearSlot | PotionStack;
+/** A slot holding a stack of one mob's trophy (see #750 and gear.ts). */
+export interface TrophyStack { what: 'trophy'; trophy: string; count: number }
+export type Item = GearSlot | PotionStack | TrophyStack;
+
+/** What lies on the floor waiting to be picked up (see gear.ts): potions come
+ *  out of a mob as coins, so only these two kinds are ever lying there. */
+export type FloorItem = GearSlot | TrophyStack;
+
+/** What the shopkeeper buys back: gear and potions (trophies are for keeping). */
+export type Sellable = GearSlot | PotionStack;
 
 /** The carried items, in the order they were picked up. The grid draws its
  *  empty slots after the last one. */
@@ -73,6 +82,37 @@ export function takePotion(kind: PotionKind): boolean {
   stack.count--;
   return true;
 }
+
+/* Trophies: every mob in the roster leaves its own (see #750). They stack the
+   way potions do, one slot per kind, so a bag full of Rabbit's Feet costs one
+   slot and a full one is 99 of them. */
+
+/** The slot holding this trophy, if you carry any. */
+const stackOfTrophy = (name: string): TrophyStack | undefined =>
+  inventory.find((i): i is TrophyStack => i.what === 'trophy' && i.trophy === name);
+
+/** How many of this trophy you carry. */
+export const trophyCount = (name: string): number => stackOfTrophy(name)?.count ?? 0;
+
+/** Add `n` of a mob's trophy to its stack, opening a slot for it when the bag
+ *  holds none. The stack fills to CARRY_MAX and the rest is left on the floor;
+ *  False when nothing fits. */
+export function addTrophy(name: string, n = 1): boolean {
+  let stack = stackOfTrophy(name);
+  if (!stack) {
+    if (invFull()) return false;
+    inventory.push((stack = { what: 'trophy', trophy: name, count: 0 }));
+  }
+  const room = CARRY_MAX - stack.count;
+  if (room <= 0) return false;
+  stack.count += Math.min(n, room);
+  return true;
+}
+
+/** What an item is called, in the bag and in the log line it logs. */
+export const itemLabel = (i: Item): string =>
+  i.what === 'gear' ? `${i.gear.name} Lv.${i.gear.lvl}`
+    : i.what === 'potion' ? `${i.potion.toUpperCase()} Potion` : i.trophy;
 
 /** Drop the grid's contents (a new run). */
 export function clearInventory(): void { inventory.length = 0; }
