@@ -369,10 +369,10 @@ describe('the Esc menu\'s HELP page', () => {
     expect(linkable().length).toBeGreaterThan(0);
   });
 
-  it('X resumes the game', () => {
+  it('X confirms, the same as Z', () => {
     tap('h');
     tap('x');
-    expect(game.pause).toBeFalsy();
+    expect(helpUi.list).toBe(true);
   });
 });
 
@@ -468,8 +468,8 @@ describe('skills screen', () => {
       arena(10);
       player.job = JOBS[1]; // tiers 0 and 1 showing
       press('escape');
-      press('e');
-      press('e'); // past the BAG page, onto SKILLS
+      press('right');
+      press('right'); // past the BAG page, onto SKILLS
     });
 
     it('Right from the first tier goes to the next tier', () => {
@@ -489,6 +489,30 @@ describe('skills screen', () => {
       skillScreen.tab = 0;
       press('left');
       expect(game.pause?.page).toBe('inventory');
+    });
+
+    it('Up climbs the stack: the list, the tier row, then the page strip', () => {
+      skillScreen.sel = 0;
+      press('up'); // at the top of the list, Up climbs to the tier row
+      expect(game.pause?.layer).toBe(1);
+      press('left'); // and the arrows now move the tier, not the page
+      expect(skillScreen.tab).toBe(0);
+      expect(game.pause?.page).toBe('skills');
+      press('up'); // once more reaches the page strip
+      expect(game.pause?.layer).toBe(2);
+      press('left');
+      expect(game.pause?.page).toBe('inventory');
+    });
+
+    it('Down drops back to the list, where its row is kept', () => {
+      skillScreen.sel = 1;
+      press('up');
+      expect(game.pause?.layer).toBe(0);
+      expect(skillScreen.sel).toBe(0);
+      press('up');
+      expect(game.pause?.layer).toBe(1);
+      press('down');
+      expect(game.pause?.layer).toBe(0);
     });
   });
 
@@ -644,13 +668,13 @@ describe('settings', () => {
     expect(menu.open).toBe(true);
   });
 
-  it('in the Esc menu, E three times pages to SETTINGS, with the game still paused', () => {
+  it('in the Esc menu, Right three times pages to SETTINGS, with the game still paused', () => {
     arena();
     const time = game.time;
     tap('escape');
-    tap('e');
-    tap('e');
-    tap('e');
+    tap('right');
+    tap('right');
+    tap('right');
     expect(game.pause?.page).toBe('settings');
     expect(game.time).toBe(time);
   });
@@ -659,9 +683,9 @@ describe('settings', () => {
     arena();
     settings.sound = 5;
     tap('escape');
-    tap('e');
-    tap('e');
-    tap('e');
+    tap('right');
+    tap('right');
+    tap('right');
     tap('right');
     expect(game.pause?.page).toBe('settings');
     expect(settings.sound).toBe(6);
@@ -670,9 +694,9 @@ describe('settings', () => {
   it('on the SETTINGS page, Left on the KEYS row turns back to SKILLS', () => {
     arena();
     tap('escape');
-    tap('e');
-    tap('e');
-    tap('e');
+    tap('right');
+    tap('right');
+    tap('right');
     settingsUi.sel = SETTING_ROWS.indexOf('keys');
     tap('left');
     expect(game.pause?.page).toBe('skills');
@@ -681,9 +705,9 @@ describe('settings', () => {
   it('on the SETTINGS page, Right on the DONE row turns on to AWARDS', () => {
     arena();
     tap('escape');
-    tap('e');
-    tap('e');
-    tap('e');
+    tap('right');
+    tap('right');
+    tap('right');
     settingsUi.sel = SETTING_ROWS.indexOf('done');
     tap('right');
     expect(game.pause?.page).toBe('awards');
@@ -692,8 +716,8 @@ describe('settings', () => {
   it('Esc on the SETTINGS page resumes the game', () => {
     arena();
     tap('escape');
-    tap('e');
-    tap('e');
+    tap('right');
+    tap('right');
     tap('escape');
     expect(game.pause).toBeFalsy();
   });

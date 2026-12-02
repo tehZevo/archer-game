@@ -1,6 +1,6 @@
 import { expMult } from './cheer';
 import { bump } from './achievements';
-import { pressed } from './input';
+import { confirmed, pressed } from './input';
 import { gainExp } from './state';
 import { mobExp } from './progress';
 import { areaMobs } from './floor';
@@ -86,18 +86,20 @@ export function openBoard(town: string): void {
   board.open = true; board.sel = 0; board.town = town;
 }
 
-/** Board input: Up/Down picks, Z takes a posting or hands in a finished
- *  quest, X drops an active one, Esc closes. */
+/** Board input: Up/Down picks, Z takes a posting, hands in a finished quest,
+ *  or (the quest being unfinished) drops it. Esc closes. */
 export function boardInput(): void {
   const rows = boardRows(), n = rows.length;
   if (n && pressed('up')) board.sel = (board.sel + n - 1) % n;
   if (n && pressed('down')) board.sel = (board.sel + 1) % n;
   const r = rows[board.sel];
-  if (r && (pressed('double-shot') || pressed('enter') || pressed(' '))) {
-    const ok = r.active === null ? accept(r.q) : turnIn(r.active);
-    if (ok) { sfx.reward(); board.sel = Math.min(board.sel, Math.max(0, boardRows().length - 1)); }
+  if (r && (confirmed() || pressed('x'))) {
+    // Z takes a posting, hands in a finished quest, and drops an unfinished one
+    if (r.active === null) { if (accept(r.q)) sfx.reward(); }
+    else if (turnIn(r.active)) sfx.reward();
+    else abandon(r.active);
+    board.sel = Math.min(board.sel, Math.max(0, boardRows().length - 1));
   }
-  if (r && r.active !== null && pressed('pick-up')) { abandon(r.active); board.sel = Math.min(board.sel, Math.max(0, boardRows().length - 1)); }
   if (pressed('escape')) board.open = false;
 }
 

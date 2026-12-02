@@ -56,6 +56,7 @@ When an issue is picked up, link the PR to it (`Fixes #<n>` / `Closes #<n>` in t
 - The world is tile based: geometry snaps to the 16px `TILE` grid (`src/config.ts`) and sprites are 16×16 drawn at integer coordinates.
 - Tuning constants live in `src/config.ts` (`P`, `WORLD`, `SKILLS`, `MOB_TYPES`), not inline.
 - Debug keys: `[` levels up, `]` warps to the next floor. Esc pauses.
+- Menus and windows drive on four keys — Up/Down, Left/Right, Z, Esc (see `specs/input/spec.md`). Add a fifth only with the human's approval.
 - Types are declared in `src/types.ts` and imported with `import type`.
 
 ## Code style

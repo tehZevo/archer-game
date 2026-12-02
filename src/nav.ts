@@ -1,0 +1,57 @@
+/* ============================================================
+   WINDOW NAVIGATION
+   Every window drives on the same five keys (see specs/input):
+   Up/Down move the cursor, Left/Right switch tabs, Z confirms, X is
+   the one secondary action, Esc closes. A window's controls stack
+   bottom-up: its list, then its own tab row (if it has one), then
+   the Esc menu's page strip. The cursor lives in one layer at a
+   time; Up climbs a layer, Down descends, and Left/Right move along
+   whichever layer the cursor is on (or the nearest tab row above it).
+   ============================================================ */
+
+/** One layer of a window's stack: a list of rows, or a row of tabs.
+ *  The accessors read and write wherever that layer's selection lives,
+ *  so a layer is just a view onto the window's own state. */
+export interface Layer {
+  count: () => number;
+  get: () => number;
+  set: (i: number) => void;
+  /** True when the layer is a horizontal row of tabs (Left/Right pick one). */
+  tabs?: boolean;
+  /** The layer's Left/Right action, when picking the next item isn't it
+   *  (the settings' value stepper, a tab row that hands over at its end). */
+  tab?: (d: -1 | 1) => void;
+}
+
+/** A window's stack, bottom (its list) first, and the layer the cursor is in. */
+export interface Nav {
+  layers: Layer[];
+  layer: number;
+}
+
+const cur = (n: Nav): Layer => n.layers[n.layer];
+
+/** Up: move up the list, or climb to the layer above once at its top. */
+export function navUp(n: Nav): void {
+  const l = cur(n);
+  if (!l.tabs && l.get() > 0) l.set(l.get() - 1);
+  else if (n.layer + 1 < n.layers.length) n.layer++;
+}
+
+/** Down: move down the list, or descend once at its bottom. */
+export function navDown(n: Nav): void {
+  const l = cur(n);
+  if (n.layer > 0) n.layer--;
+  else if (!l.tabs && l.get() + 1 < l.count()) l.set(l.get() + 1);
+}
+
+/** Left/Right: move along the cursor's layer, or the nearest tab row above it
+ *  when the cursor sits in a plain list. */
+export function navTab(n: Nav, d: -1 | 1): void {
+  let i = n.layer;
+  while (i < n.layers.length - 1 && !n.layers[i].tabs && !n.layers[i].tab) i++;
+  const l = n.layers[i];
+  if (l.tab) { l.tab(d); return; }
+  const n0 = l.count();
+  if (n0) l.set((l.get() + d + n0) % n0);
+}

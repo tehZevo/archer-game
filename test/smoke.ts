@@ -114,7 +114,7 @@ const expBefore = player.exp;
 player.x = mob.x; player.y = mob.y;
 setKey('double-shot', true);
 step(1 + Math.ceil((P.Z_WINDUP + 0.3) / P.STEP)); // the first hit lands after the windup; the kill waits for the second
-check('killing a mob increments kills', game.kills > before);
+check('killing a mob increments kills', game.kills > before, `kills ${game.kills} vs ${before}`);
 check('killing a mob awards exp', player.exp >= expBefore);
 
 // --- 8. leveling: exp to next level and stat growth ---
@@ -148,8 +148,8 @@ const wRow = tabSkills(1).indexOf('rising-arrows');
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
 check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 1);
-tap('q'); tap('q'); // back over the BAG page
-check('Q pages back to the stats page', game.pause?.page === 'stats');
+tap('left'); tap('left'); tap('left'); // down the tiers, then back over the BAG page
+check('Left pages back to the stats page', game.pause?.page === 'stats');
 tap('escape');
 check('esc resumes', !game.pause);
 
