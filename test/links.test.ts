@@ -207,13 +207,13 @@ describe('the link cooldown shave', () => {
     dummy(150);
     jump();
     tap('q');
-    expect(player.cd['rush-toss.air']).toBe(3); // the Dive's timer lives on Q.air...
+    expect(player.cd['rush-toss.air']).toBe(2); // the Dive's timer lives on Q.air...
     step(4);
     tap('e'); // Crystal Tide links off the dive, once it lands
     untilQueuedFires();
     // The link shaves a second off that slot (not off a 'talon-dive' one, which
     // nothing reads), so the combo brings the Dive back early.
-    expect(player.cd['rush-toss.air']).toBeLessThan(2); // and it shaves this one
+    expect(player.cd['rush-toss.air']).toBeLessThan(1); // and it shaves this one
   });
 
   it('a linked Feather Step leaves the cooldowns whole', () => {
