@@ -18,7 +18,7 @@ const BAR_W = 120, BAR_H = 8;
 /** The bar's fill: stripes, STRIPE px of teal then a px of the darker teal. */
 const STRIPE = 3;
 const BG = '#0a1322', LINE = '#2b3a55', WELL = '#050a14', TEAL = '#4fd8c4', TEAL_DARK = '#3fb8a6';
-const GOLD = '#ffd166', TXT = '#dbe6f5';
+const GREEN = '#7ac04a', TXT = '#dbe6f5';
 
 // The game's own surface (canvas.ts), sized for the saved smoothing level: the
 // page's 240×180 canvas, and for LOW an offscreen 240×180 blitted 2x onto it.
@@ -42,7 +42,7 @@ function paint(): void {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, BASE_W, BASE_H);
   const cx = BASE_W / 2, top = Math.round(BASE_H / 2) - 26;
-  outlinedText(ctx, 'THE ARCHER', cx, top, 2, GOLD);
+  outlinedText(ctx, 'VERDANT BOUND', cx, top, 2, GREEN);
   lines.forEach((l, i) => text(ctx, l, cx, top + 22 + i * 9, 1, TXT, 'center'));
   const x = Math.round(cx - BAR_W / 2), y = top + 24 + lines.length * 9;
   ctx.fillStyle = LINE;
