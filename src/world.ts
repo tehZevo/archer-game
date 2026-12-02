@@ -18,25 +18,33 @@
 
 import { BACKDROPS } from './backdrop';
 
-/** A town: its id, its name, and (only where no path leads in) the area whose look it takes. */
+/** A town: its id, its name, and (only where no path leads in) the look it takes. */
 export interface Town {
   id: string;
   name: string;
-  /** The area it takes its tileset and enemies (for quests) from: the path
-   *  leading into it unless set (the start town has no path in). */
-  area?: string;
+  /** The area it takes its tileset and backdrop from: the path leading into it
+   *  unless set (the start town has no path in). Named for what it does — pick
+   *  the look — so "area" stays free for a path's identity. */
+  look?: string;
+  /** A rest: the small stop (a ground slab, a deck, a way up) rather than a
+   *  full town with its shop and sage. See TOWN_PLANS in townfloor.ts. */
+  rest?: boolean;
 }
 
 /** Layout weights for a path's floors (missing layouts never roll). */
 export type LayoutMix = Partial<Record<'stack' | 'zigzag' | 'open', number>>;
 
-/** A path: floors climbed from one town up to another. */
+/** A path: floors climbed from one town up to another. Both ends are lists, so
+ *  one area can be entered from two towns and two areas can finish at the same
+ *  one — the map is a graph, not a tree. */
 export interface Path {
   id: string;
   /** Its area name ("Whispering Woods"): the tileset, enemies and status effects. */
   name: string;
-  from: string;
-  to: string;
+  /** The towns it climbs up from (its way down in each). */
+  from: string[];
+  /** The towns it ends at. */
+  to: string[];
   floors: number;
   /** Enemy level on its first floor and its last, spread evenly between. */
   lvl: [number, number];
@@ -51,7 +59,7 @@ export type Place = { town: string } | { path: string; floor: number };
 // layout and palette (see townPlanFor, townPal).
 export const TOWNS: readonly Town[] = [
   // the start: a calm dock whose way up leads to the Beach
-  { id: 'saltwick', name: 'Saltwick Port', area: 'Harbor' },
+  { id: 'saltwick', name: 'Saltwick Port', look: 'Harbor' },
   { id: 'driftwood', name: 'Driftwood Rest' },
   { id: 'mossgate', name: 'Mossgate Village' },
   { id: 'fernwick', name: 'Fernwick Hamlet' },
@@ -82,29 +90,29 @@ export const TOWNS: readonly Town[] = [
 // T2 6-15, T3 16-30, T4 31-45, T5 46-60, T6 61-80, T7 81-95. Each path spans
 // 5 levels, shared by the 2-3 mobs that live in its area.
 export const PATHS: readonly Path[] = [
-  { id: 'shore', name: 'Sunlit Shore', from: 'saltwick', to: 'driftwood', floors: 3, lvl: [1, 5], layouts: { stack: 3, open: 2 } },
-  { id: 'woods', name: 'Whispering Woods', from: 'driftwood', to: 'mossgate', floors: 5, lvl: [6, 10], layouts: { stack: 5, zigzag: 3, open: 1 } },
-  { id: 'caves', name: 'Echoing Caves', from: 'mossgate', to: 'fernwick', floors: 5, lvl: [16, 20], layouts: { stack: 3, zigzag: 5 } },
-  { id: 'grotto', name: 'Mushroom Grotto', from: 'fernwick', to: 'sporehollow', floors: 6, lvl: [31, 35], layouts: { stack: 4, zigzag: 3, open: 1 } },
-  { id: 'crystal', name: 'Crystal Caverns', from: 'sporehollow', to: 'glimmerdeep', floors: 7, lvl: [46, 50], layouts: { stack: 2, zigzag: 3 } },
-  { id: 'clockwork', name: 'Clockwork Spire', from: 'glimmerdeep', to: 'gearholm', floors: 8, lvl: [61, 65], layouts: { stack: 2, zigzag: 4 } },
-  { id: 'riverbank', name: 'Misty Riverbank', from: 'mossgate', to: 'reedmouth', floors: 5, lvl: [21, 25], layouts: { stack: 3, open: 4 } },
-  { id: 'ruins', name: 'Sunken Ruins', from: 'reedmouth', to: 'tidewatch', floors: 6, lvl: [36, 40], layouts: { stack: 5, zigzag: 2, open: 2 } },
-  { id: 'tidepools', name: 'Tide Pools', from: 'tidewatch', to: 'wrackhaven', floors: 7, lvl: [51, 55], layouts: { stack: 2, open: 5 } },
-  { id: 'mirror', name: 'Mirror Lake', from: 'wrackhaven', to: 'stillwater', floors: 8, lvl: [66, 70], layouts: { stack: 2, open: 5 }, icy: true },
-  { id: 'starfall', name: 'Starfall Observatory', from: 'stillwater', to: 'thistledown', floors: 9, lvl: [81, 85], layouts: { stack: 3, zigzag: 4 } },
-  { id: 'meadows', name: 'Sunny Meadows', from: 'driftwood', to: 'lanternhollow', floors: 5, lvl: [11, 15], layouts: { stack: 3, open: 5 } },
-  { id: 'hills', name: 'Rolling Hills', from: 'lanternhollow', to: 'emberfold', floors: 5, lvl: [26, 30], layouts: { stack: 5, open: 3 } },
-  { id: 'crags', name: 'Craggy Mountains', from: 'emberfold', to: 'highcrag', floors: 6, lvl: [36, 40], layouts: { stack: 4, zigzag: 4 }, icy: true },
-  { id: 'sky', name: 'Endless Sky', from: 'highcrag', to: 'cloudharbor', floors: 7, lvl: [56, 60], layouts: { zigzag: 4, open: 3 } },
-  { id: 'reef', name: 'Sky Reef', from: 'cloudharbor', to: 'windrest', floors: 8, lvl: [71, 75], layouts: { stack: 2, zigzag: 3, open: 3 }, icy: true },
-  { id: 'summit', name: 'Frozen Summit', from: 'windrest', to: 'summitlodge', floors: 9, lvl: [86, 90], layouts: { stack: 3, zigzag: 5 }, icy: true },
-  { id: 'keep', name: 'Old Keep', from: 'cloudharbor', to: 'hollowmere', floors: 8, lvl: [76, 80], layouts: { stack: 6, zigzag: 2 } },
-  { id: 'chapel', name: 'Chapel Spire', from: 'hollowmere', to: 'bellcourt', floors: 9, lvl: [91, 95], layouts: { stack: 2, zigzag: 4 } },
-  { id: 'swamp', name: 'Murky Swamp', from: 'lanternhollow', to: 'willowmere', floors: 5, lvl: [26, 30], layouts: { stack: 3, open: 4 } },
-  { id: 'dreamwood', name: 'Dreamwood', from: 'willowmere', to: 'duskmeadow', floors: 6, lvl: [41, 45], layouts: { stack: 4, zigzag: 2, open: 2 } },
-  { id: 'void', name: 'Void Garden', from: 'duskmeadow', to: 'nullhaven', floors: 7, lvl: [56, 60], layouts: { stack: 3, zigzag: 3, open: 3 } },
-  { id: 'wastes', name: 'Ember Wastes', from: 'nullhaven', to: 'ashengate', floors: 8, lvl: [76, 80], layouts: { stack: 3, open: 5 } },
+  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 3, lvl: [1, 5], layouts: { stack: 3, open: 2 } },
+  { id: 'woods', name: 'Whispering Woods', from: ['driftwood'], to: ['mossgate'], floors: 5, lvl: [6, 10], layouts: { stack: 5, zigzag: 3, open: 1 } },
+  { id: 'caves', name: 'Echoing Caves', from: ['mossgate'], to: ['fernwick'], floors: 5, lvl: [16, 20], layouts: { stack: 3, zigzag: 5 } },
+  { id: 'grotto', name: 'Mushroom Grotto', from: ['fernwick'], to: ['sporehollow'], floors: 6, lvl: [31, 35], layouts: { stack: 4, zigzag: 3, open: 1 } },
+  { id: 'crystal', name: 'Crystal Caverns', from: ['sporehollow'], to: ['glimmerdeep'], floors: 7, lvl: [46, 50], layouts: { stack: 2, zigzag: 3 } },
+  { id: 'clockwork', name: 'Clockwork Spire', from: ['glimmerdeep'], to: ['gearholm'], floors: 8, lvl: [61, 65], layouts: { stack: 2, zigzag: 4 } },
+  { id: 'riverbank', name: 'Misty Riverbank', from: ['mossgate'], to: ['reedmouth'], floors: 5, lvl: [21, 25], layouts: { stack: 3, open: 4 } },
+  { id: 'ruins', name: 'Sunken Ruins', from: ['reedmouth'], to: ['tidewatch'], floors: 6, lvl: [36, 40], layouts: { stack: 5, zigzag: 2, open: 2 } },
+  { id: 'tidepools', name: 'Tide Pools', from: ['tidewatch'], to: ['wrackhaven'], floors: 7, lvl: [51, 55], layouts: { stack: 2, open: 5 } },
+  { id: 'mirror', name: 'Mirror Lake', from: ['wrackhaven'], to: ['stillwater'], floors: 8, lvl: [66, 70], layouts: { stack: 2, open: 5 }, icy: true },
+  { id: 'starfall', name: 'Starfall Observatory', from: ['stillwater'], to: ['thistledown'], floors: 9, lvl: [81, 85], layouts: { stack: 3, zigzag: 4 } },
+  { id: 'meadows', name: 'Sunny Meadows', from: ['driftwood'], to: ['lanternhollow'], floors: 5, lvl: [11, 15], layouts: { stack: 3, open: 5 } },
+  { id: 'hills', name: 'Rolling Hills', from: ['lanternhollow'], to: ['emberfold'], floors: 5, lvl: [26, 30], layouts: { stack: 5, open: 3 } },
+  { id: 'crags', name: 'Craggy Mountains', from: ['emberfold'], to: ['highcrag'], floors: 6, lvl: [36, 40], layouts: { stack: 4, zigzag: 4 }, icy: true },
+  { id: 'sky', name: 'Endless Sky', from: ['highcrag'], to: ['cloudharbor'], floors: 7, lvl: [56, 60], layouts: { zigzag: 4, open: 3 } },
+  { id: 'reef', name: 'Sky Reef', from: ['cloudharbor'], to: ['windrest'], floors: 8, lvl: [71, 75], layouts: { stack: 2, zigzag: 3, open: 3 }, icy: true },
+  { id: 'summit', name: 'Frozen Summit', from: ['windrest'], to: ['summitlodge'], floors: 9, lvl: [86, 90], layouts: { stack: 3, zigzag: 5 }, icy: true },
+  { id: 'keep', name: 'Old Keep', from: ['cloudharbor'], to: ['hollowmere'], floors: 8, lvl: [76, 80], layouts: { stack: 6, zigzag: 2 } },
+  { id: 'chapel', name: 'Chapel Spire', from: ['hollowmere'], to: ['bellcourt'], floors: 9, lvl: [91, 95], layouts: { stack: 2, zigzag: 4 } },
+  { id: 'swamp', name: 'Murky Swamp', from: ['lanternhollow'], to: ['willowmere'], floors: 5, lvl: [26, 30], layouts: { stack: 3, open: 4 } },
+  { id: 'dreamwood', name: 'Dreamwood', from: ['willowmere'], to: ['duskmeadow'], floors: 6, lvl: [41, 45], layouts: { stack: 4, zigzag: 2, open: 2 } },
+  { id: 'void', name: 'Void Garden', from: ['duskmeadow'], to: ['nullhaven'], floors: 7, lvl: [56, 60], layouts: { stack: 3, zigzag: 3, open: 3 } },
+  { id: 'wastes', name: 'Ember Wastes', from: ['nullhaven'], to: ['ashengate'], floors: 8, lvl: [76, 80], layouts: { stack: 3, open: 5 } },
 ];
 
 const TOWN_BY_ID = new Map(TOWNS.map((t) => [t.id, t]));
@@ -127,21 +135,21 @@ export const townIndex = (id: string): number => Math.max(0, TOWNS.findIndex((t)
 export const isWarpable = (p: Path): boolean => p.name in BACKDROPS;
 
 /** The paths a town leads up into, left to right (backdrop-less ones hidden). */
-export const pathsFrom = (town: string): Path[] => PATHS.filter((p) => p.from === town && isWarpable(p));
+export const pathsFrom = (town: string): Path[] => PATHS.filter((p) => p.from.includes(town) && isWarpable(p));
 /** The paths that end at a town (each gives it a way back down to the path's start). */
-export const pathsInto = (town: string): Path[] => PATHS.filter((p) => p.to === town);
+export const pathsInto = (town: string): Path[] => PATHS.filter((p) => p.to.includes(town));
 
-/** The area a town takes its look from. */
-export const townArea = (id: string): string => townById(id).area ?? pathsInto(id)[0]?.name ?? 'Harbor';
+/** The look a town takes its tileset and backdrop from. */
+export const townArea = (id: string): string => townById(id).look ?? pathsInto(id)[0]?.name ?? 'Harbor';
 
 /** Steps up from the start to each town (fewest paths climbed). Depth spans
  *  the whole map, including the backdrop-less paths hidden from portals. */
-const allPathsFrom = (town: string): Path[] => PATHS.filter((p) => p.from === town);
+const allPathsFrom = (town: string): Path[] => PATHS.filter((p) => p.from.includes(town));
 const DEPTH = new Map<string, number>([[START_TOWN, 0]]);
 for (let q = [START_TOWN]; q.length;) {
   const next: string[] = [];
   for (const t of q) for (const p of allPathsFrom(t)) {
-    if (!DEPTH.has(p.to)) { DEPTH.set(p.to, DEPTH.get(t)! + 1); next.push(p.to); }
+    for (const end of p.to) if (!DEPTH.has(end)) { DEPTH.set(end, DEPTH.get(t)! + 1); next.push(end); }
   }
   q = next;
 }
@@ -192,7 +200,7 @@ export function nextPlace(p: Place): Place {
     return up ? { path: up.id, floor: 1 } : p;
   }
   const path = pathById(p.path)!;
-  return p.floor < path.floors ? { path: path.id, floor: p.floor + 1 } : { town: path.to };
+  return p.floor < path.floors ? { path: path.id, floor: p.floor + 1 } : { town: path.to[0] };
 }
 
 /** The level of a path floor's enemies: its path's range, spread evenly over
@@ -209,7 +217,7 @@ export function mobLevel(p: Place): number {
 }
 
 /** Towns are the save points: a town itself, or the town a path floor started from. */
-export const lastTown = (p: Place): string => (isTown(p) ? p.town : pathById(p.path)?.from ?? START_TOWN);
+export const lastTown = (p: Place): string => (isTown(p) ? p.town : pathById(p.path)?.from[0] ?? START_TOWN);
 
 /** Every area name in the world, in map order (each once). */
 export const MAP_AREAS: readonly string[] = [...new Set([townArea(START_TOWN), ...PATHS.map((p) => p.name)])];

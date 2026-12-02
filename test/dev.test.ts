@@ -61,7 +61,7 @@ describe('dev mode (?dev)', () => {
         const place = stops[i].place;
         if (i > 0) expect(placeTier(place)).toBeGreaterThanOrEqual(placeTier(stops[i - 1].place));
         if (isTown(place)) lastTown = place.town;
-        else expect(PATHS.find((p) => p.id === place.path)!.from).toBe(lastTown);
+        else expect(PATHS.find((p) => p.id === place.path)!.from[0]).toBe(lastTown);
       }
     });
 
