@@ -292,6 +292,21 @@ describe('Electric Blitz (the Q upgrade)', () => {
     expect(player.x - x0).toBeGreaterThanOrEqual(P.BLITZ_DIST - 4);
   });
 
+  it('goes the way you faced when you pressed Q, not the way you hold during the build', () => {
+    learn(20, 'electric-blitz');
+    player.x = 300; // room to run left (the arena starts at 100, and the blitz is 128px)
+    player.face = -1;
+    const x0 = player.x;
+    tap('q');
+    setKey('right', true);
+    step(Math.floor(P.BLITZ_BUILD * 30) - 2); // still building, and free to turn
+    expect(player.face).toBe(1);
+    expect(player.rush.t).toBe(0);
+    setKey('right', false); // let go, so the walk that follows isn't measured too
+    step(SLIDE_FRAMES);
+    expect(x0 - player.x).toBeGreaterThanOrEqual(P.BLITZ_DIST - 4);
+  });
+
   it('recharges one charge every 4 seconds, flashing the icon', () => {
     learn(20, 'electric-blitz');
     player.blitz.charges = 0;
