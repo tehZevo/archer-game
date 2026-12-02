@@ -10,8 +10,9 @@ import type { Floor } from './types';
 /* ============================================================
    CHAIRS
    The chair merchant (in about a third of the towns) sells four
-   chairs, cosmetic apart from the price. You carry one at a time:
-   buying another replaces it. F sits you down on it anywhere, and
+   chairs, cosmetic apart from the price. Buying one keeps it for the
+   run and you carry one at a time, so any chair you own can be picked
+   up again for nothing. F sits you down on it anywhere, and
    while seated you restore a share of your max HP and MP every
    second. You can't sit while in combat (see player.combatT), and
    F again, moving, jumping, attacking or taking damage stands you
@@ -30,8 +31,9 @@ export const CHAIR_KINDS: Record<ChairKind, ChairDef> = {
   throne: { name: 'THRONE', price: 15000, desc: 'FIT FOR A QUEEN' },
 };
 
-/** The chair you carry (null: none yet), and whether you're sitting on it. */
-export const chair = { kind: null as ChairKind | null, sitting: false };
+/** The chairs you own, the one you carry (null: none yet), and whether you're
+ *  sitting on it. Owning one is permanent; carrying it is a choice. */
+export const chair = { owned: [] as ChairKind[], kind: null as ChairKind | null, sitting: false };
 
 let seatedHp = 0;
 let seatedOn: Floor | null = null;
@@ -74,23 +76,33 @@ export function updateChair(dt: number): void {
   seatedHp = player.hp;
 }
 
-/** Buy a chair: it replaces the one you carry. False if it's the one you have
- *  already or you can't afford it. */
+/** Carry `kind`: one you already own is free, and a new one costs its price
+ *  and joins the collection. False if it's the one you carry already or you
+ *  can't afford it. */
 export function buyChair(kind: ChairKind): boolean {
-  if (chair.kind === kind || wallet.coins < CHAIR_KINDS[kind].price) return false;
-  wallet.coins -= CHAIR_KINDS[kind].price;
+  if (chair.kind === kind) return false;
+  const owned = chair.owned.includes(kind);
+  if (!owned && wallet.coins < CHAIR_KINDS[kind].price) return false;
+  if (!owned) {
+    wallet.coins -= CHAIR_KINDS[kind].price;
+    chair.owned.push(kind);
+  }
   chair.kind = kind;
   sfx.coin();
   return true;
 }
 
-/** Forget your chair (a fresh start). */
-export function clearChair(): void { chair.kind = null; chair.sitting = false; }
+/** Forget every chair you own (a fresh start). */
+export function clearChair(): void { chair.owned.length = 0; chair.kind = null; chair.sitting = false; }
 
-/** Restore a saved chair, dropping anything that isn't one. */
-export function loadChair(kind: unknown): void {
+/** Restore the saved collection (`active`: the one being carried), dropping
+ *  anything that isn't a chair. */
+export function loadChair(kinds: unknown, active?: unknown): void {
   clearChair();
-  if (CHAIR_LIST.includes(kind as ChairKind)) chair.kind = kind as ChairKind;
+  for (const k of Array.isArray(kinds) ? kinds : []) {
+    if (CHAIR_LIST.includes(k as ChairKind) && !chair.owned.includes(k as ChairKind)) chair.owned.push(k as ChairKind);
+  }
+  chair.kind = chair.owned.includes(active as ChairKind) ? active as ChairKind : chair.owned[0] ?? null;
 }
 
 /* ---------------- the chair merchant's window ---------------- */

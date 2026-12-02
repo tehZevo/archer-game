@@ -41,12 +41,23 @@ describe('the chair merchant', () => {
     expect(chair.kind).toBe(null);
   });
 
-  it('buying a chair takes its price, and a second one replaces the first', () => {
+  it('buying a chair takes its price and keeps it for the run', () => {
     wallet.coins = CHAIR_KINDS.stool.price + CHAIR_KINDS.throne.price;
     buyChair('stool');
     buyChair('throne');
     expect(chair.kind).toBe('throne');
+    expect(chair.owned).toEqual(['stool', 'throne']);
     expect(wallet.coins).toBe(0);
+  });
+
+  it('a chair you own is free to carry again', () => {
+    wallet.coins = CHAIR_KINDS.stool.price + CHAIR_KINDS.throne.price;
+    buyChair('stool');
+    buyChair('throne');
+    expect(buyChair('stool')).toBe(true);
+    expect(chair.kind).toBe('stool');
+    expect(wallet.coins).toBe(0);
+    expect(chair.owned).toEqual(['stool', 'throne']);
   });
 
   it('you can\'t buy the chair you already carry', () => {
@@ -56,12 +67,20 @@ describe('the chair merchant', () => {
     expect(wallet.coins).toBe(9999);
   });
 
-  it('your chair survives a save and load', () => {
+  it('the chairs you own survive a save and load', () => {
+    chair.owned.push('stool', 'armchair');
     chair.kind = 'armchair';
     const snap = snapshot();
     clearChair();
     apply(snap);
+    expect(chair.owned).toEqual(['stool', 'armchair']);
     expect(chair.kind).toBe('armchair');
+  });
+
+  it('a save from before the collection loads its one chair as a set of one', () => {
+    apply({ ...snapshot(), chairs: undefined, chair: 'wooden' });
+    expect(chair.owned).toEqual(['wooden']);
+    expect(chair.kind).toBe('wooden');
   });
 });
 
