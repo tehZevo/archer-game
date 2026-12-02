@@ -298,13 +298,15 @@ function drawOverlays(w: number, h: number): void {
   if (dev.open) { drawDev(); return; }
   if (skillEditor.open) { drawSkillEditor(); return; }
   if (game.pause) { drawPause(); return; } // the Esc menu's pages (see pausemenu.ts)
+  // the confirm dialog stacks on top of an open NPC window (the sage's
+  // ADVANCE asks before the menu closes)
+  if (confirmUi.open) { drawConfirm(); return; }
   if (shop.open) { drawShop(); return; }
   if (trainer.open) { drawTrainer(); return; }
   if (petShop.open) { drawPetShop(); return; }
   if (chairShop.open) { drawChairShop(); return; }
   if (stylist.open) { drawStylist(w, h); return; }
   if (board.open) { drawBoard(); return; }
-  if (confirmUi.open) { drawConfirm(); return; }
   if (deathUi.open) { drawDeath(); return; }
   if (game.banner) {
     ctx.save();
