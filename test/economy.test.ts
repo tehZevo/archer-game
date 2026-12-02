@@ -241,7 +241,17 @@ describe('the shop', () => {
 });
 
 describe('the trainer', () => {
-  const coach = () => game.floor.npcs!.find((n) => n.kind === 'trainer')!;
+  /** The town's trainer. The plans have none of their own (see #831), so the
+   *  test puts one on the floor, on the shopkeeper's deck (solid ground). */
+  const coach = () => {
+    const npcs = game.floor.npcs!;
+    let t = npcs.find((n) => n.kind === 'trainer');
+    if (!t) {
+      const deck = npcs.find((n) => n.kind === 'shop')!;
+      npcs.push((t = { x: deck.x + 12, y: deck.y, kind: 'trainer', name: 'TRAINER' }));
+    }
+    return t;
+  };
 
   beforeEach(() => {
     release();
