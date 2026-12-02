@@ -109,6 +109,18 @@ describe('potions', () => {
     expect(wallet.mp).toBe(0);
     expect(player.mp).toBeGreaterThan(0);
   });
+
+  it('the two kinds have their own cooldowns', () => {
+    wallet.hp = 1;
+    wallet.mp = 1;
+    player.hp = 10;
+    player.mp = 0;
+    tap('s');
+    tap('a');
+    expect(wallet.mp).toBe(0);
+    expect(wallet.hp).toBe(0);
+    expect(player.hp).toBeGreaterThan(10);
+  });
 });
 
 describe('the shop', () => {

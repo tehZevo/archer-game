@@ -78,7 +78,7 @@ export const FLY_T = 0.25;       // s a picked-up pile takes to reach you
 export const COIN_LIFE = 300;    // s before an uncollected pile vanishes (5 minutes)
 export const PICK_R = 16;        // px from your centre a pile can be picked up
 export const POTION_HEAL = 0.4;  // a potion restores 40% of max HP / MP
-export const POTION_CD = 0.6;    // s between potions
+export const POTION_CD = 0.5;    // s between potions of the same kind
 export const PRICES = { hp: 30, mp: 30 };
 
 /** Coins a defeated enemy drops: an exponential 10 at Lv.1 to 1000 at Lv.100
@@ -94,7 +94,8 @@ export function dropCoins(m: Mob): void {
   drops.push({ x: m.x, y: m.y + m.h - 6, vy: -150, v: coinValue(m.level), t: COIN_LIFE, landed: false });
 }
 
-let potT = 0;
+/** One cooldown per kind, so an MP potion doesn't lock out the HP one. */
+let potT: Record<'hp' | 'mp', number> = { hp: 0, mp: 0 };
 let onFloor: Floor | null = null;
 /** On a new floor, the piles left behind are gone. */
 function sameFloor(): void {
@@ -113,7 +114,8 @@ export function updateEconomy(dt: number): void {
   }
 
   if (pressed('pick-up')) pickUp();
-  potT = Math.max(0, potT - dt);
+  potT.hp = Math.max(0, potT.hp - dt);
+  potT.mp = Math.max(0, potT.mp - dt);
   if (pressed('hp-potion')) drink('hp');
   if (pressed('bolt-flurry')) drink('mp');
 }
@@ -138,9 +140,9 @@ export function pickUp(): number {
 /** Drink a potion (if you have one, need it, and aren't still drinking). */
 export function drink(kind: 'hp' | 'mp'): boolean {
   const cur = kind === 'hp' ? player.hp : player.mp, max = kind === 'hp' ? player.hpMax : player.mpMax;
-  if (wallet[kind] <= 0 || cur >= max || potT > 0 || player.hp <= 0) return false;
+  if (wallet[kind] <= 0 || cur >= max || potT[kind] > 0 || player.hp <= 0) return false;
   wallet[kind]--;
-  potT = POTION_CD;
+  potT[kind] = POTION_CD;
   const v = Math.min(max, cur + Math.ceil(max * POTION_HEAL));
   if (kind === 'hp') player.hp = v; else player.mp = v;
   game.fx.push({ type: 'hit', x: player.x, y: player.y + 6, t: 0.2 });
