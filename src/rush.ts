@@ -90,6 +90,7 @@ function endCastForChain(): void {
 /** Start a slide (or the Talon Dive's plunge) that scoops up enemies for `t` seconds. */
 export function startSlide(t: number, goal = 0, look: RushLook | null = null, key: SkillKey = 'rush-toss'): void {
   player.rush.t = t;
+  player.rush.dir = player.face; // the way the slide is headed, fixed for its length
   player.rush.dist = 0;
   player.rush.goal = goal;
   player.rush.carry = [];
@@ -129,7 +130,8 @@ function slideStep(dt: number): void {
   player.rush.t -= dt;
   player.rush.dist += Math.abs(player.vx) * dt;
   scuff(Math.abs(player.vx) * dt);
-  const face = Math.sign(player.vx) || player.face;
+  // the direction the slide started in, kept for its whole length
+  const face = player.rush.dir;
   carryFace = face;
   grab(face, player.rush.key ?? 'rush-toss', Math.abs(player.vx) * dt);
   push(face);
@@ -221,10 +223,9 @@ function blitzBuild(): void {
 /** Set up the strike that tosses the carry when the chain ends, and return it. */
 function armStrike(key: SkillKey, fx: FxKind = 'rush'): void {
   sfx[key === 'electric-blitz' ? 'blitz' : 'rushToss']();
-  const face = player.face;
   rushStrike = (): void => {
     clearRushStrike();
-    strike(face, fx, key);
+    strike(player.rush.dir, fx, key); // the toss goes the way the slide went
   };
 }
 
