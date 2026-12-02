@@ -15,7 +15,7 @@ A vanilla-TypeScript, canvas-based vertical platformer (classic MMO-flavoured ar
 
 ## Releasing
 
-`npm run release` (patch), `npm run release -- minor` or `-- major` bumps `package.json`, commits, tags `v<version>` and pushes; CI builds the tag and publishes it as a GitHub Release. That release is what serves `tehzevo.github.io/verdant-bound/`. Pushes to `master` go live at `/archer-game/dev`, so merging a PR is not a release. A `v1.2.0-beta.1` tag marked as a pre-release on the Releases page is the candidate for the next version: it publishes to the root when ticked as latest, and the plain `v1.2.0` supersedes it.
+`npm run release` (patch), `npm run release -- minor` or `-- major` bumps `package.json`, commits, tags `v<version>` and pushes; CI builds the tag and publishes it as a GitHub Release. That release is what serves `tehzevo.github.io/verdant-bound/`. Pushes to `master` go live at `/verdant-bound/dev`, so merging a PR is not a release. A `v1.2.0-beta.1` tag marked as a pre-release on the Releases page is the candidate for the next version: it publishes to the root when ticked as latest, and the plain `v1.2.0` supersedes it.
 
 ## Testing in the browser
 
@@ -40,7 +40,7 @@ Keep the suite minimal and high-value; aim to shrink it as the game stabilizes.
 
 ## Planning
 
-Work is tracked in GitHub issues (https://github.com/tehZevo/archer-game/issues), not a TODO file. Three labels call out items that need a human touch:
+Work is tracked in GitHub issues (https://github.com/tehZevo/verdant-bound/issues), not a TODO file. Three labels call out items that need a human touch:
 
 - **art** — best done by an art-capable model or a human eye (sprite, effect, animation work).
 - **design** — needs human validation of a naming/feel call before implementation.
