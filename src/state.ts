@@ -122,10 +122,12 @@ export { mobLevel } from './world';
 // Enemy HP and damage scale exponentially with the mob's own level, anchored at
 // Lv.1 and Lv.100 and shaped per species by its base hp / dmg. Bosses use the
 // same curves (see boss.ts), so a boss and its base mob scale identically.
-// Both ends are tuned against full Fervor (#699) for 3 casts to kill at Lv.1 and
-// 10 at Lv.99 (npm run pace). The middle bulges to ~10 casts at Lv.59, which is
-// the Fervor plateau just before Bolt Flurry lands at Lv.60.
-export const LV_1_HP = 380, LV_100_HP = 2_600_000;
+// Both ends are tuned for 3 casts to kill at Lv.1 and 10 at Lv.99 (npm run
+// pace), for the build that puts the VIT to lift its bow aside and the rest of
+// its AP into DEX. Fervor is a 2nd job passive, so Lv.1 runs on plain crit and
+// the passives ramp in over each job's span. The middle bulges at Lv.59, just
+// before Bolt Flurry lands at Lv.60.
+export const LV_1_HP = 180, LV_100_HP = 1_900_000;
 export const LV_1_DMG = 10, LV_100_DMG = 4000;
 export const LEVEL_SPAN = 99; // the Lv.1 → Lv.100 range the anchors span
 

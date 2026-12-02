@@ -2,31 +2,45 @@
    LEVEL PACE ESTIMATE
    Roughly how long levelling takes, for balancing: steps level by level
    through the game's own formulas (damage, enemy HP, EXP) for a player who
-   - puts every AP into DEX and always wields the bow of their level,
-   - takes each job (and its Z upgrade and passives) the moment it opens,
+   - puts the VIT needed to lift the bow of their level into VIT and the rest
+     of the AP into DEX, and always wields that bow,
+   - takes each job the moment it opens, through the 4th job (Stormcaller,
+     Lv.60), which this tool treats as live, and ramps each job's passives in
+     over that job's span (0% the day they unlock, 100% the day the next opens),
    - only fires Z, nonstop, always into its full count of targets,
    - fights enemies of their own level (so no misses, and EXP per kill is
      mobExp(level): a level always takes killsToLevel(level) kills),
    - takes average damage (no variance) and average crits,
    - has no downtime: no walking, deaths or town trips,
    - but can only kill what spawns: a floor's platforms together are budgeted
-     about 25 enemies (the median of every generated floor's spawn caps) and
-     each wave, every P.WAVE_EVERY seconds, brings half of that budget. So
-     kills are capped at 25 / 2 / WAVE_EVERY a second, however fast you shoot,
+     what their default group sizes add up to (measured from the generated
+     layouts, see FLOOR_BUDGET below) and each wave, every P.WAVE_EVERY
+     seconds, brings half of what the floor is missing from that budget. So
+     kills are capped at roughly budget / 2 / WAVE_EVERY a second, however
+     fast you shoot,
    - earns EXP only from kills (no quests, bosses or multiplayer boost).
    Enemy HP is the average of the species of the areas covering that level
    (the top band's past the last area).
+
+   The "to die" column is how many of those enemies' hits she survives, on the
+   same build: her HP is the base pool for the level grown by the VIT that lifts
+   her bow (the same VIT the damage figures spend) plus her job's flat bonus, the
+   hit taken is the average of the same species' damage less her armour's DEF
+   (the armour of her own level, which scales 4 at Lv.1 to 1200 at Lv.100), and
+   Aqua Barrier's 30% is applied over its job's span the way every other
+   passive's is - and only above its 10-stack Fervor threshold, as in the game.
+   It is a survivability readout, not part of the time-to-level total.
 
    The spec this is tuned to (see the check at the foot of the output):
    3 casts to kill at Lv.1, 10 casts to kill at Lv.100. A "cast" is one
    press of Z firing its whole volley, so it is the number a player feels.
 
-   npm run pace                  every 10 levels, full Fervor
+   npm run pace                  every 10 levels, full Fervor from Lv.10
    npm run pace -- --to 60       up to Lv.60
    npm run pace -- --every 1     every level
    npm run pace -- --no-fervor   no Fervor stacks (Z alone builds none:
                                  only links do)
-   npm run pace -- --floor-cap 36  the floor's total mob budget (default 25)
+   npm run pace -- --floor-cap 36  override the measured floor mob budget
    npm run pace -- --hp1 470 --hp100 2900000
                                  what-ifs: the two ends of the enemy HP curve
    npm run pace -- --kills-last 750
@@ -36,12 +50,13 @@
    ============================================================ */
 import { P, SKILLS } from '../src/config';
 import { CRIT_BASE, passiveDmg } from '../src/combat';
-import { areaMobs } from '../src/floor';
-import { gearFor, weaponWatt } from '../src/gear';
-import { jobForLevel, KILLS_FIRST, KILLS_LAST, MAX_LEVEL } from '../src/progress';
-import { levelCurve, LV_1_HP, LV_100_HP } from '../src/state';
+import { areaMobs, generateFloor } from '../src/floor';
+import { armorDef, gearFor, req, weaponWatt } from '../src/gear';
+import { AP_PER_LEVEL, JOBS, KILLS_FIRST, KILLS_LAST, MAX_LEVEL, STAT_GAIN, statsForLevel } from '../src/progress';
+import { levelCurve, LV_1_HP, LV_100_HP, mobDmg } from '../src/state';
 import type { MobType, SkillKey } from '../src/types';
 import { PATHS } from '../src/world';
+import { hourStamp, net } from '../src/net';
 
 const arg = (name: string, dflt: number): number => {
   const i = process.argv.indexOf(name);
@@ -55,11 +70,54 @@ const KILLS_100 = arg('--kills-last', KILLS_LAST);
 const CASTS_FIRST = arg('--casts-first', 3), CASTS_LAST = arg('--casts-last', 10);
 const mobHp = (t: MobType, level: number): number => HP_1 * (HP_100 / HP_1) ** levelCurve(level) * (t.hp / 100);
 const killsToLevel = (l: number): number => KILLS_FIRST * (KILLS_100 / KILLS_FIRST) ** ((l - 1) / (MAX_LEVEL - 2));
+// Fervor is a 2nd-job passive; rampIn decides how much of it a level has (below)
 const FERVOR = process.argv.includes('--no-fervor') ? 0 : P.FERVOR_MAX;
-/** Kills a second the floor can supply: its enemies, refilled every wave. */
-const SUPPLY = arg('--floor-cap', 25) / 2 / P.WAVE_EVERY;
-/** Share of play time spent actually attacking, for the second column. */
-const UPTIME = 0.7;
+/** Hours of layouts to average the floor budget over. The layout is seeded by
+ *  the UTC hour, so a spread of recent hours covers the mix a player sees. */
+const BUDGET_HOURS = 12;
+
+/** A floor's mob budget: every spawn platform's default group, summed. This is
+ *  the same sum the game's floorBudget() takes at runtime. */
+const budgetOf = (path: string, floor: number): number =>
+  generateFloor({ path, floor }).spawns.reduce((n, z) => n + (z.cap ?? 1), 0);
+
+/** The mean budget over BUDGET_HOURS of generated layouts, so the cap follows
+ *  group sizing and the layout mix automatically instead of drifting. */
+function measureBudget(): number {
+  const was = net.hour;
+  let sum = 0, floors = 0;
+  for (let h = 0; h < BUDGET_HOURS; h++) {
+    net.hour = hourStamp(Date.now() - h * 3_600_000);
+    for (const p of PATHS) for (let f = 1; f <= p.floors; f++) { sum += budgetOf(p.id, f); floors++; }
+  }
+  net.hour = was;
+  return sum / floors;
+}
+
+const MEASURED_BUDGET = measureBudget();
+/** Kills a second the floor can supply: its enemies, refilled every wave. A
+ *  wave brings half of what the floor is missing, so an emptied floor refills
+ *  at about half its budget per WAVE_EVERY - the same shape as spawnWave()
+ *  (which fills each platform up to its own floor first, then random room up
+ *  to its ceiling). --floor-cap overrides the measured mean. */
+const FLOOR_BUDGET = arg('--floor-cap', MEASURED_BUDGET);
+const SUPPLY = FLOOR_BUDGET / 2 / P.WAVE_EVERY;
+
+/** The job a level holds with the full four-rung ladder. The game's
+ *  player-facing ladder stops at the 3rd job for now, but this tool models the
+ *  4th (Stormcaller, Lv.60) as live, since that is what the pacing is for. */
+const jobAt = (level: number): number => JOBS.reduce((acc, j) => (level >= j.level ? j.job : acc), 1);
+
+/** How much of a passive's effect a level gets. A passive opens with its job and
+ *  ramps in linearly over that job's span, reaching full strength the day the
+ *  next job opens: a player who takes the job does not have the skill maxed on
+ *  the day it unlocks, and a step at the unlock level overstates the early levels
+ *  of every tier. The last job's passives are full from the day they open. */
+const rampIn = (key: SkillKey, level: number): number => {
+  const at = JOBS.findIndex((j) => j.job === SKILLS[key].job);
+  const from = JOBS[at].level, to = JOBS[at + 1]?.level;
+  return !to ? 1 : Math.min(1, Math.max(0, (level - from) / (to - from)));
+};
 
 /** The Z skill in hand at a level: Quick Shot, then each upgrade from its job. */
 function zSkill(job: number): SkillKey {
@@ -81,30 +139,69 @@ function speciesAt(level: number): MobType[] {
 
 /** Average crit multiplier on a hit: crit chance (capped at 100%, the overflow
  *  becoming crit damage) times the crit's extra damage. */
-function critFactor(): number {
-  const raw = 0.15 + FERVOR * P.FERVOR_CRIT; // no LUK: every AP goes to DEX
+function critFactor(stacks: number): number {
+  const raw = 0.15 + stacks * P.FERVOR_CRIT; // no LUK: every AP goes to DEX
   return 1 + Math.min(1, raw) * (CRIT_BASE + Math.max(0, raw - 1) - 1);
 }
 
-interface Row { level: number; z: string; perHit: number; perCast: number; scale: number; hp: number; hitsToKill: number; casts: number; perKill: number; perLevel: number }
+/** A mob's average hit: each one rolls a random 50%-100% of its max damage
+ *  (see state.spawnMob), so the mean is 75% of mobDmg(). */
+const AVG_ROLL = 0.75;
+
+/** What this level's build can take. The VIT spent lifting the bow is what
+ *  makes the HP pool (the job's flat bonus comes with the advancement), so the
+ *  same points that gate the weapon are the ones that keep her standing. */
+const hpOf = (vitPts: number, job: number, level: number): number =>
+  Math.round(statsForLevel(level).hpMax * (1 + vitPts * STAT_GAIN.vit))
+  + JOBS.find((j) => j.job === job)!.hpmp;
+
+/** The share of a hit Aqua Barrier takes off. It is a 3rd-job passive that only
+ *  holds above 10 Fervor stacks, so it is up for the back two thirds of its job
+ *  and ramped in over its span exactly as Fervor and Haste are (see rampIn). */
+const barrierOf = (job: number, fervor: number, level: number): number =>
+  job >= SKILLS['aqua-barrier'].job && fervor > P.AQUA_FERVOR
+    ? (SKILLS['aqua-barrier'].bonus ?? 0) * rampIn('aqua-barrier', level)
+    : 0;
+
+interface Row { level: number; z: string; perHit: number; perCast: number; scale: number; hp: number; hitsToKill: number; casts: number; perKill: number; perLevel: number; hpMax: number; armor: number; taken: number; toDie: number }
 
 function rowAt(level: number): Row {
-  const job = jobForLevel(level).job;
+  const job = jobAt(level);
   const z = SKILLS[zSkill(job)];
+  // Each passive ramps in across its job's span (see rampIn), so a level gets
+  // the fraction of the stack count / volley / cast speed it will have by the
+  // time the next job opens, not the whole of it on the day the last one did.
+  const fervor = FERVOR * rampIn('fervor', level);
   const twin = job >= SKILLS['twin-echoes'].job;
-  const haste = job >= SKILLS.haste.job ? (SKILLS.haste.bonus ?? 0) : 0;
-  const dex = P.STAT_START + (level - 1);
-  const shots = (z.hits ?? 1) * (twin ? 2 : 1);
-  const perHit = weaponWatt(gearFor('weapon', level)) * dex * passiveDmg() * (twin ? 0.6 : 1) * (z.dmg / 100) * critFactor();
+  // Twin Echoes fires the volley twice at 0.6x each, so 1.2x a cast: the ramp
+  // runs that from 1x on the day it opens to 1.2x at the next job.
+  const shots = (z.hits ?? 1) * (twin ? 1 + 0.2 * rampIn('twin-echoes', level) : 1);
+  const haste = (SKILLS.haste.bonus ?? 0) * rampIn('haste', level);
+  // the weapon gate: just enough VIT to lift this level's bow, the rest of the
+  // AP in DEX (the build that maximises damage while still holding the bow)
+  const weapon = gearFor('weapon', level);
+  const vitPts = Math.max(0, req(weapon) - P.STAT_START);
+  const dex = P.STAT_START + Math.max(0, (level - 1) * AP_PER_LEVEL - vitPts);
+  const perHit = weaponWatt(weapon) * dex * passiveDmg() * (z.dmg / 100) * critFactor(fervor);
   const cycle = (z.use + z.delay) / (1 + haste);
   const mobs = speciesAt(level);
   // the curve's own HP at this level, before the species multiplier (avg hp/100)
   const base = HP_1 * (HP_100 / HP_1) ** levelCurve(level);
+  // Survivability, from the same build: the armour of this level (the piece the
+  // mobs on this level's floors drop) takes a flat cut off every hit, and Aqua
+  // Barrier's share comes off what's left. Both track the level, so the number
+  // of hits she survives is the number that matters, not the raw HP.
+  const hpMax = hpOf(vitPts, job, level);
+  const armor = armorDef(gearFor('armor', level));
+  const barrier = barrierOf(job, fervor, level);
+  const taken = (t: MobType): number =>
+    Math.max(1, Math.round((mobDmg(t, level) * AVG_ROLL - armor) * (1 - barrier)));
   // each species takes whole casts; a cast hits its full count of targets
   const times = mobs.map((t) => {
     const hp = mobHp(t, level);
     const casts = Math.ceil(Math.ceil(hp / perHit) / shots);
-    return { hp, hits: Math.ceil(hp / perHit), casts, perKill: (casts * cycle) / (z.targets ?? 1) };
+    return { hp, hits: Math.ceil(hp / perHit), casts, taken: taken(t),
+      perKill: (casts * cycle) / (z.targets ?? 1) };
   });
   const avg = (f: (x: typeof times[number]) => number): number => times.reduce((s, x) => s + f(x), 0) / times.length;
   // shooting faster than the floor refills doesn't help
@@ -114,6 +211,7 @@ function rowAt(level: number): Row {
     scale: avg((x) => x.hp) / base,
     hp: avg((x) => x.hp), hitsToKill: avg((x) => x.hits), casts: avg((x) => x.casts),
     perKill, perLevel: perKill * killsToLevel(level),
+    hpMax, armor, taken: avg((x) => x.taken), toDie: hpMax / avg((x) => x.taken),
   };
 }
 
@@ -123,15 +221,18 @@ const hpForCasts = (r: Row, target: number): number => Math.round((target * r.pe
 
 const hrs = (s: number): string => (s / 3600).toFixed(1).padStart(6);
 const pad = (s: string | number, n: number): string => String(s).padStart(n);
-console.log(`Fervor stacks: ${FERVOR}. Kills capped at ${SUPPLY.toFixed(1)}/s by spawns. Hours at 100% / ${UPTIME * 100}% uptime.`);
+const budgetNote = process.argv.includes('--floor-cap')
+  ? `--floor-cap override; layouts average ${MEASURED_BUDGET.toFixed(1)}`
+  : `mean over ${BUDGET_HOURS} hours of layouts`;
+console.log(`Fervor: ${FERVOR} stacks, ramped in over Lv.${JOBS[1].level} -> ${JOBS[2].level}. Floor budget ${FLOOR_BUDGET.toFixed(1)} (${budgetNote}); kills capped at ${SUPPLY.toFixed(1)}/s.`);
 console.log(`Enemy HP curve: Lv.1 ${HP_1} x Lv.100 ${HP_100.toLocaleString()}.\n`);
-console.log('  LV  Z skill        dmg/hit     enemy HP  hits  casts  s/kill  min/level   total h  total h@70%');
+console.log(`${pad('LV', 4)}  ${pad('Z skill', 12)} ${pad('dmg/hit', 9)} ${pad('enemy HP', 12)} ${pad('hits', 5)} ${pad('casts', 6)} ${pad('s/kill', 7)} ${pad('min/level', 10)} ${pad('your HP', 8)} ${pad('armour', 7)} ${pad('to die', 7)}  ${pad('total h', 6)}`);
 let total = 0;
 for (let level = 1; level < TO; level++) {
   const r = rowAt(level);
   total += r.perLevel;
   if ((level + 1) % EVERY === 0 || level + 1 === TO || level === 1) {
-    console.log(`${pad(level, 4)}  ${r.z.padEnd(12)} ${pad(Math.round(r.perHit), 9)} ${pad(Math.round(r.hp), 12)} ${pad(r.hitsToKill.toFixed(1), 5)} ${pad(r.casts.toFixed(1), 6)} ${pad(r.perKill.toFixed(2), 7)} ${pad((r.perLevel / 60).toFixed(1), 10)}   ${hrs(total)}       ${hrs(total / UPTIME)}`);
+    console.log(`${pad(level, 4)}  ${r.z.padEnd(12)} ${pad(Math.round(r.perHit), 9)} ${pad(Math.round(r.hp), 12)} ${pad(r.hitsToKill.toFixed(1), 5)} ${pad(r.casts.toFixed(1), 6)} ${pad(r.perKill.toFixed(2), 7)} ${pad((r.perLevel / 60).toFixed(1), 10)} ${pad(r.hpMax, 8)} ${pad(Math.round(r.armor), 7)} ${pad(r.toDie.toFixed(1), 7)}  ${hrs(total)}`);
   }
 }
 // The spec check: the cast counts at the two ends of the curve, named for the
@@ -144,4 +245,5 @@ const report = (label: string, r: Row, target: number): string => {
 const firstRow = rowAt(1), lastRow = rowAt(MAX_LEVEL);
 console.log(`\n${report('Lv.1', firstRow, CASTS_FIRST)}`);
 console.log(`${report('Lv.100', lastRow, CASTS_LAST)}`);
-console.log(`\nLv.1 -> Lv.${TO}: ${(total / 3600).toFixed(1)} h of nonstop attacking, ${(total / UPTIME / 3600).toFixed(1)} h at ${UPTIME * 100}% uptime.`);
+console.log(`\nSurvivability: ${lastRow.toDie.toFixed(1)} hits to die at Lv.${MAX_LEVEL} against a ${Math.round(lastRow.taken)}-damage hit (a ${Math.round(lastRow.armor)}-DEF ${gearFor('armor', MAX_LEVEL).name} on a ${lastRow.hpMax} HP pool).`);
+console.log(`Lv.1 -> Lv.${TO}: ${(total / 3600).toFixed(1)} h of nonstop attacking.`);

@@ -18,7 +18,7 @@ import { sfx } from './audio';
 import { decayBoost, waveRate } from './boost';
 import { talk, updateEconomy } from './economy';
 import { updateGear } from './gear';
-import { dev, grantAp, maxOut } from './dev';
+import { buildStats, dev, maxOut } from './dev';
 import { tickBoxes } from './hitboxes';
 import { bossAlive, portalOpen, updateQuakes } from './boss';
 import { updatePet } from './pets';
@@ -109,7 +109,7 @@ function keyInput(): boolean {
   if (!dev.on) return false;
   if (pressed('[')) gainExp(player.expNext - player.exp);
   if (pressed(']')) { gotoPlace(nextPlace(game.floor.place)); return true; }
-  if (pressed('\\')) { maxOut(); grantAp(); }
+  if (pressed('\\')) { maxOut(); buildStats(); }
   if (pressed('/')) dev.oneDamage = !dev.oneDamage;
   if (pressed('.')) dev.hitboxes = !dev.hitboxes;
   if (pressed(',')) dev.newSprite = !dev.newSprite;

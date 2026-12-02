@@ -10,13 +10,13 @@ import { sfx } from './audio';
    Leveling pace is set in kills. Two curves, tied together:
    - mobExp(m): what one level-m enemy is worth (7% more per level)
    - killsToLevel(L): how many kills of your own level a level-up takes,
-     10 at Lv.1 rising evenly (geometrically) to 750 at Lv.99
+     10 at Lv.1 rising evenly (geometrically) to 130 at Lv.99
    and expToNext(L) = killsToLevel(L) * mobExp(L). A new enemy only needs a
    level to plug in; `mul` scales one up (e.g. a boss worth 10 kills).
    ============================================================ */
 export const MAX_LEVEL = 100;
 export const KILLS_FIRST = 10;   // same-level kills to go from Lv.1 to 2
-export const KILLS_LAST = 750;   // ...and from Lv.99 to 100 (about 5 minutes, #699)
+export const KILLS_LAST = 130;   // ...and from Lv.99 to 100 (about 1.7 minutes)
 const MOB_EXP_BASE = 10;         // a level-1 enemy's EXP
 const MOB_EXP_GROWTH = 1.07;     // each enemy level is worth 7% more
 
@@ -44,13 +44,27 @@ export const expBar = (): { text: string; pct: number } =>
 /* ---------------- job advancement ----------------
    Archer is created already wielding her 1st Job skills, so the tree opens
    at Lv.1 and advances twice more before the Lv.100 cap.
-   The 4th Job (Stormcaller, Lv.60) is off the ladder for now: the 3rd is the
-   top, and its skills are the strongest you can get. */
+   Stormcaller (Lv.60) is the 4th rung. It is off the ladder the player climbs
+   (see LADDER) so the Sage offers nothing past the 3rd, but it stays a real
+   job: its skills, its tab and its +400 HP/MP all work, which is what makes it
+   the rung ?dev's max-out takes. */
 export const JOBS: JobDef[] = [
   { job: 1, level: 1,  name: 'Arbalist',       title: '1st Job', hpmp: 0, sp: 2 },
   { job: 2, level: 10, name: 'Fleetfoot',      title: '2nd Job', hpmp: 100, sp: 4 },
   { job: 3, level: 30, name: 'Windrunner',     title: '3rd Job', hpmp: 200, sp: 6 },
+  { job: 4, level: 60, name: 'Stormcaller',    title: '4th Job', hpmp: 400, sp: 8 },
 ];
+
+/** The rungs the Sage advances you through: the 4th is dev-only for now, so
+ *  the ladder stops at Windrunner and the Lv.60 level-up banner names nothing. */
+export const LADDER = JOBS.slice(0, 3);
+
+/** The top rung of the full list, 4th job included: what the \ key maxes to. */
+export const TOP_JOB = JOBS[JOBS.length - 1];
+
+/** The job a skill unlocks on. The 4th job's skills come with the 3rd, since
+ *  that is where the ladder stops: they are one tier to a player, two to dev. */
+export const unlocksAt = (job: number): number => Math.min(job, LADDER.length);
 
 /* The Sage (in every town) advances you: reaching a job's level only makes
    you eligible; you take the job by visiting the Sage, which unlocks that
@@ -58,7 +72,7 @@ export const JOBS: JobDef[] = [
    3rd, +400 at the 4th: the same flat amount to both pools). */
 
 /** The job the Sage would advance you to next (null at the last). */
-export const nextJob = (): JobDef | null => JOBS[JOBS.findIndex((j) => j.job === player.job.job) + 1] ?? null;
+export const nextJob = (): JobDef | null => LADDER[LADDER.findIndex((j) => j.job === player.job.job) + 1] ?? null;
 
 /** Are you high enough level for the Sage to advance you? */
 export const canAdvance = (): boolean => { const n = nextJob(); return !!n && player.level >= n.level; };
@@ -73,17 +87,15 @@ export function advanceJob(): boolean {
   return true;
 }
 
-/** The job a saved job number means (the jobs are numbered from 1, so the
- *  number indexes the list), clamped to the jobs that exist - a save's 4th Job
- *  is now the 3rd - and to the level. Absent or unknown: the 1st. */
+/** The job a saved job number means, no higher than the level allows (and the 1st job if unknown). */
 export const jobOf = (job: unknown, level: number): JobDef => {
-  const j = JOBS[Math.min(Number(job) || 1, JOBS.length) - 1], cap = jobForLevel(level);
+  const j = JOBS.find((x) => x.job === job) ?? NOVICE, cap = jobForLevel(level);
   return j.job > cap.job ? cap : j;
 };
 
 export function jobForLevel(level: number): JobDef {
-  const idx = JOBS.reduce((acc, j, i) => (level >= j.level ? i : acc), -1);
-  return idx >= 0 ? JOBS[idx] : NOVICE;
+  const idx = LADDER.reduce((acc, j, i) => (level >= j.level ? i : acc), -1);
+  return idx >= 0 ? LADDER[idx] : NOVICE;
 }
 
 export const NOVICE: JobDef = JOBS[0];
@@ -106,7 +118,7 @@ export const AP_PER_LEVEL = 1;
 
 export const STAT_INFO: Record<StatKey, { name: string; desc: string }> = {
   dex: { name: 'DEX', desc: 'Attack: weapon watt times DEX' },
-  vit: { name: 'VIT', desc: 'Max HP +5%' },
+  vit: { name: 'VIT', desc: 'Max HP +2% and the weapon requirement' },
   wis: { name: 'WIS', desc: 'Max MP +2% and crit chance +2% a point, to 100%; extra points add crit damage' },
 };
 
@@ -120,7 +132,7 @@ export const statTotal = (key: StatKey): number => P.STAT_START + player.stats[k
 /** Per-point contribution of each stat. DEX is the raw attack multiplier, so
  *  a point buys a full point of it (see recalcStats). WIS is a % of the base
  *  MP pool, the way VIT is of HP, so it keeps pace with level. */
-export const STAT_GAIN: Record<StatKey, number> = { dex: 1, vit: 0.05, wis: 0.02 };
+export const STAT_GAIN: Record<StatKey, number> = { dex: 1, vit: 0.02, wis: 0.02 };
 
 /** Recompute the live derived stats from base growth + core stat points. */
 export function recalcStats(): void {
@@ -255,7 +267,7 @@ export function skillRows(): SkillRow[] {
     if (upgradedAway || branchLocked(k)) continue;
     const slot = s.passive ? '' : base ? rootOf(k) : AIR_FORM_KEY[k] ?? k;
     if (!learned) {
-      if (s.job > player.job.job || (base && !player.ranks[base])) continue;
+      if (unlocksAt(s.job) > player.job.job || (base && !player.ranks[base])) continue;
       // a prerequisite skill (e.g. Cyclone Sweep needs Skyward Assault) must be
       // learned first: the row shows what's needed until it is
       const req = s.requires ? SKILLS[s.requires] : null;
