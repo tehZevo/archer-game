@@ -148,6 +148,21 @@ describe("the rush's toss phase", () => {
     step(tossFrames());
     expect(player.castT).toBeLessThanOrEqual(0); // and the move is over with the toss
   });
+
+  it('turning mid-slide leaves the carry and its toss on the charge\'s side', () => {
+    learn('rush-toss');
+    player.face = -1; // the slide goes the way you're facing
+    const m = dummy(player.x - 30); // one the slide runs into and picks up
+    tap('q'); // the frame the cast starts
+    step(slideFrames() - 4); // mid-slide
+    setKey('right', true); // turned round, with the slide still running
+    step(1);
+    expect(player.face).toBe(1); // facing follows the key...
+    expect(m.x).toBeLessThan(player.x); // ...but the carried enemy rides the charge
+    step(3); // the slide's use time ends, and its toss lands
+    expect(m.airTime).toBeGreaterThan(0); // tossed, on the side the rush was travelling
+    expect(m.x).toBeLessThan(player.x);
+  });
 });
 
 describe('Electric Blitz', () => {

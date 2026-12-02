@@ -168,7 +168,11 @@ function steer(dt: number, locked: boolean): void {
   // backward keeps it firing ahead.
   // A Feather Step's commitment is the exception: in the air you can turn round in
   // its use and recovery (the tumble keeps its momentum; only facing turns).
-  const turn = !streaming() && (!locked || (!player.onGround && player.casting.key === 'feather-step'));
+  // A ground rush's slide is the other: its carry and the toss that ends it
+  // follow the slide's own direction (see rush.ts), so turning costs nothing.
+  const turn = !streaming() && (!locked
+    || player.cast === 'rush'
+    || (!player.onGround && player.casting.key === 'feather-step'));
   if (turn && held('left')) player.face = -1;
   if (turn && held('right')) player.face = 1;
   let target = 0;

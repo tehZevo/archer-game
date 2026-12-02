@@ -301,6 +301,10 @@ export interface Casting {
 export interface RushState {
   /** s left of the slide (0 = not rushing). */
   t: number;
+  /** The way the slide travels, fixed when it starts: the enemies it carries
+   *  and the toss that ends it follow this, not your facing (you can turn
+   *  mid-slide, and a buffered shot goes the way you hold). */
+  dir: 1 | -1;
   /** The slide is over but its toss waits on the chain: another rush carries
    *  the enemies on, anything else (or nothing) tosses them (see rush.ts). */
   hold?: boolean;

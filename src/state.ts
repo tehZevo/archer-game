@@ -45,7 +45,7 @@ export const player: Player = {
   dropY: 0,
   climbRush: false,
   casting: { useT: 0, recoverT: 0, queued: null, queuedFace: 0, freeze: false, key: null },
-  rush: { t: 0, dist: 0, goal: P.RUSH_DIST, carry: [] },
+  rush: { t: 0, dir: 1, dist: 0, goal: P.RUSH_DIST, carry: [] },
   hang: { t: 0 },
   regenT: 0,
   combatT: 0,
