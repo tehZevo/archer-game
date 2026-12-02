@@ -145,7 +145,11 @@ function walk(dt: number, locked: boolean): void {
     // vertically too: chained aerial hops (Ember Rain's stacked momentum)
     // can't carry you off the top of the map
     player.x = clamp(player.x, player.w / 2, WORLD.w - player.w / 2);
-    player.y = clamp(player.y, 0, WORLD.h - player.h);
+    // Hitting the ceiling ends the rise, so the speed goes with the position
+    // and you stop cleanly rather than sliding along the top of the map with
+    // your jump's momentum still in you.
+    if (player.y <= 0) { player.y = 0; player.vy = 0; }
+    else player.y = Math.min(player.y, WORLD.h - player.h);
     collideGround(player, legFeet, legX);
   }
   // a Talon Dive counts its diagonal travel; touching down rolls into the rush this same frame
