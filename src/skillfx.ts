@@ -1,6 +1,6 @@
 import { game, later, player } from './state';
 import { P } from './config';
-import { hitbox, NUM_GAP } from './combat';
+import { hitbox, inBox, NUM_GAP } from './combat';
 import { useTime } from './castrules';
 import type { CastName, FxKind, Mob, SkillKey } from './types';
 
@@ -18,18 +18,33 @@ export const pose = (name: CastName, kind: SkillKey): void => setPose(name, useT
 /** The targets still alive (a delayed hit skips the ones already killed). */
 export const alive = (tg: Mob[]): Mob[] => tg.filter((m) => game.mobs.includes(m));
 
+/** Closest to the player first. */
+const byNearest = (a: Mob, b: Mob): number => Math.abs(a.x - player.x) - Math.abs(b.x - player.x);
+
 /** Enemies in a box, closest to the player first, at most `n` of them. */
 export function nearest(cx: number, cy: number, w: number, h: number, n: number): Mob[] {
-  return hitbox(cx, cy, w, h)
-    .sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x))
-    .slice(0, n);
+  return hitbox(cx, cy, w, h).sort(byNearest).slice(0, n);
 }
 
 /** The box the Z slot (Quick Shot and Double Shot) picks its targets from:
- *  SHOT_REACH ahead of the way you face. The HUD reads the enemy you're
- *  hitting off this same box (see hud.ts). */
-export const shotBox = (n = 1): Mob[] =>
-  nearest(player.x + player.face * P.SHOT_REACH / 2, player.y + player.h / 2 + 9, P.SHOT_REACH, 54, n);
+ *  SHOT_REACH ahead of the way you face. */
+const aimBox = () => ({
+  x: player.x + player.face * P.SHOT_REACH / 2, y: player.y + player.h / 2 + 9, w: P.SHOT_REACH, h: 54,
+});
+
+export const shotBox = (n = 1): Mob[] => {
+  const b = aimBox();
+  return nearest(b.x, b.y, b.w, b.h, n);
+};
+
+/** The enemy the Z slot is hitting, named under its HP bar (see
+ *  drawentities.ts). The same box as shotBox, without the `.` overlay's
+ *  recording: this runs every rendered frame, and a box per frame is not the
+ *  one box a cast covers. */
+export const aimedAt = (): Mob | undefined => {
+  const b = aimBox();
+  return inBox(b.x, b.y, b.w, b.h).sort(byNearest)[0];
+};
 
 /** A cast whose beats are spread over time: `fn` runs once per beat `gap` apart
  *  from `start` (the default cadence, `NUM_GAP`). Pass a `gap` when the volley

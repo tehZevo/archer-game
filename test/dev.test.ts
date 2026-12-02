@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { arena, release, step } from './helpers';
+import { arena, dummy, release, step, tap } from './helpers';
 import { P } from '../src/config';
 import { dev, devStops, maxOut } from '../src/dev';
+import { shown } from '../src/hitboxes';
+import { aimedAt } from '../src/skillfx';
 import { clearPressed, setKey } from '../src/input';
 import { roomId } from '../src/net';
 import { spendSkill } from '../src/progress';
@@ -133,5 +135,16 @@ describe('the dev max-out key (\\)', () => {
     player.blitz.t = 2;
     maxOut();
     expect(player.blitz.t).toBe(0);
+  });
+});
+
+describe('the hitbox overlay (.)', () => {
+  it('shows one box per cast, not one per rendered frame', () => {
+    arena(20);
+    dummy(140);
+    tap('z');
+    expect(shown()).toBe(1); // the box the volley covers
+    for (let i = 0; i < 10; i++) { step(1); aimedAt(); } // the HP bar's name, read every frame
+    expect(shown()).toBe(1);
   });
 });
