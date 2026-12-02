@@ -180,5 +180,4 @@ export function drawSkillScreen(m: PauseMenu): void {
     }
   }
   text(ctx, `SP ${player.sp}`, 6, h - 8, 1, player.sp ? GOLD : DIM, 'left');
-  text(ctx, 'Z LEARN', w - 6, h - 8, 1, FAINT, 'right');
 }

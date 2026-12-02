@@ -345,7 +345,6 @@ function drawDev(): void {
     const name = s.name.toUpperCase();
     text(ctx, name, 34, y, 1, on ? '#eaf2ff' : '#8ea3c2', 'left');
   });
-  text(ctx, 'Z/ENTER WARP  ESC CLOSE', w / 2, h - 12, 1, '#8ea3c2', 'center');
 }
 
 /* ---------------- chat log ----------------

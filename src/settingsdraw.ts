@@ -33,8 +33,7 @@ export function drawSettings(w: number, h: number, paged = false): void {
     text(ctx, '>', R, y, 1, sel ? GOLD : DIM, 'right');
     text(ctx, settingValue(row), R - 20, y, 1, HI, 'center');
   });
-  text(ctx, paged ? 'UP/DOWN ROW  LEFT/RIGHT CHANGE' : 'UP/DOWN ROW  LEFT/RIGHT CHANGE  ESC DONE',
-    b.x + SET_W / 2, b.y + H - 11, 1, DIM, 'center');
+  text(ctx, 'ESC DONE', b.x + SET_W / 2, b.y + H - 11, 1, DIM, 'center');
   if (keysUi.open) drawKeys(w, h);
 }
 
@@ -55,6 +54,6 @@ function drawKeys(w: number, h: number): void {
     const v = sel && keysUi.waiting ? (blink ? '?' : ' ') : keyName(a.id);
     text(ctx, v, b.x + KEYS_W - 9, y, 1, sel && keysUi.waiting ? GOLD : HI, 'right');
   }
-  const foot = keysUi.waiting ? 'PRESS A KEY  ESC CANCELS' : keysUi.note || 'Z REBIND  ESC DONE';
-  text(ctx, foot, b.x + KEYS_W / 2, b.y + H - 11, 1, keysUi.note && !keysUi.waiting ? GOLD : DIM, 'center');
+  const foot = keysUi.waiting ? 'PRESS A KEY' : keysUi.note;
+  text(ctx, foot, b.x + KEYS_W / 2, b.y + H - 11, 1, GOLD, 'center');
 }
