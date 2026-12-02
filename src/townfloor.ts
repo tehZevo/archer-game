@@ -47,7 +47,7 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
   if (plan === 'plaza' || plan === 'loft') {
     // two decks over the ground, the east one a tile higher: the west deck
     // (columns 8-15, ladder left, rope right) holds the shop, the east one
-    // (columns 21-28) the trainer and the sage
+    // (columns 21-28) the sage
     const west = level(8, 8, 1);
     ladder(8, west.top, G); rope(15, west.top, G);
     npc('shop', at(9) + 4, west.top);
@@ -62,7 +62,7 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
     }
     const east = level(21, 8, 1, 1);
     ladder(21, east.top, G); rope(28, east.top, G);
-    npc('trainer', at(27) - 4, east.top); npc('sage', at(22) + 6, east.top);
+    npc('sage', at(22) + 6, east.top);
     deco('flowers', at(26), east.top);
     npc('board', at(5) + T / 2, G); npc('stylist', at(30) - T / 2, G); npc('pets', at(18), G);
     deco('house', at(18) + T / 2, G); deco('lamp', at(6) - T / 2, G); deco('lamp', at(31) + T / 2, G);
@@ -77,12 +77,12 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
     return { x: at(24) + T / 2, y: east.top };
   }
   if (plan === 'market') {
-    // two stall decks (shop left, trainer right, the right a tile higher), a bridge
+    // two stall decks (shop and sage left, the right a tile higher), a bridge
     // between them holding the way down
     const left = level(8, 8, 1), right = level(24, 8, 1, 1), bridge = level(15, 10, 2, 1);
     ladder(8, left.top, G); rope(25, right.top, G);
     ladder(15, bridge.top, left.top); rope(24, bridge.top, right.top);
-    npc('shop', at(10) + 4, left.top); npc('trainer', at(30) - 4, right.top); npc('sage', at(13), left.top);
+    npc('shop', at(10) + 4, left.top); npc('sage', at(13), left.top);
     npc('board', at(10) + T / 2, G); npc('stylist', at(30), G); npc('pets', at(27) + 2, right.top);
     deco('awning', at(10) + 4, left.top); deco('awning', at(30) - 4, right.top, true);
     deco('crate', at(13) - 4, left.top); deco('barrel', at(27) + 4, right.top);
@@ -96,7 +96,7 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
   // its right end, and a ledge a tile higher off to the right
   const low = level(6, 12, 1), high = level(14, 12, 2), ledge = level(27, 5, 1, 1);
   ladder(6, low.top, G); rope(15, high.top, low.top); rope(25, high.top, G); ladder(31, ledge.top, G);
-  npc('shop', at(7) + 4, low.top); npc('trainer', at(13), low.top);
+  npc('shop', at(7) + 4, low.top);
   npc('board', at(7) + 4, G); npc('stylist', at(13), G); npc('pets', at(28) + 4, ledge.top); npc('sage', at(22) - 4, high.top);
   deco('awning', at(7) + 4, low.top); deco('flowers', at(24) - 2, high.top); deco('flowers', at(30), ledge.top);
   deco('tower', at(22) + T / 2, high.top); deco('house', at(10), low.top);
@@ -139,8 +139,7 @@ export function townFloor(town: string, rng: Rng): Floor {
   const ladder = (col: number, top: number, bottom: number): void => { ladders.push({ x: at(col), y1: top, y2: bottom }); };
   const rope = (col: number, top: number, bottom: number): void => { ropes.push({ x: at(col), y1: top, y2: bottom }); };
   const npc = (kind: Npc['kind'], x: number, y: number): void => {
-    const name = { shop: 'SHOP', trainer: 'TRAINER', stylist: 'STYLIST', board: 'QUESTS', pets: 'PETS', sage: 'SAGE', chairs: 'CHAIRS' }[kind];
-    if (kind === 'trainer') return; // trainers are off the maps for now (see #831)
+    const name = { shop: 'SHOP', stylist: 'STYLIST', board: 'QUESTS', pets: 'PETS', sage: 'SAGE', chairs: 'CHAIRS' }[kind];
     if (kind === 'chairs' && !hasChairs(town)) return;
     npcs.push({ x, y, kind, name });
   };
