@@ -107,11 +107,15 @@ setKey('double-shot', false);
 
 // --- 7. combat: a hitbox kills a low-hp mob and awards exp ---
 reset();
+// Pin the mob in front of you, off the floor's wander stream: which mob the
+// floor makes, and where it puts it, is the seed's business (see #867).
 const mob = game.mobs[0];
+mob.x = player.x + 10;
+mob.y = game.floor.platforms[0].y - mob.h;
+mob.vx = 0; mob.spd = 0;
 mob.hp = 1;
 const before = game.kills;
 const expBefore = player.exp;
-player.x = mob.x; player.y = mob.y;
 setKey('double-shot', true);
 step(1 + Math.ceil((P.Z_WINDUP + 0.3) / P.STEP)); // the first hit lands after the windup; the kill waits for the second
 check('killing a mob increments kills', game.kills > before, `kills ${game.kills} vs ${before}`);
