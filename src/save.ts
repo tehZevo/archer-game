@@ -97,7 +97,9 @@ const cleanGear = (v: unknown, kind: GearKind): GearItem | null => {
 const cleanItem = (v: unknown): Item | null => {
   const i = v as Item | undefined;
   if (i?.what === 'potion') return { what: 'potion', potion: i.potion === 'mp' ? 'mp' : 'hp', count: int(i.count, 0, CARRY_MAX, 0) };
-  const gear = cleanGear(i?.gear, (i?.gear as GearItem | undefined)?.kind === 'armor' ? 'armor' : 'weapon');
+  if (i?.what === 'trophy' && i.trophy) return { what: 'trophy', trophy: String(i.trophy), count: int(i.count, 0, CARRY_MAX, 0) };
+  const slot = i?.what === 'gear' ? i : undefined;
+  const gear = cleanGear(slot?.gear, slot?.gear.kind === 'armor' ? 'armor' : 'weapon');
   return gear ? { what: 'gear', gear } : null;
 };
 

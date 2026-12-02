@@ -19,7 +19,7 @@ function pile(dx: number, v: number) {
 
 /** A weapon lying at your feet. */
 function lyingGear() {
-  return { item: gearFor('weapon', 1), x: player.x - PET.BACK, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE };
+  return { item: { what: 'gear', gear: gearFor('weapon', 1) }, x: player.x - PET.BACK, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE };
 }
 
 /** Every pet upgrade bought, with only COINS switched on. */

@@ -148,6 +148,8 @@ export interface MobType {
   fly?: boolean;
   /** Areas this enemy lives in (see world.ts); none = the fallback pool for areas without their own set. */
   areas?: string[];
+  /** The trophy this kind is known for, e.g. 'Green Shell' (see #750). */
+  drop?: string;
 }
 
 /** A spawn zone: one per platform that has enemies. Waves top it up to `cap`. */
