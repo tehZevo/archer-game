@@ -289,6 +289,18 @@ export function resetPoints(): boolean {
   return true;
 }
 
+/** Take back the stat points, keeping the skills: the same 5000G, one payment
+ *  however many points come back (see #848). The points go in the AP pool. */
+export function resetStatPoints(): boolean {
+  if (wallet.coins < RESPEC_PRICE) return false;
+  player.ap += STAT_KEYS.reduce((n, k) => n + player.stats[k], 0);
+  STAT_KEYS.forEach((k) => { player.stats[k] = 0; });
+  recalcStats();
+  wallet.coins -= RESPEC_PRICE;
+  sfx.coin();
+  return true;
+}
+
 /** Buy one of an item; false if you can't afford it or can't carry more. */
 export function buy(kind: ShopKind): boolean {
   const row = shopStock().find((r) => r.kind === kind);
@@ -369,15 +381,18 @@ export function shopInput(): void {
   if (pressed('escape')) shop.open = false;
 }
 
-/** The sage's menu rows: the job to take (when one is ready), then the reset. */
-export const SAGE_ITEMS = ['ADVANCE', 'RESPEC'];
+/** The sage's menu rows: the job to take (when one is ready), then the two
+ *  resets. RESKILL takes the skill points, RESTAT (see #848) the stat points. */
+export const SAGE_ITEMS = ['ADVANCE', 'RESKILL', 'RESTAT'];
 
 export function trainerInput(): void {
   const n = SAGE_ITEMS.length;
   if (pressed('up')) trainer.sel = (trainer.sel + n - 1) % n;
   if (pressed('down')) trainer.sel = (trainer.sel + 1) % n;
   if (confirmed()) {
-    if (trainer.sel === n - 1) resetPoints();
+    const row = SAGE_ITEMS[trainer.sel];
+    if (row === 'RESTAT') resetStatPoints();
+    else if (row === 'RESKILL') resetPoints();
     else visitSage();
   }
   if (pressed('escape') || pressed('pick-up')) trainer.open = false;
