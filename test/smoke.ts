@@ -26,6 +26,7 @@ import { GLYPH, ICON_GLYPHS } from '../src/icons';
 import { SKILLS } from '../src/config';
 import { advanceJob, canAdvance, skillStats, spendSp, expToNext, isLearned, rootOf, skillRows } from '../src/progress';
 import { skillScreen, tabSkills, visibleTabs } from '../src/skillscreen';
+import { warpRows, warpUi } from '../src/warp';
 
 let failures = 0;
 function check(name: string, cond: boolean, detail?: string): void {
@@ -195,20 +196,20 @@ reset();
 const floor0 = game.floor.place;
 player.x = game.floor.portal.x; player.y = game.floor.portal.y - player.h;
 player.onGround = true;
-setKey('up', true);
-step(1);
+tap('up');
+check('the summit portal opens a warp list headed by the way up',
+  warpUi.open && placeKey(warpRows()[0].to) === placeKey(nextPlace(floor0)) && warpRows()[0].price === 0);
+tap('z');
 check('portal advances the floor', placeKey(game.floor.place) === placeKey(nextPlace(floor0)));
-setKey('up', false);
 
 // --- 12. the game starts in a town (the Harbor) whose way up leads to the Beach ---
 gotoPlace(START);
 check('the start (the Harbor) is a town', game.floor.town === true && game.mobs.every((m) => m.training));
 player.x = game.floor.portal.x; player.y = game.floor.portal.y - player.h;
 player.onGround = true;
-setKey('up', true);
-step(1);
+tap('up');
+tap('z');
 check('town portal leads on to the next area', placeKey(game.floor.place) === 'shore-1');
-setKey('up', false);
 
 // every skill (bases, upgrades, passives) has its own icon glyph
 {

@@ -1,5 +1,5 @@
 import { CAM, ELITE, MOB_TYPES, P, SKILLS, SKILL_ORDER, startsLearned, TILE, WORLD } from './config';
-import { areaOf, isIcy, START, type Place } from './world';
+import { areaOf, isIcy, isTown, START, type Place } from './world';
 import { generateFloor } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
@@ -96,6 +96,9 @@ export const game = {
   /** Areas whose boss you've beaten: their way up stays open, so re-entering
    *  the area doesn't put the boss back (see boss.ts). Saved. */
   bossesBeaten: [] as string[],
+  /** Towns you've reached this run: the summit portal warps to these (see
+   *  warp.ts). Saved. */
+  visited: [] as string[],
   cam: { x: 0, y: 0 },
   acc: 0,
   last: typeof performance !== 'undefined' ? performance.now() : 0,
@@ -232,6 +235,8 @@ function spawnDummy(): void {
 export function gotoPlace(place: Place): void {
   game.floor = generateFloor(place);
   visitArea(areaOf(place));
+  // arriving in a town puts it on the summit portal's warp list for the run
+  if (isTown(place) && !game.visited.includes(place.town)) game.visited.push(place.town);
   WORLD.h = game.floor.h;
   game.mobs.length = 0;
   game.shots.length = 0;

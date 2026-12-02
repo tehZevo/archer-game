@@ -1,5 +1,6 @@
 import type { Portal, SkillKey } from './types';
 import { nextPlace } from './world';
+import { openWarp } from './warp';
 import { EMOTES } from './emotes';
 import { netEmote } from './net';
 import { bump } from './achievements';
@@ -184,7 +185,9 @@ function usePortal(): boolean {
   if (!portalOpen(p)) { logMsg(`The way up is sealed. Defeat <b>${bossAlive()!.name}</b> first.`); return false; }
   // The way back down asks first, so a stray Up press doesn't ship you to town.
   if (p.down && !game.floor.town) { openConfirm(`Return to ${p.label}?`, () => warp(p)); return true; }
-  warp(p);
+  if (p.down) { warp(p); return true; }
+  // the summit portal is a warp hub: it lists the way up and the towns you've reached
+  openWarp(p);
   return true;
 }
 

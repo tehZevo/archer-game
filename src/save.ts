@@ -65,6 +65,9 @@ export interface SaveData {
   inv?: Item[];
   /** Areas whose boss you've beaten (absent in older saves: none). */
   bossesBeaten?: string[];
+  /** Towns you've reached, which the summit portal warps to (absent in older
+   *  saves: just the one you resume in). */
+  visited?: string[];
 }
 
 /** localStorage when available (absent in headless tests unless stubbed). */
@@ -86,6 +89,7 @@ export function snapshot(): SaveData {
     inv: inventory.map((i) => ({ ...i }) as Item),
     cheer: { ...cheer },
     bossesBeaten: [...game.bossesBeaten],
+    visited: [...game.visited],
   };
 }
 
@@ -174,7 +178,11 @@ export function apply(d: unknown): Place | null {
   }
   game.bossesBeaten = (Array.isArray(s.bossesBeaten) ? s.bossesBeaten : []).map(String);
   // resume in the saved town (the start if it's gone from the map)
-  return cleanPlace({ town: s.town }) ?? START;
+  const here = cleanPlace({ town: s.town }) ?? START;
+  // an older save knows only the town you resume in, so that's the one the
+  // summit portal has to offer
+  game.visited = Array.isArray(s.visited) && s.visited.length ? s.visited.map(String) : [lastTown(here)];
+  return here;
 }
 
 /** Off after a reset, so the page-hide save can't write the old progress back. */

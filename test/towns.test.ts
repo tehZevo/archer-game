@@ -77,6 +77,7 @@ describe('Driftwood Rest', () => {
     player.mp = 1;
     standAt(game.floor.portals[1]);
     tap('up');
+    tap('z');
     expect(here()).toBe('meadows-1');
     expect(player.hp).toBe(5);
     expect(player.mp).toBe(1);
@@ -85,10 +86,12 @@ describe('Driftwood Rest', () => {
   it('the left portal leads up into the Woods, a different layout', () => {
     standAt(game.floor.portals[1]);
     tap('up');
+    tap('z');
     const meadows = JSON.stringify(game.floor.platforms);
     gotoPlace(DRIFTWOOD);
     standAt(game.floor.portals[0]);
     tap('up');
+    tap('z');
     expect(here()).toBe('woods-1');
     expect(JSON.stringify(game.floor.platforms)).not.toBe(meadows);
   });
