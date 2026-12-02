@@ -35,10 +35,10 @@ function learn(key: SkillKey): void {
   skillScreen.learnedAt = performance.now();
 }
 
-/** Show the skills from the top of the tier you're in now (it's opened as a
- *  page of the Esc menu, see pausemenu.ts). */
+/** Show the skills from the top of the tier you're on (it's opened as a page
+ *  of the Esc menu, see pausemenu.ts). The tier itself is yours to pick and
+ *  stays put between openings. */
 export const resetSkillScreen = (): void => {
-  skillScreen.tab = Math.max(0, JOBS.findIndex((j) => j.job === player.job.job));
   skillScreen.sel = 0;
 };
 

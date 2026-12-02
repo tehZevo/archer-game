@@ -475,12 +475,16 @@ describe('skills screen', () => {
     step(1);
   }
 
-  it('K opens it on your job tier', () => {
+  it('K opens it on the first tier, and keeps it there', () => {
     arena(10);
     player.job = JOBS[1];
     press('k');
     expect(game.pause?.page).toBe('skills');
-    expect(skillScreen.tab).toBe(1);
+    expect(skillScreen.tab).toBe(0);
+    skillScreen.tab = 1;
+    press('escape');
+    press('k');
+    expect(skillScreen.tab).toBe(1); // the tier you left it on
   });
 
   describe('in the Esc menu, the arrows change tier, then the page at the ends', () => {
@@ -512,6 +516,7 @@ describe('skills screen', () => {
     });
 
     it('Up climbs the stack: the list, the tier row, then the page strip', () => {
+      skillScreen.tab = 1;
       skillScreen.sel = 0;
       press('up'); // at the top of the list, Up climbs to the tier row
       expect(game.pause?.layer).toBe(1);
@@ -564,6 +569,7 @@ describe('skills screen', () => {
     player.sp = 1;
     player.ranks['rush-toss'] = false;
     press('k');
+    skillScreen.tab = 1;
     skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
     expect(player.ranks['rush-toss']).toBe(true);
@@ -581,6 +587,7 @@ describe('skills screen', () => {
     player.ranks['rush-toss'] = false;
     const jingle = vi.spyOn(sfx, 'skillLearn');
     press('k');
+    skillScreen.tab = 1;
     skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
     expect(jingle).toHaveBeenCalledTimes(1);
