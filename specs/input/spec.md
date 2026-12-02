@@ -26,12 +26,12 @@ Every window — the Esc menu and its pages, the shop, the trainer, the pet keep
 | key | |
 |---|---|
 | Up / Down | move the cursor, and climb between a window's rows and its tabs |
-| Left / Right | switch tabs |
+| Left / Right | change the row the cursor is on (a setting's value, a look), or switch tabs when that row has no value of its own |
 | Z | confirm (Enter and Space do the same) |
 | X | the window's one secondary action (sell, drop, throw) |
 | Esc | open and close |
 
-A window with tabs stacks them in layers, lowest first: its list, then its own tab row, then the Esc menu's page strip. Up climbs a layer, Down descends; Left / Right move along whichever layer the cursor is on. The tab in view wears an underline; the tab the cursor is on wears a box.
+A window's controls stack bottom-up: its list, then its own tab row (the skills page's job tiers), then the Esc menu's page strip. Up climbs a layer, Down descends. Left / Right act on the layer the cursor is in — the row's own value where it has one, otherwise the nearest tab row above, which on a plain list is the page strip. The tab in view wears an underline; the tab the cursor is on wears a box.
 
 **Five keys is the budget.** A window should not ask for a sixth — prefer a tab, a toggle, or a second press of the same key over a new binding, and get the human's approval before adding one.
 
