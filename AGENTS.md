@@ -15,7 +15,7 @@ A vanilla-TypeScript, canvas-based vertical platformer (classic MMO-flavoured ar
 
 ## Releasing
 
-`npm run release` (patch), `npm run release -- minor` or `-- major` bumps `package.json`, commits, tags `v<version>` and pushes; CI builds the tag and publishes it as a GitHub Release. That release is what serves `tehzevo.github.io/archer-game/`. Pushes to `master` go live at `/archer-game/dev`, so merging a PR is not a release. A `v1.2.0-beta.1` tag marked as a pre-release on the Releases page is the candidate for the next version: it publishes to the root when ticked as latest, and the plain `v1.2.0` supersedes it.
+`npm run release` (patch), `npm run release -- minor` or `-- major` bumps `package.json`, commits, tags `v<version>` and pushes; CI builds the tag and publishes it as a GitHub Release. That release is what serves `tehzevo.github.io/verdant-bound/`. Pushes to `master` go live at `/archer-game/dev`, so merging a PR is not a release. A `v1.2.0-beta.1` tag marked as a pre-release on the Releases page is the candidate for the next version: it publishes to the root when ticked as latest, and the plain `v1.2.0` supersedes it.
 
 ## Testing in the browser
 
@@ -23,7 +23,7 @@ A vanilla-TypeScript, canvas-based vertical platformer (classic MMO-flavoured ar
 
 ## Worktrees and node_modules
 
-Do branch work in a git worktree under `/tmp`; never create worktrees anywhere else. Link the worktree's `node_modules` to the main checkout's real install by absolute path (`ln -s /abs/path/to/archer-game/node_modules`); relative links get the depth wrong and end up broken or pointing at themselves. Never commit `node_modules` in any form, link or directory. If the main checkout's `node_modules` is ever a symlink, delete it and run `npm ci` there.
+Do branch work in a git worktree under `/tmp`; never create worktrees anywhere else. Link the worktree's `node_modules` to the main checkout's real install by absolute path (`ln -s /home/zevo/Dev/verdant-bound/node_modules`); relative links get the depth wrong and end up broken or pointing at themselves. Never commit `node_modules` in any form, link or directory. If the main checkout's `node_modules` is ever a symlink, delete it and run `npm ci` there.
 
 ## Baked sheets
 

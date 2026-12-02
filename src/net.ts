@@ -25,7 +25,7 @@ export const MAX_PER_CHANNEL = 20;
              a private instance is one room per place, whatever the channel
    - hour:   floors only, the UTC hour you entered (-h2026112414)
    - dev:    dev sessions get their own rooms (see dev.ts) */
-const APP_ID = 'tehZevo/archer-game';
+const APP_ID = 'tehZevo/verdant-bound';
 const ROOM_PREFIX = 'eurekaland';
 const crowdTag = (channel: number, code: string): string => (code ? `p${code}` : `c${channel}`);
 /* Rooms by hour: peers left over from earlier sessions are left behind.
