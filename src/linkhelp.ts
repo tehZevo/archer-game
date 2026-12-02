@@ -2,22 +2,30 @@ import { ctx } from './canvas';
 import { SKILLS } from './config';
 import type { SkillKey } from './types';
 import { game } from './state';
-import { text } from './font';
+import { keyName } from './input';
+import { text, textWidth } from './font';
 import { ICON, skillIcon } from './icons';
 import { wrap } from './util';
+import type { PauseMenu } from './types';
 
 /* ============================================================
    HELP (the Esc menu's last page, also H)
-   Two views: how linking works, in a few lines, and the SKILL LINKS
-   list: every skill and, beside it, the skills it links into
-   (SKILLS[k].linksInto), each shown by its icon, so you can read a
-   combo chain at a glance. Z flips between them.
+   A column down the left names the topics; the one picked fills the
+   page beside it. Z moves to the next topic, and Up/Down scroll the
+   SKILL LINKS list when that topic is showing. The column is a layer
+   of the page's stack (see nav.ts), so Up climbs to it from a list.
    ============================================================ */
 
-export const helpUi = { list: false, sel: 0 };
+/** The topics, in the order Z cycles them. */
+export const TOPICS = ['LINKING', 'LINKS', 'POTIONS'] as const;
 
-/** Back to the explanation, list scrolled to the top. */
-export const resetHelp = (): void => { helpUi.list = false; helpUi.sel = 0; };
+export const helpUi = { tab: 0, sel: 0 };
+
+/** Back to the first topic, list scrolled to the top. */
+export const resetHelp = (): void => { helpUi.tab = 0; helpUi.sel = 0; };
+
+/** The topic showing is the one with a scrolling list of skills. */
+export const isList = (): boolean => TOPICS[helpUi.tab] === 'LINKS';
 
 /** The skills that can start a link (they have a linksInto list): every skill
  *  with links, not just the keyed ones, so the air forms and upgrades show too. */
@@ -27,17 +35,28 @@ export const linkable = (): SkillKey[] =>
 /** How linking works, a paragraph per rule (see startLinks / pay in skills.ts
  *  and landFervor in combat.ts). */
 export const HELP_LINES = [
-  'A LINK is the next skill you fire off the cast you are in. Z lists what links into what.',
+  'A LINK is the next skill you fire off the cast you are in.',
   'It fires as the cast reaches its recovery and skips it, so a combo beats two solo casts.',
-  'One link per cast: the next cast starts a fresh chain.',
-  'Each link takes 1s off Crystal Tide, Rising Arrows and Rush Toss, and charges Electric Blitz.',
-  'Once Fervor is learned, a link that hits banks a Fervor stack.',
+  'One link per cast: the next starts a fresh chain.',
+  'A link shaves 1s off Crystal Tide, Rising Arrows and Rush Toss, and charges Electric Blitz.',
+  'A linked hit that lands banks a Fervor stack, once you learn it.',
 ];
 
-/** Z flips between the explanation and the list; Up/Down scroll the list. */
+/** How potions work. The keys name themselves, so a rebinding reads right. */
+export const potionLines = (): string[] => [
+  'POTIONS ARE BOUGHT AT THE SHOP and carried in your bag. The HUD counts what you have.',
+  `${keyName('hp-potion')} DRAINS AN HP POTION, ${keyName('bolt-flurry')} AN MP POTION.`,
+  'ONE SWIG RESTORES 40% OF YOUR MAXIMUM, on top of what is left.',
+  'YOU CANNOT DRINK PAST FULL, and there is a short pause between swigs.',
+];
+
+/** The lines the showing topic explains; the skill list draws its own. */
+export const topicLines = (): string[] => TOPICS[helpUi.tab] === 'POTIONS' ? potionLines() : HELP_LINES;
+
+/** Z moves to the next topic; Up/Down scroll the list when there is one. */
 export function helpKey(k: 'up' | 'down' | 'enter'): void {
-  if (k === 'enter') { helpUi.list = !helpUi.list; return; }
-  if (!helpUi.list) return;
+  if (k === 'enter') { helpUi.tab = (helpUi.tab + 1) % TOPICS.length; helpUi.sel = 0; return; }
+  if (!isList()) return;
   const n = linkable().length;
   if (k === 'up') helpUi.sel = (helpUi.sel + n - 1) % n;
   if (k === 'down') helpUi.sel = (helpUi.sel + 1) % n;
@@ -46,43 +65,79 @@ export function helpKey(k: 'up' | 'down' | 'enter'): void {
 const GOLD = '#ffd166', DIM = '#8ea3c2', FAINT = '#5d708f';
 const ROW = 14;
 
+/* the topic column down the left (the grid is 240 wide), and the page beside it */
+const COL_X = 4, COL_W = 44, COL_ROW = 12;
+/** The column's width, shared with the drawing so the page starts beside it. */
+export const colWidth = (): number => COL_W;
+
+/** A topic's row in the column, `y0` being where the column starts. */
+export const topicRect = (i: number, y0: number): { x: number; y: number; w: number; h: number } =>
+  ({ x: COL_X, y: y0 + i * COL_ROW, w: COL_W, h: COL_ROW - 2 });
+
 /** Draw the page below the menu's strip (`top`). */
-export function drawHelp(top: number): void {
+export function drawHelp(m: PauseMenu, top: number): void {
   const { w, h } = game.view;
-  text(ctx, helpUi.list ? 'SKILL LINKS' : 'LINKING', w / 2, top + 5, 1, GOLD, 'center');
-  text(ctx, helpUi.list ? 'UP/DOWN SCROLL  Z BACK  LEFT/RIGHT PAGE' : 'Z LINK LIST  LEFT/RIGHT PAGE', w / 2, h - 9, 1, FAINT, 'center');
-  if (helpUi.list) drawList(top + 22);
-  else drawRules(top + 20);
+  text(ctx, TOPICS[helpUi.tab], w / 2, top + 5, 1, GOLD, 'center');
+  text(ctx, isList() ? 'UP/DOWN SCROLL  Z NEXT TOPIC' : 'Z NEXT TOPIC', w / 2, h - 9, 1, FAINT, 'center');
+  drawColumn(top + 20, m);
+  const x = COL_X + COL_W + 4, pw = w - x - 4;
+  if (isList()) drawList(x, pw, top + 20);
+  else drawLines(x, pw, top + 18);
 }
 
-/** The rules, wrapped to the screen, a gap between each. */
-function drawRules(y: number): void {
-  const cols = Math.floor((game.view.w - 16) / 6);
-  for (const para of HELP_LINES) {
-    for (const ln of wrap(para.toUpperCase(), cols)) { text(ctx, ln, 8, y, 1, DIM, 'left'); y += 9; }
+/** The column: a row per topic. The one showing wears an underline; when the
+ *  cursor has climbed up here it wears a box (see nav.ts). */
+function drawColumn(y0: number, m: PauseMenu): void {
+  const boxed = m.layer === 1;
+  TOPICS.forEach((t, i) => {
+    const r = topicRect(i, y0), on = i === helpUi.tab;
+    ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    if (on) {
+      ctx.fillStyle = GOLD; ctx.fillRect(r.x, r.y + r.h - 1, r.w, 1);
+      if (boxed) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1); }
+    }
+    text(ctx, t, r.x + r.w / 2, r.y + 2, 1, on ? GOLD : DIM, 'center');
+  });
+}
+
+/** The topic's lines, wrapped to the page, a gap between each. */
+function drawLines(x: number, cols: number, y: number): void {
+  const width = Math.floor(cols / 6);
+  for (const para of topicLines()) {
+    for (const ln of wrap(para.toUpperCase(), width)) { text(ctx, ln, x, y, 1, DIM, 'left'); y += 9; }
     y += 4;
   }
 }
 
-/** Each linkable skill (icon, name) and the icons of the skills it links into. */
-function drawList(y0: number): void {
-  const { w, h } = game.view;
+/** Shorten `s` until it fits `w` pixels (the font is monospace, so this is a
+ *  plain slice, but textWidth keeps it honest if that changes). */
+const clip = (s: string, w: number): string => {
+  let out = s;
+  while (out.length > 1 && textWidth(out) > w) out = out.slice(0, -1);
+  return out;
+};
+
+/** Each linkable skill (icon, name) and the icons of the skills it links into.
+ *  The icons pack against the right edge, so the name gets what is left. */
+function drawList(x: number, cols: number, y0: number): void {
+  const { h } = game.view;
   const rows = linkable();
   const vis = Math.floor((h - y0 - 14) / ROW);
   const first = Math.max(0, Math.min(helpUi.sel - Math.floor(vis / 2), rows.length - vis));
   rows.slice(first, first + vis).forEach((k, vi) => {
     const y = y0 + vi * ROW, sel = first + vi === helpUi.sel;
-    if (sel) { ctx.fillStyle = '#16223a'; ctx.fillRect(6, y - 4, w - 12, ROW - 1); ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(6.5, y - 3.5, w - 13, ROW - 2); }
-    // the skill: its icon and name on the left
-    ctx.drawImage(skillIcon(k), 8, y - 4);
-    text(ctx, SKILLS[k].name.toUpperCase(), 21, y, 1, sel ? GOLD : DIM, 'left');
-    // ...and the skills it links into, as icons, on the right
+    if (sel) { ctx.fillStyle = '#16223a'; ctx.fillRect(x - 4, y - 4, cols + 8, ROW - 1); ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(x - 3.5, y - 3.5, cols + 9, ROW - 2); }
+    // the skills it links into, as icons, packed against the right edge
     const links = SKILLS[k].linksInto ?? [];
-    let lx = w - 10;
+    const iw = links.length * (ICON - 1) + 4;
+    let lx = x + cols;
     for (let i = links.length - 1; i >= 0; i--) {
       ctx.drawImage(skillIcon(links[i]), lx - ICON, y - 4);
-      lx -= ICON + 1;
+      lx -= ICON - 1;
     }
-    text(ctx, '>', w - 10 - links.length * (ICON + 1) - 5, y, 1, GOLD, 'right');
+    // ...and the skill's own icon and name on the left, clipped to the room left
+    ctx.drawImage(skillIcon(k), x, y - 4);
+    text(ctx, clip(SKILLS[k].name.toUpperCase(), cols - 13 - iw - 10), x + 13, y, 1, sel ? GOLD : DIM, 'left');
+    if (links.length) text(ctx, '>', x + cols - iw - 6, y, 1, GOLD, 'right');
   });
 }

@@ -18,8 +18,11 @@ export interface Layer {
   count: () => number;
   get: () => number;
   set: (i: number) => void;
-  /** True when the layer is a horizontal row of tabs (Left/Right pick one). */
+  /** True when the layer is a row of tabs (its own Left/Right, or Up/Down
+   *  when it runs down the page, pick one). */
   tabs?: boolean;
+  /** A tab row that runs down the page, so Up/Down pick from it. */
+  vertical?: boolean;
   /** The layer's Left/Right action, when picking the next item isn't it
    *  (the settings' value stepper, a tab row that hands over at its end). */
   tab?: (d: -1 | 1) => void;
@@ -33,18 +36,21 @@ export interface Nav {
 
 const cur = (n: Nav): Layer => n.layers[n.layer];
 
+/** A layer's own Up/Down: a list, or a tab row running down the page. */
+const rows = (l: Layer): boolean => !l.tabs || !!l.vertical;
+
 /** Up: move up the list, or climb to the layer above once at its top. */
 export function navUp(n: Nav): void {
   const l = cur(n);
-  if (!l.tabs && l.get() > 0) l.set(l.get() - 1);
+  if (rows(l) && l.get() > 0) l.set(l.get() - 1);
   else if (n.layer + 1 < n.layers.length) n.layer++;
 }
 
 /** Down: move down the list, or descend once at its bottom. */
 export function navDown(n: Nav): void {
   const l = cur(n);
-  if (n.layer > 0) n.layer--;
-  else if (!l.tabs && l.get() + 1 < l.count()) l.set(l.get() + 1);
+  if (rows(l) && l.get() + 1 < l.count()) l.set(l.get() + 1);
+  else if (n.layer > 0) n.layer--;
 }
 
 /** Left/Right: move along the cursor's layer, or the nearest tab row above it

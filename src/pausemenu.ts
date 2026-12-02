@@ -14,7 +14,7 @@ import { achUi, ACHIEVEMENTS } from './achievements';
 import { drawAchievements } from './achdraw';
 import { closeKeys, keysUi } from './keys';
 import { drawSkillScreen, resetSkillScreen, skillScreen, tabSkills, visibleTabs } from './skillscreen';
-import { drawHelp, helpUi, linkable, resetHelp } from './linkhelp';
+import { drawHelp, helpUi, isList, linkable, resetHelp, TOPICS } from './linkhelp';
 import { text, textWidth } from './font';
 import { fmtNum } from './util';
 import { navDown, navTab, navUp, type Layer, type Nav } from './nav';
@@ -68,6 +68,22 @@ const tierLayer = (): Layer => ({
   tabs: true,
 });
 
+/** The help page's topic column, between its list and the page strip. It runs
+ *  down the page, so Up/Down pick a topic and Left/Right do too. */
+const topicLayer = (): Layer => ({
+  count: () => TOPICS.length,
+  get: () => helpUi.tab,
+  set: (i) => { helpUi.tab = i; helpUi.sel = 0; },
+  // past the first or last topic, Left/Right hand over to the page strip
+  tab: (d) => {
+    const t = helpUi.tab + d;
+    if (t < 0 || t >= TOPICS.length) turnPage(d);
+    else { helpUi.tab = t; helpUi.sel = 0; }
+  },
+  tabs: true,
+  vertical: true,
+});
+
 /** The page's list: Up/Down pick a row. */
 function listLayer(m: PauseMenu): Layer {
   switch (m.page) {
@@ -80,14 +96,16 @@ function listLayer(m: PauseMenu): Layer {
       tab: (d) => { if (arrowsFree()) turnPage(d); else stepSetting(SETTING_ROWS[settingsUi.sel], d); },
     };
     case 'awards': return { count: () => ACHIEVEMENTS.length, get: () => achUi.sel, set: (i) => achUi.sel = i };
-    // the help page's list only exists once Z has opened it
-    default: return { count: () => (helpUi.list ? linkable().length : 0), get: () => helpUi.sel, set: (i) => helpUi.sel = i };
+    // the help page's list only exists on the topic that has one
+    default: return { count: () => (isList() ? linkable().length : 0), get: () => helpUi.sel, set: (i) => helpUi.sel = i };
   }
 }
 
 /** The page's layers, bottom (its list) first. */
 export const stack = (m: PauseMenu): Nav => ({
-  layers: m.page === 'skills' ? [listLayer(m), tierLayer(), stripLayer()] : [listLayer(m), stripLayer()],
+  layers: m.page === 'skills' ? [listLayer(m), tierLayer(), stripLayer()]
+    : m.page === 'help' ? [listLayer(m), topicLayer(), stripLayer()]
+    : [listLayer(m), stripLayer()],
   layer: m.layer ?? 0,
 });
 
@@ -444,7 +462,7 @@ export function drawPause(): void {
   else if (m.page === 'skills') drawSkillScreen(m);
   else if (m.page === 'settings') drawSettings(w, h, true);
   else if (m.page === 'awards') drawAchievements(w, h, STRIP_H);
-  else drawHelp(STRIP_H);
+  else drawHelp(m, STRIP_H);
   drawStrip(m); // last, over the pages' own dimming
 }
 
