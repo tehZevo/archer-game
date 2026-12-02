@@ -6,7 +6,7 @@ import { visitSage } from '../src/sage';
 import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
-import { baseWatt, clearGear, dropTable, equip, gear, gearDrops, gearFor, gearDef, unequip, wear } from '../src/gear';
+import { baseWatt, clearGear, dropTable, equip, gear, gearDrops, gearFor, gearDef, req, unequip, wear } from '../src/gear';
 import { SLOTS, addTrophy, inventory, trophyCount } from '../src/inventory';
 import { WORN_SLOTS } from '../src/pausemenu';
 
@@ -213,6 +213,17 @@ describe('equipment', () => {
 
     expect(equip(gearFor('armor', 20))).toBe(true);
     expect(levels()).toEqual([10, 4, 20]);
+  });
+
+  it('a weapon needs VIT to lift: 40% of its level, rounded up; armour needs none', () => {
+    expect(req(gearFor('weapon', 40))).toBe(16);
+    expect(req(gearFor('armor', 40))).toBe(0);
+
+    equip(gearFor('weapon', 40));
+    expect(wear(0)).toBe(false); // 10 base VIT isn't enough
+    player.stats.vit = 6;
+    expect(wear(0)).toBe(true);
+    expect(gear.weapon?.lvl).toBe(40);
   });
 
   it('wearing a piece swaps what you had on into the grid; taking it off puts it back', () => {
@@ -526,6 +537,7 @@ describe('stats', () => {
     clearGear();
     const plain = player.war; // a bare 5-watt bow × 10 DEX
     equip(gearFor('weapon', 40));
+    player.stats.vit = 6; // enough VIT to lift a Lv.40 bow (see #820)
     wear(0);
     expect(player.war).toBeGreaterThan(plain);
     expect(player.war).toBeCloseTo(16.27 * 10, 0); // a Lv.40 bow's watt × 10 DEX
