@@ -6,7 +6,8 @@ import { barrageTargets } from '../src/skills';
 import { P, WORLD } from '../src/config';
 import { game, gotoPlace, mobHp, player } from '../src/state';
 import type { Mob, Platform } from '../src/types';
-import { isPathEnd, samePlace, START } from '../src/world';
+import { isPathEnd, samePlace, START, areaOf } from '../src/world';
+import { apply, snapshot } from '../src/save';
 
 /** How many floors up the first area's last floor (its boss floor) is. */
 function firstBossFloor(): number {
@@ -39,6 +40,19 @@ describe('where bosses are', () => {
     expect(boss.h).toBe(boss.type.h * BOSS.SCALE);
     expect(boss.hpMax).toBe(mobHp(boss.type, boss.level, BOSS.HP));
     expect(boss.fly).toBeFalsy();
+  });
+
+  it('stays beaten when you leave the area and come back', () => {
+    gotoPlace(climb(BOSS_N));
+    killMob(bossAlive()!);
+    expect(bossAlive()).toBeUndefined();
+    gotoPlace(climb(BOSS_N - 1));
+    expect(game.bossesBeaten).toEqual([areaOf(climb(BOSS_N))]);
+    gotoPlace(climb(BOSS_N));
+    expect(bossAlive()).toBeUndefined();
+    // and the save carries it
+    apply(snapshot());
+    expect(game.bossesBeaten).toEqual([areaOf(climb(BOSS_N))]);
   });
 });
 

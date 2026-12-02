@@ -63,6 +63,8 @@ export interface SaveData {
   bag?: GearItem[];
   /** What the 30-slot grid holds (absent in older saves: an empty grid). */
   inv?: Item[];
+  /** Areas whose boss you've beaten (absent in older saves: none). */
+  bossesBeaten?: string[];
 }
 
 /** localStorage when available (absent in headless tests unless stubbed). */
@@ -83,6 +85,7 @@ export function snapshot(): SaveData {
     gear: { weapon: gear.weapon, armor: gear.armor },
     inv: inventory.map((i) => ({ ...i }) as Item),
     cheer: { ...cheer },
+    bossesBeaten: [...game.bossesBeaten],
   };
 }
 
@@ -169,6 +172,7 @@ export function apply(d: unknown): Place | null {
     const i = cleanItem(v);
     if (i) inventory.push(i);
   }
+  game.bossesBeaten = (Array.isArray(s.bossesBeaten) ? s.bossesBeaten : []).map(String);
   // resume in the saved town (the start if it's gone from the map)
   return cleanPlace({ town: s.town }) ?? START;
 }
