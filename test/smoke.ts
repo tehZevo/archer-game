@@ -197,9 +197,7 @@ const floor0 = game.floor.place;
 player.x = game.floor.portal.x; player.y = game.floor.portal.y - player.h;
 player.onGround = true;
 tap('up');
-check('the summit portal opens a warp list headed by the way up',
-  warpUi.open && placeKey(warpRows()[0].to) === placeKey(nextPlace(floor0)) && warpRows()[0].price === 0);
-tap('z');
+check('the summit portal warps on Up, with no destination list', !warpUi.open);
 check('portal advances the floor', placeKey(game.floor.place) === placeKey(nextPlace(floor0)));
 
 // --- 12. the game starts in a town (the Harbor) whose way up leads to the Beach ---

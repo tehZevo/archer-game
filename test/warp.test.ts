@@ -5,20 +5,24 @@ import { wallet } from '../src/economy';
 import { nextPlace, placeKey, placeWithFloor } from '../src/world';
 import { clearSave, load, save } from '../src/save';
 import { WARP_FEE, closeWarp, warpRows, warpScroll, warpUi } from '../src/warp';
+import { confirmUi } from '../src/confirm';
+import type { Portal } from '../src/types';
 
 const DRIFTWOOD = { town: 'driftwood' };
 const here = (): string => placeKey(game.floor.place);
 
-/** Stand on the town's way up. */
-function atTheSummit(): void {
-  const up = game.floor.portals.find((q) => !q.down)!;
-  player.x = up.x;
-  player.y = up.y - player.h;
+/** Stand on a portal, ready for the `Up` press. */
+function standOn(p: Portal): void {
+  player.x = p.x;
+  player.y = p.y - player.h;
   player.vx = 0;
   player.vy = 0;
   player.onGround = true;
   player.climb = null;
 }
+
+/** Stand on the town's way up. */
+function atTheSummit(): void { standOn(game.floor.portals.find((q) => !q.down)!); }
 
 describe('the summit portal warp', () => {
   beforeEach(() => {
@@ -105,5 +109,32 @@ describe('the summit portal warp', () => {
     expect(wallet.coins).toBe(1234);
     clearSave();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('a path floor\'s portals', () => {
+  beforeEach(() => {
+    release();
+    closeWarp();
+    gotoPlace({ path: 'woods', floor: 3 });
+  });
+
+  it('the way up warps on Up, with no destination list', () => {
+    standOn(game.floor.portals.find((q) => !q.down)!);
+    tap('up');
+    expect(warpUi.open).toBe(false);
+    expect(confirmUi.open).toBe(false);
+    expect(here()).toBe('woods-4');
+  });
+
+  it('the way back asks first, then goes to the town below', () => {
+    const back = game.floor.portals.find((q) => q.down)!;
+    standOn(back);
+    tap('up');
+    expect(warpUi.open).toBe(false);
+    expect(confirmUi.open).toBe(true);
+    expect(confirmUi.title).toBe(`Return to ${back.label}?`);
+    tap('z');
+    expect(here()).toBe('driftwood');
   });
 });
