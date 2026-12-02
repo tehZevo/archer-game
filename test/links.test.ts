@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { arena, dummy, linksOpen, release, step, stockFervor, tap } from './helpers';
+import { dummy, learn, linksOpen, release, step, stockFervor, tap } from './helpers';
 import { bubbleUp, critChance } from '../src/combat';
 import { useTime } from '../src/castrules';
 import { P, SKILLS } from '../src/config';
@@ -13,12 +13,6 @@ import type { SkillKey } from '../src/types';
 
 // A link: a skill pressed while another's animation plays is kept (buffered)
 // and fires the moment that animation ends, skipping its recovery.
-
-/** Learn these skills on a fresh Lv.20 archer. */
-function learn(...skills: SkillKey[]): void {
-  arena(20);
-  for (const k of skills) player.ranks[k] = true;
-}
 
 /** Step until a buffered press has fired (or 30 frames pass). */
 function untilQueuedFires(): number {
@@ -54,7 +48,7 @@ describe('every active skill has a cast', () => {
 });
 
 describe('links read off the cast you are in, and nothing else', () => {
-  beforeEach(() => { learn('trefoil-tempest'); stockFervor(); });
+  beforeEach(() => { learn(20, 'trefoil-tempest'); stockFervor(); });
 
   it('no cast, no links', () => {
     expect(player.linkFrom).toBe(null);
@@ -84,7 +78,7 @@ describe('links read off the cast you are in, and nothing else', () => {
 
 describe('buffering', () => {
   it('a buffered skill fires the way you hold when it fires, not when you pressed it', () => {
-    learn('rush-toss');
+    learn(20, 'rush-toss');
     dummy(150);
     setKey('left', true);
     tap('q');
@@ -106,7 +100,7 @@ describe("the rush's toss phase", () => {
   const tossFrames = (): number => Math.round(P.TOSS_T / P.STEP);
 
   it('the slide is the use time, the toss is its own 0.2s, then the move ends', () => {
-    learn('rush-toss', 'rising-arrows');
+    learn(20, 'rush-toss', 'rising-arrows');
     const m = dummy(130);
     tap('q'); // the frame the cast starts
     expect(player.casting.useT).toBeCloseTo(useTime('rush-toss') + P.TOSS_T - P.STEP, 9);
@@ -125,7 +119,7 @@ describe("the rush's toss phase", () => {
   });
 
   it('a buffered link fires 0.2s after the toss, not along with it', () => {
-    learn('rush-toss', 'rising-arrows');
+    learn(20, 'rush-toss', 'rising-arrows');
     const m = dummy(130);
     tap('q');
     setKey('rising-arrows', true); // buffered during the slide
@@ -141,7 +135,7 @@ describe("the rush's toss phase", () => {
   });
 
   it('an empty slide still plays the full toss', () => {
-    learn('rush-toss');
+    learn(20, 'rush-toss');
     tap('q'); // nothing in range to carry
     step(slideFrames()); // the slide's use time is done
     expect(player.castT).toBeGreaterThan(0); // the toss is still playing
@@ -150,7 +144,7 @@ describe("the rush's toss phase", () => {
   });
 
   it('turning mid-slide leaves the carry and its toss on the charge\'s side', () => {
-    learn('rush-toss');
+    learn(20, 'rush-toss');
     player.face = -1; // the slide goes the way you're facing
     const m = dummy(player.x - 30); // one the slide runs into and picks up
     tap('q'); // the frame the cast starts
@@ -167,7 +161,7 @@ describe("the rush's toss phase", () => {
 
 describe('Electric Blitz', () => {
   beforeEach(() => {
-    learn('rush-toss', 'electric-blitz', 'talon-dive');
+    learn(20, 'rush-toss', 'electric-blitz', 'talon-dive');
     player.blitz.charges = P.BLITZ_MAX;
     dummy(150);
   });
@@ -202,7 +196,7 @@ describe('Electric Blitz', () => {
 
 describe('Talon Dive into Crystal Tide', () => {
   it('E pressed mid-dive queues Crystal Tide, which fires once the dive lands', () => {
-    learn('rush-toss', 'talon-dive', 'crystal-tide', 'ember-rain');
+    learn(20, 'rush-toss', 'talon-dive', 'crystal-tide', 'ember-rain');
     jump();
     tap('q');
     step(4); // still in the air, coiling or plunging
@@ -218,7 +212,7 @@ describe('Talon Dive into Crystal Tide', () => {
 
 describe('the link cooldown shave', () => {
   it('a link off a Dive shaves the Q.air slot the Dive actually cools on', () => {
-    learn('rush-toss', 'talon-dive', 'crystal-tide', 'ember-rain');
+    learn(20, 'rush-toss', 'talon-dive', 'crystal-tide', 'ember-rain');
     dummy(150);
     jump();
     tap('q');
@@ -232,7 +226,7 @@ describe('the link cooldown shave', () => {
   });
 
   it('a linked Feather Step leaves the cooldowns whole', () => {
-    learn('feather-step');
+    learn(20, 'feather-step');
     jump();
     tap('d');
     step(1); // the first step is mid-use, so a second one links off it
@@ -247,7 +241,7 @@ describe('the link cooldown shave', () => {
 describe('a chained Q carries instead of tossing', () => {
   /** Rush Toss into a buffered Electric Blitz, with the enemy just ahead. */
   function rushIntoBlitz(): ReturnType<typeof dummy> {
-    learn('rush-toss', 'electric-blitz');
+    learn(20, 'rush-toss', 'electric-blitz');
     player.blitz.charges = P.BLITZ_MAX;
     const m = dummy(130);
     tap('q');
@@ -291,7 +285,7 @@ describe('a chained Q carries instead of tossing', () => {
   });
 
   it('ending the chain into Skyward Assault tosses first', () => {
-    learn('rush-toss', 'rising-arrows', 'skyward-assault');
+    learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault');
     const m = dummy(130);
     tap('q');
     tap('w'); // buffered: the Assault links off the rush
@@ -302,7 +296,7 @@ describe('a chained Q carries instead of tossing', () => {
 
 describe('aerial links', () => {
   it('Ember Rain links into Cyclone Sweep: W pressed mid-volley fires as the volley ends', () => {
-    learn('feather-step', 'crystal-tide', 'ember-rain', 'cyclone-sweep');
+    learn(20, 'feather-step', 'crystal-tide', 'ember-rain', 'cyclone-sweep');
     dummy(100);
     jump(4);
     tap('e');
@@ -316,14 +310,14 @@ describe('aerial links', () => {
   });
 
   it('a whiffed Ember Rain still links (linking needs no hit)', () => {
-    learn('crystal-tide', 'ember-rain');
+    learn(20, 'crystal-tide', 'ember-rain');
     jump();
     tap('e');
     expect(linkable('cyclone-sweep')).toBe(true);
   });
 
   it('Cyclone Sweep links into Glide', () => {
-    learn('feather-step', 'rising-arrows', 'cyclone-sweep');
+    learn(20, 'feather-step', 'rising-arrows', 'cyclone-sweep');
     dummy(150);
     jump();
     tap('w');
@@ -336,7 +330,7 @@ describe('aerial links', () => {
   });
 
   it('Cyclone Sweep links into Ember Rain', () => {
-    learn('rising-arrows', 'cyclone-sweep', 'crystal-tide', 'ember-rain');
+    learn(20, 'rising-arrows', 'cyclone-sweep', 'crystal-tide', 'ember-rain');
     dummy(100);
     jump();
     tap('w');
@@ -349,7 +343,7 @@ describe('aerial links', () => {
   });
 
   it('Cyclone Sweep links into Talon Dive', () => {
-    learn('rush-toss', 'rising-arrows', 'cyclone-sweep', 'talon-dive');
+    learn(20, 'rush-toss', 'rising-arrows', 'cyclone-sweep', 'talon-dive');
     dummy(100);
     jump();
     tap('w');
@@ -362,7 +356,7 @@ describe('aerial links', () => {
   });
 
   it('a plain jump\'s Cyclone Sweep (no link) fires as usual', () => {
-    learn('rising-arrows', 'cyclone-sweep');
+    learn(20, 'rising-arrows', 'cyclone-sweep');
     jump(10);
     expect(player.cast).toBe(null);
     expect(player.linkFrom).toBe(null);
@@ -374,7 +368,7 @@ describe('aerial links', () => {
 
 describe('Skyward Assault', () => {
   it('with it learned, W in the air is still Cyclone Sweep, which hits below and doesn\'t hover', () => {
-    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep');
+    learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep');
     const m = dummy(140);
     jump();
     tap('w');
@@ -389,7 +383,7 @@ describe('Skyward Assault', () => {
 
   describe('off its hover', () => {
     it('Glide links off it, firing as the hover ends', () => {
-      learn('rush-toss', 'rising-arrows', 'skyward-assault', 'feather-step');
+      learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'feather-step');
       dummy(130);
       intoAssaultHover();
       expect(player.hang.t).toBeGreaterThan(0);
@@ -404,7 +398,7 @@ describe('Skyward Assault', () => {
     });
 
     it('Bolt Flurry linked off it brings you back down, like Double Shot', () => {
-      learn('rush-toss', 'rising-arrows', 'skyward-assault', 'bolt-flurry');
+      learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'bolt-flurry');
       dummy(130);
       intoAssaultHover();
       tap('z');
@@ -418,7 +412,7 @@ describe('Skyward Assault', () => {
     });
 
     it('Ember Rain waits out the whole hover, then fires', () => {
-      learn('rush-toss', 'rising-arrows', 'skyward-assault', 'ember-rain');
+      learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'ember-rain');
       dummy(130);
       intoAssaultHover();
       tap('e');
@@ -436,7 +430,7 @@ describe('Skyward Assault', () => {
     });
 
     it('Talon Dive waits out the whole hover, then fires', () => {
-      learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
+      learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
       dummy(130);
       intoAssaultHover();
       expect(linkable('talon-dive')).toBe(true);
@@ -455,7 +449,7 @@ describe('Skyward Assault', () => {
     });
 
     it('Cyclone Sweep fires out of the hover with no extra lag, ending it and stacking Fervor', () => {
-      learn('rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep', 'fervor');
+      learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep', 'fervor');
       const m = dummy(130);
       tap('q');
       step(21); // the slide's use time and its toss (0.7s in all)
@@ -482,7 +476,7 @@ describe('Skyward Assault', () => {
     });
 
     it('a W pressed during the assault\'s own leap is buffered, and fires once the hover ends', () => {
-      learn('rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep');
+      learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'cyclone-sweep');
       dummy(130);
       tap('q');
       linksOpen();
@@ -505,7 +499,7 @@ describe('Skyward Assault', () => {
 
 describe('Trefoil Tempest', () => {
   it('links into Talon Dive, which fires out of the storm as it ends', () => {
-    learn('trefoil-tempest', 'rush-toss', 'talon-dive');
+    learn(20, 'trefoil-tempest', 'rush-toss', 'talon-dive');
     stockFervor();
     jump(7); // airborne, where Q is the Talon Dive
     tap('r');
@@ -519,7 +513,7 @@ describe('Trefoil Tempest', () => {
   });
 
   it('links into the Q slot only, not the whole aerial kit', () => {
-    learn('trefoil-tempest');
+    learn(20, 'trefoil-tempest');
     stockFervor();
     tap('r');
     expect(linkable('talon-dive')).toBe(true);
@@ -527,7 +521,7 @@ describe('Trefoil Tempest', () => {
   });
 
   it('a Rising Arrows after it isn\'t a link (the storm is no launcher), so it builds no Fervor', () => {
-    learn('trefoil-tempest', 'fervor');
+    learn(20, 'trefoil-tempest', 'fervor');
     stockFervor();
     tap('r');
     tap('w');
@@ -539,7 +533,7 @@ describe('Trefoil Tempest', () => {
 
 describe('more links', () => {
   it('a Trefoil Tempest linked off the Assault hover spends 10 Fervor, and the link adds one back', () => {
-    learn('rush-toss', 'skyward-assault', 'trefoil-tempest', 'fervor');
+    learn(20, 'rush-toss', 'skyward-assault', 'trefoil-tempest', 'fervor');
     dummy(130);
     intoAssaultHover();
     stockFervor();
@@ -552,14 +546,14 @@ describe('more links', () => {
 
 describe('Fervor', () => {
   it('builds no stacks until the passive is learned', () => {
-    learn('rush-toss', 'skyward-assault');
+    learn(20, 'rush-toss', 'skyward-assault');
     dummy(130);
     intoAssaultHover();
     expect(player.fervor).toBe(0);
   });
 
   it('a link adds one stack', () => {
-    learn('rush-toss', 'skyward-assault', 'fervor');
+    learn(20, 'rush-toss', 'skyward-assault', 'fervor');
     dummy(130);
     intoAssaultHover();
     step(20); // the Assault's strikes land
@@ -567,7 +561,7 @@ describe('Fervor', () => {
   });
 
   it('a link that touches no enemy adds no stack', () => {
-    learn('rush-toss', 'skyward-assault', 'fervor');
+    learn(20, 'rush-toss', 'skyward-assault', 'fervor');
     intoAssaultHover();
     expect(player.cast).toBe('barrage'); // the Assault did fire as a link
     step(20); // the Assault's strikes have all landed (on nothing)
@@ -575,7 +569,7 @@ describe('Fervor', () => {
   });
 
   it('stops at 30 stacks', () => {
-    learn('rush-toss', 'skyward-assault', 'fervor');
+    learn(20, 'rush-toss', 'skyward-assault', 'fervor');
     dummy(130);
     stockFervor(P.FERVOR_MAX);
     intoAssaultHover();
@@ -583,39 +577,39 @@ describe('Fervor', () => {
   });
 
   it('each stack adds 5% crit chance', () => {
-    learn('fervor');
+    learn(20, 'fervor');
     stockFervor(10);
     expect(critChance()).toBeCloseTo(0.15 + 0.5, 9);
   });
 
   it('keeps every stack until 10s after the last link', () => {
-    learn('fervor');
+    learn(20, 'fervor');
     stockFervor(12);
     step(Math.floor(P.FERVOR_T / P.STEP) - 2);
     expect(player.fervor).toBe(12);
   });
 
   it('loses every stack 10s after the last link', () => {
-    learn('fervor');
+    learn(20, 'fervor');
     stockFervor(12);
     step(Math.ceil(P.FERVOR_T / P.STEP) + 1);
     expect(player.fervor).toBe(0);
   });
 
   it('Aqua Barrier is up above 10 stacks', () => {
-    learn('fervor', 'aqua-barrier');
+    learn(20, 'fervor', 'aqua-barrier');
     stockFervor(11);
     expect(bubbleUp()).toBe(true);
   });
 
   it('Aqua Barrier is down at 10 stacks', () => {
-    learn('fervor', 'aqua-barrier');
+    learn(20, 'fervor', 'aqua-barrier');
     stockFervor(10);
     expect(bubbleUp()).toBe(false);
   });
 
   it('with Kindling, a link on a burning enemy adds two stacks', () => {
-    learn('rush-toss', 'skyward-assault', 'fervor', 'kindling');
+    learn(20, 'rush-toss', 'skyward-assault', 'fervor', 'kindling');
     applyStatus(dummy(130), 'burn');
     intoAssaultHover();
     step(20); // the Assault's strikes land
@@ -623,7 +617,7 @@ describe('Fervor', () => {
   });
 
   it('with Kindling, a link on an enemy that isn\'t burning adds one stack', () => {
-    learn('rush-toss', 'skyward-assault', 'fervor', 'kindling');
+    learn(20, 'rush-toss', 'skyward-assault', 'fervor', 'kindling');
     dummy(130);
     intoAssaultHover();
     step(20); // the Assault's strikes land
@@ -631,7 +625,7 @@ describe('Fervor', () => {
   });
 
   it('a Glide pressed mid-sweep is buffered, and fires as the sweep ends', () => {
-    learn('feather-step', 'rising-arrows', 'cyclone-sweep');
+    learn(20, 'feather-step', 'rising-arrows', 'cyclone-sweep');
     const m = dummy(150);
     jump();
     tap('w');
@@ -646,7 +640,7 @@ describe('Fervor', () => {
   });
 
   it('Glide links into Talon Dive, which fires as the Glide ends', () => {
-    learn('rush-toss', 'talon-dive');
+    learn(20, 'rush-toss', 'talon-dive');
     jump(4);
     tap('d');
     expect(player.linkFrom).toBe('feather-step');
@@ -666,7 +660,7 @@ describe('Fervor', () => {
 describe('Talon Dive off a Skyward Assault hover', () => {
   /** Q W Q from the ground, with a real (non-dummy) enemy that can be carried. */
   function diveThroughLaunched(): { start: number; end: number } {
-    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive', 'twin-echoes');
+    learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive', 'twin-echoes');
     const m = dummy(130);
     m.training = false; // the dummy is bolted down: a real enemy rides the carry
     m.range = 2000; // a wide platform, so its edge doesn't stop the carry
@@ -686,7 +680,7 @@ describe('Talon Dive off a Skyward Assault hover', () => {
 
 describe('Talon Dive carrying a launched group', () => {
   it('brings every launched enemy it rakes down with it, not just the closest', () => {
-    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
+    learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
     const a = dummy(130);
     const b = dummy(140);
     for (const m of [a, b]) { m.training = false; m.range = 2000; }
@@ -705,7 +699,7 @@ describe('Talon Dive carrying a launched group', () => {
 describe('the Q toss plays only into W, or into nothing', () => {
   /** Rush Toss into a real enemy; `link` is pressed mid-slide, if given. */
   function tossInto(link?: string): number {
-    learn('rush-toss', 'rising-arrows', 'double-shot', 'crystal-tide');
+    learn(20, 'rush-toss', 'rising-arrows', 'double-shot', 'crystal-tide');
     const m = dummy(130);
     m.training = false;
     tap('q');
@@ -736,7 +730,7 @@ describe('the Q toss plays only into W, or into nothing', () => {
   });
 
   it('a Z link fires as the slide ends, skipping the toss\'s 0.2s', () => {
-    learn('rush-toss', 'double-shot');
+    learn(20, 'rush-toss', 'double-shot');
     dummy(130);
     tap('q');
     tap('z');
@@ -751,7 +745,7 @@ describe('the Q toss plays only into W, or into nothing', () => {
 
 describe('Talon Dive pulls the enemies it carries to the ground', () => {
   it('a carried enemy is on the ground as soon as you land', () => {
-    learn('rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
+    learn(20, 'rush-toss', 'rising-arrows', 'skyward-assault', 'talon-dive');
     const m = dummy(130);
     m.training = false;
     m.range = 2000;
