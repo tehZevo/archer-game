@@ -539,7 +539,7 @@ describe('the map', () => {
     function pathsByTier(): Map<number, typeof PATHS[number][]> {
       const tiers = new Map<number, typeof PATHS[number][]>();
       for (const p of PATHS) {
-        const tier = townDepth(p.from) + 1;
+        const tier = townDepth(p.from[0]) + 1;
         if (!tiers.has(tier)) tiers.set(tier, []);
         tiers.get(tier)!.push(p);
       }

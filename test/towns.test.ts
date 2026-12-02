@@ -150,7 +150,10 @@ describe('every town', () => {
       gotoPlace({ town: id });
       plans.add(game.floor.layout ?? '');
     }
-    for (const plan of TOWN_PLANS) expect(plans).toContain(plan);
+    // the four plans the towns cycle through; a town marked as a rest takes
+    // the fifth, and today's map has none
+    for (const plan of TOWN_PLANS.slice(0, 4)) expect(plans).toContain(plan);
+    expect(TOWN_PLANS).toContain('rest');
   });
 
   it('every ladder and rope joins two levels', () => {
@@ -245,8 +248,8 @@ describe('the map of towns and paths', () => {
   it('every path runs between two known towns', () => {
     const ids = TOWNS.map((t) => t.id);
     for (const p of PATHS) {
-      expect(ids).toContain(p.from);
-      expect(ids).toContain(p.to);
+      for (const from of p.from) expect(ids).toContain(from);
+      for (const to of p.to) expect(ids).toContain(to);
     }
   });
 
@@ -302,7 +305,19 @@ describe('places (a town, or a path and a floor)', () => {
   });
 
   it('paths only lead upward, to a deeper town', () => {
-    for (const p of PATHS) expect(townDepth(p.to)).toBeGreaterThan(townDepth(p.from));
+    for (const p of PATHS) expect(townDepth(p.to[0])).toBeGreaterThan(townDepth(p.from[0]));
+  });
+
+  it('a path ending at several towns gives each one a way down', () => {
+    const p = PATHS.find((x) => x.id === 'caves')!;
+    expect(pathsInto('driftwood').map((x) => x.id)).toEqual(['shore']);
+    p.to.push('driftwood'); // the Caves now end at Driftwood as well as Fernwick
+    gotoPlace({ town: 'driftwood' });
+    expect(pathsInto('driftwood').map((x) => x.id)).toEqual(['shore', 'caves']);
+    const downs = game.floor.portals.filter((q) => q.down);
+    expect(downs.map((q) => placeKey(q.to))).toEqual(['saltwick', 'mossgate']);
+    expect(downs.every((q) => q.x > 0 && q.x < WORLD.w)).toBe(true); // both stand on the ground
+    p.to.pop();
   });
 
   it('a town\'s two ways up go to different areas', () => {

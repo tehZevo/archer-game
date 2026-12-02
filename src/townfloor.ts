@@ -1,5 +1,5 @@
 import { WORLD, TILE } from './config';
-import { pathsFrom, pathsInto, placeName, townIndex, type Place } from './world';
+import { pathsFrom, pathsInto, placeName, townById, townIndex, type Place } from './world';
 import type { Rng } from './rng';
 import { makeShape } from './floorshape';
 import { GEN_H, groundSlab } from './floorframe';
@@ -8,9 +8,11 @@ import type { Climbable, Decor, DecorKind, Floor, Npc, Platform, Portal } from '
 /* Towns: the designed (not random) floors between each area's climbs. */
 
 /** Town layouts, picked by the town's index in TOWNS (so each town is always the same): see townFloor. */
-export const TOWN_PLANS = ['plaza', 'loft', 'market', 'terrace'] as const;
+export const TOWN_PLANS = ['plaza', 'loft', 'market', 'terrace', 'rest'] as const;
 export type TownPlan = typeof TOWN_PLANS[number];
-export const townPlanFor = (index: number): TownPlan => TOWN_PLANS[index % TOWN_PLANS.length];
+/** A town marked as a rest gets the small plan; the rest cycle by map order. */
+export const townPlanFor = (town: string): TownPlan =>
+  townById(town).rest ? 'rest' : TOWN_PLANS[townIndex(town) % (TOWN_PLANS.length - 1)];
 
 /**
  * A town (the stop after each area's floors, see world.ts): a designed
@@ -43,6 +45,7 @@ interface TownKit {
 /** Lay out one town plan's decks, climbs, NPCs and decor, returning where its
  *  way down to the town below sits. */
 function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
+  if (plan === 'rest') return buildRest(k);
   const { G, T, level, at, ladder, rope, npc, deco } = k;
   if (plan === 'plaza' || plan === 'loft') {
     // two decks over the ground, the east one a tile higher: the west deck
@@ -105,6 +108,27 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
   return { x: at(22), y: high.top };
 }
 
+/** A rest: half the art of a town. A deck with a ladder, a terrace to its
+ *  right, and a bridge between them up top holding the way down. No shop, no
+ *  sage, no quest board: the ways up stand on the ground below. */
+function buildRest(k: TownKit): { x: number; y: number } {
+  const { G, T, level, at, ladder, rope, deco } = k;
+  const deck = level(7, 8, 1);
+  ladder(7, deck.top, G);
+  const terrace = level(21, 8, 1);
+  rope(28, terrace.top, G);
+  const bridge = level(13, 6, 2);
+  ladder(13, bridge.top, deck.top); rope(18, bridge.top, terrace.top);
+  deco('house', at(10) + T / 2, deck.top); deco('lamp', at(24), terrace.top);
+  deco('flowers', at(15) - 2, bridge.top); deco('bench', at(17), G);
+  return { x: at(16) + T / 2, y: bridge.top };
+}
+
+/** The ground x a town's *i*th way up stands on: the first at the left end of
+ *  the ground, the last at the right, any in between stepping back from the
+ *  right end. Scales past the two doors the old two-element table allowed. */
+const doorX = (i: number): number =>
+  (i === 0 ? 2 * TILE : WORLD.w - 6 * TILE) - Math.max(0, i - 1) * 44;
 
 /** The chair merchant keeps shop in every third town, starting from the second. */
 export const hasChairs = (town: string): boolean => townIndex(town) % 3 === 1;
@@ -114,14 +138,13 @@ const COLS = WORLD.w / TILE, PERCH_W = 3;
 
 export function townFloor(town: string, rng: Rng): Floor {
   const ground = groundSlab(), G = ground.y, T = TILE;
-  const plan = townPlanFor(townIndex(town));
+  const plan = townPlanFor(town);
   const P = (x: number, y: number, to: Place, label: string): Portal => ({ x, y, w: 40, h: 56, to, label });
-  // ways up at the ends of the ground (more than two paths up would share the right end)
-  const upX = [2 * T, WORLD.w - 6 * T];
-  // ...labelled with where they lead, and the level of the enemies on the first floor up there
+  // ways up along the ground, one per path out of town (see doorX), each
+  // labelled with where it leads and the level of the enemies on the first floor
   const ups = pathsFrom(town).map((p, i) => {
     const to: Place = { path: p.id, floor: 1 };
-    return { ...P(upX[Math.min(i, upX.length - 1)] - Math.max(0, i - 1) * 44, G, to, placeName(to)), lvl: p.lvl[0] };
+    return { ...P(doorX(i), G, to, placeName(to)), lvl: p.lvl[0] };
   });
   const platforms: Platform[] = [ground], ladders: Climbable[] = [], ropes: Climbable[] = [];
   const npcs: Npc[] = [], decor: Decor[] = [];
@@ -150,7 +173,7 @@ export function townFloor(town: string, rng: Rng): Floor {
   // a way down to the start of every path that ends here, side by side (the
   // start town is the bottom of the world: none)
   const down = pathsInto(town).map((p, i) => {
-    const to: Place = { town: p.from };
+    const to: Place = { town: p.from[0] };
     return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true };
   });
   if (down.length) deco('sign', downAt.x - 30, downAt.y);
