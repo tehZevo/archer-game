@@ -18,12 +18,11 @@ export interface Status {
   tick: number;
 }
 
-/** The four core stats, each upgraded with ability points (AP). */
+/** The three core stats, each upgraded with ability points (AP). */
 export interface CoreStats {
   dex: number; // attack power
   vit: number; // max HP
-  spi: number; // max MP
-  luk: number; // crit chance
+  wis: number; // crit chance and max MP (the old SPI and LUK, merged)
 }
 export type StatKey = keyof CoreStats;
 

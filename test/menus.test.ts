@@ -415,7 +415,7 @@ describe('Esc menu key repeat', () => {
       tick();
       if (game.pause!.row !== row) moves++;
     }
-    expect(moves).toBeGreaterThanOrEqual(3);
+    expect(moves).toBeGreaterThanOrEqual(2);
 
     setKey('down', false);
     const row = game.pause!.row;
