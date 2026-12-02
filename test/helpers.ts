@@ -14,7 +14,7 @@ import { closeLinks, linkHeld } from '../src/links';
 import { clearPlayerDeath } from '../src/deaths';
 import { nextPlace, START, type Place } from '../src/world';
 import { resetSeed } from './seed';
-import type { Mob, Platform } from '../src/types';
+import type { Mob, Platform, SkillKey } from '../src/types';
 
 /** The roster's first enemy, the one most tests spawn. Looking it up by name
  *  keeps the tests independent of the roster's order. */
@@ -124,6 +124,23 @@ export function arena(level = 1, x = 100): void {
   player.combatT = 0;
   player.regenT = 0;
   closeLinks();
+}
+
+/** A clean floor at `level` (see `arena`) with the given skills learned on top
+ *  of the basics. `learn(20, 'talon-dive')` is the usual one-liner. */
+export function learn(level: number, ...skills: SkillKey[]): void {
+  arena(level);
+  for (const k of skills) player.ranks[k] = true;
+}
+
+/** A floor where a Rush Toss has just launched a dummy at `at`: the skills
+ *  learned, the toss fired, and its links open. Returns the launched dummy. */
+export function launched(level: number, skills: SkillKey | SkillKey[] = [], at = 125): Mob {
+  learn(level, ...[].concat(skills));
+  const m = dummy(at);
+  tap('q');
+  linksOpen();
+  return m;
 }
 
 /** Carry the Fervor one Trefoil Tempest spends. */
