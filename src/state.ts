@@ -119,8 +119,10 @@ export { mobLevel } from './world';
 // Enemy HP and damage scale exponentially with the mob's own level, anchored at
 // Lv.1 and Lv.100 and shaped per species by its base hp / dmg. Bosses use the
 // same curves (see boss.ts), so a boss and its base mob scale identically.
-// LV_100_HP is tuned against full Fervor (#699): about 15 hits a kill at Lv.99.
-export const LV_1_HP = 100, LV_100_HP = 260000;
+// Both ends are tuned against full Fervor (#699) for 3 casts to kill at Lv.1 and
+// 10 at Lv.99 (npm run pace). The middle bulges to ~10 casts at Lv.59, which is
+// the Fervor plateau just before Bolt Flurry lands at Lv.60.
+export const LV_1_HP = 380, LV_100_HP = 2_600_000;
 export const LV_1_DMG = 10, LV_100_DMG = 4000;
 export const LEVEL_SPAN = 99; // the Lv.1 → Lv.100 range the anchors span
 
