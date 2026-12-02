@@ -13,7 +13,8 @@ import {
   setKey,
   setLayout,
 } from '../src/input';
-import { KEY_ROWS, keysUi } from '../src/keys';
+import { KEYS_ROW, KEYS_SHOWN, KEYS_TOP, KEY_ROWS, keysBox, keysH, keysScroll, keysTap, keysUi } from '../src/keys';
+import { BASE_H } from '../src/viewsize';
 import { openSettings, settingsKey, settingsUi, SETTING_ROWS } from '../src/settings';
 import { advance } from '../src/loop';
 import { drawBlended, noteStep } from '../src/interp';
@@ -191,6 +192,27 @@ describe('rebinding keys', () => {
       settingsKey('escape');
       expect(keysUi.open).toBe(false);
       expect(settingsUi.open).toBe(true);
+    });
+
+    it('the list is shorter than the window and scrolls to follow the selection', () => {
+      expect(KEYS_SHOWN).toBeLessThan(KEY_ROWS);
+      expect(keysH()).toBeLessThan(BASE_H);
+      pickJump();
+      expect(keysScroll()).toBe(jumpRow() - (KEYS_SHOWN >> 1)); // centred on the row
+      keysUi.sel = KEY_ROWS - 1; // DONE, at the bottom of the list
+      expect(keysScroll()).toBe(KEY_ROWS - KEYS_SHOWN); // the window shows its tail
+      keysUi.sel = 0;
+      expect(keysScroll()).toBe(0);
+    });
+
+    it('a tap picks the row under the cursor once the list has scrolled', () => {
+      openSettings();
+      settingsUi.sel = SETTING_ROWS.indexOf('keys');
+      settingsKey('enter');
+      keysUi.sel = KEY_ROWS - 1;
+      const b = keysBox(320, BASE_H);
+      keysTap(b.x + 10, b.y + KEYS_TOP + KEYS_ROW, 320, BASE_H); // the second visible row
+      expect(keysUi.sel).toBe(KEY_ROWS - KEYS_SHOWN + 1);
     });
   });
 });

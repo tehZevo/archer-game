@@ -1,7 +1,7 @@
 import { ctx } from './canvas';
 import { text } from './font';
 import { ACTIONS, keyName } from './input';
-import { KEY_ROWS, keysBox, keysH, keysUi, KEYS_ROW, KEYS_TOP, KEYS_W } from './keys';
+import { KEYS_ROW, KEYS_SHOWN, KEYS_TOP, KEYS_W, KEY_ROWS, keysBox, keysH, keysScroll, keysUi } from './keys';
 import { SET_ROW, SET_TOP, SET_W, setH, SETTING_NAMES, SETTING_ROWS, settings, settingsBox, settingsUi, VOLUME_MAX, type SettingRow } from './settings';
 import { SMOOTHING_NAMES } from './viewsize';
 
@@ -45,8 +45,9 @@ function drawKeys(w: number, h: number): void {
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, KEYS_W - 1, H - 1);
   text(ctx, 'KEYS', b.x + KEYS_W / 2, b.y + 5, 1, GOLD, 'center');
   const blink = Math.floor(performance.now() / 400) % 2 === 0;
-  for (let i = 0; i < KEY_ROWS; i++) {
-    const y = b.y + KEYS_TOP + i * KEYS_ROW, sel = keysUi.sel === i;
+  const top = keysScroll();
+  for (let vi = 0; vi < KEYS_SHOWN; vi++) {
+    const i = top + vi, y = b.y + KEYS_TOP + vi * KEYS_ROW, sel = keysUi.sel === i;
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(b.x + 4.5, y - 2.5, KEYS_W - 9, KEYS_ROW); }
     const a = ACTIONS[i];
     if (!a) { text(ctx, i === ACTIONS.length ? 'RESET TO DEFAULT' : 'DONE', b.x + KEYS_W / 2, y, 1, sel ? GOLD : HI, 'center'); continue; }
@@ -54,6 +55,10 @@ function drawKeys(w: number, h: number): void {
     const v = sel && keysUi.waiting ? (blink ? '?' : ' ') : keyName(a.id);
     text(ctx, v, b.x + KEYS_W - 9, y, 1, sel && keysUi.waiting ? GOLD : HI, 'right');
   }
+  // little arrows show there are more rows above / below the list
+  ctx.fillStyle = DIM;
+  if (top > 0) for (let k = 0; k < 3; k++) ctx.fillRect(b.x + KEYS_W - 7 - k, b.y + KEYS_TOP - 4 - k, 2 * k + 1, 1);
+  if (top + KEYS_SHOWN < KEY_ROWS) for (let k = 0; k < 3; k++) ctx.fillRect(b.x + KEYS_W - 7 - k, b.y + KEYS_TOP + KEYS_SHOWN * KEYS_ROW - 3 + k, 2 * k + 1, 1);
   const foot = keysUi.waiting ? 'PRESS A KEY' : keysUi.note;
   text(ctx, foot, b.x + KEYS_W / 2, b.y + H - 11, 1, GOLD, 'center');
 }

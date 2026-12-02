@@ -11,6 +11,8 @@ import { ACTIONS, bindable, bindKey, capture, keyName, resetBinds } from './inpu
 
 /** Rows: one per action, then RESET and DONE. */
 export const KEY_ROWS = ACTIONS.length + 2;
+/** How many show at once; the list scrolls to keep the selected row in view. */
+export const KEYS_SHOWN = 10;
 export const keysUi = { open: false, sel: 0, waiting: false, note: '' };
 
 export function openKeys(): void { keysUi.open = true; keysUi.sel = 0; keysUi.waiting = false; keysUi.note = ''; }
@@ -46,7 +48,10 @@ export function keysKey(k: string): void {
 
 /* layout (screen space), shared with the drawing and the tap hit-test */
 export const KEYS_W = 160, KEYS_ROW = 9, KEYS_TOP = 14;
-export const keysH = (): number => KEYS_TOP + KEY_ROWS * KEYS_ROW + 14;
+/** The row at the top of the window, kept under the selection as it wraps. */
+export const keysScroll = (): number =>
+  Math.max(0, Math.min(keysUi.sel - (KEYS_SHOWN >> 1), KEY_ROWS - KEYS_SHOWN));
+export const keysH = (): number => KEYS_TOP + KEYS_SHOWN * KEYS_ROW + 14;
 export const keysBox = (w: number, h: number): { x: number; y: number } =>
   ({ x: Math.round((w - KEYS_W) / 2), y: Math.max(0, Math.round((h - keysH()) / 2)) });
 
@@ -55,7 +60,7 @@ export function keysTap(x: number, y: number, w: number, h: number): void {
   if (keysUi.waiting) return;
   const b = keysBox(w, h);
   if (x < b.x || x >= b.x + KEYS_W || y < b.y || y >= b.y + keysH()) { closeKeys(); return; }
-  const i = Math.floor((y - b.y - KEYS_TOP + 2) / KEYS_ROW);
+  const i = keysScroll() + Math.floor((y - b.y - KEYS_TOP + 2) / KEYS_ROW);
   if (i < 0 || i >= KEY_ROWS) return;
   if (keysUi.sel === i) keysKey('enter'); else { keysUi.sel = i; keysUi.note = ''; }
 }
