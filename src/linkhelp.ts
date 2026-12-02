@@ -50,7 +50,7 @@ const ROW = 14;
 export function drawHelp(top: number): void {
   const { w, h } = game.view;
   text(ctx, helpUi.list ? 'SKILL LINKS' : 'LINKING', w / 2, top + 5, 1, GOLD, 'center');
-  text(ctx, helpUi.list ? 'UP/DOWN SCROLL  Z BACK  Q/E PAGE' : 'Z LINK LIST  LEFT/RIGHT PAGE', w / 2, h - 9, 1, FAINT, 'center');
+  text(ctx, helpUi.list ? 'UP/DOWN SCROLL  Z BACK  LEFT/RIGHT PAGE' : 'Z LINK LIST  LEFT/RIGHT PAGE', w / 2, h - 9, 1, FAINT, 'center');
   if (helpUi.list) drawList(top + 22);
   else drawRules(top + 20);
 }

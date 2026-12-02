@@ -143,7 +143,7 @@ export function drawBoard(): void {
     text(ctx, `${q.exp}XP ${q.coins}G`, bx + bw - 9, y, 1, GOLD, 'right');
   });
   const r = rows[board.sel];
-  const hint = !r ? 'ESC CLOSE' : r.active === null ? 'Z TAKE   ESC CLOSE' : isDone(r.q) ? 'Z TURN IN   X DROP   ESC' : 'X DROP   ESC CLOSE';
+  const hint = !r ? 'ESC CLOSE' : r.active === null ? 'Z TAKE   ESC CLOSE' : isDone(r.q) ? 'Z TURN IN / DROP   ESC CLOSE' : 'Z DROP   ESC CLOSE';
   text(ctx, hint, w / 2, by + bh - 12, 1, DIM, 'center');
 }
 
@@ -211,7 +211,7 @@ export function drawShop(): void {
   if (!rows.length) text(ctx, 'YOUR BAG IS EMPTY', w / 2, by + head + 6, 1, DIM, 'center');
 
   const row = rows[Math.min(shop.sel, rows.length - 1)];
-  text(ctx, buying ? 'Z BUY   X SELL   LEFT/RIGHT SWITCH   ESC CLOSE' : 'X SELL   LEFT/RIGHT SWITCH   ESC CLOSE',
+  text(ctx, `Z ${buying ? 'BUY' : 'SELL'}   LEFT/RIGHT SWITCH   ESC CLOSE`,
     w / 2, by + bh - 24, 1, DIM, 'center');
   text(ctx, row ? (buying ? `${row.desc}  -  SELLS ${sellPrice(row)}G` : row.desc) : 'NOTHING TO SELL',
     w / 2, by + bh - 12, 1, '#5d708f', 'center');

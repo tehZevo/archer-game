@@ -34,7 +34,8 @@ export function drawSettings(w: number, h: number, paged = false): void {
     text(ctx, '>', R, y, 1, sel ? GOLD : DIM, 'right');
     text(ctx, settingValue(row), R - 20, y, 1, HI, 'center');
   });
-  text(ctx, paged ? 'ARROWS CHANGE  Q/E PAGE' : 'ARROWS CHANGE  ESC DONE', b.x + SET_W / 2, b.y + H - 11, 1, DIM, 'center');
+  text(ctx, paged ? 'UP/DOWN ROW  LEFT/RIGHT CHANGE' : 'UP/DOWN ROW  LEFT/RIGHT CHANGE  ESC DONE',
+    b.x + SET_W / 2, b.y + H - 11, 1, DIM, 'center');
   if (keysUi.open) drawKeys(w, h);
 }
 
