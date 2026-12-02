@@ -242,17 +242,8 @@ describe('the shop', () => {
 });
 
 describe('the sage', () => {
-  /** The town's sage. The plans give him the trainer's spot (see #846), so the
-   *  test puts one on the floor, on the shopkeeper's deck (solid ground). */
-  const coach = () => {
-    const npcs = game.floor.npcs!;
-    let t = npcs.find((n) => n.kind === 'trainer');
-    if (!t) {
-      const deck = npcs.find((n) => n.kind === 'shop')!;
-      npcs.push((t = { x: deck.x + 12, y: deck.y, kind: 'trainer', name: 'TRAINER' }));
-    }
-    return t;
-  };
+  /** The town's sage, who stands in every plan (see #846). */
+  const coach = () => game.floor.npcs!.find((n) => n.kind === 'sage')!;
 
   beforeEach(() => {
     release();

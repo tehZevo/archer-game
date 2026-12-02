@@ -324,11 +324,10 @@ export function talk(): boolean {
   const n = npcNear();
   if (!n) return false;
   if (n.kind === 'shop') { shop.open = true; shop.sel = 0; shop.selling = false; }
-  if (n.kind === 'trainer') { trainer.open = true; trainer.sel = 0; }
+  if (n.kind === 'sage') { trainer.open = true; trainer.sel = 0; }
   if (n.kind === 'pets') openPetShop();
   if (n.kind === 'stylist') openStylist(placeName(game.floor.place));
   if (n.kind === 'board') openBoard(lastTown(game.floor.place));
-  if (n.kind === 'sage') visitSage();
   if (n.kind === 'chairs') openChairShop();
   sfx.npc(); // you hear the window open, not just see it
   return true;
