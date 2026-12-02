@@ -50,9 +50,15 @@ export function windowInput(dt: number): boolean {
   if (dev.on && pressed('t')) { openSkillEditor(); return true; }
   if (skillEditor.open) { skillEditorInput(dt); return true; }
   // the Esc menu: Esc opens it on the stats page and resumes from any page
-  // (the key editor on the settings page takes its own Esc)
+  // (the key editor on the settings page takes its own Esc, and an open item
+  // menu peels off first, leaving its page underneath)
   if (game.pause?.page === 'settings' && keysUi.open) { pageSettingsInput(); return true; }
-  if (pressed('escape')) { if (game.pause) game.pause = null; else openPause(); return true; }
+  if (pressed('escape')) {
+    const m = game.pause;
+    if (m?.page === 'inventory' && m.menu) { m.menu = null; return true; }
+    if (m) game.pause = null; else openPause();
+    return true;
+  }
   if (game.pause) { pauseInput(game.pause, dt); return true; }
   return false;
 }
