@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, dummy, memoryStorage, release, step, tap } from './helpers';
 import { P } from '../src/config';
+import { JOBS } from '../src/progress';
 import { killMob } from '../src/combat';
 import {
-  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICES, sellList, shop,
-  shopStock, POTION_CD, START_POTIONS, trainer, TRAINER_ITEMS, wallet } from '../src/economy';
+  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICE, SAGE_ITEMS, sellList, shop,
+  shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
 import { addPotion, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
@@ -240,8 +241,8 @@ describe('the shop', () => {
   });
 });
 
-describe('the trainer', () => {
-  /** The town's trainer. The plans have none of their own (see #831), so the
+describe('the sage', () => {
+  /** The town's sage. The plans give him the trainer's spot (see #846), so the
    *  test puts one on the floor, on the shopkeeper's deck (solid ground). */
   const coach = () => {
     const npcs = game.floor.npcs!;
@@ -263,37 +264,36 @@ describe('the trainer', () => {
     release();
   });
 
-  it('Up beside the trainer opens it; a branch swap keeps the rank and takes the coins', () => {
+  it('Up beside the sage opens his two services', () => {
     gotoPlace({ town: 'mossgate' });
     standAt(coach());
-    wallet.coins = RESPEC_PRICES.swap;
-    player.ranks['bolt-flurry'] = true;
-    player.ranks['double-shot'] = false;
     tap('up');
     expect(trainer.open).toBe(true);
     expect(trainer.sel).toBe(0);
-    tap('z');
-    expect(player.ranks['double-shot']).toBe(true);
-    expect(player.ranks['bolt-flurry']).toBe(false);
-    expect(wallet.coins).toBe(0);
+    expect(SAGE_ITEMS).toEqual(['ADVANCE', 'RESPEC']);
+    tap('down');
+    expect(trainer.sel).toBe(1);
+    tap('escape');
+    expect(trainer.open).toBe(false);
   });
 
-  it('a full reset refunds every AP and SP spent (Glide too)', () => {
+  it('a reset zeroes the skills and restores the SP this level is worth', () => {
     gotoPlace({ town: 'mossgate' });
     standAt(coach());
-    player.ranks['bolt-flurry'] = false;
+    player.level = 12;
+    player.job = JOBS[1]; // Fleetfoot: the 2nd job, worth 4 SP
     player.ranks['double-shot'] = true;
     player.ranks['feather-step'] = true;
     player.stats.dex = 4;
     player.ap = 0;
     player.sp = 0;
-    wallet.coins = RESPEC_PRICES.reset;
+    wallet.coins = RESPEC_PRICE;
     tap('up');
-    trainer.sel = TRAINER_ITEMS.length - 1;
+    trainer.sel = SAGE_ITEMS.length - 1;
     tap('z');
     expect(player.stats.dex).toBe(0);
     expect(player.ap).toBe(4);
-    expect(player.sp).toBe(4); // every learned skill beyond Quick Shot refunds its SP
+    expect(player.sp).toBe(11 + 4); // 11 from the 12 levels, 4 from the job
     expect(player.ranks['quick-shot']).toBe(true); // Quick Shot is free
     expect(player.ranks['double-shot']).toBe(false);
     expect(player.ranks['feather-step']).toBe(false);

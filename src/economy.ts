@@ -1,5 +1,5 @@
 import { bump } from './achievements';
-import { P, SKILLS, startsLearned } from './config';
+import { P, startsLearned } from './config';
 import { game, levelCurve, player } from './state';
 import { pressed } from './input';
 import { surfaceBetween, surfaceYAt } from './physics';
@@ -15,8 +15,8 @@ import { addPotion, clearInventory, inventory, potionCount, setPotions } from '.
 import type { GearItem, GearKind } from './gear';
 import type { Sellable } from './inventory';
 import { mobLevel } from './world';
-import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
-import type { Floor, Mob, Npc, SkillKey } from './types';
+import { recalcStats, SP_PER_LEVEL, STAT_KEYS } from './progress';
+import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
 
 /* ============================================================
    ECONOMY
@@ -254,53 +254,34 @@ export function shopStock(): ShopRow[] {
   ];
 }
 
-/* ---------------- the trainer (respec) ----------------
-   From the third town (Lanternhollow) up, a trainer stands beside the
-   shopkeeper. Two services, both paid in coins: swap a skill slot over to
-   its other branch (keeping the SP you put into it), or refund every AP
-   and SP spent and start the build over. */
+/* ---------------- the sage (respec) ----------------
+   One NPC per town, two services, both paid in coins: advance to the next
+   job (see sage.ts), or reset the build. The reset zeroes the skills (Quick
+   Shot stays) and hands back the whole SP budget the level and job entitle
+   you to, rather than refunding what was spent. */
 
-/** The trainer's window (open while browsing; the world waits). */
+/** The sage's window (open while browsing; the world waits). */
 export const trainer = { open: false, sel: 0 };
 
-/** What each service costs. Swapping one slot is cheap; rebuilding the whole
- *  build costs more. */
-export const RESPEC_PRICES = { swap: 100, reset: 500 };
+/** What the reset costs. Cheap enough that changing your mind is not a tax
+ *  on the run (a mob drops 10G at Lv.1 to 1000G at Lv.100). */
+export const RESPEC_PRICE = 5000;
 
-/** The slots the trainer can respec, and the label the menu gives each. */
-export const TRAINER_SLOTS: { slot: SkillKey; label: string }[] = [
-  { slot: 'double-shot', label: 'MAIN' }, { slot: 'rush-toss', label: 'LAUNCH' }, { slot: 'rising-arrows', label: 'LINK' },
-];
+/** Every skill point earned so far: one per level from 2, plus the current
+ *  job's tier award (see JOBS). The reset restores to this. */
+export const spForLevel = (level: number, job: JobDef = player.job): number =>
+  Math.max(0, level - 1) * SP_PER_LEVEL + job.sp;
 
-/** Every skill the slot can be: its base first, then each competing branch. */
-export const slotBranches = (slot: SkillKey): SkillKey[] => [slot, ...upgradesOf(slot)];
-
-/** Swap a slot to its next branch, keeping the SP you paid for. False if you
- *  can't afford it. */
-export function swapBranch(slot: SkillKey): boolean {
-  if (wallet.coins < RESPEC_PRICES.swap) return false;
-  const list = slotBranches(slot), cur = activeSkill(slot).id;
-  if (!player.ranks[cur]) return false; // nothing bought on this slot to swap
-  const next = list[(list.indexOf(cur) + 1) % list.length];
-  const keep = player.ranks[cur];
-  list.forEach((k) => { player.ranks[k] = k === next ? keep : false; });
-  wallet.coins -= RESPEC_PRICES.swap;
-  sfx.coin();
-  return true;
-}
-
-/** Skills the Archer starts with (free, so a reset gives them back). */
-const FREE_RANKS = (Object.keys(SKILLS) as SkillKey[]).filter(startsLearned).length;
-
-/** Refund every AP and SP spent, back to the starting skills. */
+/** Zero the build: Quick Shot (and the other starting skills) stay, and the
+ *  AP and SP come back as if freshly earned at this level. */
 export function resetPoints(): boolean {
-  if (wallet.coins < RESPEC_PRICES.reset) return false;
+  if (wallet.coins < RESPEC_PRICE) return false;
   player.ap += STAT_KEYS.reduce((n, k) => n + player.stats[k], 0);
   STAT_KEYS.forEach((k) => { player.stats[k] = 0; });
-  player.sp += (Object.keys(player.ranks) as SkillKey[]).reduce((n, k) => n + (player.ranks[k] ? 1 : 0), 0) - FREE_RANKS;
+  player.sp = spForLevel(player.level);
   (Object.keys(player.ranks) as SkillKey[]).forEach((k) => { player.ranks[k] = startsLearned(k); });
   recalcStats();
-  wallet.coins -= RESPEC_PRICES.reset;
+  wallet.coins -= RESPEC_PRICE;
   sfx.coin();
   return true;
 }
@@ -376,18 +357,16 @@ export function shopInput(): void {
   if (pressed('escape')) shop.open = false;
 }
 
-/** The trainer's menu: Up/Down picks a service, Z takes it, Esc or X closes.
- *  The rows are the three skill slots (swap that slot's branch), then the
- *  full reset at the bottom. */
-export const TRAINER_ITEMS = [...TRAINER_SLOTS.map((s) => s.label), 'FULL RESET'];
+/** The sage's menu rows: the job to take (when one is ready), then the reset. */
+export const SAGE_ITEMS = ['ADVANCE', 'RESPEC'];
 
 export function trainerInput(): void {
-  const n = TRAINER_ITEMS.length;
+  const n = SAGE_ITEMS.length;
   if (pressed('up')) trainer.sel = (trainer.sel + n - 1) % n;
   if (pressed('down')) trainer.sel = (trainer.sel + 1) % n;
   if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
     if (trainer.sel === n - 1) resetPoints();
-    else swapBranch(TRAINER_SLOTS[trainer.sel].slot);
+    else visitSage();
   }
   if (pressed('escape') || pressed('pick-up')) trainer.open = false;
 }
