@@ -594,6 +594,7 @@ describe('achievements', () => {
       tap('left');
       tap('left');
       expect(game.pause?.page).toBe('awards');
+      tap('down'); // the paging leaves the cursor on the page strip
       tap('down');
       expect(achUi.sel).toBe(1);
       tap('escape');

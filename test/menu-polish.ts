@@ -466,6 +466,7 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   tap('escape'); tap('right'); tap('right'); tap('right');
   check('Right twice in the Esc menu selects SETTINGS', game.pause?.page === 'settings');
   const sv = settings.sound;
+  tap('down'); // the Right that landed here left the cursor on the page strip
   tap('left');
   check('the arrows edit the setting on the page, over the paused game', settings.sound === sv - 1 && !!game.pause);
   const t0 = game.time; tap('down'); tap('escape');

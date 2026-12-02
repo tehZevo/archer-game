@@ -155,6 +155,7 @@ check('Right moves to the next tier', skillScreen.tab === 1, `tab ${skillScreen.
 tap('z'); // Q: Rush Toss
 check('the skills screen spends SP to learn Rush Toss', isLearned('rush-toss') && player.sp === 1);
 const wRow = tabSkills(1).indexOf('rising-arrows');
+tap('down'); // the Right above left the cursor on the tier row: down to the list first
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
 check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 0);
