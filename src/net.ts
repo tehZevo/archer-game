@@ -194,6 +194,7 @@ function receive(id: string, p: Packet): void {
   let tr = roster.tracks.get(id);
   if (!tr) { roster.tracks.set(id, (tr = newTrack())); log('first position from', id.slice(0, 8)); }
   ingest(tr, p, performance.now());
+  if (p.n) roster.names.set(id, cleanName(p.n));
 }
 
 function meet(id: string, val: Who): void {
@@ -358,7 +359,7 @@ export function sync(): void {
   if (!link || placeKey(game.floor.place) !== net.place) connect(net.channel);
   postLobby();
   if (link && chair.kind !== sentChair) { sentChair = chair.kind; link.who.set(whoNow()); }
-  const p = rec.tick(performance.now(), player.x, player.y, player.vx, player.vy, localPose(), player.face);
+  const p = rec.tick(performance.now(), player.x, player.y, player.vx, player.vy, localPose(), player.face, myName());
   if (p) link?.pos.set(p);
   const k = takeBatch(performance.now());
   if (k) toRoom('kills', k);
