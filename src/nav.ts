@@ -1,12 +1,14 @@
 /* ============================================================
    WINDOW NAVIGATION
-   Every window drives on the same five keys (see specs/input):
-   Up/Down move the cursor, Left/Right switch tabs, Z confirms, X is
-   the one secondary action, Esc closes. A window's controls stack
-   bottom-up: its list, then its own tab row (if it has one), then
-   the Esc menu's page strip. The cursor lives in one layer at a
-   time; Up climbs a layer, Down descends, and Left/Right move along
-   whichever layer the cursor is on (or the nearest tab row above it).
+   Every window drives on the same four keys (see specs/input):
+   Up/Down move the cursor, Left/Right change the row's value or switch
+   tabs, Z confirms (Enter and Space do the same), Esc closes.
+
+   A window's controls stack bottom-up: its list, then its own tab row
+   (if it has one), then the Esc menu's page strip. The cursor lives in
+   one layer at a time; Up climbs a layer, Down descends, and Left/Right
+   move along whichever layer the cursor is on (or the nearest tab row
+   above it).
    ============================================================ */
 
 /** One layer of a window's stack: a list of rows, or a row of tabs.

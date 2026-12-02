@@ -1,8 +1,12 @@
 name: Deploy to GitHub Pages
 
+# The site root is the published release; /dev is the tip of master. Both
+# folders ship in one upload because Pages replaces the whole site per deploy.
 on:
   push:
     branches: [master]
+  release:
+    types: [published]
   workflow_dispatch: {}
 
 permissions:
@@ -27,11 +31,26 @@ jobs:
       - run: npm run build
       # a failing test stops the deploy, so a broken build never goes live
       - run: npm test
-      - name: Assemble site (index.html + built bundle)
+      - name: Stage /dev (the tip of master)
         run: |
-          mkdir site
-          cp index.html site/
-          cp -r dist site/dist
+          mkdir -p site/dev
+          cp index.html site/dev/
+          cp -r dist site/dev/dist
+      - name: Stage the site root (the published release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url=$(gh release view --json assets --jq '.assets[0].downloadUrl' 2>/dev/null || true)
+          if [ -n "$url" ]; then
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/octet-stream" "$url" -o release.zip
+            unzip -q release.zip -d site
+          else
+            # no release published yet: the root mirrors /dev
+            cp index.html site/
+            cp -r dist site/dist
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
