@@ -27,10 +27,8 @@ export function drawStylist(w: number, h: number): void {
   ctx.fillStyle = '#101a2e'; ctx.fillRect(b.x, b.y, ST_W, ST_H);
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, ST_W - 1, ST_H - 1);
   text(ctx, stylist.town ? 'STYLIST' : 'NEW ARCHER', b.x + ST_ROWS_W / 2, b.y + 6, 1, GOLD, 'center');
-  // a town's own extra just unlocked: say so under the title
-  // (or why DONE didn't go through)
+  // why DONE didn't go through
   if (stylist.note) text(ctx, stylist.note, b.x + ST_ROWS_W / 2, b.y + 14, 1, '#ff6b6b', 'center');
-  else if (stylist.fresh) text(ctx, 'NEW LOOKS HERE', b.x + ST_ROWS_W / 2, b.y + 14, 1, '#6ee86e', 'center');
   stylistRows().forEach((row, i) => {
     const y = b.y + ST_TOP + i * ST_ROW, sel = stylist.sel === i, k = rowKey(i);
     // in town, keeping a changed look costs the fee (and a new hat's price)
@@ -46,7 +44,6 @@ export function drawStylist(w: number, h: number): void {
     if (k !== 'body' && !isBasic(k, l[k])) text(ctx, '*', R - 50, y, 1, GOLD, 'left'); // a town stylist's extra
   });
   drawPreview(l, b.x + ST_ROWS_W + (ST_W - ST_ROWS_W) / 2, Math.round(b.y + (ST_H - ARCHER_H * 3) / 2) + 6 + ARCHER_H * 3);
-  text(ctx, stylist.town ? 'ARROWS TRY  ESC LEAVE' : 'ARROWS CHANGE  ESC DONE', b.x + ST_W / 2, b.y + ST_H - 11, 1, DIM, 'center');
 }
 
 /** The preview: the idle, three times the size, in the hat, standing on `feet`
