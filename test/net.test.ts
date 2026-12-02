@@ -52,6 +52,16 @@ describe('ghosts (other players)', () => {
     }
   });
 
+  it('carry the sender\'s pet, at its own spot, on the packet', () => {
+    const recorder = new Recorder();
+    // the pet flies off to a coin pile, so its position isn't the owner's
+    const p = recorder.tick(1000, 300, 200, 0, 0, 'walk', 1, 'OWL', { k: 1, x: 340, y: 180, f: 1 })!;
+    expect(p.n).toBe('OWL');
+    expect(p.pet).toEqual({ k: 1, x: 340, y: 180, f: 1 });
+    // no pet out: the packet simply has none
+    expect(recorder.tick(1400, 300, 200, 0, 0, 'walk', 1, 'OWL')!.pet).toBeUndefined();
+  });
+
 });
 
 describe('private instances', () => {

@@ -13,6 +13,8 @@ import { spawnAlpha } from './mobai';
 import { breath, lunge, mobAnim } from './sprites';
 import { gridCanvas } from './grid';
 import { localPose, roster } from './net';
+import { drawPetKind } from './petdraw';
+import { PET_LIST } from './petart';
 import { DEFAULT_LOOK, myLook, type Look } from './look';
 import { dueShots, ghostFx, tintFor } from './presence';
 import { isLearned } from './progress';
@@ -292,6 +294,10 @@ export function drawGhosts(): void {
     const feet = seated(g.pose, roster.chairs.get(id) ?? 'stool', g.x, g.y + 24, g.face);
     drawArcher(look ?? DEFAULT_LOOK, g.x, feet, g.face, g.pose, now / 1000, 0.85, g.since,
       look ? undefined : col, false);
+    // their pet, flying where they say it is (it fetches their coins, so it
+    // isn't pinned to them)
+    const pet = roster.pets.get(id);
+    if (pet) drawPetKind(PET_LIST[pet.k] ?? 'goldfinch', pet.x, pet.y, now / 1000, pet.f);
     const name = roster.names.get(id);
     // under her feet, in the tiny font the mob labels use: it stays out of the
     // way of the bubble above her head and reads on any tile

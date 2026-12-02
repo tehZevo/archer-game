@@ -18,6 +18,17 @@ export const POSES: Pose[] = ['idle', 'walk', 'jump', 'climb', 'shoot', 'rush', 
 /** One motion sample: ms offset (≤ 0) from the packet's send time, x, y, vx, vy, pose index. */
 export type Sample = [number, number, number, number, number, number];
 
+/** The sender's pet, where it is right now: it flies off to fetch coins, so its
+ *  position is its own, not a fixed offset behind its owner. `k` is the kind's
+ *  index into PET_LIST, so the packet carries a number, not a string. */
+export interface PetSample {
+  k: number;
+  x: number;
+  y: number;
+  /** Facing, +1 or -1. */
+  f: number;
+}
+
 /** The wire format: compact so a packet stays tiny even with several samples. */
 export interface Packet {
   /** Sender's clock (ms) when sent. */
@@ -28,6 +39,8 @@ export interface Packet {
   s: Sample[];
   /** The sender's name, so a ghost is labelled from its first packet. */
   n?: string;
+  /** The sender's pet, flying where it flies (absent: they have none). */
+  pet?: PetSample;
 }
 
 export const SAMPLE_MS = 100;  // 10 samples/s of motion...
@@ -105,8 +118,9 @@ export class Recorder {
 
   /** Call every frame; returns a packet when one is due, else null. `name`
    *  rides along so a ghost is labelled from its very first packet, before its
-   *  own name tag (the `who` store) has reached us. */
-  tick(now: number, x: number, y: number, vx: number, vy: number, pose: Pose, face: number, name = ''): Packet | null {
+   *  own name tag (the `who` store) has reached us. `pet` is our pet's own
+   *  position, so peers see it fetch, not hover. */
+  tick(now: number, x: number, y: number, vx: number, vy: number, pose: Pose, face: number, name = '', pet?: PetSample): Packet | null {
     if (now - this.lastSample >= SAMPLE_MS) {
       this.lastSample = now;
       this.buf.push({ t: now, s: [Math.round(x), Math.round(y), Math.round(vx), Math.round(vy), Math.max(0, POSES.indexOf(pose))] });
@@ -115,6 +129,6 @@ export class Recorder {
     this.lastSend = now;
     const s = this.buf.map(({ t, s }) => [Math.round(t - now), ...s] as Sample);
     this.buf = [];
-    return { t: Math.round(now), f: face < 0 ? -1 : 1, s, n: name };
+    return { t: Math.round(now), f: face < 0 ? -1 : 1, s, n: name, pet };
   }
 }
