@@ -54,8 +54,8 @@ export function render(): void {
   ctx.save();
   ctx.translate(playerNudgeX(), 0); // drawn off the same rounded camera as the world
   drawPlayer();
+  drawPet(); // it follows her, so it rides her nudge too
   ctx.restore();
-  drawPet();
   drawCoins(); // in front of the player, so you can see what you're standing on
   drawGearDrops(); // the same: you want to see what you're about to pick up
   game.fx.filter((f) => !UNDER_FX.has(f.type)).forEach(drawFx);
