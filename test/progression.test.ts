@@ -7,7 +7,7 @@ import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
 import { baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
-import { SLOTS, inventory } from '../src/inventory';
+import { SLOTS, addTrophy, inventory, trophyCount } from '../src/inventory';
 import { WORN_SLOTS } from '../src/pausemenu';
 
 /** The gear levels sitting in the grid (a slot's `count` for a potion stack). */
@@ -319,10 +319,12 @@ describe('equipment', () => {
       }
     }
 
-    it('an enemy can leave gear of its level where it fell', () => {
-      const m = killUntilGearDrops();
+    it('an enemy can leave its own trophy where it fell', () => {
+      killUntilGearDrops();
       expect(gearDrops.length).toBeGreaterThan(0);
-      expect(gearDrops[0].item.lvl).toBe(m.level);
+      expect(gearDrops[0].item.what).toBe('trophy');
+      expect(gearDrops[0].item.trophy).toBe('Blue Shell'); // the Garden Snail's (see MOB_TYPES)
+      expect(gearDrops[0].item.count).toBe(1);
     });
 
     it('a piece dropped in mid-air falls and lands on the floor', () => {
@@ -343,11 +345,23 @@ describe('equipment', () => {
       player.y = drop.y - player.h;
       player.onGround = true;
       step(1);
-      expect(gear[drop.item.kind]).toBeNull(); // it lies there until you pick it up
+      expect(gear.weapon).toBeNull(); // it lies there until you pick it up
 
       tap('x');
       expect(inventory).toHaveLength(1); // it goes into the grid, not onto you
+      expect(inventory[0].what).toBe('trophy');
       expect(gearDrops).toHaveLength(0);
+    });
+
+    it('two of the same trophy share one slot, up to 99', () => {
+      addTrophy('Blue Shell', 3);
+      addTrophy('Blue Shell', 2);
+      expect(inventory).toHaveLength(1); // one slot for the stack
+      expect(trophyCount('Blue Shell')).toBe(5);
+      addTrophy('Blue Shell', 95);
+      expect(trophyCount('Blue Shell')).toBe(99); // CARRY_MAX
+      addTrophy('Green Shell');
+      expect(inventory).toHaveLength(2); // a different trophy takes its own slot
     });
 
     it('gear left lying is gone once you leave the floor', () => {

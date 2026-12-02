@@ -283,16 +283,16 @@ const slotLabel = (i: number): string => {
   if (i < WORN_SLOTS) return WORN[i].toUpperCase();
   const s = inventory[gridSlot(i)];
   if (!s) return '';
-  return s.what === 'potion' ? s.potion.toUpperCase() : `L${s.gear.lvl}`;
+  return s.what === 'potion' ? s.potion.toUpperCase() : s.what === 'trophy' ? `x${s.count}` : `L${s.gear.lvl}`;
 };
 
 /** The selected slot's full description, shown under the grid. */
 function slotNote(i: number): string {
   const s = slotItem(i);
   if (!s) return i < WORN_SLOTS ? `${WORN[i].toUpperCase()}: nothing worn` : 'Empty slot';
-  return s.what === 'potion'
-    ? `${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores 40% ${s.potion.toUpperCase()}`
-    : `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `soaks ${Math.round(armorSoak(s.gear) * 100)}% damage`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
+  if (s.what === 'potion') return `${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores 40% ${s.potion.toUpperCase()}`;
+  if (s.what === 'trophy') return `${s.trophy.toUpperCase()} x${s.count}: a trophy`;
+  return `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `soaks ${Math.round(armorSoak(s.gear) * 100)}% damage`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
 }
 
 function drawBag(m: PauseMenu): void {

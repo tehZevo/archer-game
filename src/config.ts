@@ -250,80 +250,80 @@ export const LEGACY_KEYS: Record<string, SkillKey> = {
 /* ---------------- mobs ---------------- */
 export const MOB_TYPES: MobType[] = [
   // Sunlit Shore
-  { n: 'Enemy Crab', lvl: 1, hp: 125, w: 20, h: 13, spd: 70, dmg: 3.8, col: '#e8643c', areas: ['Sunlit Shore'] },
-  { n: 'Blue Crab', lvl: 3, hp: 90, w: 20, h: 13, spd: 92, dmg: 2.7, col: '#4a8ae8', areas: ['Sunlit Shore'] },
-  { n: 'Hermit Crab', lvl: 5, hp: 150, w: 18, h: 16, spd: 40, dmg: 4.5, col: '#e8b48a', areas: ['Sunlit Shore'] },
+  { n: 'Enemy Crab', lvl: 1, hp: 125, w: 20, h: 13, spd: 70, dmg: 3.8, col: '#e8643c', areas: ['Sunlit Shore'], drop: 'Crab Claw' },
+  { n: 'Blue Crab', lvl: 3, hp: 90, w: 20, h: 13, spd: 92, dmg: 2.7, col: '#4a8ae8', areas: ['Sunlit Shore'], drop: 'Blue Shell' },
+  { n: 'Hermit Crab', lvl: 5, hp: 150, w: 18, h: 16, spd: 40, dmg: 4.5, col: '#e8b48a', areas: ['Sunlit Shore'], drop: 'Hermit Shell' },
   // Whispering Woods
-  { n: 'Garden Snail', lvl: 6, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Whispering Woods'] },
-  { n: 'Red Snail', lvl: 8, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Whispering Woods'] },
-  { n: 'Green Snail', lvl: 10, hp: 80, w: 11, h: 10, spd: 58, dmg: 2.4, col: '#4aa84a', areas: ['Whispering Woods'] },
+  { n: 'Garden Snail', lvl: 6, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Whispering Woods'], drop: 'Blue Shell' },
+  { n: 'Red Snail', lvl: 8, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Whispering Woods'], drop: 'Red Shell' },
+  { n: 'Green Snail', lvl: 10, hp: 80, w: 11, h: 10, spd: 58, dmg: 2.4, col: '#4aa84a', areas: ['Whispering Woods'], drop: 'Green Shell' },
   // Sunny Meadows
-  { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Sunny Meadows'] },
-  { n: 'Brown Hare', lvl: 13, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'] },
-  { n: 'Bee', lvl: 15, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Sunny Meadows'] },
+  { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Sunny Meadows'], drop: 'Rabbit\'s Foot' },
+  { n: 'Brown Hare', lvl: 13, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'], drop: 'Hare\'s Foot' },
+  { n: 'Bee', lvl: 15, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Sunny Meadows'], drop: 'Bee Stinger' },
   // Echoing Caves
-  { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Echoing Caves'] },
-  { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Echoing Caves'] },
+  { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Echoing Caves'], drop: 'Rock Shard' },
+  { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Echoing Caves'], drop: 'Ember Shard' },
   // Misty Riverbank
-  { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'] },
-  { n: 'Poison Frog', lvl: 23, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, col: '#3a6ae0', areas: ['Misty Riverbank'] },
-  { n: 'Otter', lvl: 25, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'] },
+  { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drop: 'Frog Leg' },
+  { n: 'Poison Frog', lvl: 23, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, col: '#3a6ae0', areas: ['Misty Riverbank'], drop: 'Poison Gland' },
+  { n: 'Otter', lvl: 25, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drop: 'Otter Pelt' },
   // Rolling Hills
-  { n: 'Goat', lvl: 26, hp: 115, ...mobSize('Goat'), spd: 75, dmg: 3.4, col: '#e8e4dc', areas: ['Rolling Hills'] },
-  { n: 'Ram', lvl: 30, hp: 150, ...mobSize('Ram'), spd: 68, dmg: 4.5, col: '#8a8478', areas: ['Rolling Hills'] },
+  { n: 'Goat', lvl: 26, hp: 115, ...mobSize('Goat'), spd: 75, dmg: 3.4, col: '#e8e4dc', areas: ['Rolling Hills'], drop: 'Goat Horn' },
+  { n: 'Ram', lvl: 30, hp: 150, ...mobSize('Ram'), spd: 68, dmg: 4.5, col: '#8a8478', areas: ['Rolling Hills'], drop: 'Ram Horn' },
   // Murky Swamp
-  { n: 'Slime', lvl: 26, hp: 115, ...mobSize('Slime'), spd: 50, dmg: 3.4, col: '#7ac04a', areas: ['Murky Swamp'] },
-  { n: 'Bog Slime', lvl: 30, hp: 150, ...mobSize('Bog Slime'), spd: 42, dmg: 4.5, col: '#7a5a8a', areas: ['Murky Swamp'] },
+  { n: 'Slime', lvl: 26, hp: 115, ...mobSize('Slime'), spd: 50, dmg: 3.4, col: '#7ac04a', areas: ['Murky Swamp'], drop: 'Slime Goo' },
+  { n: 'Bog Slime', lvl: 30, hp: 150, ...mobSize('Bog Slime'), spd: 42, dmg: 4.5, col: '#7a5a8a', areas: ['Murky Swamp'], drop: 'Bog Goo' },
   // Mushroom Grotto
-  { n: 'Mushling', lvl: 31, hp: 115, ...mobSize('Mushling'), spd: 55, dmg: 3.4, col: '#b4508a', areas: ['Mushroom Grotto'] },
-  { n: 'Toadstool', lvl: 33, hp: 150, ...mobSize('Toadstool'), spd: 45, dmg: 4.5, col: '#d83a3a', areas: ['Mushroom Grotto'] },
-  { n: 'Spore Puff', lvl: 35, hp: 80, ...mobSize('Spore Puff'), spd: 60, dmg: 2.4, col: '#c8a8f0', fly: true, areas: ['Mushroom Grotto'] },
+  { n: 'Mushling', lvl: 31, hp: 115, ...mobSize('Mushling'), spd: 55, dmg: 3.4, col: '#b4508a', areas: ['Mushroom Grotto'], drop: 'Mushroom Cap' },
+  { n: 'Toadstool', lvl: 33, hp: 150, ...mobSize('Toadstool'), spd: 45, dmg: 4.5, col: '#d83a3a', areas: ['Mushroom Grotto'], drop: 'Toadstool Cap' },
+  { n: 'Spore Puff', lvl: 35, hp: 80, ...mobSize('Spore Puff'), spd: 60, dmg: 2.4, col: '#c8a8f0', fly: true, areas: ['Mushroom Grotto'], drop: 'Spore Dust' },
   // Sunken Ruins
-  { n: 'Ruin Guardian', lvl: 36, hp: 125, ...mobSize('Ruin Guardian'), spd: 45, dmg: 3.8, col: '#5a7a7a', areas: ['Sunken Ruins'] },
-  { n: 'Ruin Sentinel', lvl: 40, hp: 150, ...mobSize('Ruin Sentinel'), spd: 40, dmg: 4.5, col: '#8a7a4a', areas: ['Sunken Ruins'] },
+  { n: 'Ruin Guardian', lvl: 36, hp: 125, ...mobSize('Ruin Guardian'), spd: 45, dmg: 3.8, col: '#5a7a7a', areas: ['Sunken Ruins'], drop: 'Ruin Brick' },
+  { n: 'Ruin Sentinel', lvl: 40, hp: 150, ...mobSize('Ruin Sentinel'), spd: 40, dmg: 4.5, col: '#8a7a4a', areas: ['Sunken Ruins'], drop: 'Sentinel Sigil' },
   // Craggy Mountains
-  { n: 'Hawk', lvl: 36, hp: 90, ...mobSize('Hawk'), spd: 110, dmg: 2.8, col: '#8a5a34', fly: true, areas: ['Craggy Mountains'] },
-  { n: 'Bat', lvl: 40, hp: 80, ...mobSize('Bat'), spd: 105, dmg: 2.4, col: '#5a3a6a', fly: true, areas: ['Craggy Mountains'] },
+  { n: 'Hawk', lvl: 36, hp: 90, ...mobSize('Hawk'), spd: 110, dmg: 2.8, col: '#8a5a34', fly: true, areas: ['Craggy Mountains'], drop: 'Hawk Feather' },
+  { n: 'Bat', lvl: 40, hp: 80, ...mobSize('Bat'), spd: 105, dmg: 2.4, col: '#5a3a6a', fly: true, areas: ['Craggy Mountains'], drop: 'Bat Wing' },
   // Dreamwood
-  { n: 'Dream Moth', lvl: 41, hp: 80, ...mobSize('Dream Moth'), spd: 90, dmg: 2.4, col: '#c8b0e8', fly: true, areas: ['Dreamwood'] },
-  { n: 'Ghost Fox', lvl: 45, hp: 115, ...mobSize('Ghost Fox'), spd: 125, dmg: 3.4, col: '#d8e4f0', areas: ['Dreamwood'] },
+  { n: 'Dream Moth', lvl: 41, hp: 80, ...mobSize('Dream Moth'), spd: 90, dmg: 2.4, col: '#c8b0e8', fly: true, areas: ['Dreamwood'], drop: 'Dream Dust' },
+  { n: 'Ghost Fox', lvl: 45, hp: 115, ...mobSize('Ghost Fox'), spd: 125, dmg: 3.4, col: '#d8e4f0', areas: ['Dreamwood'], drop: 'Spectral Pelt' },
   // Crystal Caverns
-  { n: 'Crystal Golem', lvl: 46, hp: 150, ...mobSize('Crystal Golem'), spd: 40, dmg: 4.5, col: '#7a6ac8', areas: ['Crystal Caverns'] },
-  { n: 'Quartz Golem', lvl: 50, hp: 115, ...mobSize('Quartz Golem'), spd: 50, dmg: 3.4, col: '#e8dce8', areas: ['Crystal Caverns'] },
+  { n: 'Crystal Golem', lvl: 46, hp: 150, ...mobSize('Crystal Golem'), spd: 40, dmg: 4.5, col: '#7a6ac8', areas: ['Crystal Caverns'], drop: 'Crystal Shard' },
+  { n: 'Quartz Golem', lvl: 50, hp: 115, ...mobSize('Quartz Golem'), spd: 50, dmg: 3.4, col: '#e8dce8', areas: ['Crystal Caverns'], drop: 'Quartz Chunk' },
   // Tide Pools
-  { n: 'Jellyfish', lvl: 51, hp: 125, ...mobSize('Jellyfish'), spd: 50, dmg: 3.8, col: '#e8a0d8', fly: true, areas: ['Tide Pools'] },
-  { n: 'Blue Jelly', lvl: 55, hp: 90, ...mobSize('Blue Jelly'), spd: 65, dmg: 2.7, col: '#70a8f0', fly: true, areas: ['Tide Pools'] },
+  { n: 'Jellyfish', lvl: 51, hp: 125, ...mobSize('Jellyfish'), spd: 50, dmg: 3.8, col: '#e8a0d8', fly: true, areas: ['Tide Pools'], drop: 'Jelly Stinger' },
+  { n: 'Blue Jelly', lvl: 55, hp: 90, ...mobSize('Blue Jelly'), spd: 65, dmg: 2.7, col: '#70a8f0', fly: true, areas: ['Tide Pools'], drop: 'Blue Glob' },
   // Endless Sky
-  { n: 'Gull', lvl: 56, hp: 80, w: 18, h: 12, spd: 90, dmg: 2.4, col: '#f4f7fc', fly: true, areas: ['Endless Sky'] },
-  { n: 'Storm Gull', lvl: 60, hp: 150, w: 18, h: 12, spd: 105, dmg: 4.5, col: '#8a94a8', fly: true, areas: ['Endless Sky'] },
+  { n: 'Gull', lvl: 56, hp: 80, w: 18, h: 12, spd: 90, dmg: 2.4, col: '#f4f7fc', fly: true, areas: ['Endless Sky'], drop: 'Gull Feather' },
+  { n: 'Storm Gull', lvl: 60, hp: 150, w: 18, h: 12, spd: 105, dmg: 4.5, col: '#8a94a8', fly: true, areas: ['Endless Sky'], drop: 'Storm Feather' },
   // Void Garden
-  { n: 'Void Blossom', lvl: 56, hp: 115, ...mobSize('Void Blossom'), spd: 30, dmg: 3.4, col: '#8a4ad8', areas: ['Void Garden'] },
-  { n: 'Thorn Blossom', lvl: 60, hp: 150, ...mobSize('Thorn Blossom'), spd: 30, dmg: 4.5, col: '#d83a5a', areas: ['Void Garden'] },
+  { n: 'Void Blossom', lvl: 56, hp: 115, ...mobSize('Void Blossom'), spd: 30, dmg: 3.4, col: '#8a4ad8', areas: ['Void Garden'], drop: 'Void Petal' },
+  { n: 'Thorn Blossom', lvl: 60, hp: 150, ...mobSize('Thorn Blossom'), spd: 30, dmg: 4.5, col: '#d83a5a', areas: ['Void Garden'], drop: 'Thorn Branch' },
   // Clockwork Spire
-  { n: 'Windup Soldier', lvl: 61, hp: 115, ...mobSize('Windup Soldier'), spd: 70, dmg: 3.4, col: '#a83a3a', areas: ['Clockwork Spire'] },
-  { n: 'Clockwork Bird', lvl: 63, hp: 80, ...mobSize('Clockwork Bird'), spd: 115, dmg: 2.4, col: '#a8803a', fly: true, areas: ['Clockwork Spire'] },
-  { n: 'Windup Captain', lvl: 65, hp: 150, ...mobSize('Windup Captain'), spd: 62, dmg: 4.5, col: '#3a5aa8', areas: ['Clockwork Spire'] },
+  { n: 'Windup Soldier', lvl: 61, hp: 115, ...mobSize('Windup Soldier'), spd: 70, dmg: 3.4, col: '#a83a3a', areas: ['Clockwork Spire'], drop: 'Clockwork Cog' },
+  { n: 'Clockwork Bird', lvl: 63, hp: 80, ...mobSize('Clockwork Bird'), spd: 115, dmg: 2.4, col: '#a8803a', fly: true, areas: ['Clockwork Spire'], drop: 'Windup Key' },
+  { n: 'Windup Captain', lvl: 65, hp: 150, ...mobSize('Windup Captain'), spd: 62, dmg: 4.5, col: '#3a5aa8', areas: ['Clockwork Spire'], drop: 'Brass Cog' },
   // Mirror Lake
-  { n: 'Reflection', lvl: 66, hp: 115, ...mobSize('Reflection'), spd: 85, dmg: 3.4, col: '#a8c8e8', areas: ['Mirror Lake'] },
-  { n: 'Dark Reflection', lvl: 70, hp: 150, ...mobSize('Dark Reflection'), spd: 95, dmg: 4.5, col: '#2a3a5a', areas: ['Mirror Lake'] },
+  { n: 'Reflection', lvl: 66, hp: 115, ...mobSize('Reflection'), spd: 85, dmg: 3.4, col: '#a8c8e8', areas: ['Mirror Lake'], drop: 'Mirror Shard' },
+  { n: 'Dark Reflection', lvl: 70, hp: 150, ...mobSize('Dark Reflection'), spd: 95, dmg: 4.5, col: '#2a3a5a', areas: ['Mirror Lake'], drop: 'Shadow Shard' },
   // Sky Reef
-  { n: 'Reef Ray', lvl: 71, hp: 80, ...mobSize('Reef Ray'), spd: 115, dmg: 2.4, col: '#5ad8c8', fly: true, areas: ['Sky Reef'] },
-  { n: 'Storm Ray', lvl: 75, hp: 115, ...mobSize('Storm Ray'), spd: 125, dmg: 3.4, col: '#3a4a7a', fly: true, areas: ['Sky Reef'] },
+  { n: 'Reef Ray', lvl: 71, hp: 80, ...mobSize('Reef Ray'), spd: 115, dmg: 2.4, col: '#5ad8c8', fly: true, areas: ['Sky Reef'], drop: 'Ray Fin' },
+  { n: 'Storm Ray', lvl: 75, hp: 115, ...mobSize('Storm Ray'), spd: 125, dmg: 3.4, col: '#3a4a7a', fly: true, areas: ['Sky Reef'], drop: 'Storm Fin' },
   // Old Keep
-  { n: 'Armor Knight', lvl: 76, hp: 125, ...mobSize('Armor Knight'), spd: 45, dmg: 3.8, col: '#8a8e9c', areas: ['Old Keep'] },
-  { n: 'Black Knight', lvl: 80, hp: 150, ...mobSize('Black Knight'), spd: 42, dmg: 4.5, col: '#2a2c34', areas: ['Old Keep'] },
+  { n: 'Armor Knight', lvl: 76, hp: 125, ...mobSize('Armor Knight'), spd: 45, dmg: 3.8, col: '#8a8e9c', areas: ['Old Keep'], drop: 'Knight\'s Plate' },
+  { n: 'Black Knight', lvl: 80, hp: 150, ...mobSize('Black Knight'), spd: 42, dmg: 4.5, col: '#2a2c34', areas: ['Old Keep'], drop: 'Blackened Plate' },
   // Ember Wastes
-  { n: 'Cinder Hound', lvl: 76, hp: 115, ...mobSize('Cinder Hound'), spd: 100, dmg: 3.4, col: '#3a2a26', areas: ['Ember Wastes'] },
-  { n: 'Magma Hound', lvl: 80, hp: 150, ...mobSize('Magma Hound'), spd: 105, dmg: 4.5, col: '#a8401a', areas: ['Ember Wastes'] },
+  { n: 'Cinder Hound', lvl: 76, hp: 115, ...mobSize('Cinder Hound'), spd: 100, dmg: 3.4, col: '#3a2a26', areas: ['Ember Wastes'], drop: 'Cinder Fang' },
+  { n: 'Magma Hound', lvl: 80, hp: 150, ...mobSize('Magma Hound'), spd: 105, dmg: 4.5, col: '#a8401a', areas: ['Ember Wastes'], drop: 'Magma Fang' },
   // Starfall Observatory
-  { n: 'Star Sprite', lvl: 81, hp: 80, ...mobSize('Star Sprite'), spd: 120, dmg: 2.4, col: '#fff0a0', fly: true, areas: ['Starfall Observatory'] },
-  { n: 'Comet Golem', lvl: 85, hp: 115, ...mobSize('Comet Golem'), spd: 58, dmg: 3.4, col: '#4a5a7a', areas: ['Starfall Observatory'] },
+  { n: 'Star Sprite', lvl: 81, hp: 80, ...mobSize('Star Sprite'), spd: 120, dmg: 2.4, col: '#fff0a0', fly: true, areas: ['Starfall Observatory'], drop: 'Star Dust' },
+  { n: 'Comet Golem', lvl: 85, hp: 115, ...mobSize('Comet Golem'), spd: 58, dmg: 3.4, col: '#4a5a7a', areas: ['Starfall Observatory'], drop: 'Comet Shard' },
   // Frozen Summit
-  { n: 'Frost Wolf', lvl: 86, hp: 80, ...mobSize('Frost Wolf'), spd: 115, dmg: 2.4, col: '#c8dcf0', areas: ['Frozen Summit'] },
-  { n: 'Ice Yeti', lvl: 90, hp: 150, ...mobSize('Ice Yeti'), spd: 50, dmg: 4.5, col: '#7ab0e0', areas: ['Frozen Summit'] },
+  { n: 'Frost Wolf', lvl: 86, hp: 80, ...mobSize('Frost Wolf'), spd: 115, dmg: 2.4, col: '#c8dcf0', areas: ['Frozen Summit'], drop: 'Frost Fang' },
+  { n: 'Ice Yeti', lvl: 90, hp: 150, ...mobSize('Ice Yeti'), spd: 50, dmg: 4.5, col: '#7ab0e0', areas: ['Frozen Summit'], drop: 'Yeti Fur' },
   // Chapel Spire
-  { n: 'Gargoyle', lvl: 91, hp: 115, ...mobSize('Gargoyle'), spd: 100, dmg: 3.4, col: '#7a7a84', fly: true, areas: ['Chapel Spire'] },
-  { n: 'Bronze Gargoyle', lvl: 95, hp: 150, ...mobSize('Bronze Gargoyle'), spd: 95, dmg: 4.5, col: '#a8803a', fly: true, areas: ['Chapel Spire'] },
+  { n: 'Gargoyle', lvl: 91, hp: 115, ...mobSize('Gargoyle'), spd: 100, dmg: 3.4, col: '#7a7a84', fly: true, areas: ['Chapel Spire'], drop: 'Stone Wing' },
+  { n: 'Bronze Gargoyle', lvl: 95, hp: 150, ...mobSize('Bronze Gargoyle'), spd: 95, dmg: 4.5, col: '#a8803a', fly: true, areas: ['Chapel Spire'], drop: 'Bronze Wing' },
 ];
 /** How many enemy types an area fields. Areas with fewer keep what they have. */
 export const AREA_MOB_CAP = 3;
