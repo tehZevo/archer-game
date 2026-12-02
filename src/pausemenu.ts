@@ -4,7 +4,7 @@ import { ctx } from './canvas';
 import { game, player } from './state';
 import { dev, resetStats } from './dev';
 import { spendStat, STAT_INFO, STAT_KEYS, statTotal, recalcStats } from './progress';
-import { armorSoak, gear, wear, weaponWatt } from './gear';
+import { armorDef, gear, wear, weaponWatt } from './gear';
 import type { GearKind } from './gear';
 import { SLOTS, inventory } from './inventory';
 import type { Item } from './inventory';
@@ -311,7 +311,7 @@ function slotNote(i: number): string {
   if (!s) return i < WORN_SLOTS ? `${WORN[i].toUpperCase()}: nothing worn` : 'Empty slot';
   if (s.what === 'potion') return `${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores 40% ${s.potion.toUpperCase()}`;
   if (s.what === 'trophy') return `${s.trophy.toUpperCase()} x${s.count}: a trophy`;
-  return `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `soaks ${Math.round(armorSoak(s.gear) * 100)}% damage`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
+  return `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `DEF ${Math.round(armorDef(s.gear))}`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
 }
 
 function drawBag(m: PauseMenu): void {

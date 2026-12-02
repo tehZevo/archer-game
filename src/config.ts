@@ -12,6 +12,8 @@ export const P = {
   WAVE_MAX: 1.5,       // ...and at most this much, so a wave has room to land
   WATT_BASE: 5,        // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
   WATT_MAX: 100,       // ...and a Lv.100 weapon's, scaling exponentially between the two
+  DEF_BASE: 4,         // a Lv.1 armour piece's DEF: flat damage it takes off a hit (see gear.armorDef)
+  DEF_END: 1200,       // ...and a Lv.100 piece's, scaling exponentially between the two (a steady ~30% of a mob's hit)
   // What a killed mob rolls, each piece independently (see gear.ts's drop table).
   TROPHY_CHANCE: 1 / 12, // the mob's trophy, e.g. a Crab's Claw
   GEAR_CHANCE: 1 / 120,  // a weapon, and separately an armour piece: a tenth as common as the trophy

@@ -172,7 +172,7 @@ describe('fall damage', () => {
   });
 
   it('armor takes none of it off', () => {
-    gear.armor = gearFor('armor', 35); // 40% soak on any other hit
+    gear.armor = gearFor('armor', 35); // 34 DEF on any other hit
     expect(drop(48)).toBe(50);
     gear.armor = null;
   });

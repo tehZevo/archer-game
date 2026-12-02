@@ -7,7 +7,7 @@ Equipment is **a weapon and an armour piece**, one equipped per slot, plus a sma
 Gear is scaled to **the level it is found or bought at**, not the player's level: a bow picked up in the Craggy Mountains is worth more than the same-looking one bought on the Beach.
 
 - A weapon's stat is its **watt** — its attack, 10 at Lv.1 scaling exponentially to 100 at Lv.100. The whole base attack is watt × DEX.
-- An armour piece **soaks** a share of the damage taken, capped so you never become invincible: 6% at Lv.1, 40% from Lv.35 on.
+- An armour piece has a flat **DEF** — the damage it takes off a hit — scaling exponentially with its level: 4 at Lv.1, 1200 at Lv.100. A hit always lands at least 1.
 
 Pieces have no random rolls — every piece of a tier is identical, so there is nothing to compare.
 

@@ -10,7 +10,7 @@ import { lastTown, placeName } from './world';
 import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
-import { equip, gearFor, weaponWatt, armorSoak } from './gear';
+import { equip, gearFor, weaponWatt, armorDef } from './gear';
 import { addPotion, clearInventory, inventory, potionCount, setPotions } from './inventory';
 import type { GearItem, GearKind } from './gear';
 import type { Sellable } from './inventory';
@@ -216,7 +216,7 @@ export const itemSellPrice = (item: Sellable): number => Math.round(itemValue(it
 export const itemDesc = (item: Sellable): string =>
   item.what === 'potion' ? `RESTORES ${Math.round(POTION_HEAL * 100)}% ${item.potion.toUpperCase()}`
     : item.gear.kind === 'weapon' ? `${Math.round(weaponWatt(item.gear))} WATT`
-      : `SOAKS ${Math.round(armorSoak(item.gear) * 100)}% DAMAGE`;
+      : `DEF ${Math.round(armorDef(item.gear))}`;
 
 /** The shop's sell list: everything in the bag, in the grid's own order, so a
  *  mob's drop sells in any town. */
