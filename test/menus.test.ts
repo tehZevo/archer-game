@@ -16,7 +16,7 @@ import {
 } from '../src/settings';
 import { keysUi } from '../src/keys';
 import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
-import { openPause } from '../src/pausemenu';
+import { move, openPause, stack } from '../src/pausemenu';
 import { helpUi, isList, linkable, TOPICS } from '../src/linkhelp';
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
@@ -494,6 +494,7 @@ describe('skills screen', () => {
       press('escape');
       press('right');
       press('right'); // past the BAG page, onto SKILLS
+      press('down'); // and down into the list, where these tests start
     });
 
     it('Right from the first tier goes to the next tier', () => {
@@ -538,6 +539,24 @@ describe('skills screen', () => {
       expect(game.pause?.layer).toBe(1);
       press('down');
       expect(game.pause?.layer).toBe(0);
+    });
+
+    it('Right from the page strip leaves the page that comes in on its own strip', () => {
+      skillScreen.sel = 0;
+      press('up');
+      press('up'); // the list, the tier row, and up to the page strip
+      expect(game.pause?.layer).toBe(2);
+      press('right'); // the strip turns to SETTINGS, which has no tier row
+      expect(game.pause?.page).toBe('settings');
+      expect(stack(game.pause!).layer).toBe(1); // its strip, not the index SKILLS had
+      expect(() => press('right')).not.toThrow();
+      expect(game.pause?.page).toBe('awards');
+    });
+
+    it('a layer index past the page\'s stack is clamped to its top layer', () => {
+      game.pause!.layer = 4; // taller than any page
+      expect(() => move(game.pause!, 'right')).not.toThrow();
+      expect(game.pause?.page).toBe('settings');
     });
   });
 
@@ -719,6 +738,7 @@ describe('settings', () => {
     tap('right');
     tap('right');
     tap('right');
+    tap('down'); // the last Right leaves the cursor on the page strip
     tap('right');
     expect(game.pause?.page).toBe('settings');
     expect(settings.sound).toBe(6);

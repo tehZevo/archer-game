@@ -102,12 +102,13 @@ function listLayer(m: PauseMenu): Layer {
 }
 
 /** The page's layers, bottom (its list) first. */
-export const stack = (m: PauseMenu): Nav => ({
-  layers: m.page === 'skills' ? [listLayer(m), tierLayer(), stripLayer()]
+export const stack = (m: PauseMenu): Nav => {
+  const layers = m.page === 'skills' ? [listLayer(m), tierLayer(), stripLayer()]
     : m.page === 'help' ? [listLayer(m), topicLayer(), stripLayer()]
-    : [listLayer(m), stripLayer()],
-  layer: m.layer ?? 0,
-});
+    : [listLayer(m), stripLayer()];
+  // clamp: a stale layer index from a taller page must not run off the end
+  return { layers, layer: Math.min(m.layer ?? 0, layers.length - 1) };
+};
 
 /** One arrow key on the page's stack. The row moves through the layer's own
  *  setter; only the cursor's layer needs writing back. */

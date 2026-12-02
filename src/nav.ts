@@ -58,6 +58,9 @@ export function navDown(n: Nav): void {
 export function navTab(n: Nav, d: -1 | 1): void {
   let i = n.layer;
   while (i < n.layers.length - 1 && !n.layers[i].tabs && !n.layers[i].tab) i++;
+  // the climb is the move: record it, so a caller writing the layer back
+  // stores the layer that changed, not the one the cursor started in
+  n.layer = i;
   const l = n.layers[i];
   if (l.tab) { l.tab(d); return; }
   const n0 = l.count();
