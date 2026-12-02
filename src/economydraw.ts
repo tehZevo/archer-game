@@ -2,12 +2,11 @@ import { ctx } from './canvas';
 import { game, player } from './state';
 import { pet } from './pets';
 import { labelShadow, text, textWidth } from './font';
-import { SKILLS } from './config';
-import { activeSkill } from './progress';
+import { nextJob } from './progress';
 import { keyName } from './input';
 import { CARRY_T, carrying, gearDrops } from './gear';
 import { itemLabel, type FloorItem } from './inventory';
-import { drops, FLY_T, flying, npcNear, RESPEC_PRICES, sellPrice, shop, shopRows, stockCount, TRAINER_ITEMS, TRAINER_SLOTS, trainer, wallet } from './economy';
+import { drops, FLY_T, flying, npcNear, RESPEC_PRICE, SAGE_ITEMS, sellPrice, shop, shopRows, stockCount, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
 import { art } from './artsheets';
@@ -104,24 +103,22 @@ function drawNpc(n: Npc, near: boolean): void {
   labelShadow(ctx, false);
 }
 
-/** The trainer's window (screen space): the three skill slots, each showing
- *  what is on it now, and the full reset below them. */
+/** The sage's window (screen space): the job on offer, and the reset below it. */
 export function drawTrainer(): void {
   const { w, h } = game.view;
   ctx.fillStyle = '#050a14c8'; ctx.fillRect(0, 0, w, h);
-  const bw = 208, bh = 108, bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
+  const bw = 208, bh = 66, bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
   ctx.fillStyle = '#101a2e'; ctx.fillRect(bx, by, bw, bh);
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-  text(ctx, 'TRAINER', w / 2, by + 6, 1, GOLD, 'center');
+  text(ctx, 'SAGE', w / 2, by + 6, 1, GOLD, 'center');
   text(ctx, `${wallet.coins}G`, bx + bw - 6, by + 6, 1, GOLD, 'right');
-  TRAINER_ITEMS.forEach((label, i) => {
+  SAGE_ITEMS.forEach((label, i) => {
     const y = by + 24 + i * 14, sel = trainer.sel === i;
-    const slot = TRAINER_SLOTS[i];
-    const now = slot ? SKILLS[activeSkill(slot.slot).id].name : 'all AP and SP';
-    const cost = slot ? RESPEC_PRICES.swap : RESPEC_PRICES.reset;
+    const cost = label === 'RESPEC' ? RESPEC_PRICE : 0;
+    const now = label === 'RESPEC' ? `${player.sp} SP` : nextJob()?.name ?? 'AT THE TOP';
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(bx + 4.5, y - 3.5, bw - 9, 13); }
-    text(ctx, `${label}  ${slot ? '> ' : '> '}${now}`, bx + 9, y, 1, HI, 'left');
-    text(ctx, `${cost}G`, bx + bw - 9, y, 1, wallet.coins >= cost ? GOLD : '#e07a8a', 'right');
+    text(ctx, `${label}  > ${now}`, bx + 9, y, 1, HI, 'left');
+    text(ctx, cost ? `${cost}G` : '', bx + bw - 9, y, 1, wallet.coins >= cost ? GOLD : '#e07a8a', 'right');
   });
   text(ctx, 'Z PICK   ESC CLOSE', w / 2, by + bh - 12, 1, DIM, 'center');
 }
