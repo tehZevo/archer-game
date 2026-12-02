@@ -12,6 +12,9 @@ export const P = {
   WAVE_MAX: 1.5,       // ...and at most this much, so a wave has room to land
   WATT_BASE: 5,        // a Lv.1 weapon's watt: base attack is this × DEX (see gear.weaponWatt)
   WATT_MAX: 100,       // ...and a Lv.100 weapon's, scaling exponentially between the two
+  // What a killed mob rolls, each piece independently (see gear.ts's drop table).
+  TROPHY_CHANCE: 1 / 12, // the mob's trophy, e.g. a Crab's Claw
+  GEAR_CHANCE: 1 / 120,  // a weapon, and separately an armour piece: a tenth as common as the trophy
   STAT_START: 10,      // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333
   GRAVITY: 694.98,     // px/s^2 (10% under 772.2)

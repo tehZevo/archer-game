@@ -6,7 +6,7 @@ import { visitSage } from '../src/sage';
 import { skillStatus } from '../src/skillscreen';
 import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
-import { baseWatt, clearGear, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
+import { baseWatt, clearGear, dropTable, equip, gear, gearDrops, gearFor, gearSoak, unequip, wear } from '../src/gear';
 import { SLOTS, addTrophy, inventory, trophyCount } from '../src/inventory';
 import { WORN_SLOTS } from '../src/pausemenu';
 
@@ -325,6 +325,26 @@ describe('equipment', () => {
       expect(gearDrops[0].item.what).toBe('trophy');
       expect(gearDrops[0].item.trophy).toBe('Blue Shell'); // the Garden Snail's (see MOB_TYPES)
       expect(gearDrops[0].item.count).toBe(1);
+    });
+
+    it('the table rolls a trophy and both gear slots, each on its own', () => {
+      expect(dropTable(dummy(100))).toEqual({ trophy: P.TROPHY_CHANCE, weapon: P.GEAR_CHANCE, armor: P.GEAR_CHANCE });
+      const m = dummy(100);
+      m.type = { ...m.type, drops: { weapon: 1 } }; // a mob generous with its weapons
+      expect(dropTable(m)).toEqual({ trophy: P.TROPHY_CHANCE, weapon: 1, armor: P.GEAR_CHANCE });
+    });
+
+    it('one kill can drop all three', () => {
+      gearDrops.length = 0;
+      const m = dummy(100);
+      m.type = { ...m.type, drops: { trophy: 1, weapon: 1, armor: 1 } };
+      killMob(m);
+      expect(gearDrops).toHaveLength(3);
+      const items = gearDrops.map((d) => d.item);
+      expect(items.some((i) => i.what === 'trophy' && i.trophy === 'Blue Shell')).toBe(true);
+      // the gear is made for the level of the enemy it came off
+      expect(items.some((i) => i.what === 'gear' && i.gear.kind === 'weapon' && i.gear.lvl === m.level)).toBe(true);
+      expect(items.some((i) => i.what === 'gear' && i.gear.kind === 'armor' && i.gear.lvl === m.level)).toBe(true);
     });
 
     it('a piece dropped in mid-air falls and lands on the floor', () => {
