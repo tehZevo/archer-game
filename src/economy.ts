@@ -1,7 +1,7 @@
 import { bump } from './achievements';
 import { P, SKILLS, startsLearned } from './config';
 import { game, levelCurve, player } from './state';
-import { pressed } from './input';
+import { confirmed, pressed } from './input';
 import { surfaceBetween, surfaceYAt } from './physics';
 import { sfx } from './audio';
 import { openStylist } from './stylist';
@@ -357,25 +357,26 @@ export function shopTap(x: number, y: number): void {
   }
 }
 
+/** Flip the counter between buying and selling. The cursor crosses over to
+ *  that same thing on the other side, when you carry one. */
+function cross(d: -1 | 1): void {
+  const cur = shopRows()[shop.sel];
+  shop.selling = d === 1;
+  const next = shopRows(), same = cur ? next.findIndex((r) => r.kind === cur.kind) : -1;
+  shop.sel = same >= 0 ? same : 0;
+}
+
 /** Shop input: Left/Right flip the window between the stock you buy from and
- *  the bag you sell to, Up/Down pick a row, Z buys (and sells, on the sell
- *  tab), X sells, Esc closes. On the buy side, X flips over to the sell tab. */
+ *  the bag you sell to, Up/Down pick a row, Z (or X) buys or sells, Esc closes. */
 export function shopInput(): void {
-  if (pressed('left') || pressed('right')) { shop.selling = pressed('right'); shop.sel = 0; return; }
+  if (pressed('left') || pressed('right')) { cross(pressed('right') ? 1 : -1); return; }
   const rows = shopRows(), n = rows.length;
   if (!n) { if (pressed('escape')) shop.open = false; return; }
   shop.sel = Math.min(shop.sel, n - 1);
   if (pressed('up')) shop.sel = (shop.sel + n - 1) % n;
   if (pressed('down')) shop.sel = (shop.sel + 1) % n;
-  if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
+  if (pressed('double-shot') || pressed('enter') || pressed(' ') || pressed('x')) {
     if (shop.selling) sell(rows[shop.sel]); else buy(rows[shop.sel].kind);
-  }
-  if (pressed('x')) {
-    // X on the buy side crosses the counter, landing on that same thing in the bag
-    if (!shop.selling) {
-      shop.selling = true;
-      shop.sel = Math.max(0, sellList().findIndex((r) => r.kind === rows[shop.sel].kind));
-    } else sell(rows[shop.sel]);
   }
   if (pressed('escape')) shop.open = false;
 }
@@ -389,7 +390,7 @@ export function trainerInput(): void {
   const n = TRAINER_ITEMS.length;
   if (pressed('up')) trainer.sel = (trainer.sel + n - 1) % n;
   if (pressed('down')) trainer.sel = (trainer.sel + 1) % n;
-  if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
+  if (confirmed()) {
     if (trainer.sel === n - 1) resetPoints();
     else swapBranch(TRAINER_SLOTS[trainer.sel].slot);
   }

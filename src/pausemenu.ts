@@ -1,9 +1,10 @@
+import { confirmed, pressed } from './input';
 import { critChance, critMult, critOverflow } from './combat';
 import { ctx } from './canvas';
 import { game, player } from './state';
 import { dev, resetStats } from './dev';
 import { spendStat, STAT_INFO, STAT_KEYS, statTotal, recalcStats } from './progress';
-import { armorSoak, gear, unequip, wear, weaponWatt } from './gear';
+import { armorSoak, gear, wear, weaponWatt } from './gear';
 import type { GearKind } from './gear';
 import { SLOTS, inventory } from './inventory';
 import type { Item } from './inventory';
@@ -113,6 +114,7 @@ function enterPage(page: PausePage): void {
   m.page = page;
   m.row = 0;
   m.layer = 0;
+  m.menu = null;
   if (page === 'skills') resetSkillScreen();
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
@@ -308,7 +310,20 @@ function drawBag(m: PauseMenu): void {
   }
   // the selected slot's name, in a line under the grid
   text(ctx, slotNote(m.row), w / 2, b.y + b.h + 12, 1, HI, 'center');
-  text(ctx, 'UP/DOWN MOVE  Z WEARS  ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
+  text(ctx, m.menu ? 'UP/DOWN CHOOSE  Z PICKS  ESC CLOSES' : 'UP/DOWN MOVE  Z OPENS  ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
+  if (m.menu) drawItemMenu(m);
+}
+
+/** The item menu, a small box of options hanging under its slot's cell. */
+function drawItemMenu(m: PauseMenu): void {
+  const opts = menuOptions(m.menu!.slot), b = menuRect(m.menu!.slot, opts.length);
+  ctx.fillStyle = '#101a2e'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+  opts.forEach((o, i) => {
+    const y = b.y + 2 + i * MENU_ROW, on = m.menu!.sel === i;
+    if (on) { ctx.fillStyle = '#16223a'; ctx.fillRect(b.x + 1, y - 2, b.w - 2, MENU_ROW - 1); }
+    text(ctx, o, b.x + b.w / 2, y, 1, on ? GOLD : DIM, 'center');
+  });
 }
 
 /** The cursor moving with the arrow keys, wrapping round every slot. */
@@ -316,20 +331,63 @@ export function moveSlot(m: PauseMenu, d: -1 | 1): void {
   m.row = (m.row + d + SLOT_COUNT) % SLOT_COUNT;
 }
 
-/** Z on a slot: put the selected piece on, or take the worn one off. Both
- *  swap, so the piece being replaced lands in the slot that freed up. */
-export function wearSlot(m: PauseMenu): void {
-  if (m.row < WORN_SLOTS) unequip(WORN[m.row]);
-  else if (wear(gridSlot(m.row))) m.row = Math.min(m.row, WORN_SLOTS + inventory.length - 1);
+/* ---- the bag page's item menu ----
+   Z on a slot opens a short menu over it: the piece goes on (gear only),
+   gets thrown away, or the menu closes. Four keys, no fifth. */
+
+/** The menu's options for the slot it sits on: gear can go on, anything can
+ *  be tossed, and CANCEL closes. A worn piece is already on, so it has two. */
+export function menuOptions(i: number): string[] {
+  const s = slotItem(i);
+  if (!s) return [];
+  const out: string[] = [];
+  if (i >= WORN_SLOTS && s.what === 'gear') out.push('EQUIP');
+  out.push('TOSS');
+  out.push('CANCEL');
+  return out;
 }
 
-/** X on a slot: throw what it holds away. */
-export function throwRow(m: PauseMenu): void {
+/** Z on a slot with a piece in it: open the menu over that slot. */
+export function openMenu(m: PauseMenu): void {
   if (!slotItem(m.row)) return;
-  if (m.row < WORN_SLOTS) gear[WORN[m.row]] = null;
-  else inventory.splice(gridSlot(m.row), 1);
-  m.row = Math.min(m.row, SLOT_COUNT - 1);
-  recalcStats(); // throwing off what you wear leaves you bare
+  m.menu = { slot: m.row, sel: 0 };
+}
+
+/** The menu's box, hanging under its slot's cell and kept on screen. */
+const MENU_W = 48, MENU_ROW = 11;
+export function menuRect(i: number, n: number): Box {
+  const r = slotRect(i), { w, h } = game.view;
+  const bh = n * MENU_ROW + 3;
+  return {
+    x: Math.min(Math.max(Math.round(r.x + r.w / 2 - MENU_W / 2), 2), w - MENU_W - 2),
+    y: Math.min(r.y + r.h + 3, h - bh - 14), w: MENU_W, h: bh,
+  };
+}
+
+/** The option the menu's cursor is on. */
+export const menuPick = (m: PauseMenu): string => menuOptions(m.menu!.slot)[m.menu!.sel];
+
+/** Run the picked option and close. Tossing a worn piece leaves you bare. */
+export function menuApply(m: PauseMenu): void {
+  const i = m.menu!.slot, equip = menuPick(m) === 'EQUIP';
+  if (equip) wear(gridSlot(i));
+  else {
+    if (i < WORN_SLOTS) gear[WORN[i]] = null;
+    else inventory.splice(gridSlot(i), 1);
+    recalcStats();
+  }
+  m.menu = null;
+  // the piece going on emptied this slot, so keep the cursor on a filled one
+  m.row = Math.min(m.row, WORN_SLOTS + inventory.length - 1);
+}
+
+/** The open menu's keys: Up/Down move its cursor, Z runs, Esc closes. */
+export function menuInput(m: PauseMenu): void {
+  const n = menuOptions(m.menu!.slot).length;
+  if (pressed('up')) m.menu!.sel = (m.menu!.sel + n - 1) % n;
+  else if (pressed('down')) m.menu!.sel = (m.menu!.sel + 1) % n;
+  else if (confirmed()) menuApply(m);
+  else if (pressed('escape')) m.menu = null;
 }
 
 /* ---- the strip and the whole menu ---- */

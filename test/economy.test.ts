@@ -214,14 +214,14 @@ describe('the shop', () => {
     expect(inventory).toHaveLength(1); // the stack stays in the grid
   });
 
-  it('X on the buy side crosses the counter to that same thing in your bag', () => {
+  it('Right on the buy side crosses the counter to that same thing in your bag', () => {
     clearGear();
     const bow = gearFor('weapon', 20);
     equip(bow);
     standAt(keeper());
     tap('up');
     shop.sel = shopStock().findIndex((r) => r.kind === 'weapon');
-    tap('x');
+    tap('right');
     expect(shop.selling).toBe(true);
     expect(sellList()[shop.sel].name).toBe(bow.name);
     expect(inventory).toHaveLength(1); // nothing sold yet

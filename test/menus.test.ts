@@ -369,10 +369,10 @@ describe('the Esc menu\'s HELP page', () => {
     expect(linkable().length).toBeGreaterThan(0);
   });
 
-  it('X resumes the game', () => {
+  it('X confirms, the same as Z', () => {
     tap('h');
     tap('x');
-    expect(game.pause).toBeFalsy();
+    expect(helpUi.list).toBe(true);
   });
 });
 

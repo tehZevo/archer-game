@@ -114,7 +114,7 @@ const expBefore = player.exp;
 player.x = mob.x; player.y = mob.y;
 setKey('double-shot', true);
 step(1 + Math.ceil((P.Z_WINDUP + 0.3) / P.STEP)); // the first hit lands after the windup; the kill waits for the second
-check('killing a mob increments kills', game.kills > before);
+check('killing a mob increments kills', game.kills > before, `kills ${game.kills} vs ${before}`);
 check('killing a mob awards exp', player.exp >= expBefore);
 
 // --- 8. leveling: exp to next level and stat growth ---

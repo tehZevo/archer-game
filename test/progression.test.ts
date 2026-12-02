@@ -224,7 +224,7 @@ describe('equipment', () => {
 
     dummy(140);
     game.dmgNums.length = 0;
-    tap('z');
+    tap('z'); // TOSS
     step(12);
     const hit = game.dmgNums[game.dmgNums.length - 1];
     expect(hit.v).toBeGreaterThan(player.war * 0.6 * 0.9); // Double Shot's 60%, less variance
@@ -266,18 +266,23 @@ describe('equipment', () => {
     expect(gear.weapon?.lvl).toBe(10);
   });
 
-  it('in the Esc menu, Z on a piece puts it on and X throws it away', () => {
+  it('in the Esc menu, Z opens a piece\'s menu: it goes on, then goes', () => {
     equip(gearFor('weapon', 20));
-    equip(gearFor('weapon', 7)); // into the grid, above the Lv.20
+    equip(gearFor('weapon', 7)); // into the grid's second slot, above the Lv.20
     tap('escape');
     game.pause!.page = 'inventory';
     game.pause!.row = WORN_SLOTS + 1; // the grid's second slot, the Lv.7 bow
 
-    tap('z');
+    tap('z'); // the menu opens over the slot; nothing happens yet
+    expect(game.pause!.menu?.slot).toBe(WORN_SLOTS + 1);
+    tap('z'); // its first option is EQUIP
     expect(gear.weapon?.lvl).toBe(7);
     expect(levels(0)).toBe(20); // the Lv.20 bow took its slot back
 
-    tap('x');
+    tap('z'); // the menu over the grid's first slot, now holding the Lv.20
+    expect(game.pause!.menu?.slot).toBe(WORN_SLOTS);
+    tap('down'); // down past EQUIP to TOSS
+    tap('z');
     expect(inventory).toHaveLength(0);
     expect(gear.weapon?.lvl).toBe(7);
     expect(game.pause).toBeTruthy();

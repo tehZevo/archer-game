@@ -157,6 +157,9 @@ export function pressed(id: string): boolean {
   return !!keys[actionId(id.toLowerCase()) + '_p'];
 }
 
+/** The confirm key: Z, with Enter and Space as free aliases. */
+export const confirmed = (): boolean => pressed('double-shot') || pressed('enter') || pressed(' ');
+
 export function held(id: string): boolean {
   return !!keys[actionId(id.toLowerCase())];
 }

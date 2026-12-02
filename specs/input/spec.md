@@ -21,19 +21,20 @@ Each action is named by the skill it drives (the skill table's slug: `z` is Doub
 
 ## Menus and windows
 
-Every window — the Esc menu and its pages, the shop, the trainer, the pet keeper, the chair merchant, the quest board, the stylist and the settings — drives on the same five keys:
+Every window — the Esc menu and its pages, the shop, the trainer, the pet keeper, the chair merchant, the quest board, the stylist and the settings — drives on the same four keys:
 
 | key | |
 |---|---|
 | Up / Down | move the cursor, and climb between a window's rows and its tabs |
 | Left / Right | change the row the cursor is on (a setting's value, a look), or switch tabs when that row has no value of its own |
 | Z | confirm (Enter and Space do the same) |
-| X | the window's one secondary action (sell, drop, throw) |
 | Esc | open and close |
 
 A window's controls stack bottom-up: its list, then its own tab row (the skills page's job tiers), then the Esc menu's page strip. Up climbs a layer, Down descends. Left / Right act on the layer the cursor is in — the row's own value where it has one, otherwise the nearest tab row above, which on a plain list is the page strip. The tab in view wears an underline; the tab the cursor is on wears a box.
 
-**Five keys is the budget.** A window should not ask for a sixth — prefer a tab, a toggle, or a second press of the same key over a new binding, and get the human's approval before adding one.
+A row with more than one action on it — a piece of gear in your bag — answers Z with a short menu of its options, and Up/Down pick from that. That is how a window keeps to four keys without giving anything up.
+
+**Four keys is the budget.** A window should not ask for a fifth — prefer a tab, a toggle, a short menu, or a second press of the same key over a new binding, and get the human's approval before adding one.
 
 ## Rebinding
 

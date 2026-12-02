@@ -1,5 +1,5 @@
 import { game, gotoPlace } from './state';
-import { pressed, repeated } from './input';
+import { confirmed, pressed, repeated } from './input';
 import { achKey, achUi } from './achievements';
 import { shop, shopInput, trainer, trainerInput } from './economy';
 import { petShop, petShopInput } from './pets';
@@ -14,7 +14,7 @@ import { keysUi } from './keys';
 import { helpKey } from './linkhelp';
 import { openSkillEditor, skillEditor, skillEditorInput } from './skilleditor';
 import { skillScreenKey } from './skillscreen';
-import { move, openPause, pageSettingsKey, spendRow, throwRow, wearSlot } from './pausemenu';
+import { menuInput, move, openMenu, openPause, pageSettingsKey, spendRow } from './pausemenu';
 import type { PauseMenu } from './types';
 
 /**
@@ -61,8 +61,6 @@ export function windowOpen(): boolean {
     || deathUi.open || settingsUi.open || achUi.open || dev.open || skillEditor.open || !!game.pause;
 }
 
-/** Z, Enter or Space: confirm in any window. */
-const confirmed = (): boolean => pressed('double-shot') || pressed('enter') || pressed(' ');
 
 /** The stylist's window in town: the same keys as from the menu (X closes too). */
 function stylistInput(): void {
@@ -102,16 +100,17 @@ function pageSettingsInput(): void {
 /** The Esc menu's pages. Up/Down move the cursor and climb the page's stack
  *  (see nav.ts), Left/Right switch tabs, Z acts, X is the page's secondary. */
 function pauseInput(m: PauseMenu, dt: number): void {
+  // an open item menu takes the keys before the page does
+  if (m.page === 'inventory' && m.menu) { menuInput(m); return; }
   if (repeated('up', dt)) move(m, 'up');
   else if (repeated('down', dt)) move(m, 'down');
   else if (pressed('left')) move(m, 'left');
   else if (pressed('right')) move(m, 'right');
-  // X is the page's secondary action; a page without one closes on it
-  const x = m.page === 'stats' || m.page === 'inventory';
-  if (pressed('x') && !x) { game.pause = null; return; }
-  if (m.page === 'stats') { if (confirmed()) spendRow(m); if (pressed('x')) throwRow(m); }
-  else if (m.page === 'inventory') { if (confirmed()) wearSlot(m); if (pressed('x')) throwRow(m); }
-  else if (m.page === 'skills') { if (confirmed()) skillScreenKey('enter'); }
-  else if (m.page === 'settings') { if (confirmed()) pageSettingsKey('enter'); }
-  else if (m.page === 'help') { if (confirmed()) helpKey('enter'); }
+  // X is the page's primary action, the same as Z
+  const go = confirmed() || pressed('x');
+  if (m.page === 'stats') { if (go) spendRow(m); }
+  else if (m.page === 'inventory') { if (go) openMenu(m); }
+  else if (m.page === 'skills') { if (go) skillScreenKey('enter'); }
+  else if (m.page === 'settings') { if (go) pageSettingsKey('enter'); }
+  else if (m.page === 'help') { if (go) helpKey('enter'); }
 }
