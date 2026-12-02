@@ -93,6 +93,9 @@ export const game = {
   /** Seconds since the last enemy wave. */
   waveT: 0,
   kills: 0,
+  /** Areas whose boss you've beaten: their way up stays open, so re-entering
+   *  the area doesn't put the boss back (see boss.ts). Saved. */
+  bossesBeaten: [] as string[],
   cam: { x: 0, y: 0 },
   acc: 0,
   last: typeof performance !== 'undefined' ? performance.now() : 0,

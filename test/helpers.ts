@@ -46,9 +46,12 @@ export function settle(done: () => boolean, frames = 30): void {
 const KEYS = ['left', 'right', 'up', 'down', 'c', 'd', 'z', 'q', 'w', 'e', 'r', 'escape'];
 
 /** Let go of every key. */
+/** Drop every held key and forget which areas' bosses are beaten, so each
+ *  test starts with the boss floors standing. */
 export function release(): void {
   KEYS.forEach((k) => setKey(k, false));
   clearPressed();
+  game.bossesBeaten.length = 0;
 }
 
 /** Press and release a key, running one frame while it's down. */

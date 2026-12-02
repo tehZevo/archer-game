@@ -72,10 +72,14 @@ export const bossName = (t: MobType): string => `Giant ${t.n}`;
 /** The boss on this floor, if it's still standing. */
 export const bossAlive = (): Mob | undefined => game.mobs.find((m) => m.boss);
 
-/** On an area's last floor, put its boss on the ground. */
+/** This area's boss is beaten, so its way up stays open. */
+export const bossBeaten = (area: string): boolean => game.bossesBeaten.includes(area);
+
+/** On an area's last floor, put its boss on the ground (unless you've
+ *  already beaten it). */
 export function spawnBoss(): void {
   quakes.length = 0;
-  if (game.floor.town || !isPathEnd(game.floor.place)) return;
+  if (game.floor.town || !isPathEnd(game.floor.place) || bossBeaten(areaOf(game.floor.place))) return;
   const type = bossType(areaOf(game.floor.place));
   const ground = game.floor.platforms[0];
   const w = type.w * BOSS.SCALE, h = type.h * BOSS.SCALE;
@@ -256,8 +260,11 @@ export function updateQuakes(dt: number): void {
   for (let i = quakes.length - 1; i >= 0; i--) if ((quakes[i].t -= dt) <= 0) quakes.splice(i, 1);
 }
 
-/** A boss went down: a pile of coins and the word that the way up is open. */
+/** A boss went down: a pile of coins, the word that the way up is open, and
+ *  the area remembered as beaten so the boss stays down. */
 export function bossDown(m: Mob, drop: (m: Mob) => void): void {
+  const area = areaOf(game.floor.place);
+  if (!bossBeaten(area)) game.bossesBeaten.push(area);
   for (let i = 0; i < BOSS.COINS; i++) drop({ ...m, x: m.x + (i - BOSS.COINS / 2) * 6 });
   logMsg(`<b>${m.name}</b> defeated! The way up is open.`);
 }
