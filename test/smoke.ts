@@ -148,8 +148,8 @@ const wRow = tabSkills(1).indexOf('rising-arrows');
 for (let i = 0; i < wRow; i++) tap('down');
 tap('z');
 check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 1);
-tap('q'); tap('q'); // back over the BAG page
-check('Q pages back to the stats page', game.pause?.page === 'stats');
+tap('left'); tap('left'); tap('left'); // down the tiers, then back over the BAG page
+check('Left pages back to the stats page', game.pause?.page === 'stats');
 tap('escape');
 check('esc resumes', !game.pause);
 

@@ -16,6 +16,7 @@ import type { GearItem, GearKind } from './gear';
 import type { Item } from './inventory';
 import { mobLevel } from './world';
 import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
+import { shopTabBox } from './economydraw';
 import type { Floor, Mob, Npc, SkillKey } from './types';
 
 /* ============================================================
@@ -347,11 +348,20 @@ export function talk(): boolean {
   return true;
 }
 
-/** Shop input: Tab flips the window between the stock you buy from and the bag
- *  you sell to, Up/Down pick a row, Z buys (and sells, on the sell tab), X
- *  sells, Esc closes. On the buy side, X flips over to the sell tab. */
+/** A click on the shop's BUY / SELL tab bar switches sides (the tabs are
+ *  clickable, as the Esc menu's strip is). */
+export function shopTap(x: number, y: number): void {
+  for (const selling of [false, true]) {
+    const r = shopTabBox(selling);
+    if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) { shop.selling = selling; shop.sel = 0; return; }
+  }
+}
+
+/** Shop input: Left/Right flip the window between the stock you buy from and
+ *  the bag you sell to, Up/Down pick a row, Z buys (and sells, on the sell
+ *  tab), X sells, Esc closes. On the buy side, X flips over to the sell tab. */
 export function shopInput(): void {
-  if (pressed('tab')) { shop.selling = !shop.selling; shop.sel = 0; return; }
+  if (pressed('left') || pressed('right')) { shop.selling = pressed('right'); shop.sel = 0; return; }
   const rows = shopRows(), n = rows.length;
   if (!n) { if (pressed('escape')) shop.open = false; return; }
   shop.sel = Math.min(shop.sel, n - 1);

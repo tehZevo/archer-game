@@ -92,7 +92,7 @@ export interface SkillRank {
 /** The Esc menu's screens, paged through left/right (see pausemenu.ts). */
 export type PausePage = 'stats' | 'inventory' | 'skills' | 'settings' | 'awards' | 'help';
 /** The open Esc menu: the screen showing, and (on the stats screen) the selected row. */
-export interface PauseMenu { page: PausePage; row: number; }
+export interface PauseMenu { page: PausePage; row: number; /** Which layer of the page's stack the cursor is in (see nav.ts); 0 is the page's list. */ layer?: number; }
 
 export interface JobDef {
   job: number;

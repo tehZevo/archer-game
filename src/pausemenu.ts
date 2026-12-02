@@ -7,15 +7,17 @@ import { armorSoak, gear, unequip, wear, weaponWatt } from './gear';
 import type { GearKind } from './gear';
 import { SLOTS, inventory } from './inventory';
 import type { Item } from './inventory';
-import { settingsKey, settingsTap, settingsUi, SETTING_ROWS } from './settings';
+import { arrowsFree, settingsKey, settingsTap, settingsUi, SETTING_ROWS, stepSetting } from './settings';
 import { drawSettings } from './settingsdraw';
-import { achUi } from './achievements';
+import { achUi, ACHIEVEMENTS } from './achievements';
 import { drawAchievements } from './achdraw';
 import { closeKeys, keysUi } from './keys';
-import { drawSkillScreen, resetSkillScreen } from './skillscreen';
-import { drawHelp, resetHelp } from './linkhelp';
+import { drawSkillScreen, resetSkillScreen, skillScreen, tabSkills, visibleTabs } from './skillscreen';
+import { drawHelp, helpUi, linkable, resetHelp } from './linkhelp';
 import { text, textWidth } from './font';
 import { fmtNum } from './util';
+import { navDown, navTab, navUp, type Layer, type Nav } from './nav';
+import { shop, shopTap } from './economy';
 import type { PauseMenu, PausePage } from './types';
 
 /* ---------------- the Esc menu ----------------
@@ -37,9 +39,70 @@ export const STRIP_H = 16;
 /** The strip's page-turn arrows' width, at either end. */
 const ARROW_W = 14;
 
+/* ---- the page's stack of layers (see nav.ts) ----
+   Bottom to top: the page's list, its own tab row (the skills page's
+   job tiers), and the page strip on top of every page. Each layer is a
+   view onto where that page keeps its selection, so the arrow keys
+   drive the page exactly as they always did. */
+
+/** The page strip: Left/Right pick a page. */
+const stripLayer = (): Layer => ({
+  count: () => PAGES.length,
+  get: () => PAGES.indexOf(game.pause!.page),
+  set: (i) => enterPage(PAGES[i]),
+  tabs: true,
+});
+
+/** The skills page's job tiers, between its list and the strip. Past the
+ *  first or last tier, Left/Right hand over to the page strip. */
+const tierLayer = (): Layer => ({
+  count: () => visibleTabs().length,
+  get: () => visibleTabs().indexOf(skillScreen.tab),
+  set: (i) => { skillScreen.tab = visibleTabs()[i]; skillScreen.sel = 0; },
+  tab: (d) => {
+    const t = visibleTabs(), at = Math.max(0, t.indexOf(skillScreen.tab));
+    if (at + d < 0 || at + d >= t.length) turnPage(d);
+    else { skillScreen.tab = t[at + d]; skillScreen.sel = 0; }
+  },
+  tabs: true,
+});
+
+/** The page's list: Up/Down pick a row. */
+function listLayer(m: PauseMenu): Layer {
+  switch (m.page) {
+    case 'stats': return { count: () => statRows().length, get: () => m.row, set: (i) => m.row = i };
+    case 'inventory': return { count: () => SLOT_COUNT, get: () => m.row, set: (i) => m.row = i };
+    case 'skills': return { count: () => tabSkills(skillScreen.tab).length, get: () => skillScreen.sel, set: (i) => skillScreen.sel = i };
+    case 'settings': return {
+      count: () => SETTING_ROWS.length, get: () => settingsUi.sel, set: (i) => settingsUi.sel = i,
+      // a row with a value steps it; one without lets Left/Right turn the page
+      tab: (d) => { if (arrowsFree()) turnPage(d); else stepSetting(SETTING_ROWS[settingsUi.sel], d); },
+    };
+    case 'awards': return { count: () => ACHIEVEMENTS.length, get: () => achUi.sel, set: (i) => achUi.sel = i };
+    // the help page's list only exists once Z has opened it
+    default: return { count: () => (helpUi.list ? linkable().length : 0), get: () => helpUi.sel, set: (i) => helpUi.sel = i };
+  }
+}
+
+/** The page's layers, bottom (its list) first. */
+export const stack = (m: PauseMenu): Nav => ({
+  layers: m.page === 'skills' ? [listLayer(m), tierLayer(), stripLayer()] : [listLayer(m), stripLayer()],
+  layer: m.layer ?? 0,
+});
+
+/** One arrow key on the page's stack. The row moves through the layer's own
+ *  setter; only the cursor's layer needs writing back. */
+export function move(m: PauseMenu, k: 'up' | 'down' | 'left' | 'right'): void {
+  const n = stack(m);
+  if (k === 'up') navUp(n);
+  else if (k === 'down') navDown(n);
+  else navTab(n, k === 'left' ? -1 : 1);
+  m.layer = n.layer;
+}
+
 /** Open the Esc menu on a page. */
 export function openPause(page: PausePage = 'stats'): void {
-  game.pause = { page, row: 0 };
+  game.pause = { page, row: 0, layer: 0 };
   enterPage(page);
 }
 
@@ -49,6 +112,7 @@ function enterPage(page: PausePage): void {
   if (!m) return;
   m.page = page;
   m.row = 0;
+  m.layer = 0;
   if (page === 'skills') resetSkillScreen();
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
@@ -289,14 +353,20 @@ function stripAt(x: number, y: number): -1 | 1 | PausePage | null {
   return i >= 0 ? PAGES[i] : null;
 }
 
-/** The strip: a tab per page (the one showing lit) between page-turn arrows. */
+/** The strip: a tab per page between page-turn arrows. The page showing wears
+ *  an underline; when the cursor has climbed up here it wears a box (see nav.ts). */
 function drawStrip(m: PauseMenu): void {
   const { w } = game.view;
   ctx.fillStyle = BG; ctx.fillRect(0, 0, w, STRIP_H);
+  const boxed = m.layer === stack(m).layers.length - 1;
   PAGES.forEach((p, i) => {
     const r = tabRect(i), on = p === m.page;
     ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.strokeStyle = on ? GOLD : '#2e3d57'; ctx.lineWidth = 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+    if (on) {
+      // the page showing wears an underline; the cursor's box sits on top of it
+      ctx.fillStyle = GOLD; ctx.fillRect(r.x + 2, r.y + r.h - 1, r.w - 4, 1);
+      if (boxed) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1); }
+    }
     text(ctx, PAGE_NAMES[p], r.x + r.w / 2, r.y + 3, 1, on ? GOLD : DIM, 'center');
   });
   // a point waiting to be spent: a gold pip on its page's tab
@@ -313,7 +383,7 @@ export function drawPause(): void {
   ctx.fillStyle = BG; ctx.fillRect(0, 0, w, h);
   if (m.page === 'stats') drawStats(m);
   else if (m.page === 'inventory') drawBag(m);
-  else if (m.page === 'skills') drawSkillScreen();
+  else if (m.page === 'skills') drawSkillScreen(m);
   else if (m.page === 'settings') drawSettings(w, h, true);
   else if (m.page === 'awards') drawAchievements(w, h, STRIP_H);
   else drawHelp(STRIP_H);
@@ -322,13 +392,14 @@ export function drawPause(): void {
 
 /** Tap/click: the strip turns pages; on the stats page a tap selects a row and
  *  tapping the selected row spends; the settings page takes taps as it does
- *  on its own. */
+ *  on its own. The town windows share the canvas, so their clicks arrive here too. */
 export function bindMenuClicks(canvas: HTMLCanvasElement): void {
   canvas.addEventListener('pointerdown', (e) => {
-    const m = game.pause;
-    if (!m) return;
     const b = canvas.getBoundingClientRect();
     const x = (e.clientX - b.left) / b.width * game.view.w, y = (e.clientY - b.top) / b.height * game.view.h;
+    if (shop.open) { shopTap(x, y); return; }
+    const m = game.pause;
+    if (!m) return;
     const hit = stripAt(x, y);
     if (hit === -1 || hit === 1) { turnPage(hit); return; }
     if (hit) { enterPage(hit); return; }

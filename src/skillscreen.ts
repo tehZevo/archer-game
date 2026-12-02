@@ -7,7 +7,7 @@ import { wrap } from './util';
 import { dev } from './dev';
 import { ICON, skillIcon } from './icons';
 import { branchLocked, canSpendSp, isLearned, JOBS, skillRows, spendSkill, taken, upgradesOf } from './progress';
-import type { SkillKey } from './types';
+import type { PauseMenu, SkillKey } from './types';
 
 /* ============================================================
    SKILLS SCREEN
@@ -119,15 +119,18 @@ function drawLearnBurst(y: number): void {
 }
 
 /** Draw the skills screen, a page of the Esc menu under its strip (which
- *  stands in for a title). */
-export function drawSkillScreen(): void {
+ *  stands in for a title). The job tier is its own layer of the menu's
+ *  stack, so it shows the cursor's box when the cursor has climbed to it. */
+export function drawSkillScreen(m: PauseMenu): void {
   const { w, h } = game.view;
   // the tier tabs
   const tabs = visibleTabs(), tw = Math.floor((w - 12) / JOBS.length);
+  const boxed = m.layer === 1;
   tabs.forEach((i, ti) => {
     const x = 6 + ti * tw, on = i === skillScreen.tab;
     ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(x, TAB_Y - 3, tw - 2, 12);
-    ctx.strokeStyle = on ? GOLD : '#4a5c7a'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, TAB_Y - 2.5, tw - 3, 11);
+    if (boxed) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, TAB_Y - 2.5, tw - 3, 11); }
+    if (on) { ctx.fillStyle = GOLD; ctx.fillRect(x + 2, TAB_Y + 7, tw - 6, 1); }
     text(ctx, `LV ${tabLabel(i)}`, x + (tw - 2) / 2, TAB_Y, 1, on ? GOLD : DIM, 'center');
   });
   // the tier's skills, left
@@ -177,5 +180,5 @@ export function drawSkillScreen(): void {
     }
   }
   text(ctx, `SP ${player.sp}`, 6, h - 8, 1, player.sp ? GOLD : DIM, 'left');
-  text(ctx, 'Z LEARN  Q/E PAGE', w - 6, h - 8, 1, FAINT, 'right');
+  text(ctx, 'Z LEARN', w - 6, h - 8, 1, FAINT, 'right');
 }

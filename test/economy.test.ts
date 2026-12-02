@@ -194,7 +194,7 @@ describe('the shop', () => {
     equip(bow);
     standAt(keeper());
     tap('up');
-    tap('tab');
+    tap('right');
     expect(shop.selling).toBe(true);
     // the stack and the bow, in the grid's order, each at half its own value
     expect(sellList().map((r) => r.name)).toEqual(['HP POTION', bow.name]);
@@ -206,7 +206,7 @@ describe('the shop', () => {
     addPotion('mp', 3);
     standAt(keeper());
     tap('up');
-    tap('tab');
+    tap('right');
     wallet.coins = 0;
     tap('x');
     expect(wallet.coins).toBe(PRICES.mp / 2);
@@ -232,7 +232,7 @@ describe('the shop', () => {
     addPotion('hp', 0);
     standAt(keeper());
     tap('up');
-    tap('tab');
+    tap('right');
     wallet.coins = 0;
     tap('x');
     expect(wallet.coins).toBe(0);

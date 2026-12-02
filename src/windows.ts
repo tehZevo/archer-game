@@ -9,12 +9,12 @@ import { stylist, stylistKey } from './stylist';
 import { board, boardInput } from './quests';
 import { confirmInput, confirmUi } from './confirm';
 import { deathInput, deathUi } from './deathui';
-import { arrowsFree, settingsKey, settingsUi } from './settings';
+import { settingsKey, settingsUi } from './settings';
 import { keysUi } from './keys';
 import { helpKey } from './linkhelp';
 import { openSkillEditor, skillEditor, skillEditorInput } from './skilleditor';
-import { atTabEdge, skillScreenKey } from './skillscreen';
-import { openPause, moveSlot, pageSettingsKey, spendRow, statRows, throwRow, turnPage, wearSlot } from './pausemenu';
+import { skillScreenKey } from './skillscreen';
+import { move, openPause, pageSettingsKey, spendRow, throwRow, wearSlot } from './pausemenu';
 import type { PauseMenu } from './types';
 
 /**
@@ -78,9 +78,6 @@ function settingsInput(): void {
   if (pressed('pick-up')) settingsKey('escape');
 }
 
-/** The arrow keys, as the windows' key handlers name them. */
-const NAV = ['up', 'down', 'left', 'right'] as const;
-
 /** The achievements list: Up/Down scrolls, Esc / X / Z closes. */
 function achInput(): void {
   for (const k of ['up', 'down', 'escape'] as const) if (pressed(k)) achKey(k);
@@ -96,56 +93,25 @@ export function devInput(dt: number): void {
   if (confirmed()) { dev.open = false; gotoPlace(devStops()[dev.sel].place); }
 }
 
-/** Can Left / Right turn the Esc menu's page? Not where the page uses them
- *  itself: the skills page's tiers (until the first / last one), the
- *  settings' values (rows without one let them through). */
-function arrowsTurn(m: PauseMenu, k: 'left' | 'right'): boolean {
-  if (m.page === 'skills') return atTabEdge(k);
-  if (m.page === 'settings') return arrowsFree();
-  return true;
-}
-
-/** The Esc menu's pages. Q / E turn the page from anywhere; Left / Right do
- *  too (see arrowsTurn). X resumes, except on the stats page (where it throws
- *  a spare away). */
-function pauseInput(m: PauseMenu, dt: number): void {
-  if (pressed('rush-toss')) { turnPage(-1); return; }
-  if (pressed('crystal-tide')) { turnPage(1); return; }
-  for (const [k, d] of [['left', -1], ['right', 1]] as const) if (pressed(k) && arrowsTurn(m, k)) { turnPage(d); return; }
-  if (m.page === 'stats') { statsInput(m, dt); return; }
-  if (m.page === 'inventory') { bagInput(m, dt); return; }
-  if (pressed('pick-up')) { game.pause = null; return; }
-  if (m.page === 'skills') {
-    for (const k of NAV) if (pressed(k)) skillScreenKey(k);
-    if (confirmed()) skillScreenKey('enter');
-  } else if (m.page === 'settings') pageSettingsInput();
-  else {
-    for (const k of ['up', 'down'] as const) if (pressed(k)) (m.page === 'help' ? helpKey : achKey)(k);
-    if (m.page === 'help' && confirmed()) helpKey('enter');
-  }
-}
-
-/** The settings page: its keys as in the settings window, but DONE resumes. */
+/** The settings page's key editor, which takes its own arrows and Esc. */
 function pageSettingsInput(): void {
-  for (const k of [...NAV, 'escape'] as const) if (pressed(k)) pageSettingsKey(k);
+  for (const k of ['up', 'down', 'left', 'right', 'escape'] as const) if (pressed(k)) pageSettingsKey(k);
   if (confirmed()) pageSettingsKey('enter');
 }
 
-/** The stats page: Up/Down (held, repeating) moves, Z spends, X throws a spare away. */
-function statsInput(m: PauseMenu, dt: number): void {
-  const n = statRows().length;
-  if (repeated('up', dt)) m.row = (m.row + n - 1) % n;
-  if (repeated('down', dt)) m.row = (m.row + 1) % n;
-  if (confirmed()) spendRow(m);
-  if (pressed('x')) throwRow(m);
-}
-
-/** The bag page: Up/Down moves the cursor over the worn pair and the grid,
- *  Z wears the selected piece (or takes the worn one off), X throws it away.
- *  Left/Right page, as on every other page. */
-function bagInput(m: PauseMenu, dt: number): void {
-  if (repeated('up', dt)) moveSlot(m, -1);
-  if (repeated('down', dt)) moveSlot(m, 1);
-  if (confirmed()) wearSlot(m);
-  if (pressed('x')) throwRow(m);
+/** The Esc menu's pages. Up/Down move the cursor and climb the page's stack
+ *  (see nav.ts), Left/Right switch tabs, Z acts, X is the page's secondary. */
+function pauseInput(m: PauseMenu, dt: number): void {
+  if (repeated('up', dt)) move(m, 'up');
+  else if (repeated('down', dt)) move(m, 'down');
+  else if (pressed('left')) move(m, 'left');
+  else if (pressed('right')) move(m, 'right');
+  // X is the page's secondary action; a page without one closes on it
+  const x = m.page === 'stats' || m.page === 'inventory';
+  if (pressed('x') && !x) { game.pause = null; return; }
+  if (m.page === 'stats') { if (confirmed()) spendRow(m); if (pressed('x')) throwRow(m); }
+  else if (m.page === 'inventory') { if (confirmed()) wearSlot(m); if (pressed('x')) throwRow(m); }
+  else if (m.page === 'skills') { if (confirmed()) skillScreenKey('enter'); }
+  else if (m.page === 'settings') { if (confirmed()) pageSettingsKey('enter'); }
+  else if (m.page === 'help') { if (confirmed()) helpKey('enter'); }
 }
