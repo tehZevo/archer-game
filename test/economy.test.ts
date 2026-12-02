@@ -3,7 +3,7 @@ import { arena, dummy, memoryStorage, release, step, tap } from './helpers';
 import { P } from '../src/config';
 import { killMob } from '../src/combat';
 import {
-  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, NPC_R, PRICES, RESPEC_PRICES, sellPrice, shop,
+  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICES, sellList, shop,
   shopStock, POTION_CD, START_POTIONS, trainer, TRAINER_ITEMS, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
 import { addPotion, SLOTS, inventory } from '../src/inventory';
@@ -187,31 +187,56 @@ describe('the shop', () => {
     expect(game.pause).toBeFalsy();
   });
 
-  it('X sells the selected row for half its price', () => {
+  it('the sell list is your bag, priced on the item, not the shop\'s stock', () => {
     clearGear();
+    addPotion('hp', 2);
+    const bow = gearFor('weapon', 20);
+    equip(bow);
     standAt(keeper());
     tap('up');
-    const stock = shopStock(), bow = stock.find((r) => r.kind === 'weapon')!;
-
-    // the shop sells the town's own bow; selling it takes the whole piece off
-    // the grid and pays half what it costs
-    equip({ ...bow.item! });
-    wallet.coins = 0;
-    shop.sel = stock.indexOf(bow);
-    tap('x');
-    expect(wallet.coins).toBe(sellPrice(bow));
-    expect(inventory).toHaveLength(0);
+    tap('tab');
+    expect(shop.selling).toBe(true);
+    // the stack and the bow, in the grid's order, each at half its own value
+    expect(sellList().map((r) => r.name)).toEqual(['HP POTION', bow.name]);
+    expect(sellList().map((r) => r.price)).toEqual([PRICES.hp / 2, gearPrice(20, 'weapon') / 2]);
   });
 
-  it('selling an empty row is refused', () => {
+  it('X sells one of the highlighted thing; a stack peels one at a time', () => {
     clearGear();
+    addPotion('mp', 3);
     standAt(keeper());
     tap('up');
-    const stock = shopStock(), bow = stock.find((r) => r.kind === 'weapon')!;
+    tap('tab');
     wallet.coins = 0;
-    shop.sel = stock.indexOf(bow);
+    tap('x');
+    expect(wallet.coins).toBe(PRICES.mp / 2);
+    expect(wallet.mp).toBe(2);
+    expect(inventory).toHaveLength(1); // the stack stays in the grid
+  });
+
+  it('X on the buy side crosses the counter to that same thing in your bag', () => {
+    clearGear();
+    const bow = gearFor('weapon', 20);
+    equip(bow);
+    standAt(keeper());
+    tap('up');
+    shop.sel = shopStock().findIndex((r) => r.kind === 'weapon');
+    tap('x');
+    expect(shop.selling).toBe(true);
+    expect(sellList()[shop.sel].name).toBe(bow.name);
+    expect(inventory).toHaveLength(1); // nothing sold yet
+  });
+
+  it('selling from an empty stack is refused', () => {
+    clearGear();
+    addPotion('hp', 0);
+    standAt(keeper());
+    tap('up');
+    tap('tab');
+    wallet.coins = 0;
     tap('x');
     expect(wallet.coins).toBe(0);
+    expect(wallet.hp).toBe(0);
   });
 });
 

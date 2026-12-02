@@ -6,7 +6,7 @@ import { SKILLS } from './config';
 import { activeSkill } from './progress';
 import { keyName } from './input';
 import { CARRY_T, carrying, gearDrops, type GearItem } from './gear';
-import { drops, FLY_T, flying, npcNear, RESPEC_PRICES, sellPrice, shop, shopStock, stockCount, TRAINER_ITEMS, TRAINER_SLOTS, trainer, wallet } from './economy';
+import { drops, FLY_T, flying, npcNear, RESPEC_PRICES, sellPrice, shop, shopRows, stockCount, TRAINER_ITEMS, TRAINER_SLOTS, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
 import { art } from './artsheets';
@@ -151,25 +151,48 @@ export const questLines = (): [string, boolean][] =>
 /** The wallet line for the HUD: coins, then potions with their keys. */
 export const walletLine = (): string => `${wallet.coins}G  ${keyName('hp-potion')}:HP ${wallet.hp}  ${keyName('bolt-flurry')}:MP ${wallet.mp}`;
 
-/** The shop window (screen space). */
+/** The shop window's list: how many rows fit at once, and how tall each is.
+ *  Eight is more than the stock's four, so a full bag scrolls. */
+const LIST_ROWS = 8, ROW_H = 12;
+
+/** The shop window (screen space). One list, which is the shopkeeper's stock
+ *  when buying and your whole bag when selling; Tab flips between them. Both
+ *  sides read the same way: name, how many you carry, and the price. */
 export function drawShop(): void {
   const { w, h } = game.view;
   ctx.fillStyle = '#050a14c8'; ctx.fillRect(0, 0, w, h);
-  const bw = 168, bh = 114, bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
+  const rows = shopRows(), shown = Math.max(4, Math.min(LIST_ROWS, rows.length));
+  const head = 40, foot = 30;
+  const bw = 208, bh = head + shown * ROW_H + foot;
+  const bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
+  const buying = !shop.selling;
   ctx.fillStyle = '#101a2e'; ctx.fillRect(bx, by, bw, bh);
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
   text(ctx, 'SHOP', w / 2, by + 6, 1, GOLD, 'center');
   text(ctx, `${wallet.coins}G`, bx + bw - 6, by + 6, 1, GOLD, 'right');
-  const stock = shopStock();
-  stock.forEach((it, i) => {
-    const y = by + 22 + i * 14, sel = shop.sel === i;
+
+  // the two lists, shown as a tab bar under the title
+  const ty = by + 22, tab = buying ? 'BUY' : 'SELL';
+  const tx = buying ? bx + 8 : bx + 44;
+  text(ctx, 'BUY', bx + 8, ty, 1, buying ? GOLD : DIM, 'left');
+  text(ctx, 'SELL', bx + 44, ty, 1, buying ? DIM : GOLD, 'left');
+  ctx.strokeStyle = GOLD; ctx.strokeRect(tx - 2.5, ty - 3.5, textWidth(tab) + 5, 11);
+
+  // the list, scrolled to keep the cursor in view
+  const top = Math.max(0, Math.min(shop.sel - shown + 1, rows.length - shown));
+  rows.slice(top, top + shown).forEach((r, i) => {
+    const y = by + head + i * ROW_H, sel = shop.sel === top + i;
     if (sel) { ctx.strokeStyle = GOLD; ctx.strokeRect(bx + 4.5, y - 3.5, bw - 9, 13); }
-    const afford = wallet.coins >= it.price;
-    text(ctx, it.key ? `${it.name} - ${keyName(it.key)}` : it.name, bx + 9, y, 1, HI, 'left');
-    text(ctx, `x${stockCount(it)}`, bx + 112, y, 1, DIM, 'left');
-    text(ctx, `${it.price}G`, bx + bw - 9, y, 1, afford ? GOLD : '#e07a8a', 'right');
+    const name = buying && r.key ? `${r.name} - ${keyName(r.key)}` : r.name;
+    text(ctx, name, bx + 9, y, 1, HI, 'left');
+    text(ctx, `x${r.count ?? stockCount(r)}`, bx + 140, y, 1, DIM, 'left');
+    text(ctx, `${r.price}G`, bx + bw - 9, y, 1, buying && wallet.coins < r.price ? '#e07a8a' : GOLD, 'right');
   });
-  const row = stock[shop.sel];
-  text(ctx, 'Z BUY   X SELL   ESC CLOSE', w / 2, by + bh - 24, 1, DIM, 'center');
-  text(ctx, `${row.desc}  -  SELLS ${sellPrice(row)}G`, w / 2, by + bh - 12, 1, '#5d708f', 'center');
+  if (!rows.length) text(ctx, 'YOUR BAG IS EMPTY', w / 2, by + head + 6, 1, DIM, 'center');
+
+  const row = rows[Math.min(shop.sel, rows.length - 1)];
+  text(ctx, buying ? 'Z BUY   X SELL   TAB SWITCH   ESC CLOSE' : 'X SELL   TAB SWITCH   ESC CLOSE',
+    w / 2, by + bh - 24, 1, DIM, 'center');
+  text(ctx, row ? (buying ? `${row.desc}  -  SELLS ${sellPrice(row)}G` : row.desc) : 'NOTHING TO SELL',
+    w / 2, by + bh - 12, 1, '#5d708f', 'center');
 }
