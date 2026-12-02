@@ -562,10 +562,11 @@ describe('skills screen', () => {
 
   it('tabs are labelled by level, and every skill sits in exactly one', () => {
     expect(tabLabel(0)).toBe('1-10');
-    expect(tabLabel(3)).toBe('60-100');
+    expect(tabLabel(2)).toBe('30-100');
     const all = JOBS.flatMap((_, i) => tabSkills(i));
     // Quick Shot is hidden from the tabs (it is the Z key, not a listed skill)
-    expect(all.length).toBe(Object.keys(SKILLS).length - 1);
+    const listed = Object.keys(SKILLS).filter((k) => SKILLS[k].job <= 3 && !SKILLS[k].hidden);
+    expect(all.length).toBe(listed.length);
     expect(new Set(all).size).toBe(all.length);
   });
 
@@ -578,8 +579,8 @@ describe('skills screen', () => {
     expect(tabSkills(1)).toEqual(['rush-toss', 'rising-arrows', 'acrobatics', 'fervor', 'nimble']);
   });
 
-  it('the Stormcaller tab lists its upgrades and actives ahead of its passive', () => {
-    expect(tabSkills(3)).toEqual(['bolt-flurry', 'electric-blitz', 'cyclone-sweep', 'crystal-tide', 'trefoil-tempest', 'gale-stream', 'haste']);
+  it('the Windrunner tab lists its actives first, then its passives', () => {
+    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling']);
   });
 
   it('Z on a learnable skill spends the SP and learns it; Esc closes the screen', () => {

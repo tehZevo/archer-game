@@ -43,12 +43,13 @@ export const expBar = (): { text: string; pct: number } =>
 
 /* ---------------- job advancement ----------------
    Archer is created already wielding her 1st Job skills, so the tree opens
-   at Lv.1 and advances twice more before the Lv.100 cap. */
+   at Lv.1 and advances twice more before the Lv.100 cap.
+   The 4th Job (Stormcaller, Lv.60) is off the ladder for now: the 3rd is the
+   top, and its skills are the strongest you can get. */
 export const JOBS: JobDef[] = [
   { job: 1, level: 1,  name: 'Arbalist',       title: '1st Job', hpmp: 0, sp: 2 },
   { job: 2, level: 10, name: 'Fleetfoot',      title: '2nd Job', hpmp: 100, sp: 4 },
   { job: 3, level: 30, name: 'Windrunner',     title: '3rd Job', hpmp: 200, sp: 6 },
-  { job: 4, level: 60, name: 'Stormcaller',    title: '4th Job', hpmp: 400, sp: 8 },
 ];
 
 /* The Sage (in every town) advances you: reaching a job's level only makes
@@ -72,9 +73,11 @@ export function advanceJob(): boolean {
   return true;
 }
 
-/** The job a saved job number means, no higher than the level allows (and the 1st job if unknown). */
+/** The job a saved job number means (the jobs are numbered from 1, so the
+ *  number indexes the list), clamped to the jobs that exist - a save's 4th Job
+ *  is now the 3rd - and to the level. Absent or unknown: the 1st. */
 export const jobOf = (job: unknown, level: number): JobDef => {
-  const j = JOBS.find((x) => x.job === job) ?? NOVICE, cap = jobForLevel(level);
+  const j = JOBS[Math.min(Number(job) || 1, JOBS.length) - 1], cap = jobForLevel(level);
   return j.job > cap.job ? cap : j;
 };
 
