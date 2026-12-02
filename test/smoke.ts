@@ -17,7 +17,8 @@ import { bakeDeathSheet } from '../src/deathsheet';
 import { deathOf } from '../src/deaths';
 import { breath, lunge, mobAnim, MOB_GEN, recoil } from '../src/sprites';
 import { slug } from '../scripts/slug';
-import { game, player, gainExp, gotoPlace } from '../src/state';
+import { game, player, gainExp, gotoPlace, spawnMob } from '../src/state';
+import { ground } from './helpers';
 import { nextPlace, placeKey, START } from '../src/world';
 import { setKey } from '../src/input';
 import { tick } from '../src/loop';
@@ -107,12 +108,11 @@ setKey('double-shot', false);
 
 // --- 7. combat: a hitbox kills a low-hp mob and awards exp ---
 reset();
-// Pin the mob in front of you, off the floor's wander stream: which mob the
-// floor makes, and where it puts it, is the seed's business (see #867).
+// Spawn our own target on the ground in front of you: the floor's own mob
+// stream (see #867) puts them on whatever platform the seed picked.
+game.mobs.length = 0;
+spawnMob({ x: player.x + 10, y: ground().y } as never, MOB_TYPES.find((m) => m.n === 'Garden Snail')!);
 const mob = game.mobs[0];
-mob.x = player.x + 10;
-mob.y = game.floor.platforms[0].y - mob.h;
-mob.vx = 0; mob.spd = 0;
 mob.hp = 1;
 const before = game.kills;
 const expBefore = player.exp;
