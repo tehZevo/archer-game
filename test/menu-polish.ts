@@ -416,7 +416,7 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   release();
   // a kill in the world counts
   loadQuests([{ mob: 'Enemy Crab', need: 2, have: 0, exp: 5, coins: 5 }]);
-  gotoPlace(climb(1)); spawnMob({ x: 100, y: game.floor.platforms[0].y, types: ['Enemy Crab'] } as never, MOB_TYPES[0]); killMob(game.mobs[game.mobs.length - 1]);
+  gotoPlace(climb(1)); spawnMob({ x: 100, y: game.floor.platforms[0].y, types: ['Enemy Crab'] } as never, MOB_TYPES.find((t) => t.n === 'Enemy Crab')!); killMob(game.mobs[game.mobs.length - 1]);
   check('killing an enemy advances its quest', quests[0].have === 1);
   // saved and restored
   const snap = snapshot();

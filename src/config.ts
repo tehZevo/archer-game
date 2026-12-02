@@ -250,24 +250,24 @@ export const LEGACY_KEYS: Record<string, SkillKey> = {
 /* ---------------- mobs ---------------- */
 export const MOB_TYPES: MobType[] = [
   // Sunlit Shore
-  { n: 'Enemy Crab', lvl: 1, hp: 125, w: 20, h: 13, spd: 70, dmg: 3.8, col: '#e8643c', areas: ['Sunlit Shore'], drop: 'Crab Claw' },
-  { n: 'Blue Crab', lvl: 3, hp: 90, w: 20, h: 13, spd: 92, dmg: 2.7, col: '#4a8ae8', areas: ['Sunlit Shore'], drop: 'Blue Shell' },
-  { n: 'Hermit Crab', lvl: 5, hp: 150, w: 18, h: 16, spd: 40, dmg: 4.5, col: '#e8b48a', areas: ['Sunlit Shore'], drop: 'Hermit Shell' },
+  { n: 'Blue Crab', lvl: 1, hp: 90, w: 20, h: 13, spd: 92, dmg: 2.7, col: '#4a8ae8', areas: ['Sunlit Shore'], drop: 'Blue Shell' },
+  { n: 'Hermit Crab', lvl: 3, hp: 150, w: 18, h: 16, spd: 40, dmg: 4.5, col: '#e8b48a', areas: ['Sunlit Shore'], drop: 'Hermit Shell' },
+  { n: 'Enemy Crab', lvl: 5, hp: 125, w: 20, h: 13, spd: 70, dmg: 3.8, col: '#e8643c', areas: ['Sunlit Shore'], drop: 'Crab Claw' },
   // Whispering Woods
-  { n: 'Garden Snail', lvl: 6, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Whispering Woods'], drop: 'Blue Shell' },
-  { n: 'Red Snail', lvl: 8, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Whispering Woods'], drop: 'Red Shell' },
-  { n: 'Green Snail', lvl: 10, hp: 80, w: 11, h: 10, spd: 58, dmg: 2.4, col: '#4aa84a', areas: ['Whispering Woods'], drop: 'Green Shell' },
+  { n: 'Green Snail', lvl: 6, hp: 80, w: 11, h: 10, spd: 58, dmg: 2.4, col: '#4aa84a', areas: ['Whispering Woods'], drop: 'Green Shell' },
+  { n: 'Garden Snail', lvl: 8, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Whispering Woods'], drop: 'Blue Shell' },
+  { n: 'Red Snail', lvl: 10, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Whispering Woods'], drop: 'Red Shell' },
   // Sunny Meadows
   { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Sunny Meadows'], drop: 'Rabbit\'s Foot' },
-  { n: 'Brown Hare', lvl: 13, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'], drop: 'Hare\'s Foot' },
-  { n: 'Bee', lvl: 15, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Sunny Meadows'], drop: 'Bee Stinger' },
+  { n: 'Bee', lvl: 13, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Sunny Meadows'], drop: 'Bee Stinger' },
+  { n: 'Brown Hare', lvl: 15, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'], drop: 'Hare\'s Foot' },
   // Echoing Caves
   { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Echoing Caves'], drop: 'Rock Shard' },
   { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Echoing Caves'], drop: 'Ember Shard' },
   // Misty Riverbank
   { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drop: 'Frog Leg' },
-  { n: 'Poison Frog', lvl: 23, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, col: '#3a6ae0', areas: ['Misty Riverbank'], drop: 'Poison Gland' },
-  { n: 'Otter', lvl: 25, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drop: 'Otter Pelt' },
+  { n: 'Otter', lvl: 23, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drop: 'Otter Pelt' },
+  { n: 'Poison Frog', lvl: 25, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, col: '#3a6ae0', areas: ['Misty Riverbank'], drop: 'Poison Gland' },
   // Rolling Hills
   { n: 'Goat', lvl: 26, hp: 115, ...mobSize('Goat'), spd: 75, dmg: 3.4, col: '#e8e4dc', areas: ['Rolling Hills'], drop: 'Goat Horn' },
   { n: 'Ram', lvl: 30, hp: 150, ...mobSize('Ram'), spd: 68, dmg: 4.5, col: '#8a8478', areas: ['Rolling Hills'], drop: 'Ram Horn' },
@@ -276,8 +276,8 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Bog Slime', lvl: 30, hp: 150, ...mobSize('Bog Slime'), spd: 42, dmg: 4.5, col: '#7a5a8a', areas: ['Murky Swamp'], drop: 'Bog Goo' },
   // Mushroom Grotto
   { n: 'Mushling', lvl: 31, hp: 115, ...mobSize('Mushling'), spd: 55, dmg: 3.4, col: '#b4508a', areas: ['Mushroom Grotto'], drop: 'Mushroom Cap' },
-  { n: 'Toadstool', lvl: 33, hp: 150, ...mobSize('Toadstool'), spd: 45, dmg: 4.5, col: '#d83a3a', areas: ['Mushroom Grotto'], drop: 'Toadstool Cap' },
-  { n: 'Spore Puff', lvl: 35, hp: 80, ...mobSize('Spore Puff'), spd: 60, dmg: 2.4, col: '#c8a8f0', fly: true, areas: ['Mushroom Grotto'], drop: 'Spore Dust' },
+  { n: 'Spore Puff', lvl: 33, hp: 80, ...mobSize('Spore Puff'), spd: 60, dmg: 2.4, col: '#c8a8f0', fly: true, areas: ['Mushroom Grotto'], drop: 'Spore Dust' },
+  { n: 'Toadstool', lvl: 35, hp: 150, ...mobSize('Toadstool'), spd: 45, dmg: 4.5, col: '#d83a3a', areas: ['Mushroom Grotto'], drop: 'Toadstool Cap' },
   // Sunken Ruins
   { n: 'Ruin Guardian', lvl: 36, hp: 125, ...mobSize('Ruin Guardian'), spd: 45, dmg: 3.8, col: '#5a7a7a', areas: ['Sunken Ruins'], drop: 'Ruin Brick' },
   { n: 'Ruin Sentinel', lvl: 40, hp: 150, ...mobSize('Ruin Sentinel'), spd: 40, dmg: 4.5, col: '#8a7a4a', areas: ['Sunken Ruins'], drop: 'Sentinel Sigil' },
