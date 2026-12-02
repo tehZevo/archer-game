@@ -97,7 +97,11 @@
 </script>
 <script>
 // Live-reload: poll the bundle's Last-Modified header; reload when esbuild rebuilds.
+// Only on the /dev site and on a local server: a release at the site root would
+// otherwise reload the game mid-play.
 (function () {
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (!local && !/\/dev\/?$/.test(location.pathname)) return;
   let last = null;
   async function check() {
     try {
