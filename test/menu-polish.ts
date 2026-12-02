@@ -133,15 +133,17 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   setLayout({ KeyZ: 'w', KeyQ: 'a', KeyW: 'z', KeyA: 'q' });
   check('on AZERTY the labels show what the keys type', keyName('double-shot') === 'W' && keyName('rush-toss') === 'A' && keyName('rising-arrows') === 'Z' && keyName('escape') === 'ESC');
   setLayout({});
-  // rooms by hour: floors carry the UTC hour you entered them; towns never do; layouts ignore it
+  // rooms by hour: floors carry the UTC hour you entered them; towns never do;
+  // the layout is seeded with that hour, so each hour's rooms are built afresh
   check('the hour stamp is the UTC hour, YYYYMMDDHH', hourStamp(Date.UTC(2026, 10, 24, 14, 59, 59)) === '2026112414' && hourStamp(Date.UTC(2026, 10, 24, 15, 0, 0)) === '2026112415');
   check('floor rooms are tagged with the hour; towns and an empty hour are not',
     roomId('shore-2', 2, '', '2026112414') === 'eurekaland-shore-2-c2-h2026112414' && roomId('shore-2', 1, 'ABCDE', '2026112414').endsWith('-pABCDE-h2026112414')
     && roomId('driftwood', 1, '', '2026112414') === 'eurekaland-driftwood-c1' && roomId('shore-2', 1, '', '') === 'eurekaland-shore-2-c1');
   const was = net.hour;
   net.hour = '2026112414'; gotoPlace(climb(4)); const a = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
+  gotoPlace(climb(4)); const a2 = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
   net.hour = '2026112415'; gotoPlace(climb(4)); const b = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
-  check('a floor\'s layout is the same whatever the hour', a === b);
+  check('a floor\'s layout is built afresh each hour, and is the same for everyone in it', a === a2 && a !== b);
   net.hour = was;
 }
 

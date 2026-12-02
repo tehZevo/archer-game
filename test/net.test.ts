@@ -200,7 +200,8 @@ describe('when multiplayer is unavailable', () => {
 
 
 describe('rooms by the hour', () => {
-  // floors carry the UTC hour you entered them; towns never do; layouts ignore it
+  // floors carry the UTC hour you entered them; towns never do; the layout
+  // is seeded with that hour, so each hour's rooms are built afresh
 
   it('floor rooms are tagged with it, public or private', () => {
     expect(roomId('shore-2', 2, '', '2026112414')).toBe('eurekaland-shore-2-c2-h2026112414');
@@ -212,15 +213,17 @@ describe('rooms by the hour', () => {
     expect(roomId('shore-2', 1, '', '')).toBe('eurekaland-shore-2-c1');
   });
 
-  it('a floor\'s layout is the same whatever the hour', () => {
+  it('a floor\'s layout is built afresh each hour, and is the same for everyone in it', () => {
     const was = net.hour;
     const layout = (): string => JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
     net.hour = '2026112414';
     gotoPlace(climb(4));
     const first = layout();
+    gotoPlace(climb(4));
+    expect(layout()).toBe(first); // the same hour, the same rooms
     net.hour = '2026112415';
     gotoPlace(climb(4));
     net.hour = was;
-    expect(layout()).toBe(first);
+    expect(layout()).not.toBe(first);
   });
 });
