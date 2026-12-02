@@ -47,9 +47,9 @@ export const groupSize = (tiles: number): number => Math.max(5, Math.min(10, 5 +
  *  - open: 3 long, low blocks spanning most of the map, with more enemies
  *    roaming the ground. */
 export const LAYOUTS = {
-  stack:  { weight: 5, count: 4, minW: 12, maxW: 24, shapes: SHAPES, groundCap: 5 },
-  zigzag: { weight: 3, count: 4, minW: 14, maxW: 18, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'], groundCap: 5 },
-  open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill', 'ramp', 'swell'], groundCap: 7 },
+  stack:  { weight: 5, count: 4, minW: 12, maxW: 24, shapes: SHAPES },
+  zigzag: { weight: 3, count: 4, minW: 14, maxW: 18, shapes: ['flat', 'low', 'ledge', 'hill', 'shelf', 'dip', 'waves', 'ramp', 'brow'] },
+  open:   { weight: 2, count: 3, minW: 20, maxW: 24, shapes: ['low', 'flat', 'shelf', 'waves', 'dip', 'hill', 'ramp', 'swell'] },
 };
 export type Layout = keyof typeof LAYOUTS;
 
@@ -185,8 +185,15 @@ function spawnGroup(rng: () => number, mrng: () => number, shape: Shape, top: Pl
   };
 }
 
+/** The ground slab's mob budget: the same width-based count a platform's
+ *  group uses (see `groupSize`), capped at the widest layout's ground so the
+ *  floor's base doesn't out-field the blocks above it. */
+export const GROUND_CAP = 7;
+export const groundSize = (): number =>
+  Math.min(GROUND_CAP, groupSize(Math.floor((WORLD.w - 48) / TILE)));
+
 /** The ground slab is one zone holding up to `cap` enemies of both types. */
-function groundSpawn(ground: Platform, pair: [string, string], cap: number): Spawn {
+function groundSpawn(ground: Platform, pair: [string, string], cap = groundSize()): Spawn {
   const spots: { x: number; y: number }[] = [];
   for (let x = 48; x <= WORLD.w - 48; x += TILE) spots.push({ x, y: ground.y });
   return { x: WORLD.w / 2, y: ground.y, types: [...pair], spots, cap, minX: 24, maxX: WORLD.w - 24 };
@@ -265,7 +272,7 @@ export function generateFloor(place: Place): Floor {
     // ground-to-first one
     y = minY - STEP - TILE * intIn(rng, 0, 1); // stays on the 16px grid
   }
-  spawns.push(groundSpawn(ground, pair, LAYOUTS[layout].groundCap));
+  spawns.push(groundSpawn(ground, pair));
   const portals = floorPortals(rng, place, ground, summitTops, summitTop, [...c.ropes, ...c.ladders]);
 
   // its own stream, so rolling a modifier never changes the layout
