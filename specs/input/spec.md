@@ -30,7 +30,7 @@ Every window — the Esc menu and its pages, the shop, the trainer, the pet keep
 | Z | confirm (Enter and Space do the same) |
 | Esc | open and close |
 
-A window's controls stack bottom-up: its list, then its own tab row (the skills page's job tiers), then the Esc menu's page strip. Up climbs a layer, Down descends. Left / Right act on the layer the cursor is in — the row's own value where it has one, otherwise the nearest tab row above, which on a plain list is the page strip. The tab in view wears an underline; the tab the cursor is on wears a box.
+A window's controls stack bottom-up: its list, then its own tab row (the skills page's job tiers), then the Esc menu's page strip. Up climbs a layer, Down descends. Left / Right act on the layer the cursor is in — the row's own value where it has one, otherwise the nearest tab row above, which on a plain list is the page strip. The tab in view wears an underline; the tab the cursor is on wears a box. A tab row may also run down the page (the help page's topics), where Up / Down pick from it.
 
 A row with more than one action on it — a piece of gear in your bag — answers Z with a short menu of its options, and Up/Down pick from that. That is how a window keeps to four keys without giving anything up.
 

@@ -16,7 +16,7 @@ import {
 } from '../src/settings';
 import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
 import { openPause } from '../src/pausemenu';
-import { helpUi, linkable } from '../src/linkhelp';
+import { helpUi, isList, linkable, TOPICS } from '../src/linkhelp';
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
 import { START } from '../src/world';
@@ -336,20 +336,39 @@ describe('the Esc menu\'s HELP page', () => {
 
   it('opens on the linking rules, not the list', () => {
     tap('h');
-    expect(helpUi.list).toBe(false);
+    expect(helpUi.tab).toBe(0);
+    expect(isList()).toBe(false);
   });
 
-  it('Z flips to the SKILL LINKS list', () => {
+  it('Z moves to the SKILL LINKS list', () => {
     tap('h');
     tap('z');
-    expect(helpUi.list).toBe(true);
+    expect(TOPICS[helpUi.tab]).toBe('LINKS');
+    expect(isList()).toBe(true);
   });
 
-  it('Z again flips back to the rules', () => {
+  it('Z again moves on to POTIONS, and once more round to the start', () => {
     tap('h');
     tap('z');
     tap('z');
-    expect(helpUi.list).toBe(false);
+    expect(TOPICS[helpUi.tab]).toBe('POTIONS');
+    tap('z');
+    expect(TOPICS[helpUi.tab]).toBe('LINKING');
+  });
+
+  it('Up climbs from the list to the topic column, then up it, then to the strip', () => {
+    tap('h');
+    tap('z'); // the topic with a list, so there is a row to climb from
+    tap('up');
+    expect(game.pause?.layer).toBe(1);
+    expect(helpUi.tab).toBe(1); // climbing to the column keeps the topic showing
+    tap('up');
+    expect(game.pause?.layer).toBe(1); // and Up walks up the column
+    expect(helpUi.tab).toBe(0);
+    tap('up');
+    expect(game.pause?.layer).toBe(2); // ...and past the top, onto the page strip
+    tap('left');
+    expect(game.pause?.page).toBe('awards');
   });
 
   it('Down scrolls the list', () => {
@@ -372,7 +391,7 @@ describe('the Esc menu\'s HELP page', () => {
   it('X confirms, the same as Z', () => {
     tap('h');
     tap('x');
-    expect(helpUi.list).toBe(true);
+    expect(isList()).toBe(true);
   });
 });
 
