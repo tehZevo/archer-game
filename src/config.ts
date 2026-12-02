@@ -147,7 +147,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.3, delay: 0, mp: 10, dmg: 0,
        desc: 'A mid-air second jump that launches you forward' },
   'rush-toss': { id: 'rush-toss', key: 'q', linksInto: [...LAUNCHER_LINKS.filter((k) => k !== 'rush-toss'), 'double-shot', 'bolt-flurry', 'crystal-tide', 'trefoil-tempest'], keyed: true, bar: true, name: 'Rush Toss', job: 2,
-       cd: 3, use: 0.3, delay: 0.5, mp: 20, dmg: 200, targets: 6,
+       cd: 2, use: 0.3, delay: 0.5, mp: 20, dmg: 200, targets: 6,
        desc: 'Launch enemies airborne, linking into the aerial kit' },
   'rising-arrows': { id: 'rising-arrows', key: 'w', keyed: true, bar: true, name: 'Rising Arrows', job: 2,
        cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 80, hits: 4, targets: 4, requires: 'rush-toss',
@@ -165,7 +165,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'talon-dive': { id: 'talon-dive', key: 'q', linksInto: ['rising-arrows', 'skyward-assault', 'rush-toss', 'electric-blitz', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', job: 3,
-       cd: 3, use: 0.4, delay: 0.5, mp: 40, dmg: 250, hits: 1, targets: 6, requires: 'rush-toss',
+       cd: 2, use: 0.4, delay: 0.5, mp: 40, dmg: 250, hits: 1, targets: 6, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
   'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', job: 3,
        cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 200, hits: 2, targets: 6,
