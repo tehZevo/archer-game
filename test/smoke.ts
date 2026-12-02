@@ -143,7 +143,9 @@ const vit0 = player.stats.vit, hp0 = player.hpMax;
 tap('down'); tap('z'); // VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);
 tap('right'); tap('right'); // past the BAG page, to the next one
-check('Right from the Esc menu\'s stats page pages to SKILLS, on your job tab', game.pause?.page === 'skills' && skillScreen.tab === 1 && visibleTabs().join() === '0,1', `page ${game.pause?.page} tab ${skillScreen.tab} tabs ${visibleTabs().join()}`);
+check('Right from the Esc menu\'s stats page pages to SKILLS, on the first tier', game.pause?.page === 'skills' && skillScreen.tab === 0 && visibleTabs().join() === '0,1', `page ${game.pause?.page} tab ${skillScreen.tab} tabs ${visibleTabs().join()}`);
+tap('right'); // and the tier is yours to pick: over to your job's
+check('Right moves to the next tier', skillScreen.tab === 1, `tab ${skillScreen.tab}`);
 // Rising Arrows is the airborne follow-up to Rush Toss, so the rush is bought first.
 tap('z'); // Q: Rush Toss
 check('the skills screen spends SP to learn Rush Toss', isLearned('rush-toss') && player.sp === 1);
