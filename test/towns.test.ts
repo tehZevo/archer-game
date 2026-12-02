@@ -156,6 +156,15 @@ describe('every town', () => {
     expect(TOWN_PLANS).toContain('rest');
   });
 
+  it('a rest keeps the shopkeeper and drops the rest of the town', () => {
+    const t = TOWNS.find((x) => x.id === 'driftwood')!;
+    t.rest = true;
+    gotoPlace({ town: 'driftwood' });
+    expect(game.floor.layout).toBe('rest');
+    expect(game.floor.npcs?.map((n) => n.kind)).toEqual(['shop']);
+    t.rest = false;
+  });
+
   it('every ladder and rope joins two levels', () => {
     const bad: string[] = [];
     for (const id of towns) {
