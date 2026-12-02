@@ -12,7 +12,8 @@ import { openChairShop } from './chairs';
 import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorSoak } from './gear';
 import { addPotion, clearInventory, inventory, potionCount, setPotions } from './inventory';
-import type { GearItem } from './gear';
+import type { GearItem, GearKind } from './gear';
+import type { Item } from './inventory';
 import { mobLevel } from './world';
 import { activeSkill, recalcStats, STAT_KEYS, upgradesOf } from './progress';
 import type { Floor, Mob, Npc, SkillKey } from './types';
@@ -156,28 +157,37 @@ export function npcNear(): Npc | null {
   return (game.floor.npcs ?? []).find((n) => Math.abs(n.x - player.x) < NPC_R && Math.abs(n.y - feet) < 6) ?? null;
 }
 
-/** The shop window (open while browsing; the world waits). */
-export const shop = { open: false, sel: 0 };
+/** The shop window (open while browsing; the world waits). `sel` indexes
+ *  whichever list is showing, and `selling` picks the list: the shop's stock
+ *  to buy from, your bag to sell from. */
+export const shop = { open: false, sel: 0, selling: false };
 /** A line in the shop window. Potions are always stocked; the
- *  gear rows are made for the town you are standing in (see shopStock). */
+ *  gear rows are made for the town you are standing in (see shopStock).
+ *  The sell list uses the same shape for a row of your bag (see sellList). */
 export interface ShopRow {
   kind: ShopKind;
   name: string;
   /** The key that drinks it, shown next to a potion. */
   key: string;
   desc: string;
-  /** Coins it costs. */
+  /** Coins it costs to buy (and, on the sell side, what he pays). */
   price: number;
   /** Gear rows carry the actual piece on offer. */
   item?: GearItem;
+  /** Sell rows: the grid slot the item comes out of. */
+  slot?: number;
+  /** Sell rows: how many you carry (a potion stack; gear is one). */
+  count?: number;
 }
 
 export type ShopKind = 'hp' | 'mp' | 'weapon' | 'armor';
 
-/** Gear costs more the higher up the tower it is made for. */
-export const gearPrice = (lvl: number): number => 40 + lvl * 25;
+/** Gear costs more the higher up the tower it is made for, and a weapon costs
+ *  more than the armour piece it is paired with. */
+export const gearPrice = (lvl: number, kind: GearKind = 'weapon'): number =>
+  kind === 'weapon' ? 40 + lvl * 25 : 30 + lvl * 20;
 
-/** What the shopkeeper pays for a row: half what it costs to buy. */
+/** What the shopkeeper pays for a stock row: half what it costs to buy. */
 export const sellPrice = (row: ShopRow): number => Math.round(row.price / 2);
 
 /** How many of a stock row you carry: the whole stack for a potion, the
@@ -186,18 +196,55 @@ export const stockCount = (row: ShopRow): number =>
   row.item ? inventory.filter((s) => s.what === 'gear' && s.gear.name === row.name).length
     : wallet[row.kind as 'hp' | 'mp'];
 
+/* ---------------- selling the whole bag ----------------
+   The shopkeeper buys anything, not just the four things he stocks, so the
+   sell list is the inventory grid itself: one row per slot, priced off that
+   item's own value. A potion stack is a single row that peels one at a time. */
+
+/** What an item is worth new: gear by the level it was made for and its kind,
+ *  a potion by its shelf price. */
+export const itemValue = (item: Item): number =>
+  item.what === 'gear' ? gearPrice(item.gear.lvl, item.gear.kind) : PRICES[item.potion];
+
+/** What the shopkeeper pays for one of them: half its value. */
+export const itemSellPrice = (item: Item): number => Math.round(itemValue(item) / 2);
+
+/** The line under an item's name: what it does. */
+export const itemDesc = (item: Item): string =>
+  item.what === 'potion' ? `RESTORES ${Math.round(POTION_HEAL * 100)}% ${item.potion.toUpperCase()}`
+    : item.gear.kind === 'weapon' ? `${Math.round(weaponWatt(item.gear))} WATT`
+      : `SOAKS ${Math.round(armorSoak(item.gear) * 100)}% DAMAGE`;
+
+/** The shop's sell list: everything in the bag, in the grid's own order, so a
+ *  mob's drop sells in any town. */
+export function sellList(): ShopRow[] {
+  return inventory.map((item, slot) => ({
+    kind: item.what === 'gear' ? item.gear.kind : item.potion,
+    name: item.what === 'gear' ? item.gear.name : `${item.potion.toUpperCase()} POTION`,
+    key: '',
+    desc: itemDesc(item),
+    price: itemSellPrice(item),
+    item: item.what === 'gear' ? item.gear : undefined,
+    slot,
+    count: item.what === 'gear' ? 1 : item.count,
+  }));
+}
+
+/** The list the window shows right now: the shop's stock, or your bag. */
+export const shopRows = (): ShopRow[] => (shop.selling ? sellList() : shopStock());
+
 /** The shopkeeper's stock: potions, plus a weapon and an armor
  *  piece built for this town's level, so each town sells its own tier. */
 export function shopStock(): ShopRow[] {
   const lvl = mobLevel(game.floor.place);
   const bow = gearFor('weapon', lvl), plate = gearFor('armor', lvl);
   return [
-    { kind: 'hp', name: 'HP POTION', key: 'A', desc: 'RESTORES 40% HP', price: PRICES.hp },
-    { kind: 'mp', name: 'MP POTION', key: 's', desc: 'RESTORES 40% MP', price: PRICES.mp },
-    { kind: 'weapon', name: bow.name, key: '', price: gearPrice(bow.lvl), item: bow,
-      desc: `${Math.round(weaponWatt(bow))} WATT - LV.${bow.lvl}` },
-    { kind: 'armor', name: plate.name, key: '', price: gearPrice(plate.lvl), item: plate,
-      desc: `SOAKS ${Math.round(armorSoak(plate) * 100)}% DAMAGE - LV.${plate.lvl}` },
+    { kind: 'hp', name: 'HP POTION', key: 'A', desc: itemDesc({ what: 'potion', potion: 'hp', count: 1 }), price: PRICES.hp },
+    { kind: 'mp', name: 'MP POTION', key: 's', desc: itemDesc({ what: 'potion', potion: 'mp', count: 1 }), price: PRICES.mp },
+    { kind: 'weapon', name: bow.name, key: '', price: gearPrice(bow.lvl, 'weapon'), item: bow,
+      desc: `${itemDesc({ what: 'gear', gear: bow })} - LV.${bow.lvl}` },
+    { kind: 'armor', name: plate.name, key: '', price: gearPrice(plate.lvl, 'armor'), item: plate,
+      desc: `${itemDesc({ what: 'gear', gear: plate })} - LV.${plate.lvl}` },
   ];
 }
 
@@ -269,14 +316,17 @@ export function buy(kind: ShopKind): boolean {
   return true;
 }
 
-/** Sell the selected row: a whole piece of gear off the grid, one potion off
- *  its stack. The stock is the same on both sides of the counter, so the row
- *  you pick is what you sell. False when you have none of it. */
+/** Sell one of the row's item: a whole piece off the grid, one potion off its
+ *  stack. The rows come from the bag, so the row is there as long as the
+ *  window's cursor points at it. */
 export function sell(row: ShopRow): boolean {
-  if (!stockCount(row)) return false;
-  if (row.item) inventory.splice(inventory.findIndex((s) => s.what === 'gear' && s.gear.name === row.name), 1);
-  else wallet[row.kind as 'hp' | 'mp']--;
-  wallet.coins += sellPrice(row);
+  const slot = inventory[row.slot ?? -1];
+  if (!slot) return false;
+  if (slot.what === 'potion') {
+    if (slot.count <= 0) return false;
+    slot.count--;
+  } else inventory.splice(row.slot!, 1);
+  wallet.coins += row.price;
   sfx.coin();
   return true;
 }
@@ -286,7 +336,7 @@ export function talk(): boolean {
   if (!player.onGround || player.climb || !pressed('up')) return false;
   const n = npcNear();
   if (!n) return false;
-  if (n.kind === 'shop') { shop.open = true; shop.sel = 0; }
+  if (n.kind === 'shop') { shop.open = true; shop.sel = 0; shop.selling = false; }
   if (n.kind === 'trainer') { trainer.open = true; trainer.sel = 0; }
   if (n.kind === 'pets') openPetShop();
   if (n.kind === 'stylist') openStylist(placeName(game.floor.place));
@@ -297,14 +347,26 @@ export function talk(): boolean {
   return true;
 }
 
-/** Shop input: Up/Down pick, Z buys, X sells what you have of that row,
- *  Esc closes. */
+/** Shop input: Tab flips the window between the stock you buy from and the bag
+ *  you sell to, Up/Down pick a row, Z buys (and sells, on the sell tab), X
+ *  sells, Esc closes. On the buy side, X flips over to the sell tab. */
 export function shopInput(): void {
-  const stock = shopStock(), n = stock.length;
+  if (pressed('tab')) { shop.selling = !shop.selling; shop.sel = 0; return; }
+  const rows = shopRows(), n = rows.length;
+  if (!n) { if (pressed('escape')) shop.open = false; return; }
+  shop.sel = Math.min(shop.sel, n - 1);
   if (pressed('up')) shop.sel = (shop.sel + n - 1) % n;
   if (pressed('down')) shop.sel = (shop.sel + 1) % n;
-  if (pressed('double-shot') || pressed('enter') || pressed(' ')) buy(stock[shop.sel].kind);
-  if (pressed('x')) sell(stock[shop.sel]);
+  if (pressed('double-shot') || pressed('enter') || pressed(' ')) {
+    if (shop.selling) sell(rows[shop.sel]); else buy(rows[shop.sel].kind);
+  }
+  if (pressed('x')) {
+    // X on the buy side crosses the counter, landing on that same thing in the bag
+    if (!shop.selling) {
+      shop.selling = true;
+      shop.sel = Math.max(0, sellList().findIndex((r) => r.kind === rows[shop.sel].kind));
+    } else sell(rows[shop.sel]);
+  }
   if (pressed('escape')) shop.open = false;
 }
 
