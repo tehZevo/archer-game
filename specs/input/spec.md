@@ -1,9 +1,12 @@
 # Input
 
-Ten actions are bindable, all from the keyboard and mirrored on touch controls:
+Fifteen actions are bindable, all from the keyboard and mirrored on touch controls:
 
 | action | default key | |
 |---|---|---|
+| Left / Right | ← / → | move |
+| Up / Down | ↑ / ↓ | climb |
+| Menu | Esc | opens and closes every window |
 | Main Attack | Z | the Z slot's active skill |
 | Rush Toss | Q | |
 | Rising Arrows | W | |
@@ -21,7 +24,7 @@ Each action is named by the skill it drives (the skill table's slug: `z` is Doub
 
 ## Menus and windows
 
-Every window — the Esc menu and its pages, the shop, the trainer, the pet keeper, the chair merchant, the quest board, the stylist and the settings — drives on the same four keys:
+Every window — the Esc menu and its pages, the shop, the trainer, the pet keeper, the chair merchant, the quest board, the stylist and the settings — drives on the same four keys (the Left / Right, Up / Down, Menu, and Main Attack actions):
 
 | key | |
 |---|---|
@@ -40,4 +43,4 @@ A row with more than one action on it — a piece of gear in your bag — answer
 
 Opened from the settings' KEYS row. A binding is stored per action id in localStorage and survives a reload; defaults restore the table above. A key that has been bound away from its default does nothing on its own, unless another action was moved onto it.
 
-Any single letter or digit, space, and a few marks (`, . / ; ' - =`) can be bound. The arrow keys, Enter, Esc and the dev keys are not bindable.
+Any single letter or digit, space, a few marks (`, . / ; ' - =`), the arrow keys, Enter and Esc can be bound. Only the dev keys (F1–F7, Tab, brackets, backslash, backquote) are not.

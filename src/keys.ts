@@ -45,7 +45,7 @@ export function keysKey(k: string): void {
 }
 
 /* layout (screen space), shared with the drawing and the tap hit-test */
-export const KEYS_W = 160, KEYS_ROW = 11, KEYS_TOP = 18;
+export const KEYS_W = 160, KEYS_ROW = 9, KEYS_TOP = 14;
 export const keysH = (): number => KEYS_TOP + KEY_ROWS * KEYS_ROW + 14;
 export const keysBox = (w: number, h: number): { x: number; y: number } =>
   ({ x: Math.round((w - KEYS_W) / 2), y: Math.max(0, Math.round((h - keysH()) / 2)) });

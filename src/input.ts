@@ -38,6 +38,9 @@ export function normalize(e: KeyEv): string {
    nothing (unless another action was moved onto it). */
 export interface Action { id: string; name: string; key: string }
 export const ACTIONS: Action[] = [
+  { id: 'left', name: 'LEFT', key: 'left' }, { id: 'right', name: 'RIGHT', key: 'right' },
+  { id: 'up', name: 'UP', key: 'up' }, { id: 'down', name: 'DOWN', key: 'down' },
+  { id: 'escape', name: 'MENU', key: 'escape' },
   { id: 'double-shot', name: 'MAIN ATTACK', key: 'z' }, { id: 'jump', name: 'JUMP', key: 'c' }, { id: 'feather-step', name: 'GLIDE', key: 'd' },
   { id: 'rush-toss', name: 'RUSH TOSS', key: 'q' }, { id: 'rising-arrows', name: 'RISING ARROWS', key: 'w' },
   { id: 'crystal-tide', name: 'CRYSTAL TIDE', key: 'e' }, { id: 'trefoil-tempest', name: 'TREFOIL TEMPEST', key: 'r' },
@@ -48,9 +51,11 @@ const ACTION_IDS = new Set(ACTIONS.map((a) => a.id));
 const DEFAULT_KEYS = new Set(ACTIONS.map((a) => a.key));
 /** The action id for a key: an action's default key is a shorthand for it. */
 const actionId = (k: string): string => ACTIONS.find((a) => a.key === k || a.id === k)?.id ?? k;
-/** Keys an action can be bound to: letters, digits, space and a few marks
- *  (not the arrows, Enter, Esc or the dev keys). */
-export const bindable = (k: string): boolean => /^[a-z0-9]$/.test(k) || [' ', ',', '.', '/', ';', "'", '-', '='].includes(k);
+/** The keys named by word rather than by the letter they type. */
+const NAMED_KEYS = new Set(['left', 'right', 'up', 'down', 'enter', 'escape']);
+/** Keys an action can be bound to: letters, digits, space, a few marks, and
+ *  the arrows and Enter/Esc (not the dev keys). */
+export const bindable = (k: string): boolean => /^[a-z0-9]$/.test(k) || [' ', ',', '.', '/', ';', "'", '-', '='].includes(k) || NAMED_KEYS.has(k);
 
 const KEYS_STORE = 'archer-game:keys';
 /** action id -> physical key id. */
@@ -82,8 +87,10 @@ function saveBinds(): void {
 export function bindKey(action: string, key: string): boolean {
   const id = actionId(action);
   if (!ACTION_IDS.has(id) || !bindable(key)) return false;
-  const other = ACTIONS.find((a) => binds[a.id] === key && a.id !== id);
-  if (other) binds[other.id] = binds[id];
+  // the key's current owner, named by its id or by the key it answers to
+  const mine = binds[id];
+  const other = ACTIONS.find((a) => a.id !== id && binds[a.id] === key);
+  if (other) binds[other.id] = mine;
   binds[id] = key;
   for (const k in keys) keys[k] = false; // nothing stays held across a rebind
   saveBinds();
@@ -108,7 +115,7 @@ if (typeof window !== 'undefined') {
     if (capture.fn && (e as KeyboardEvent).repeat) { e.preventDefault(); return; }
     if (capture.fn) { const f = capture.fn; capture.fn = null; e.preventDefault(); f(phys); return; }
     const id = actionFor(phys);
-    if (['left', 'right', 'up', 'down'].includes(id) || PREVENT.has(id) || PREVENT.has(phys)) e.preventDefault();
+    if (NAMED_KEYS.has(id) || PREVENT.has(id) || PREVENT.has(phys)) e.preventDefault();
     if (!id) return;
     if (!keys[id]) keys[id + '_p'] = true;
     keys[id] = true;
@@ -139,6 +146,7 @@ export const setLayout = (m: Record<string, string>): void => { layout.clear(); 
 export function keyName(input: string): string {
   const phys = binds[input] ?? input;
   if (phys === ' ') return 'SPC';
+  if (NAMED_KEYS.has(phys)) return phys === 'escape' ? 'ESC' : phys.toUpperCase();
   const code = /^[a-z]$/i.test(phys) ? 'Key' + phys.toUpperCase() : /^[0-9]$/.test(phys) ? 'Digit' + phys : '';
   const typed = code ? layout.get(code) : undefined;
   return (typed ?? phys).toUpperCase();
