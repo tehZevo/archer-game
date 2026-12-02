@@ -141,7 +141,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 0, use: 0.2, delay: 0.4, mp: 5, dmg: 100, hits: 1, targets: 1,
        desc: 'Hits the closest enemy in range' },
   'double-shot': { id: 'double-shot', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest'], upgrades: 'quick-shot', name: 'Double Shot', job: 1, learn: true,
-       cd: 0, use: 0.2, delay: 0.4, mp: 5, dmg: 60, hits: 2, targets: 3,
+       cd: 0, use: 0.2, delay: 0.4, mp: 0, dmg: 60, hits: 2, targets: 3,
        desc: 'Hits the 3 closest enemies in range twice' },
   'feather-step': { id: 'feather-step', key: 'd', linksInto: ['feather-step', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry'], keyed: true, noShave: true, name: 'Feather Step', job: 1, learn: true,
        cd: 0, use: 0.3, delay: 0, mp: 10, dmg: 0,
