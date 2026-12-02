@@ -226,11 +226,16 @@ export function killMob(m: Mob): void {
  * classic MMO attacks are hitbox-based: the rectangle is evaluated instantly and
  * every mob inside it takes damage on that frame. The arrow is a pure visual.
  */
-export function hitbox(cx: number, cy: number, w: number, h: number): Mob[] {
-  showHurtbox(cx, cy, w, h); // the `.` dev overlay shows what a cast covered
-  return game.mobs.filter((m) =>
+/** The mobs overlapping a box centred on (cx, cy). Reading it is free; the
+ *  `.` dev overlay's record of it is what hitbox() adds. */
+export const inBox = (cx: number, cy: number, w: number, h: number): Mob[] =>
+  game.mobs.filter((m) =>
     m.x + m.w / 2 > cx - w / 2 && m.x - m.w / 2 < cx + w / 2 &&
     m.y + m.h > cy - h / 2 && m.y < cy + h / 2);
+
+export function hitbox(cx: number, cy: number, w: number, h: number): Mob[] {
+  showHurtbox(cx, cy, w, h); // the `.` dev overlay shows what a cast covered
+  return inBox(cx, cy, w, h);
 }
 
 /** Whether a hit treats this enemy as launched: it's up in the air, or it's a

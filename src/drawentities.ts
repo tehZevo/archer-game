@@ -25,7 +25,7 @@ import { drawLayered } from './layered';
 import { dev } from './dev';
 import { clamp, fmtNum } from './util';
 import { BOSS, windingUp } from './boss';
-import { shotBox } from './skillfx';
+import { aimedAt } from './skillfx';
 import { labelShadow, text, textWidth } from './font';
 import { tinyText, tinyWidth } from './tinyfont';
 import { dpsNow } from './dummydps';
@@ -135,7 +135,7 @@ export function drawMobBar(m: Mob): void {
   ctx.fillStyle = pct > 0.5 ? '#6ee86e' : pct > 0.25 ? '#ffd166' : '#ff6b6b';
   ctx.fillRect(bx + 1, by + 1, fill, 2);
   // the enemy you're hitting, named under its bar so you know what you're hitting
-  if (m === shotBox(1)[0]) {
+  if (m === aimedAt()) {
     const line = `LV.${m.level} ${m.name}`, wpx = tinyWidth(line);
     const x = bx + bw / 2 - wpx / 2;
     tinyText(ctx, line, x + 1, by + 7, '#000'); // 1px down and right, like the HUD's

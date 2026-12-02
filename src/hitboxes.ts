@@ -16,6 +16,9 @@ interface Hurtbox { x: number; y: number; w: number; h: number; t: number }
 export const HURT_T = 0.5; // s a damage area stays visible
 const live: Hurtbox[] = [];
 
+/** HURT_T seconds' worth of damage areas, i.e. what the overlay is showing. */
+export const shown = (): number => live.length;
+
 /** Record a damage area (see combat.hitbox): centred on (cx, cy). */
 export function showHurtbox(cx: number, cy: number, w: number, h: number): void {
   live.push({ x: cx - w / 2, y: cy - h / 2, w, h, t: HURT_T });
