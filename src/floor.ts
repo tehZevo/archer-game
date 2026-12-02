@@ -203,9 +203,12 @@ function floorPortals(rng: () => number, place: Place, ground: Platform, tops: P
   // the last block is placed with room for it (see placePlatform)
   const landing = clear.length ? clear[Math.floor(rng() * clear.length)] : top;
   const portal: Portal = { x: centre(landing), y: landing.y, w: PORTAL_W, h: 56, to: nextPlace(place) };
-  // every portal says where it goes and the level the destination fields, so
-  // you know how far up you are and how tough it is before you step through
-  portal.label = `${placeWithFloor(portal.to)} · ${mobLevel(portal.to)}+`;
+  // every portal says where it goes; a town portal leads into an area, so it
+  // also gives the level of the fields you're stepping into. Between floors of
+  // one area the floor number already says how far up you are
+  portal.label = isTown(portal.to)
+    ? `${placeWithFloor(portal.to)} · ${mobLevel(portal.to)}+`
+    : placeWithFloor(portal.to);
   // it takes you to the town below and asks before it sends you; it steps
   // in from the far end until it clears any climb landing on the ground
   let backX = WORLD.w - 4 * TILE;
