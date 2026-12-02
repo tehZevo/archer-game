@@ -1,7 +1,8 @@
 import { mobLevel, PATHS, placeTier, TOWNS, townDepth, type Path, type Place, type Town } from './world';
 import { bannerMsg, player } from './state';
-import { AP_PER_LEVEL, expToNext, jobForLevel, MAX_LEVEL, recalcStats, STAT_KEYS } from './progress';
-import { equip, gearFor } from './gear';
+import { AP_PER_LEVEL, expToNext, MAX_LEVEL, recalcStats, STAT_KEYS, TOP_JOB } from './progress';
+import { equip, gearFor, req } from './gear';
+import { wallet } from './economy';
 import { P, SKILLS } from './config';
 import type { SkillKey } from './types';
 
@@ -11,7 +12,7 @@ import type { SkillKey } from './types';
    their own rooms (every room id gets a -dev suffix, so testers never
    mix with players) and unlocks the dev keys:
    `  dev menu: warp to the start or any town
-   \  max out, and grant a stack of ability points and 30 Fervor (see grantAp)
+   \  max out, max the core stats (VIT to lift the best bow, rest DEX), 1M gold and 30 Fervor (see buildStats)
    [  level up
    ]  warp to the next place (the next floor, or the path's town)
    /  toggle 1 damage mode (every hit you deal does exactly 1)
@@ -52,18 +53,24 @@ export const DEV_ROWS = 12;
 /** Room id suffix for dev sessions. */
 export const devTag = (): string => (dev.on ? '-dev' : '');
 
+/** What `\` fills the wallet with: enough to buy a shop dry while testing. */
+export const DEV_GOLD = 1_000_000;
+
 /** Max the player out for testing: level 100 (with its job and a stack of
  *  ability points), a Lv.100 weapon, every skill learned except Haste, every
- *  cooldown reset and every charge restored. */
+ *  cooldown reset, every charge restored, and a million coins. The job is the
+ *  top of JOBS, not the level's, so this reaches the 4th job the ladder's
+ *  third rung stops at. */
 export const maxOut = (): void => {
   player.level = MAX_LEVEL;
   player.exp = 0;
   player.expNext = expToNext(MAX_LEVEL);
-  player.job = jobForLevel(MAX_LEVEL);
+  player.job = TOP_JOB;
   player.ap += AP_PER_LEVEL;
   recalcStats();
   player.hp = player.hpMax;
   player.mp = player.mpMax;
+  wallet.coins = DEV_GOLD;
   equip(gearFor('weapon', MAX_LEVEL)); // the best bow, so the watt scales too
   for (const k of Object.keys(SKILLS) as SkillKey[]) {
     if (k !== 'haste') player.ranks[k] = true;
@@ -74,13 +81,18 @@ export const maxOut = (): void => {
   bannerMsg('MAXED', 'LEVEL 100 - SKILL BAR MAXED');
 };
 
-/** `\` grants this much AP, enough to fill out a full build's stats. */
-export const DEV_AP = 100;
-
-/** `\` : maxes out (see maxOut) and grants a stack of ability points to spend
- *  on the core stats, plus a full Fervor stack to try Tempest and Aqua Barrier with. */
-export const grantAp = (): void => {
-  player.ap += DEV_AP;
+/** `\` : maxes out (see maxOut) - level, job, skills, a million coins - then
+ *  spends the whole Lv.100 AP budget on a build that can lift the best bow:
+ *  VIT exactly at its requirement (40 in all), every other point in DEX.
+ *  Nothing is left to spend. */
+export const buildStats = (): void => {
+  const need = req(gearFor('weapon', MAX_LEVEL)) - P.STAT_START;
+  const points = (MAX_LEVEL - 1) * AP_PER_LEVEL;
+  player.stats.vit = Math.min(need, points);
+  player.stats.dex = Math.max(0, points - player.stats.vit);
+  player.stats.wis = 0;
+  player.ap = 0;
+  recalcStats();
   player.fervor = P.FERVOR_MAX;
   player.fervorT = P.FERVOR_T;
 };

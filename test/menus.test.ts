@@ -9,7 +9,7 @@ import { clearPressed, REPEAT_DELAY, REPEAT_RATE, setKey } from '../src/input';
 import { textWidth } from '../src/font';
 import { tinyable, tinyWidth } from '../src/tinyfont';
 import { tick } from '../src/loop';
-import { activeSkill, expBar, isLearned, JOBS, MAX_LEVEL } from '../src/progress';
+import { activeSkill, expBar, isLearned, JOBS, LADDER, MAX_LEVEL } from '../src/progress';
 import {
   cleanSettings, DEFAULT_SETTINGS, openSettings, SET_ROW, SET_TOP, SET_W, settings, settingsBox, settingsKey,
   settingsTap, settingsUi, SETTING_ROWS, VOLUME_MAX,
@@ -563,9 +563,10 @@ describe('skills screen', () => {
   it('tabs are labelled by level, and every skill sits in exactly one', () => {
     expect(tabLabel(0)).toBe('1-10');
     expect(tabLabel(2)).toBe('30-100');
-    const all = JOBS.flatMap((_, i) => tabSkills(i));
+    expect(tabLabel(3)).toBe('60-100'); // the dev-only 4th tab
+    const all = LADDER.flatMap((_, i) => tabSkills(i));
     // Quick Shot is hidden from the tabs (it is the Z key, not a listed skill)
-    const listed = Object.keys(SKILLS).filter((k) => SKILLS[k].job <= 3 && !SKILLS[k].hidden);
+    const listed = Object.keys(SKILLS).filter((k) => !SKILLS[k].hidden);
     expect(all.length).toBe(listed.length);
     expect(new Set(all).size).toBe(all.length);
   });
@@ -580,7 +581,9 @@ describe('skills screen', () => {
   });
 
   it('the Windrunner tab lists its actives first, then its passives', () => {
-    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling']);
+    // the 4th job's skills ride on this tab: it is where the ladder stops
+    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling',
+      'bolt-flurry', 'electric-blitz', 'cyclone-sweep', 'crystal-tide', 'trefoil-tempest', 'gale-stream', 'haste']);
   });
 
   it('Z on a learnable skill spends the SP and learns it; Esc closes the screen', () => {

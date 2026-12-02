@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { arena, dummy, release, step, tap } from './helpers';
 import { P } from '../src/config';
-import { dev, devStops, maxOut } from '../src/dev';
+import { buildStats, dev, devStops, maxOut } from '../src/dev';
+import { wallet } from '../src/economy';
 import { shown } from '../src/hitboxes';
 import { aimedAt } from '../src/skillfx';
 import { clearPressed, setKey } from '../src/input';
 import { roomId } from '../src/net';
-import { spendSkill } from '../src/progress';
+import { MAX_LEVEL, spendSkill, statTotal } from '../src/progress';
 import { game, player } from '../src/state';
 import { devInput } from '../src/windows';
+import { gearFor, liftable } from '../src/gear';
 import { isTown, nextPlace, PATHS, placeTier, samePlace, TOWNS } from '../src/world';
 
 function press(key: string): void {
@@ -135,6 +137,27 @@ describe('the dev max-out key (\\)', () => {
     player.blitz.t = 2;
     maxOut();
     expect(player.blitz.t).toBe(0);
+  });
+
+  it('fills the wallet with a million coins', () => {
+    wallet.coins = 0;
+    maxOut();
+    expect(wallet.coins).toBe(1_000_000);
+  });
+});
+
+describe('the dev stat build (\\)', () => {
+  beforeEach(() => arena());
+
+  it('puts VIT exactly at the Lv.100 bow requirement, the rest in DEX', () => {
+    maxOut();
+    buildStats();
+    expect(statTotal('vit')).toBe(40);      // 10 start + 30 points: the bow's req
+    expect(player.stats.vit).toBe(30);
+    expect(player.stats.dex).toBe(69);      // the Lv.100 budget (99) less VIT's 30
+    expect(player.stats.wis).toBe(0);
+    expect(player.ap).toBe(0);              // nothing left to spend
+    expect(liftable(gearFor('weapon', MAX_LEVEL))).toBe(true);
   });
 });
 

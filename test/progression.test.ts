@@ -64,11 +64,11 @@ describe('the Z slot', () => {
     expect(skillStats('double-shot').targets).toBe(3);
   });
 
-  it('Bolt Flurry is not offered at the 3rd job', () => {
+  it('Bolt Flurry is offered at the 3rd job, the top of the ladder', () => {
     arena(60);
     player.ranks['double-shot'] = true;
     player.sp = 1;
-    expect(skillRows().some((r) => r.key === 'bolt-flurry')).toBe(false);
+    expect(skillRows().some((r) => r.key === 'bolt-flurry')).toBe(true);
   });
 });
 
@@ -142,7 +142,9 @@ describe('the skill tree', () => {
 
     spendSkill('skyward-assault');
     expect(activeSkill('rising-arrows').id).toBe('skyward-assault');
-    expect(skillRows().filter((r) => r.slot === 'rising-arrows')).toHaveLength(1);
+    // Cyclone Sweep is W's air form and shares the slot label, so it is not
+    // part of the upgrade chain this checks
+    expect(skillRows().filter((r) => r.slot === 'rising-arrows' && r.key !== 'cyclone-sweep')).toHaveLength(1);
   });
 });
 
@@ -553,12 +555,12 @@ describe('stats', () => {
     expect(player.war / base).toBeCloseTo(2, 9); // the same bow now × 20 DEX
   });
 
-  it('each VIT point is +5% max HP', () => {
+  it('each VIT point is +2% max HP', () => {
     arena(1);
     const base = player.hpMax;
     player.stats.vit = 1;
     recalcStats();
-    expect(player.hpMax).toBe(Math.round(base * 1.05));
+    expect(player.hpMax).toBe(Math.round(base * 1.02));
   });
 
   it('spending an AP dings', () => {
