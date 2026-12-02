@@ -5,6 +5,7 @@ import { drink, drops, flying, wallet, type Coin } from './economy';
 import { gearDrops, takeGear, takeable, type GearDrop } from './gear';
 import { sfx } from './audio';
 import { PET_LIST, type PetKind } from './petart';
+import type { PetSample } from './ghost';
 import type { Floor } from './types';
 
 /* ============================================================
@@ -94,6 +95,11 @@ let onFloor: Floor | null = null;
 
 /** The pet following you (its stats), if any. */
 export const activePet = (): PetDef | null => (pet.kind ? PET_KINDS[pet.kind] : null);
+
+/** What the room needs to draw our pet: its kind (as an index, so the packet
+ *  stays small) and where it is. Undefined when you have none out. */
+export const petSample = (): PetSample | undefined =>
+  pet.kind ? { k: PET_LIST.indexOf(pet.kind), x: Math.round(pet.x), y: Math.round(pet.y), f: pet.face } : undefined;
 
 /** The active customizations (global: one set shared by every pet). The `kind`
  *  argument is kept for call sites that name the pet; it no longer selects a set. */

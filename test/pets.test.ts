@@ -4,7 +4,8 @@ import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
 import { CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
 import { SLOTS, inventory } from '../src/inventory';
-import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, SCOOP_RADIUS, toggleCustom } from '../src/pets';
+import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, petSample, SCOOP_RADIUS, toggleCustom } from '../src/pets';
+import { PET_LIST } from '../src/petart';
 import { apply, clearSave, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { TOWNS } from '../src/world';
@@ -85,6 +86,15 @@ describe('buying and calling pets', () => {
     choosePet('goldfinch');
     expect(pet.kind).toBe(null);
     expect(pet.owned.length).toBe(2);
+  });
+
+  it('what the room is told is the kind and where it flies, or nothing at all', () => {
+    pet.owned = ['owl'];
+    choosePet('owl');
+    pet.x = 420.4; pet.y = 100.9; pet.face = -1;
+    expect(petSample()).toEqual({ k: PET_LIST.indexOf('owl'), x: 420, y: 101, f: -1 });
+    choosePet('owl'); // sent home
+    expect(petSample()).toBeUndefined();
   });
 
 });

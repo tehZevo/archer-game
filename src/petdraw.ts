@@ -10,13 +10,19 @@ import { CUSTOM_PRICE, PET_SHOP_ROWS, pet, PET_KINDS, petCustoms, petShop, petSh
 const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', POOR = '#e07a8a', MINE = '#9be89b';
 
 /** The pet's sprite for this moment: its two frames flap (or bob) in turn. */
-const petSprite = (kind: string, t: number, flip = false): HTMLCanvasElement => art(`pet/${kind}/${Math.floor(t * 8) % 2}`, flip);
+export const petSprite = (kind: string, t: number, flip = false): HTMLCanvasElement => art(`pet/${kind}/${Math.floor(t * 8) % 2}`, flip);
 
 /** The pet following you, centred on where it flies, facing its way. */
 export function drawPet(): void {
   if (!pet.kind) return;
-  const s = petSprite(pet.kind, pet.anim, pet.face < 0);
-  ctx.drawImage(s, Math.round(pet.x - s.width / 2), Math.round(pet.y - s.height / 2));
+  drawPetKind(pet.kind, pet.x, pet.y, pet.anim, pet.face);
+}
+
+/** Draw a pet of `kind` at a spot: ours, or another player's as the network
+ *  tells us it moved (its flap runs off the local clock, so it needn't be sent). */
+export function drawPetKind(kind: PetKind, x: number, y: number, t = game.last / 1000, face = 1): void {
+  const s = petSprite(kind, t, face < 0);
+  ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2));
 }
 
 /** A pet row's status: what you'd pay, or that you own it (and whether it's with you). */
