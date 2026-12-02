@@ -142,7 +142,6 @@ export function drawBoard(): void {
     text(ctx, `${tag}  ${active === null ? `${q.need} ` : ''}${q.mob}`, bx + 9, y, 1, col, 'left');
     text(ctx, `${q.exp}XP ${q.coins}G`, bx + bw - 9, y, 1, GOLD, 'right');
   });
-  const r = rows[board.sel];
   text(ctx, 'ESC CLOSE', w / 2, by + bh - 12, 1, DIM, 'center');
 }
 

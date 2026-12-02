@@ -33,13 +33,6 @@ function status(kind: PetKind): [string, string] {
   return [`${price}G`, wallet.coins >= price ? GOLD : POOR];
 }
 
-/** What Z does on the selected row. */
-function action(row: ShopRow): string {
-  if (row.type === 'custom') return pet.bought.includes(row.key) ? 'Z TOGGLE' : 'Z BUY';
-  if (pet.kind === row.kind) return 'Z SEND HOME';
-  return pet.owned.includes(row.kind) ? 'Z CALL' : 'Z BUY';
-}
-
 /** The line under the list: what the highlighted row is / does. */
 function caption(row: ShopRow): string {
   return row.type === 'pet' ? PET_KINDS[row.kind].desc : row.desc;

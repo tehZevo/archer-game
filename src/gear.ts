@@ -135,8 +135,9 @@ let onFloor: Floor | null = null;
  *  can land on the same kill. Gear is made for the enemy's level. */
 export function dropGear(m: Mob): void {
   const t = dropTable(m), y = m.y + m.h - GEAR_LIFT;
-  const drop = (item: FloorItem): void =>
+  const drop = (item: FloorItem): void => {
     gearDrops.push({ item, x: m.x, y, vy: -150, landed: false, t: COIN_LIFE });
+  };
   if (Math.random() < t.trophy) drop({ what: 'trophy', trophy: m.type.drop ?? 'Trophy', count: 1 });
   if (Math.random() < t.weapon) drop({ what: 'gear', gear: gearFor('weapon', m.level) });
   if (Math.random() < t.armor) drop({ what: 'gear', gear: gearFor('armor', m.level) });
