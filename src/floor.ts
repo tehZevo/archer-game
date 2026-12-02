@@ -233,9 +233,9 @@ function floorPortals(rng: () => number, place: Place, ground: Platform, tops: P
  * The stage after every area's 10th floor is a town instead: a designed layout (see townFloor).
  */
 export function generateFloor(place: Place): Floor {
-  // layouts don't change with the hour: seeded from the room id without it
-  const seedId = roomId(placeKey(place), net.channel, net.code, '');
-  // One stream per floor, seeded from the room name (minus its hour) so every
+  // the room's hour is part of the seed, so each hour's rooms are laid out afresh
+  const seedId = roomId(placeKey(place), net.channel, net.code);
+  // One stream per floor, seeded from the room name (its hour included) so every
   // player in a channel gets the same layout. Everything below draws from it
   // in a fixed order: that order is part of the layout.
   const rng = seeded(hashStr(seedId));
