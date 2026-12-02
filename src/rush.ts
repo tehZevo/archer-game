@@ -212,9 +212,14 @@ export function groundRush(blitz: boolean): void {
 function blitzBuild(): void {
   player.blitz.charges--;
   player.vx = 0;
-  game.fx.push({ type: 'blitzBolt', x: player.x, y: player.y + player.h, t: FX_DUR.blitzBolt, face: player.face });
+  // The bolt builds, and the blitz flies, in the direction you're facing when
+  // you press Q. You can turn freely during the build (steer() lets a rush
+  // always turn), so this is the only place that direction is settled.
+  const face = player.face;
+  game.fx.push({ type: 'blitzBolt', x: player.x, y: player.y + player.h, t: FX_DUR.blitzBolt, face });
   later(P.BLITZ_BUILD / atkSpeed(), () => {
     if (player.cast !== 'rush' || player.castT <= 0 || !player.onGround) return;
+    player.face = face; // the slide leaves the way the bolt was built, not wherever she's turned to since
     // the build is part of the use time: the slide gets what's left of it
     easedSlide(Math.max(P.STEP, useTime('electric-blitz') - P.BLITZ_BUILD / atkSpeed()), P.BLITZ_DIST, 'electric-blitz', 'blitzRush');
   });
