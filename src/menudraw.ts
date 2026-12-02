@@ -20,6 +20,8 @@ import { drawAchievements } from './achdraw';
 /* The main menu, drawn on the canvas over the frozen world. */
 
 const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2', TEAL = '#4fd8c4', RED = '#e07a8a';
+/** The title's green, matching the loading screen (see boot.ts). */
+const GREEN = '#7ac04a';
 
 const HINT: Record<ItemId, string> = {
   play: 'PLAY ON THE PUBLIC CHANNELS',
@@ -36,7 +38,7 @@ const HINT: Record<ItemId, string> = {
 export function drawMenu(): void {
   const { w, h } = game.view;
   ctx.fillStyle = '#070c16c8'; ctx.fillRect(0, 0, w, h);
-  text(ctx, 'THE ARCHER', w / 2, 10, 2, GOLD, 'center');
+  text(ctx, 'VERDANT BOUND', w / 2, 10, 2, GREEN, 'center');
   // without multiplayer (no WebCrypto on this page) say so up front
   if (net.offline) text(ctx, 'LOCAL ONLY - NO MULTIPLAYER', w / 2, 28, 1, '#ff9f6b', 'center');
   else text(ctx, 'CLIMB THE TOWER', w / 2, 28, 1, DIM, 'center');
