@@ -183,11 +183,12 @@ function usePortal(): boolean {
   if (talk()) return true; // (before the portals: NPCs and portals never overlap)
   if (!p || !pressed('up')) return false;
   if (!portalOpen(p)) { logMsg(`The way up is sealed. Defeat <b>${bossAlive()!.name}</b> first.`); return false; }
+  // A town's way up is a warp hub: it lists the towns you've reached for a
+  // fee. Every other portal leads to exactly one place, so Up goes there.
+  if (game.floor.town && !p.down) { openWarp(p); return true; }
   // The way back down asks first, so a stray Up press doesn't ship you to town.
   if (p.down && !game.floor.town) { openConfirm(`Return to ${p.label}?`, () => warp(p)); return true; }
-  if (p.down) { warp(p); return true; }
-  // the summit portal is a warp hub: it lists the way up and the towns you've reached
-  openWarp(p);
+  warp(p);
   return true;
 }
 
