@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { arena, climb, dummy, ground, linksOpen, release, SNAIL, step, stockFervor, tap } from './helpers';
-import { FX_DUR, MOB_TYPES, P, WORLD } from '../src/config';
+import { FX_DUR, MOB_TYPES, P, SKILLS, WORLD } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
 import { NUM_GAP, NUM_LINE } from '../src/combat';
@@ -153,6 +153,11 @@ describe('Double Shot', () => {
     step(Math.ceil(0.1 / P.STEP)); // the bolt covers the 52px to the snail
     expect(game.shots.length).toBe(0);
     expect(m.hp).toBeLessThan(1e6);
+  });
+
+  it('the base shot costs no MP and its upgrade costs 5', () => {
+    expect(SKILLS['quick-shot'].mp).toBe(0);
+    expect(SKILLS['double-shot'].mp).toBe(5);
   });
 });
 
