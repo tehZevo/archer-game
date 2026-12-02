@@ -14,6 +14,7 @@ import {
   cleanSettings, DEFAULT_SETTINGS, openSettings, SET_ROW, SET_TOP, SET_W, settings, settingsBox, settingsKey,
   settingsTap, settingsUi, SETTING_ROWS, VOLUME_MAX,
 } from '../src/settings';
+import { keysUi } from '../src/keys';
 import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
 import { openPause } from '../src/pausemenu';
 import { helpUi, isList, linkable, TOPICS } from '../src/linkhelp';
@@ -622,6 +623,12 @@ describe('skills screen', () => {
 });
 
 describe('settings', () => {
+  it('the list is five rows, and opens on the top one', () => {
+    expect(SETTING_ROWS).toEqual(['sound', 'music', 'dmgNums', 'smoothing', 'keys']);
+    settingsUi.sel = 3;
+    openSettings();
+    expect(settingsUi.sel).toBe(0);
+  });
   let stored: Storage;
   beforeEach(() => {
     stored = memoryStorage();
@@ -666,7 +673,7 @@ describe('settings', () => {
     expect(JSON.parse(stored.getItem('archer-game:settings')!).sound).toBe(before - 1);
   });
 
-  it('a tap on a row changes it, and tapping DONE closes the window', () => {
+  it('a tap on a row changes it, and tapping KEYS opens the rebinding window', () => {
     openSettings();
     settings.dmgNums = false;
     const box = settingsBox(320, 180), row = SETTING_ROWS.indexOf('dmgNums');
@@ -674,7 +681,7 @@ describe('settings', () => {
     expect(settings.dmgNums).toBe(true);
     expect(settingsUi.sel).toBe(row);
     settingsTap(box.x + 10, box.y + SET_TOP + (SETTING_ROWS.length - 1) * SET_ROW + 2, 320, 180);
-    expect(settingsUi.open).toBe(false);
+    expect(keysUi.open).toBe(true);
   });
 
   it('the main menu opens them, and Esc goes back to the menu', () => {
@@ -721,13 +728,13 @@ describe('settings', () => {
     expect(game.pause?.page).toBe('skills');
   });
 
-  it('on the SETTINGS page, Right on the DONE row turns on to AWARDS', () => {
+  it('on the SETTINGS page, Right on the KEYS row turns on to AWARDS', () => {
     arena();
     tap('escape');
     tap('right');
     tap('right');
     tap('right');
-    settingsUi.sel = SETTING_ROWS.indexOf('done');
+    settingsUi.sel = SETTING_ROWS.indexOf('keys');
     tap('right');
     expect(game.pause?.page).toBe('awards');
   });

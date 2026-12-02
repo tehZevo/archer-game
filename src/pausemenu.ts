@@ -147,9 +147,9 @@ export function turnPage(d: -1 | 1): void {
   enterPage(PAGES[(PAGES.indexOf(m.page) + d + n) % n]);
 }
 
-/** A settings key on its page: DONE (or Esc) resumes the game. */
+/** A settings key on its page: Esc resumes the game. */
 export function pageSettingsKey(k: string): void {
-  if (!keysUi.open && (k === 'escape' || (k === 'enter' && SETTING_ROWS[settingsUi.sel] === 'done'))) { game.pause = null; return; }
+  if (!keysUi.open && k === 'escape') { game.pause = null; return; }
   settingsKey(k);
 }
 

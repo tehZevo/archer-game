@@ -32,6 +32,7 @@ export { devInput } from "../src/windows";
 export { addChat, bubbleFor, bubbleMs, chat, CHAT_MAX, cleanChat, clearBubbles, LOG_SHOW_MS, logLines, SELF, wrap } from "../src/chat";
 export { view } from "../src/ghost";
 export { cleanSettings, DEFAULT_SETTINGS, openSettings, settings, settingsBox, settingsKey, settingsTap, settingsUi, SET_ROW, SET_TOP, SET_W, SETTING_ROWS, VOLUME_MAX } from "../src/settings";
+export { closeKeys, keysKey, keysUi, KEY_ROWS } from "../src/keys";
 export { type Platform } from "../src/types";
 
 let failures = 0;
