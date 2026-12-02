@@ -150,7 +150,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 3, use: 0.3, delay: 0.5, mp: 20, dmg: 200, targets: 6,
        desc: 'Launch enemies airborne, linking into the aerial kit' },
   'rising-arrows': { id: 'rising-arrows', key: 'w', keyed: true, bar: true, name: 'Rising Arrows', job: 2,
-       cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 80, hits: 4, targets: 4,
+       cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 80, hits: 4, targets: 4, requires: 'rush-toss',
        desc: 'Airborne-only volley after Rush Toss' },
   'acrobatics': { id: 'acrobatics', name: 'Acrobatics', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
