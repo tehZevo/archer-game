@@ -188,8 +188,5 @@ export function drawSkillEditor(): void {
     text(ctx, `${has ? '[x]' : '[ ]'} ${SKILLS[t].name}`, rx, ty, 1, on ? gold : has ? white : dim, 'left');
   });
 
-  text(ctx, skillEditor.field === 0 ? 'UP/DOWN SKILL  ENTER SELECT  C COPY JSON  R RESET ALL  T ESC CLOSE'
-    : skillEditor.field === 3 ? 'UP/DOWN LINK  ENTER TOGGLE  ESC BACK  C COPY JSON  R RESET ALL'
-    : 'UP/DOWN FIELD  LEFT/RIGHT ADJUST  ESC BACK  C COPY JSON  R RESET ALL',
-    w / 2, h - 8, 1, '#5d708f', 'center');
+  text(ctx, 'C COPY JSON  R RESET ALL  T ESC CLOSE', w / 2, h - 8, 1, '#5d708f', 'center');
 }

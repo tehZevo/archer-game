@@ -78,7 +78,7 @@ export const topicRect = (i: number, y0: number): { x: number; y: number; w: num
 export function drawHelp(m: PauseMenu, top: number): void {
   const { w, h } = game.view;
   text(ctx, TOPICS[helpUi.tab], w / 2, top + 5, 1, GOLD, 'center');
-  text(ctx, isList() ? 'UP/DOWN SCROLL  Z NEXT TOPIC' : 'Z NEXT TOPIC', w / 2, h - 9, 1, FAINT, 'center');
+  text(ctx, 'Z NEXT TOPIC', w / 2, h - 9, 1, FAINT, 'center');
   drawColumn(top + 20, m);
   const x = COL_X + COL_W + 4, pw = w - x - 4;
   if (isList()) drawList(x, pw, top + 20);

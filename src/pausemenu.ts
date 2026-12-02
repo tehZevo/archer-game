@@ -216,7 +216,7 @@ function drawStats(m: PauseMenu): void {
   ctx.strokeRect(NOTE.x + 0.5, TOP - 3.5, NOTE.w - 1, h - TOP - 14);
   const note = rowNote(statRows()[m.row]).replace(/[^A-Za-z0-9 .\/:+%-]/g, ' ').replace(/ +/g, ' ').trim();
   wrap(note.toUpperCase(), Math.floor((NOTE.w - 8) / 6)).forEach((ln, i) => text(ctx, ln, NOTE.x + 4, TOP + i * ROW, 1, DIM, 'left'));
-  text(ctx, 'Z SPEND  LEFT/RIGHT PAGE  ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
+  text(ctx, 'ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
 }
 
 /** Greedy word wrap to lines of at most n characters. */
@@ -328,7 +328,7 @@ function drawBag(m: PauseMenu): void {
   }
   // the selected slot's name, in a line under the grid
   text(ctx, slotNote(m.row), w / 2, b.y + b.h + 12, 1, HI, 'center');
-  text(ctx, m.menu ? 'UP/DOWN CHOOSE  Z PICKS  ESC CLOSES' : 'UP/DOWN MOVE  Z OPENS  ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
+  text(ctx, m.menu ? 'ESC CLOSES' : 'ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
   if (m.menu) drawItemMenu(m);
 }
 
