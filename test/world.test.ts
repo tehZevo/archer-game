@@ -660,6 +660,7 @@ describe('the world\'s top and bottom', () => {
     player.onGround = false;
     step(1);
     expect(player.y).toBeGreaterThanOrEqual(0);
+    expect(player.vy).toBe(0); // the rise ends at the ceiling, it doesn't keep sliding
   });
 
   it('and hold you in from below', () => {
