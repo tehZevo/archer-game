@@ -12,7 +12,7 @@ import { getPlayerDeath, setPlayerDeath, updateCorpses, updatePlayerDeath } from
 import { cast } from './skills';
 import { updateRush } from './rush';
 import { updateRapid } from './rapid';
-import { AIR_FORM, bufferedAims, rushHolding } from './castrules';
+import { AIR_FORM, aimDir, rushHolding } from './castrules';
 import { activeSkill } from './progress';
 import { sfx } from './audio';
 import { decayBoost, waveRate } from './boost';
@@ -28,7 +28,7 @@ import { linkable, linkHeld, tickLinks } from './links';
 import { windowInput } from './windows';
 import { openConfirm } from './confirm';
 import { updateMobs } from './mobai';
-import { heldDir, movePlayer } from './move';
+import { movePlayer } from './move';
 
 /**
  * One fixed step of the game, in phases. The order matters: windows freeze
@@ -160,15 +160,12 @@ function bufferHeld(): boolean {
 }
 
 /** Fire the buffered skill on the first free frame. It aims the direction you
- *  were holding when you pressed it (captured in queuedFace); holding a new
- *  direction while it's buffered re-aims it, so a buffered combo follows your
- *  stick even though the cast you're in stays locked facing one way. A chain
- *  off a ground rush is the exception: it keeps the rush's direction. */
+ *  are holding (see castrules.ts's aimDir), so a buffered combo follows your
+ *  stick even though the cast you're in stays locked facing one way. */
 function fireBuffered(): void {
   const k = player.casting.queued;
   if (!k) return;
-  const aim = heldDir();
-  if (aim !== 0 && bufferedAims(k)) player.casting.queuedFace = aim; // re-aim while buffered
+  if (!player.casting.queuedLocked) player.casting.queuedFace = aimDir(k); // re-aim from the stick while it waits
   if (player.casting.queuedFace !== 0) player.face = player.casting.queuedFace;
   if (bufferHeld()) return;
   player.casting.queued = null;

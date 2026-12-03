@@ -11,7 +11,6 @@ import { clamp } from './util';
 import { easeSlide, landDive, travelDive } from './rush';
 import { setPose } from './skillfx';
 import { streaming } from './rapid';
-import { chainsAim, turnsInAir } from './castrules';
 
 /** Countdown to Acrobatics's next rising-streak effect. */
 let climbFxT = 0;
@@ -168,18 +167,10 @@ function walk(dt: number, locked: boolean): void {
 function steer(dt: number, locked: boolean): void {
   const slow = (player.cast === 'rush' || player.cast === 'dive' ? 0.55 : streaming() ? P.GALE_SLOW : 1) * slowFactor(player); // chill slows you
   // Facing follows the held direction while you're free; during a cast's lock
-  // it stays put (you can't turn mid-skill), and the buffered skill carries the
-  // direction you press it with. A Gale Stream holds its facing: walking
+  // it stays put, and the buffered skill carries the direction you press it
+  // with (see skills.ts's buffer). A Gale Stream holds its facing: walking
   // backward keeps it firing ahead.
-  // A Feather Step's commitment is the exception: in the air you can turn round in
-  // its use and recovery (the tumble keeps its momentum; only facing turns).
-  // A ground rush's slide is the other: its carry, the toss that ends it and
-  // the skill chained off it all follow the slide's own direction (see
-  // rush.ts), so she stays facing it for the whole combo. The Blitz's build,
-  // which happens before the slide, is where she aims.
-  const turn = !streaming() && (!locked
-    || (player.cast === 'rush' && (player.rush.t <= 0 || chainsAim(player.casting.queued)))
-    || turnsInAir());
+  const turn = !streaming() && !locked;
   if (turn && held('left')) player.face = -1;
   if (turn && held('right')) player.face = 1;
   let target = 0;

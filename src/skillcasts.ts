@@ -254,6 +254,9 @@ const ASSAULT_RISE_LEAD = 16;
 function skyAssault(r: SkillRank): void {
   pose('barrage', 'skyward-assault');
   sfx.assaultRise();
+  // The whole hover is one move, so it keeps the direction it was aimed in:
+  // a skill buffered during it doesn't swing the assault round.
+  const dir = player.face;
   const from = player.y + player.h / 2;
   // always the same rise (scaling it with the launched enemies' height sent
   // you ~3x higher off the top of their arc)
@@ -261,7 +264,7 @@ function skyAssault(r: SkillRank): void {
   player.vx = 0; player.vy = 0; player.onGround = false;
   // a tall blue slash carving up from where she left to where she hangs
   // (the sheet's crescent sits ~16px ahead of its origin: centre it on her)
-  game.fx.push({ type: 'assaultRise', x: player.x - player.face * ASSAULT_RISE_LEAD, y: from, t: FX_DUR.assaultRise, face: player.face });
+  game.fx.push({ type: 'assaultRise', x: player.x - dir * ASSAULT_RISE_LEAD, y: from, t: FX_DUR.assaultRise, face: dir });
   // the hover is the cast's use time: one number for the whole move
   player.hang.t = useTime('skyward-assault');
   // Twin Echoes adds arrows, not beats: the animation is the skill's own
@@ -275,7 +278,7 @@ function skyAssault(r: SkillRank): void {
     if (hit.length) for (const m of hit) game.fx.push({ type: 'assaultStrike', x: m.x, y: m.y + m.h / 2, t: FX_DUR.assaultStrike });
     else game.fx.push({ type: 'assaultBang', x: player.x, y: player.y + player.h / 2, t: FX_DUR.assaultBang });
     if (h === r.hits - 1) {
-      game.fx.push({ type: 'assaultDrop', x: player.x + player.face * DROP_BACK, y: player.y + player.h + P.BARRAGE_UP, t: FX_DUR.assaultDrop, face: player.face });
+      game.fx.push({ type: 'assaultDrop', x: player.x + dir * DROP_BACK, y: player.y + player.h + P.BARRAGE_UP, t: FX_DUR.assaultDrop, face: dir });
       sfx.assaultSlam();
     } else sfx.assaultBang();
     hit.forEach((m) => damage(m, r.dmg, { airborne: true, fx: 'assaultHit', hits: echo }));

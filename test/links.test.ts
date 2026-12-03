@@ -158,7 +158,7 @@ describe("the rush's toss phase", () => {
     linksOpen();
     step(1); // the buffered press fires as the move ends
     expect(player.casting.key).toBe('rising-arrows');
-    expect(player.face).toBe(-1); // and it fires the way the rush was travelling
+    expect(player.face).toBe(-1); // the volley goes the way the rush travelled
   });
 
   it('the rush hits for its advertised damage and the toss adds one hit on top', () => {

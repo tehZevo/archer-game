@@ -294,6 +294,9 @@ export interface Casting {
    *  buffered skill fires facing this way, and holding a new direction while
    *  it's buffered re-aims it. The current cast's facing stays locked. */
   queuedFace: -1 | 0 | 1;
+  /** True when that buffered skill's direction is locked in — a W chained off a
+   *  Q keeps the Q's direction — so the stick doesn't re-aim it while it waits. */
+  queuedLocked: boolean;
 }
 
 export interface RushState {

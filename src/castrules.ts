@@ -1,5 +1,6 @@
 import { P, SKILLS } from './config';
 import { player } from './state';
+import { heldDir } from './move';
 import { passiveBonus } from './progress';
 import type { SkillKey } from './types';
 
@@ -59,23 +60,17 @@ export const rushHolding = (): boolean => {
     && player.castTotal - player.castT < castTime(player.casting.key ?? 'rush-toss');
 };
 
-/** Whether a skill chained off a ground rush picks its own direction. The rush
- *  keeps her facing the way she started, so the link fires the same way and the
- *  combo reads as one move; Electric Blitz is the exception, since its bolt
- *  builds in front of her and a Blitz after a rush goes wherever she turns to. */
-export const chainsAim = (kind: SkillKey | null): boolean => kind === 'electric-blitz';
+/** Whether a skill sitting on the input buffer follows the stick while it
+ *  waits. A W skill chained off a Q is the exception: it is the same move as
+ *  the rush's toss, so it keeps the direction the rush was travelling. */
+export const aimsAfresh = (key: SkillKey): boolean =>
+  !((player.cast === 'rush' || player.cast === 'dive') && SKILLS[key].key === 'w');
 
-/** The cast she can turn in: a Feather Step's tumble keeps its momentum and
- *  only her facing turns (see move.ts's steer). */
-export const turnsInAir = (): boolean => !player.onGround && player.casting.key === 'feather-step';
-
-/** Whether a skill sitting on the input buffer follows the direction she turns
- *  to while it waits: the skills that chain afresh, the Feather Step (which
- *  goes wherever she points it), and anything queued in the turn a Feather
- *  Step gives her. A ground rush's chain is not one of them — it keeps the
- *  direction of the slide (see #958). */
-export const bufferedAims = (kind: SkillKey | null): boolean =>
-  chainsAim(kind) || kind === 'feather-step' || turnsInAir();
+/** The direction a skill sitting on the input buffer goes in: the way you're
+ *  holding, or the way you're facing if you're not holding a direction. A W
+ *  skill chained off a Q keeps the Q's direction (see aimsAfresh). */
+export const aimDir = (key: SkillKey): -1 | 1 =>
+  aimsAfresh(key) ? (heldDir() || player.face) : player.face;
 
 
 /** Movement skills a rope/ladder grab cuts short: grabbing the climb is the

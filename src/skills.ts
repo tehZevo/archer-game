@@ -5,11 +5,11 @@ import { surfaceBetween, surfaceYAt } from './physics';
 import { activeSkill, isLearned, skillStats } from './progress';
 import type { SkillKey, SkillRank } from './types';
 import { chainsZ, linkable, linkHeld, startLinks } from './links';
-import { AIR_FORM, AIR_MIN_H, bufferedAims, FREEZE_CAST, castTime, cdSlot, delayTime, rushHolding } from './castrules';
+import { AIR_FORM, AIR_MIN_H, aimDir, aimsAfresh, FREEZE_CAST, castTime, cdSlot, delayTime, rushHolding } from './castrules';
 import { CASTS } from './skillcasts';
 import { armRapid } from './rapid';
 import { chainToss } from './rush';
-import { heldDir } from './move';
+
 
 /** Airborne enemies Skyward Assault can reach: around and below the player. */
 export function barrageTargets() {
@@ -73,11 +73,12 @@ export function cast(key: SkillKey, chained = false): void {
 }
 
 /** Put a key on the input buffer: it fires on the first free frame (see update),
- *  facing the direction held right now (see Casting.queuedFace) — except a
- *  chain off a ground rush, which keeps the rush's own direction. */
+ *  facing the direction held right now (see Casting.queuedFace). A W chained off
+ *  a Q locks in the Q's direction instead. */
 function buffer(key: SkillKey): null {
   player.casting.queued = key;
-  player.casting.queuedFace = bufferedAims(key) ? heldDir() : player.face;
+  player.casting.queuedFace = aimDir(key);
+  player.casting.queuedLocked = !aimsAfresh(key);
   return null;
 }
 

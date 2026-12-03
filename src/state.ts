@@ -44,7 +44,7 @@ export const player: Player = {
   dropBlock: null,
   dropY: 0,
   climbRush: false,
-  casting: { useT: 0, recoverT: 0, queued: null, queuedFace: 0, freeze: false, key: null },
+  casting: { useT: 0, recoverT: 0, queued: null, queuedFace: 0, queuedLocked: false, freeze: false, key: null },
   rush: { t: 0, dir: 1, dist: 0, goal: P.RUSH_DIST, carry: [] },
   hang: { t: 0 },
   regenT: 0,
@@ -268,6 +268,7 @@ export function gotoPlace(place: Place): void {
   player.casting.recoverT = 0;
   player.casting.queued = null;
   player.casting.queuedFace = 0;
+  player.casting.queuedLocked = false;
   player.casting.key = null;
   player.hang.t = 0;
   player.rapid.armed = player.rapid.on = false;
