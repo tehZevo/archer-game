@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dummy, learn, linksOpen, release, step, stockFervor, tap } from './helpers';
-import { bubbleUp, critChance } from '../src/combat';
+import { appliedDamage, bubbleUp, critChance } from '../src/combat';
 import { useTime } from '../src/castrules';
 import { P, SKILLS } from '../src/config';
 import { PLAYER_DEATH_T } from '../src/deaths';
@@ -154,7 +154,7 @@ describe("the rush's toss phase", () => {
     player.war = 100; // a round attack stat: the hit is this × the skill's 120%
     const m = dummy(130); // one the slide runs into and picks up
     vi.spyOn(Math, 'random').mockReturnValue(0.5); // no crit, average variance
-    const hit = Math.round(player.war * SKILLS['rush-toss'].dmg / 100); // 120% of it
+    const hit = Math.round(appliedDamage(SKILLS['rush-toss'].dmg / 100)); // 120% of your attack, buffs included
     tap('q'); // the frame the cast starts
     step(slideFrames() - 3); // mid-slide: the scoop has landed
     expect(m.hp).toBe(1e6 - hit); // the rush's own 120%
