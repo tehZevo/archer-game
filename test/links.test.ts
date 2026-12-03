@@ -91,6 +91,18 @@ describe('buffering', () => {
     expect(player.face).toBe(1);
     expect(player.vx).toBeGreaterThan(0);
   });
+  it('a skill buffered during a Feather Step follows the direction you turn to', () => {
+    learn(20, 'feather-step');
+    jump();
+    setKey('left', true);
+    tap('d'); // the glide starts, facing left...
+    step(1); // ...and is mid-use
+    tap('z'); // ...so the shot is buffered, facing left
+    setKey('left', false);
+    setKey('right', true); // and she turns round while it waits
+    untilQueuedFires(); // the glide ends and the buffered shot fires
+    expect(player.face).toBe(1);
+  });
 });
 
 describe("the rush's toss phase", () => {
