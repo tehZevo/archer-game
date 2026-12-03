@@ -1,5 +1,9 @@
 export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 
+/** Does a point (in screen pixels) land inside a box? The HUD's one click test. */
+export const hits = (r: { x: number; y: number; w: number; h: number }, x: number, y: number): boolean =>
+  x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+
 /** Compact HUD number: plain below 1000, then 1.2K / 34.5K / 123K / 1.2M.
  *  Rounds down so a bar never reads full before it is. */
 export function fmtNum(v: number): string {
