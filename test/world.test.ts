@@ -403,6 +403,7 @@ describe('floor layouts', () => {
   // up the leftmost branch, to Mushroom Grotto's town
   const pathFloors = Array.from({ length: 24 }, (_, i) => i + 1).filter((n) => !isTown(climb(n)));
 
+
   it('floors 1-24 use every layout (stack, zigzag, open)', () => {
     const seen = new Set<string>();
     for (const n of pathFloors) {
@@ -498,6 +499,23 @@ describe('floor layouts', () => {
         const tiles = (below - b.bot) / 16;
         if (tiles < 2 || tiles > 3) bad.push(`floor ${n} gap ${i}: ${tiles}`);
       });
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a rope hangs one pixel above the surface it reaches', () => {
+    const bad: string[] = [];
+    for (const n of pathFloors) {
+      gotoPlace(climb(n));
+      for (const c of game.floor.ropes) {
+        // the surface this climb lands on: the highest one below its own top
+        const surface = game.floor.platforms
+          .filter((p) => !p.inner && c.x >= p.x && c.x < p.x + p.w)
+          .map((p) => surfaceYAt(p, c.x))
+          .filter((y) => y > c.y1)
+          .reduce((best, y) => Math.min(best, y), ground().y);
+        if (surface - c.y2 !== 1) bad.push(`floor ${n}: foot ${c.y2}, surface ${surface}`);
+      }
     }
     expect(bad).toEqual([]);
   });
