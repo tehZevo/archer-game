@@ -19,16 +19,14 @@ export const FEED_LIFE_MS = 3000;
 /** Plain notes are written in the HUD's text colour. */
 export const FEED_COL = '#dbe6f5';
 
-/** One line: what it says, the colour it's written in, the loot tile's
- *  colour that shows what kind of item it is (null on a plain note),
- *  and when it arrived. */
-export interface FeedLine { text: string; col: string; icon: string | null; at: number }
+/** One line: what it says and the colour it's written in, plus when it arrived. */
+export interface FeedLine { text: string; col: string; at: number }
 
 export const feed: FeedLine[] = [];
 
 /** Put a line at the bottom of the feed, pushing the oldest off. */
-export function feedMsg(text: string, opts: { col?: string; icon?: string } = {}): void {
-  feed.push({ text, col: opts.col ?? FEED_COL, icon: opts.icon ?? null, at: performance.now() });
+export function feedMsg(text: string, opts: { col?: string } = {}): void {
+  feed.push({ text, col: opts.col ?? FEED_COL, at: performance.now() });
   while (feed.length > FEED_LINES) feed.shift();
 }
 

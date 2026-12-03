@@ -5,7 +5,6 @@ import {
 import { killMob } from '../src/combat';
 import { COIN_LIFE, drops, pickUp } from '../src/economy';
 import { gearDrops, takeGear, type GearDrop } from '../src/gear';
-import { lootColour } from '../src/inventory';
 import { loadCheer } from '../src/cheer';
 import { logMsg, player } from '../src/state';
 
@@ -53,13 +52,12 @@ describe('the message feed', () => {
     expect(pickUp()).toBe(7);
     expect(feed.at(-1)!.text).toBe('+7 Gold');
 
-    // loot names itself, wears the colour it had on the floor, and shows its count
+    // loot is named the way the gold is, with its count when it's a stack
     const pile: GearDrop = {
       item: { what: 'trophy', trophy: 'Blue Shell', count: 3 },
       x: player.x, y: ground().y - 4, vy: 0, landed: true, t: COIN_LIFE,
     };
     takeGear(pile);
-    expect(feed.at(-1)!.text).toBe('Blue Shell x3');
-    expect(feed.at(-1)!.icon).toBe(lootColour(pile.item));
+    expect(feed.at(-1)!.text).toBe('+Blue Shell x3');
   });
 });

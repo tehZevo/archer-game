@@ -1,7 +1,7 @@
 import { GEAR_POOL, P, POTION_POOL } from './config';
 import { MAX_LEVEL, recalcStats, statTotal } from './progress';
 import { COIN_LIFE, fallDrop, potionStock } from './economy';
-import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, lootColour, potionCount, type FloorItem } from './inventory';
+import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
 import { game, player } from './state';
 import { feedMsg } from './feed';
 import { pressed } from './input';
@@ -197,9 +197,9 @@ export function takeGear(d: GearDrop, byPet = false): boolean {
   else addTrophy(d.item.trophy, d.item.count);
   gearDrops.splice(gearDrops.indexOf(d), 1);
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
-  // the feed names what went in, wearing the same colour it wore on the floor
-  feedMsg(itemLabel(d.item) + (d.item.what === 'gear' || d.item.count === 1 ? '' : ` x${d.item.count}`),
-    { icon: lootColour(d.item) });
+  // the feed names what went in, the way it names the gold you scoop up
+  const n = d.item.what === 'gear' || d.item.count === 1 ? '' : ` x${d.item.count}`;
+  feedMsg(`+${itemLabel(d.item)}${n}`);
   return true;
 }
 

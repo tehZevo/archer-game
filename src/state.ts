@@ -363,7 +363,7 @@ function levelUp(): void {
   } else {
     bannerMsg(`LEVEL ${player.level}`, `+1 AP${pick ? ' +1 SP' : ''} - ESC TO SPEND`);
   }
-  logMsg(`Reached <b>Level ${player.level}</b>`);
+  logMsg(`Level up! (${player.level})`);
 }
 
 /** Show a note in the feed (see feed.ts). The pixel font has one weight, so
