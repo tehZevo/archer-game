@@ -131,7 +131,7 @@ export const capAdd = (v: number, add: number): number => {
 };
 
 /** s of i-frames after an enemy attack on you, hit or miss. */
-export const HIT_IFRAMES = 1.0;
+export const HIT_IFRAMES = 1.5;
 
 /** Hurt the player (unless they're still flashing from the last hit). True if it landed.
  *  Hit by something at `fromX`, they're bumped a little up and back, away from it (on top of their own momentum)
