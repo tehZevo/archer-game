@@ -6,10 +6,12 @@ import { JOBS, MAX_LEVEL } from '../src/progress';
 import { killMob } from '../src/combat';
 import {
   buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, POTION_HEAL, potionPrice, potionStock, PRICES,
-  RESPEC_PRICE, SAGE_ITEMS, sellList, shop, shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
+  RESPEC_PRICE, SAGE_ITEMS, sellList, shop, shopStock, POTION_CD, potionTap, potionSweep, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
-import { addPotion, addTrophy, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
-import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
+import { addPotion, addTrophy, clearInventory, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
+import { FADE_CYCLE, FADE_T, fadeAlpha, potionSlot, potionSlotCount, walletLine } from '../src/economydraw';
+import { miniRect } from '../src/minimap';
+import { ICON } from '../src/icons';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { mobLevel, START } from '../src/world';
@@ -139,6 +141,56 @@ describe('potions', () => {
     player.hp = 10;
     tap('a');
     expect(gulp).toHaveBeenCalledTimes(1);
+  });
+});
+
+/* The two slots in the top-right corner, so you can see what you carry
+   without opening the bag (#975). */
+describe('the potion slots', () => {
+  beforeEach(() => {
+    release();
+    arena(5);
+    clearInventory();
+    step(Math.ceil(POTION_CD / P.STEP) + 1);
+  });
+
+  it('show both potions side by side, to the left of the minimap', () => {
+    wallet.hp = 3; wallet.mp = 2;
+    const hp = potionSlot('hp'), mp = potionSlot('mp'), mini = miniRect();
+    expect(hp.w).toBe(ICON); // each is a skill-sized icon
+    expect(hp.x + hp.w).toBeLessThan(mini.x); // the pair sits left of it
+    expect(mp.x).toBeGreaterThan(hp.x + hp.w); // ...HP first, then MP
+    expect(mp.y).toBe(hp.y); // ...level with each other
+  });
+
+  it('the gold line keeps the gold, the slots take the counts', () => {
+    wallet.coins = 120; wallet.hp = 3;
+    expect(walletLine()).toBe('120G');
+  });
+
+  it('counts the tier it shows, not every potion of that kind', () => {
+    addPotion('hp', 1, 'small');
+    addPotion('hp', 3, 'large');
+    expect(potionSlotCount('hp')).toBe(3); // the A key drinks the Large, so that's the count
+  });
+
+  it('a click on a slot drinks that potion', () => {
+    wallet.mp = 1;
+    player.mp = 0;
+    const r = potionSlot('mp');
+    expect(potionTap(r.x + 1, r.y + 1)).toBe(true);
+    expect(player.mp).toBeGreaterThan(0);
+    expect(wallet.mp).toBe(0);
+  });
+
+  it('the icon sweeps over the half-second lockout', () => {
+    wallet.hp = 2;
+    player.hp = 10;
+    tap('a');
+    expect(potionSweep('hp')).toBe(1); // just drunk: the icon is fully shaded
+    expect(potionSweep('mp')).toBe(0); // and only that kind
+    step(1);
+    expect(potionSweep('hp')).toBeLessThan(1);
   });
 });
 

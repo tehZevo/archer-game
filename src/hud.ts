@@ -8,7 +8,7 @@ import { confirmUi, drawConfirm } from './confirm';
 import { warpUi } from './warp';
 import { drawWarp } from './warpdraw';
 import { deathUi, drawDeath } from './deathui';
-import { drawBoard, drawShop, drawTrainer, questLines, walletLine } from './economydraw';
+import { drawBoard, drawPotions, drawShop, drawTrainer, questLines, walletLine } from './economydraw';
 import { board } from './quests';
 import { P, SKILLS, SKILL_BAR } from './config';
 import { AIR_FORM } from './castrules';
@@ -330,6 +330,7 @@ function drawHUDItems(): void {
   drawBossBar(w, h);
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
+  drawPotions(); // ...and the two potion slots to its left
   const ey = drawStatusEffects(pad, drawBottomBars());
   drawChatLog(Math.min(ey, drawFeed()));
   if (dev.open || game.pause || shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open || warpUi.open) hudShadow(false); // full-screen panels have their own backdrops

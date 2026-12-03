@@ -20,7 +20,7 @@ import { drawHelp, helpUi, isList, linkable, resetHelp, TOPICS } from './linkhel
 import { text, textWidth } from './font';
 import { fmtNum } from './util';
 import { navDown, navTab, navUp, type Layer, type Nav } from './nav';
-import { shop, shopTap } from './economy';
+import { potionTap, shop, shopTap } from './economy';
 import type { PauseMenu, PausePage } from './types';
 
 /* ---------------- the Esc menu ----------------
@@ -479,7 +479,7 @@ export function bindMenuClicks(canvas: HTMLCanvasElement): void {
     const x = (e.clientX - b.left) / b.width * game.view.w, y = (e.clientY - b.top) / b.height * game.view.h;
     if (shop.open) { shopTap(x, y); return; }
     const m = game.pause;
-    if (!m) return;
+    if (!m) { potionTap(x, y); return; } // while playing, a click on a corner slot drinks
     const hit = stripAt(x, y);
     if (hit === -1 || hit === 1) { turnPage(hit); return; }
     if (hit) { enterPage(hit); return; }

@@ -20,7 +20,8 @@ import { mobLevel } from './world';
 import { MOB_TYPES } from './config';
 import type { MobType } from './types';
 import { MAX_LEVEL, recalcStats, SP_PER_LEVEL, STAT_KEYS } from './progress';
-import { shopTabBox } from './economydraw';
+import { hits } from './util';
+import { potionSlot, shopTabBox } from './economydraw';
 import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
 
 /* ============================================================
@@ -139,7 +140,7 @@ export function dropCoins(m: Mob): void {
 }
 
 /** One cooldown per kind, so an MP potion doesn't lock out the HP one. */
-let potT: Record<'hp' | 'mp', number> = { hp: 0, mp: 0 };
+export const potT: Record<PotionKind, number> = { hp: 0, mp: 0 };
 let onFloor: Floor | null = null;
 /** On a new floor, the piles left behind are gone. */
 function sameFloor(): void {
@@ -194,6 +195,18 @@ export function drink(kind: 'hp' | 'mp'): boolean {
   if (kind === 'hp') player.hp = v; else player.mp = v;
   sfx.potion();
   game.fx.push({ type: 'hit', x: player.x, y: player.y + 6, t: 0.2 });
+  return true;
+}
+
+/** How much of a kind's lockout is left (1 just after a drink, 0 when it's
+ *  ready): the corner slot sweeps its icon down over it. */
+export const potionSweep = (kind: PotionKind): number => potT[kind] / POTION_CD;
+
+/** A click on one of the corner slots drinks that potion, as its key does. */
+export function potionTap(x: number, y: number): boolean {
+  const kind = (['hp', 'mp'] as PotionKind[]).find((k) => hits(potionSlot(k), x, y));
+  if (!kind) return false;
+  drink(kind);
   return true;
 }
 
@@ -413,7 +426,8 @@ export function talk(): boolean {
 export function shopTap(x: number, y: number): void {
   for (const selling of [false, true]) {
     const r = shopTabBox(selling);
-    if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) { shop.selling = selling; shop.sel = 0; return; }
+    if (!hits(r, x, y)) continue;
+    shop.selling = selling; shop.sel = 0; return;
   }
 }
 
