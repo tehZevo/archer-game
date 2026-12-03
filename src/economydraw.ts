@@ -5,8 +5,8 @@ import { labelShadow, text, textWidth } from './font';
 import { nextJob } from './progress';
 import { keyName } from './input';
 import { CARRY_T, carrying, gearDrops } from './gear';
-import { POTION_TILE } from './potionart';
-import { shadeIcon } from './icons';
+import { ICON, iconFrame, shadeIcon } from './icons';
+import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { miniRect } from './minimap';
 import { itemLabel, lootColour, strongestPotion, type FloorItem, type PotionKind } from './inventory';
 import { drops, FLY_T, flying, npcNear, potionSweep, RESPEC_PRICE, SAGE_ITEMS, shop, shopRows, stockCount, trainer, wallet } from './economy';
@@ -154,36 +154,35 @@ export const walletLine = (): string => `${wallet.coins}G`;
    you can see what you're drinking and how many are left without opening the
    bag. The layout is shared by the drawing and the click hit-test. */
 
-/** One slot: the potion's own tile, then its kind and how many you carry. The
- *  label is two digits wide, the most a stack holds (see CARRY_MAX). */
-const SLOT_H = POTION_TILE, SLOT_GAP = 4;
-const SLOT_LABEL_W = textWidth('HP 99');
-const SLOT_W = POTION_TILE + 3 + SLOT_LABEL_W;
-/** Each slot's colour is its potion's liquid (see potionart.ts). */
-const SLOT_COLOUR: Record<PotionKind, string> = { hp: '#d83a4a', mp: '#3f74d8' };
+/** One slot: a skill's icon, wearing the potion you'd drink, with how many you
+ *  carry in the tiny font over its bottom-right corner. */
+const SLOT = ICON, SLOT_GAP = 3;
 
 /** The pair's block, hugging the minimap's left edge. */
 function potionBlock(): { x: number; y: number; w: number; h: number } {
-  const m = miniRect(), w = 2 * SLOT_W + SLOT_GAP;
-  return { x: m.x - w - 6, y: m.y + ((m.h - SLOT_H) >> 1), w, h: SLOT_H };
+  const m = miniRect(), w = 2 * SLOT + SLOT_GAP;
+  return { x: m.x - w - 5, y: m.y + ((m.h - SLOT) >> 1), w, h: SLOT };
 }
 
 /** One slot's rectangle (screen space), shared by the drawing and the tap. */
 export function potionSlot(kind: PotionKind): { x: number; y: number; w: number; h: number } {
   const b = potionBlock();
-  return { x: b.x + (kind === 'mp' ? SLOT_W + SLOT_GAP : 0), y: b.y, w: SLOT_W, h: SLOT_H };
+  return { x: b.x + (kind === 'mp' ? SLOT + SLOT_GAP : 0), y: b.y, w: SLOT, h: SLOT };
 }
 
-/** The two potions you carry, side by side: each slot shows the potion its key
- *  drinks (the biggest tier you carry), its kind, and how many are left.
- *  Drinking sweeps the icon dark over the lockout, as a skill slot does. */
+/** The two potions you carry, side by side: each is a skill-style icon wearing
+ *  the potion its key drinks (the biggest tier you carry), its liquid saying
+ *  which kind it is, and the count riding its corner. Drinking sweeps the icon
+ *  dark over the lockout, as a skill slot does. */
 export function drawPotions(): void {
   for (const kind of ['hp', 'mp'] as PotionKind[]) {
     const r = potionSlot(kind), stack = strongestPotion(kind);
-    ctx.fillStyle = '#050a1490'; ctx.fillRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
+    iconFrame(ctx, r.x, r.y);
     ctx.drawImage(art(`potion/${kind}/${stack?.tier ?? 'small'}`), r.x, r.y);
     shadeIcon(ctx, r.x, r.y, potionSweep(kind));
-    text(ctx, `${kind.toUpperCase()} ${wallet[kind]}`, r.x + POTION_TILE + 3, r.y + 2, 1, SLOT_COLOUR[kind], 'left');
+    // the count, straddling the corner so it reads as the icon's own
+    const n = String(wallet[kind]);
+    tinyText(ctx, n, r.x + SLOT - tinyWidth(n) + 1, r.y + SLOT - TINY_H + 1, '#eaf2ff');
   }
 }
 

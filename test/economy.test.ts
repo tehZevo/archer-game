@@ -11,6 +11,7 @@ import { clearGear, equip, gear, gearFor } from '../src/gear';
 import { addPotion, addTrophy, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha, potionSlot, walletLine } from '../src/economydraw';
 import { miniRect } from '../src/minimap';
+import { ICON } from '../src/icons';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { mobLevel, START } from '../src/world';
@@ -156,6 +157,7 @@ describe('the potion slots', () => {
   it('show both potions side by side, to the left of the minimap', () => {
     wallet.hp = 3; wallet.mp = 2;
     const hp = potionSlot('hp'), mp = potionSlot('mp'), mini = miniRect();
+    expect(hp.w).toBe(ICON); // each is a skill-sized icon
     expect(hp.x + hp.w).toBeLessThan(mini.x); // the pair sits left of it
     expect(mp.x).toBeGreaterThan(hp.x + hp.w); // ...HP first, then MP
     expect(mp.y).toBe(hp.y); // ...level with each other

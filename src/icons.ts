@@ -45,13 +45,19 @@ export function shadeIcon(x: CanvasRenderingContext2D, ox: number, oy: number, f
   iconShape(x, ox, oy, Math.ceil(ICON * frac));
 }
 
+/** The shared frame every icon wears: a black border with its corners cut, a
+ *  white tile inside. Skills bake it in (see `skillIcon`); other items that
+ *  want the same look draw it and paint their own glyph on top. */
+export function iconFrame(x: CanvasRenderingContext2D, ox: number, oy: number): void {
+  x.fillStyle = '#000'; iconShape(x, ox, oy);
+  x.fillStyle = '#fff'; x.fillRect(ox + BORDER, oy + BORDER, GLYPH, GLYPH);
+}
+
 function bake(glyph: string[]): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = ICON; c.height = ICON;
   const x = c.getContext('2d') as CanvasRenderingContext2D;
-  // the shared frame: a black border with the corners cut, a white tile inside
-  x.fillStyle = '#000'; iconShape(x, 0, 0);
-  x.fillStyle = '#fff'; x.fillRect(BORDER, BORDER, GLYPH, GLYPH);
+  iconFrame(x, 0, 0);
   glyph.forEach((row, gy) => {
     for (let gx = 0; gx < GLYPH; gx++) {
       const col = PAL[row[gx]];
