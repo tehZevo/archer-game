@@ -7,6 +7,7 @@ import { qAttack } from './castrules';
 import { areaOf, isPathEnd } from './world';
 import { mobExp, passiveBonus } from './progress';
 import { gearDef } from './gear';
+import { feedMsg } from './feed';
 import { bubbleUp, missChance } from './combat';
 import { sfx } from './audio';
 import type { Mob, MobType, Portal, Spawn } from './types';
@@ -265,7 +266,7 @@ export function bossDown(m: Mob, drop: (m: Mob) => void): void {
   const area = areaOf(game.floor.place);
   if (!bossBeaten(area)) game.bossesBeaten.push(area);
   for (let i = 0; i < BOSS.COINS; i++) drop({ ...m, x: m.x + (i - BOSS.COINS / 2) * 6 });
-  logMsg(`<b>${m.name}</b> defeated! The way up is open.`);
+  feedMsg(`<b>${m.name}</b> defeated`);
 }
 
 /** Can a portal be used? Ways up stay sealed while the boss stands. */
