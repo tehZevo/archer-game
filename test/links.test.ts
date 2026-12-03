@@ -370,6 +370,18 @@ describe('aerial links', () => {
     expect(player.casting.useT).toBeGreaterThan(0);
   });
 
+  it('a Glide linked off Cyclone Sweep goes the way you hold', () => {
+    learn(20, 'feather-step', 'cyclone-sweep');
+    jump();
+    tap('w');
+    step(13); // the sweep is still going, and she faces right
+    setKey('left', true);
+    tap('d'); // the Glide is linked off it, facing left
+    untilQueuedFires();
+    expect(player.face).toBe(-1);
+    expect(player.vx).toBeLessThan(0); // and the tumble carries her left
+  });
+
   it('Cyclone Sweep links into Ember Rain', () => {
     learn(20, 'rising-arrows', 'cyclone-sweep', 'crystal-tide', 'ember-rain');
     dummy(100);

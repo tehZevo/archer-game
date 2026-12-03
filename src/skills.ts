@@ -5,7 +5,7 @@ import { surfaceBetween, surfaceYAt } from './physics';
 import { activeSkill, isLearned, skillStats } from './progress';
 import type { SkillKey, SkillRank } from './types';
 import { chainsZ, linkable, linkHeld, startLinks } from './links';
-import { AIR_FORM, AIR_MIN_H, FREEZE_CAST, castTime, cdSlot, chainsAim, delayTime, rushHolding } from './castrules';
+import { AIR_FORM, AIR_MIN_H, bufferedAims, FREEZE_CAST, castTime, cdSlot, delayTime, rushHolding } from './castrules';
 import { CASTS } from './skillcasts';
 import { armRapid } from './rapid';
 import { chainToss } from './rush';
@@ -77,7 +77,7 @@ export function cast(key: SkillKey, chained = false): void {
  *  chain off a ground rush, which keeps the rush's own direction. */
 function buffer(key: SkillKey): null {
   player.casting.queued = key;
-  player.casting.queuedFace = chainsAim(key) ? heldDir() : player.face;
+  player.casting.queuedFace = bufferedAims(key) ? heldDir() : player.face;
   return null;
 }
 

@@ -70,10 +70,12 @@ export const chainsAim = (kind: SkillKey | null): boolean => kind === 'electric-
 export const turnsInAir = (): boolean => !player.onGround && player.casting.key === 'feather-step';
 
 /** Whether a skill sitting on the input buffer follows the direction she turns
- *  to while it waits: the skills that chain afresh, and anything queued in the
- *  turn a Feather Step gives her. A ground rush's chain is not one of them —
- *  it keeps the direction of the slide (see #958). */
-export const bufferedAims = (kind: SkillKey | null): boolean => chainsAim(kind) || turnsInAir();
+ *  to while it waits: the skills that chain afresh, the Feather Step (which
+ *  goes wherever she points it), and anything queued in the turn a Feather
+ *  Step gives her. A ground rush's chain is not one of them — it keeps the
+ *  direction of the slide (see #958). */
+export const bufferedAims = (kind: SkillKey | null): boolean =>
+  chainsAim(kind) || kind === 'feather-step' || turnsInAir();
 
 
 /** Movement skills a rope/ladder grab cuts short: grabbing the climb is the
