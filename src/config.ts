@@ -15,8 +15,8 @@ export const P = {
   DEF_BASE: 4,         // a Lv.1 armour piece's DEF: flat damage it takes off a hit (see gear.armorDef)
   DEF_END: 1200,       // ...and a Lv.100 piece's, scaling exponentially between the two (a steady ~30% of a mob's hit)
   // What a killed mob rolls, each piece independently (see gear.ts's drop table).
-  TROPHY_CHANCE: 1 / 12, // the mob's trophy, e.g. a Crab's Claw
-  GEAR_CHANCE: 1 / 120,  // a weapon, and separately an armour piece: a tenth as common as the trophy
+  TROPHY_CHANCE: 1 / 3,  // the mob's trophy, e.g. a Crab's Claw
+  GEAR_CHANCE: 1 / 100,  // a weapon, and separately an armour piece: a thirtieth as common as the trophy
   STAT_START: 10,      // every core stat starts at this; AP is the only growth (see progress.statsForLevel)
   STEP: 1 / 30,        // g_FrameDt30FPS = 0.0333
   GRAVITY: 694.98,     // px/s^2 (10% under 772.2)
