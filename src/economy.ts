@@ -15,6 +15,8 @@ import { addPotion, clearInventory, inventory, potionCount, setPotions } from '.
 import type { GearItem, GearKind } from './gear';
 import type { Sellable } from './inventory';
 import { mobLevel } from './world';
+import { MOB_TYPES } from './config';
+import type { MobType } from './types';
 import { recalcStats, SP_PER_LEVEL, STAT_KEYS } from './progress';
 import { shopTabBox } from './economydraw';
 import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
@@ -32,8 +34,7 @@ import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
 
 /** What you carry (saved). Coins live here; the potions are a stack in the
  *  inventory grid, read and written through these accessors. You start with a
- *  small kit of potions. */
-export const START_POTIONS = 3;
+ *  small kit of potions. */export const START_POTIONS = 3;
 export const wallet = {
   coins: 0,
   get hp(): number { return potionCount('hp'); },
@@ -80,6 +81,20 @@ export const PICK_R = 16;        // px from your centre a pile can be picked up
 export const POTION_HEAL = 0.4;  // a potion restores 40% of max HP / MP
 export const POTION_CD = 0.5;    // s between potions of the same kind
 export const PRICES = { hp: 30, mp: 30 };
+
+/** Mob loot (the misc a kill leaves behind) sells for this many times the coin
+ *  pile a mob of its own level drops, so it is a second source of gold
+ *  alongside the pile rather than the main one. */
+export const MISC_MULT = 2.5;
+
+/** The mob that carries this misc, which is what prices it. */
+const mobForMisc = (name: string): MobType | undefined =>
+  MOB_TYPES.find((m) => m.drops?.includes(name));
+
+/** What a stack of one mob's loot is worth: 2.5x that mob's coin pile, so a
+ *  Blue Shell is 25 gold and the top of the world's loot is worth thousands. */
+export const miscValue = (name: string): number =>
+  Math.round(MISC_MULT * coinValue(mobForMisc(name)?.lvl ?? 1));
 
 /** Coins a defeated enemy drops: an exponential 10 at Lv.1 to 1000 at Lv.100
  *  (the same curve as enemy HP), each pile 80–100% of that. */
@@ -183,7 +198,7 @@ export interface ShopRow {
   count?: number;
 }
 
-export type ShopKind = 'hp' | 'mp' | 'weapon' | 'armor';
+export type ShopKind = 'hp' | 'mp' | 'weapon' | 'armor' | 'misc';
 
 /** Gear costs more the higher up the world it is made for, and a weapon costs
  *  more than the armour piece it is paired with. */
@@ -205,29 +220,30 @@ export const stockCount = (row: ShopRow): number =>
    item's own value. A potion stack is a single row that peels one at a time. */
 
 /** What an item is worth new: gear by the level it was made for and its kind,
- *  a potion by its shelf price. */
+ *  a potion by its shelf price, mob loot by the coin pile its mob drops. */
 export const itemValue = (item: Sellable): number =>
-  item.what === 'gear' ? gearPrice(item.gear.lvl, item.gear.kind) : PRICES[item.potion];
+  item.what === 'gear' ? gearPrice(item.gear.lvl, item.gear.kind)
+    : item.what === 'potion' ? PRICES[item.potion] : miscValue(item.trophy);
 
-/** What the shopkeeper pays for one of them: half its value. */
-export const itemSellPrice = (item: Sellable): number => Math.round(itemValue(item) / 2);
+/** What the shopkeeper pays for one of them: half its value, mob loot whole. */
+export const itemSellPrice = (item: Sellable): number =>
+  item.what === 'trophy' ? itemValue(item) : Math.round(itemValue(item) / 2);
 
 /** The line under an item's name: what it does. */
 export const itemDesc = (item: Sellable): string =>
   item.what === 'potion' ? `RESTORES ${Math.round(POTION_HEAL * 100)}% ${item.potion.toUpperCase()}`
-    : item.gear.kind === 'weapon' ? `${Math.round(weaponWatt(item.gear))} WATT`
-      : `DEF ${Math.round(armorDef(item.gear))}`;
+    : item.what === 'trophy' ? 'A MISC'
+      : item.gear.kind === 'weapon' ? `${Math.round(weaponWatt(item.gear))} WATT`
+        : `DEF ${Math.round(armorDef(item.gear))}`;
 
 /** The shop's sell list: everything in the bag, in the grid's own order, so a
- *  mob's drop sells in any town. */
+ *  mob's drop sells in any town. A stack sells whole, in one tap. */
 export function sellList(): ShopRow[] {
   const rows: ShopRow[] = [];
-  // Trophies are kept, not sold, so they skip the shop's list.
   inventory.forEach((item, slot) => {
-    if (item.what === 'trophy') return;
     rows.push({
-      kind: item.what === 'gear' ? item.gear.kind : item.potion,
-      name: item.what === 'gear' ? item.gear.name : `${item.potion.toUpperCase()} POTION`,
+      kind: item.what === 'gear' ? item.gear.kind : item.what === 'potion' ? item.potion : 'misc',
+      name: item.what === 'gear' ? item.gear.name : item.what === 'potion' ? `${item.potion.toUpperCase()} POTION` : item.trophy,
       key: '',
       desc: itemDesc(item),
       price: itemSellPrice(item),
