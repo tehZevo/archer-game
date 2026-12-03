@@ -1,6 +1,7 @@
 import { confirmed, pressed } from './input';
 import { critChance, critMult, critOverflow } from './combat';
 import { ctx } from './canvas';
+import { art } from './artsheets';
 import { game, player } from './state';
 import { dev, resetStats } from './dev';
 import { spendStat, STAT_INFO, STAT_KEYS, statTotal, recalcStats } from './progress';
@@ -290,7 +291,9 @@ const slotItem = (i: number): Item | null =>
 const gridSlot = (i: number): number => i - WORN_SLOTS;
 
 /** The one icon every item wears, until each kind gets its own art. */
-function itemIcon(x: number, y: number): void {
+function itemIcon(x: number, y: number, item: Item): void {
+  // potions all carry one tier until #726 splits them, so they wear the medium icon
+  if (item.what === 'potion') { ctx.drawImage(art(`potion/${item.potion}/medium`), x + 1, y + 1); return; }
   ctx.fillStyle = '#3a4c68'; ctx.fillRect(x + 3, y + 3, 8, 8);
   ctx.fillStyle = '#8ea3c2'; ctx.fillRect(x + 3, y + 3, 8, 2);
   ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 9, 9);
@@ -322,7 +325,8 @@ function drawBag(m: PauseMenu): void {
     ctx.fillStyle = '#0d1526'; ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.strokeStyle = on ? GOLD : '#2e3d57'; ctx.lineWidth = 1;
     ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
-    if (slotItem(i)) itemIcon(r.x, r.y);
+    const item = slotItem(i);
+    if (item) itemIcon(r.x, r.y, item);
     const label = slotLabel(i);
     // the label sits in the gap under the cell, not inside it
     if (label) text(ctx, label, r.x + r.w / 2, r.y + r.h + 1, 1, on ? HI : DIM, 'center');

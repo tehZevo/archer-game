@@ -6,6 +6,7 @@ import { canvasGrid, fillRect, flipGrid, gridCanvas, newGrid, type Grid } from '
 import { PORTAL_FRAMES, portalGrid } from './portalart';
 import { boardGrid, NPC_FRAMES, npcGrid, type NpcLook } from './npcart';
 import { CHAIR_LIST, chairGrid } from './chairart';
+import { POTION_TIERS, potionGrid } from './potionart';
 import { HATS, hatGrid } from './hatart';
 import { PET_FRAMES, PET_LIST, petGrid } from './petart';
 import { BAKED_ART } from './baked';
@@ -23,6 +24,7 @@ import type { DecorKind } from './types';
      pet/<kind>/<frame>       the pets (petart.ts)
      hat/<n>                  the hats (hatart.ts)
      chair/<kind>             the chairs you sit on (chairart.ts)
+     potion/<kind>/<tier>     the inventory's potion icons (potionart.ts)
      hud/panel                the panel behind the bottom bars (hudart.ts)
    baked from those painters by `npm run bake`. art(key) is the loaded
    PNG, or the painter's output until it has loaded.
@@ -45,6 +47,7 @@ export const ART_GEN: Record<string, () => Grid> = {
   ...Object.fromEntries((['shop', 'stylist', 'trainer', 'pets', 'sage', 'chairs'] as NpcLook[]).flatMap((k) =>
     Array.from({ length: NPC_FRAMES }, (_, f) => [`npc/${k}/${f}`, () => npcGrid(k, f)]))),
   ...Object.fromEntries(CHAIR_LIST.map((k) => [`chair/${k}`, () => chairGrid(k)])),
+  ...Object.fromEntries((['hp', 'mp'] as const).flatMap((k) => POTION_TIERS.map((t) => [`potion/${k}/${t}`, () => potionGrid(k, t)]))),
   ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}`, () => hatGrid(i + 1)])),
   ...Object.fromEntries(PET_LIST.flatMap((k) =>
     Array.from({ length: PET_FRAMES }, (_, f) => [`pet/${k}/${f}`, () => petGrid(k, f)]))),
