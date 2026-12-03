@@ -11,6 +11,9 @@ import fontPng from '../assets/font.png';
 import { FONT_CHARS } from '../src/font';
 import { bubbleable, bubbleText, bubbleWidth, dmgLabel, DMG_H } from '../src/dmgfont';
 import { NUM_LINE } from '../src/combat';
+import { GLYPH, ICON } from '../src/icons';
+import { ITEM_GLYPHS, ITEM_TILE } from '../src/itemicons';
+
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
 
@@ -149,4 +152,17 @@ describe('damage numbers (a bubble font)', () => {
     expect(bubbleable('✸')).toBe(true);
   });
 
+});
+
+describe('item icons (#910)', () => {
+  it('every item glyph is a 10x10 grid', () => {
+    for (const [kind, glyph] of Object.entries(ITEM_GLYPHS)) {
+      expect(glyph.length, kind).toBe(GLYPH);
+      for (const row of glyph) expect(row.length, `${kind}: ${row}`).toBe(GLYPH);
+    }
+  });
+
+  it('the glyph wears the shared 12x12 tile', () => {
+    expect(ITEM_TILE).toBe(ICON);
+  });
 });
