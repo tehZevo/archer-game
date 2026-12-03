@@ -7,9 +7,10 @@ import { game, player } from './state';
 import { dev, resetStats } from './dev';
 import { spendStat, STAT_INFO, STAT_KEYS, statTotal, recalcStats } from './progress';
 import { armorDef, gear, wear, weaponWatt } from './gear';
-import type { GearKind } from './gear';
-import { SLOTS, inventory } from './inventory';
+import type { GearItem, GearKind } from './gear';
+import { SLOTS, inventory, itemLabel } from './inventory';
 import type { Item } from './inventory';
+import { clamp } from './util';
 import { arrowsFree, settingsKey, settingsTap, settingsUi, SETTING_ROWS, stepSetting } from './settings';
 import { drawSettings } from './settingsdraw';
 import { achUi, ACHIEVEMENTS } from './achievements';
@@ -90,7 +91,7 @@ const topicLayer = (): Layer => ({
 function listLayer(m: PauseMenu): Layer {
   switch (m.page) {
     case 'stats': return { count: () => statRows().length, get: () => m.row, set: (i) => m.row = i };
-    case 'inventory': return { count: () => SLOT_COUNT, get: () => m.row, set: (i) => m.row = i };
+    case 'inventory': return { count: () => bagRows(), get: () => m.row, set: (i) => m.row = i };
     case 'skills': return { count: () => tabSkills(skillScreen.tab).length, get: () => skillScreen.sel, set: (i) => skillScreen.sel = i };
     case 'settings': return {
       count: () => SETTING_ROWS.length, get: () => settingsUi.sel, set: (i) => settingsUi.sel = i,
@@ -236,62 +237,48 @@ function wrap(s: string, n: number): string[] {
   return out;
 }
 
-/* ---- the bag page: what you wear, then what you carry ----
-   One list of slots: the weapon and armour you wear across the top, then the
-   30-slot grid of spares below. The cursor walks all of them, and Z means the
-   same thing anywhere: this piece goes on, and what it replaces takes the
-   freed slot. Taking a worn piece off needs a free grid slot, which is why
-   the two live on the same screen. */
+/* ---- the bag page: a list of what you carry, and a pane ----
+   The list on the left is what you carry, in the order you picked it up; the
+   pane on the right names what you wear and gives the selected row its own
+   numbers. Z on a row opens its menu, and what it replaces takes the freed
+   slot. The pair you wear isn't part of the list, so the cursor only ever
+   walks the items in your bag. */
 
-/** The worn slots, left to right. */
+/** The worn pair, top to bottom of the pane. */
 const WORN: GearKind[] = ['weapon', 'armor'];
-/** How many of the page's slots are the pair you wear (the rest is the grid). */
-export const WORN_SLOTS = WORN.length;
-/** The page's slots: the two you wear, then the grid's 30. */
-export const SLOT_COUNT = WORN_SLOTS + SLOTS;
 
-const CELL = 14, GAP = 6, COLS = 6, ROWS = 5;
-/** The space between the two worn cells, wide enough for their labels. */
-const WORN_GAP = 40;
+/** The list's column and the pane to its right. */
+const BAG_LIST = { x: 4, w: 140 }, INFO = { x: 148, w: 88 };
+/** Rows on screen at once. The list scrolls one row at a time past this. */
+export const VISIBLE = 8;
+const ROW_H = 16, LIST_TOP = STRIP_H + 14;
+/** A change that helps, and one that doesn't. */
+const BETTER = '#8ec5ff', WORSE = '#e88a7a';
 
 /** A rectangle in screen space. */
 interface Box { x: number; y: number; w: number; h: number }
 
-/** The worn pair's box, centred under the strip. */
-function wornBox(): Box {
-  const { w } = game.view;
-  const gw = WORN_SLOTS * CELL + (WORN_SLOTS - 1) * WORN_GAP;
-  return { x: Math.floor((w - gw) / 2), y: STRIP_H + 14, w: gw, h: CELL };
+/** The list's rows: the items you carry. The 30-slot cap reads as a count. */
+export const bagRows = (): number => inventory.length;
+
+/** The row's item, or null past the end of a short bag. */
+export const rowItem = (i: number): Item | null => inventory[i] ?? null;
+
+/** The list's top row: it starts scrolling once the cursor passes the middle,
+ *  so the next few items stay visible below it. */
+export const listTop = (row: number): number =>
+  clamp(row - (VISIBLE >> 1), 0, Math.max(0, bagRows() - VISIBLE));
+
+/** The visible row `r`'s rectangle, the list scrolled to its top row. */
+const rowRect = (r: number): Box => ({ x: BAG_LIST.x, y: LIST_TOP + r * ROW_H, w: BAG_LIST.w, h: ROW_H });
+
+/** The row a click at (x, y) lands on, or -1 outside the list. The list
+ *  scrolls, so this reads the cursor's own row back. */
+export function bagRowAt(x: number, y: number, m: PauseMenu): number {
+  if (x < BAG_LIST.x || x >= BAG_LIST.x + BAG_LIST.w) return -1;
+  const r = Math.floor((y - LIST_TOP) / ROW_H);
+  return r >= 0 && r < VISIBLE ? listTop(m.row) + r : -1;
 }
-
-/** The grid's box, below them. */
-function gridBox(): Box {
-  const { w } = game.view;
-  const gw = COLS * CELL + (COLS - 1) * GAP;
-  const gh = ROWS * CELL + (ROWS - 1) * GAP;
-  return { x: Math.floor((w - gw) / 2), y: STRIP_H + 40, w: gw, h: gh };
-}
-
-/** The page's slot at cursor `i`, as a rectangle. */
-function slotRect(i: number): Box {
-  if (i < WORN_SLOTS) {
-    const b = wornBox();
-    return { x: b.x + i * (CELL + WORN_GAP), y: b.y, w: CELL, h: CELL };
-  }
-  const b = gridBox(), g = i - WORN_SLOTS;
-  return {
-    x: b.x + (g % COLS) * (CELL + GAP), y: b.y + Math.floor(g / COLS) * (CELL + GAP),
-    w: CELL, h: CELL,
-  };
-}
-
-/** What the cursor's slot holds. A worn piece and a grid piece are the same
- *  kind of thing here, which is what lets Z do one job on any of them. */
-const slotItem = (i: number): Item | null =>
-  i < WORN_SLOTS ? (gear[WORN[i]] && { what: 'gear', gear: gear[WORN[i]]! }) : inventory[gridSlot(i)] ?? null;
-
-/** The grid slot a cursor below the worn pair points at. */
-const gridSlot = (i: number): number => i - WORN_SLOTS;
 
 /** The one icon every item wears, until each kind gets its own art. */
 function itemIcon(x: number, y: number, item: Item): void {
@@ -302,40 +289,73 @@ function itemIcon(x: number, y: number, item: Item): void {
   ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 9, 9);
 }
 
-/** What a slot reads as, in the gap under its cell. The worn pair name the
- *  slot they fill; a stack shows its kind, a spare its level. */
-const slotLabel = (i: number): string => {
-  if (i < WORN_SLOTS) return WORN[i].toUpperCase();
-  const s = inventory[gridSlot(i)];
-  if (!s) return '';
-  return s.what === 'potion' ? `${s.potion.toUpperCase()} ${s.tier.toUpperCase()}` : s.what === 'trophy' ? `x${s.count}` : `L${s.gear.lvl}`;
-};
+/** The row's name: a piece of gear names its level, a stack its kind. */
+const rowName = (item: Item): string => itemLabel(item);
 
-/** The selected slot's full description, shown under the grid. */
-function slotNote(i: number): string {
-  const s = slotItem(i);
-  if (!s) return i < WORN_SLOTS ? `${WORN[i].toUpperCase()}: nothing worn` : 'Empty slot';
-  if (s.what === 'potion') return `${s.tier.toUpperCase()} ${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores ${POTION_HEAL[s.tier]} ${s.potion.toUpperCase()}`;
-  if (s.what === 'trophy') return `${s.trophy.toUpperCase()} x${s.count}: a misc`;
-  return `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `DEF ${Math.round(armorDef(s.gear))}`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
+/** The count a row shows: stacks say how many you carry, gear doesn't stack. */
+const rowCount = (item: Item): string => item.what === 'gear' ? '' : `x${item.count}`;
+
+/** The one number a piece of gear is judged by, and what it's called. */
+const statOf = (g: GearItem): number => g.kind === 'weapon' ? weaponWatt(g) : armorDef(g);
+const statName = (g: GearItem): string => g.kind === 'weapon' ? 'WATT' : 'DEF';
+
+/** The pane's line for the selected item: its own number, no rarity. */
+export function itemNumber(item: Item): string {
+  if (item.what === 'potion') return `RESTORES ${POTION_HEAL[item.tier]} ${item.potion.toUpperCase()}`;
+  if (item.what === 'trophy') return 'MISC LOOT';
+  return `${Math.round(statOf(item.gear))} ${statName(item.gear)}`;
+}
+
+/** The change against the piece you wear in that slot (bare skin counts 0). */
+export const itemDelta = (item: Item): number =>
+  item.what === 'gear' ? Math.round(statOf(item.gear) - (gear[item.gear.kind] ? statOf(gear[item.gear.kind]!) : 0)) : 0;
+
+/** One row of the list: the item's icon, its name, and its stack count. */
+function drawRow(m: PauseMenu, i: number, r: number): void {
+  const b = rowRect(r), item = inventory[i], on = m.row === i;
+  ctx.fillStyle = '#0d1526'; ctx.fillRect(b.x, b.y, b.w, b.h);
+  ctx.strokeStyle = on ? GOLD : '#2e3d57'; ctx.lineWidth = 1;
+  ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+  itemIcon(b.x + 1, b.y + 1, item);
+  text(ctx, rowName(item), b.x + 18, b.y + 4, 1, on ? HI : DIM, 'left');
+  const n = rowCount(item);
+  if (n) text(ctx, n, b.x + b.w - 3, b.y + 4, 1, on ? HI : DIM, 'right');
+}
+
+/** The pane: what you wear at the top, the selected row's numbers below. */
+function drawInfo(m: PauseMenu): void {
+  const p = INFO, h = VISIBLE * ROW_H - 2, y0 = LIST_TOP + 2;
+  ctx.fillStyle = '#0d1526'; ctx.fillRect(p.x, LIST_TOP - 1, p.w, h);
+  ctx.strokeStyle = '#2e3d57'; ctx.lineWidth = 1;
+  ctx.strokeRect(p.x + 0.5, LIST_TOP - 0.5, p.w - 1, h - 1);
+  // the pair you wear: icon and name only, their numbers are on their rows
+  WORN.forEach((kind, i) => {
+    const y = y0 + i * 24, worn = gear[kind];
+    text(ctx, kind.toUpperCase(), p.x + 4, y, 1, DIM, 'left');
+    if (!worn) { text(ctx, 'NOTHING', p.x + 4, y + 9, 1, FAINT, 'left'); return; }
+    itemIcon(p.x + 4, y + 7, { what: 'gear', gear: worn });
+    text(ctx, worn.name, p.x + 21, y + 9, 1, HI, 'left');
+  });
+  // the selected row: its name, its own number, and the change it makes
+  const sel = rowItem(m.row), y = y0 + 52;
+  ctx.fillStyle = '#2e3d57'; ctx.fillRect(p.x + 2, y - 5, p.w - 4, 1);
+  if (!sel) { text(ctx, 'NOTHING SELECTED', p.x + 4, y + 2, 1, FAINT, 'left'); return; }
+  text(ctx, rowName(sel), p.x + 4, y + 2, 1, HI, 'left');
+  text(ctx, itemNumber(sel), p.x + 4, y + 12, 1, HI, 'left');
+  if (sel.what === 'gear') {
+    const d = itemDelta(sel);
+    text(ctx, `${d >= 0 ? '+' : ''}${d} ${statName(sel.gear)}`, p.x + 4, y + 22, 1, d >= 0 ? BETTER : WORSE, 'left');
+    text(ctx, 'Z: EQUIP', p.x + 4, y + 32, 1, GOLD, 'left');
+  }
 }
 
 function drawBag(m: PauseMenu): void {
-  const { w, h } = game.view, b = gridBox();
-  text(ctx, `INVENTORY ${inventory.length}/${SLOTS}`, w / 2, STRIP_H + 5, 1, GOLD, 'center');
-  for (let i = 0; i < SLOT_COUNT; i++) {
-    const r = slotRect(i), on = m.row === i;
-    ctx.fillStyle = '#0d1526'; ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.strokeStyle = on ? GOLD : '#2e3d57'; ctx.lineWidth = 1;
-    ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
-    const item = slotItem(i);
-    if (item) itemIcon(r.x, r.y, item);
-    const label = slotLabel(i);
-    // the label sits in the gap under the cell, not inside it
-    if (label) text(ctx, label, r.x + r.w / 2, r.y + r.h + 1, 1, on ? HI : DIM, 'center');
-  }
-  // the selected slot's name, in a line under the grid
-  text(ctx, slotNote(m.row), w / 2, b.y + b.h + 12, 1, HI, 'center');
+  const { w, h } = game.view;
+  // the 30-slot cap reads as a count over the list, not as blank rows
+  text(ctx, `INVENTORY ${inventory.length}/${SLOTS}`, BAG_LIST.x + BAG_LIST.w / 2, STRIP_H + 5, 1, GOLD, 'center');
+  const top = listTop(m.row);
+  for (let r = 0; r < VISIBLE && top + r < bagRows(); r++) drawRow(m, top + r, r);
+  drawInfo(m);
   text(ctx, m.menu ? 'ESC CLOSES' : 'ESC RESUME', w / 2, h - 9, 1, FAINT, 'center');
   if (m.menu) drawItemMenu(m);
 }
@@ -352,37 +372,38 @@ function drawItemMenu(m: PauseMenu): void {
   });
 }
 
-/** The cursor moving with the arrow keys, wrapping round every slot. */
+/** The cursor moving with the arrow keys, wrapping round the list. */
 export function moveSlot(m: PauseMenu, d: -1 | 1): void {
-  m.row = (m.row + d + SLOT_COUNT) % SLOT_COUNT;
+  const n = bagRows();
+  if (n) m.row = (m.row + d + n) % n;
 }
 
 /* ---- the bag page's item menu ----
-   Z on a slot opens a short menu over it: the piece goes on (gear only),
+   Z on a row opens a short menu over it: the piece goes on (gear only),
    gets thrown away, or the menu closes. Four keys, no fifth. */
 
-/** The menu's options for the slot it sits on: gear can go on, anything can
- *  be tossed, and CANCEL closes. A worn piece is already on, so it has two. */
+/** The menu's options for the row it sits on: gear can go on, anything can
+ *  be tossed, and CANCEL closes. */
 export function menuOptions(i: number): string[] {
-  const s = slotItem(i);
+  const s = rowItem(i);
   if (!s) return [];
   const out: string[] = [];
-  if (i >= WORN_SLOTS && s.what === 'gear') out.push('EQUIP');
+  if (s.what === 'gear') out.push('EQUIP');
   out.push('TOSS');
   out.push('CANCEL');
   return out;
 }
 
-/** Z on a slot with a piece in it: open the menu over that slot. */
+/** Z on a row with an item in it: open the menu over that row. */
 export function openMenu(m: PauseMenu): void {
-  if (!slotItem(m.row)) return;
+  if (!rowItem(m.row)) return;
   m.menu = { slot: m.row, sel: 0 };
 }
 
-/** The menu's box, hanging under its slot's cell and kept on screen. */
+/** The menu's box, hanging under the row it sits on and kept on screen. */
 const MENU_W = 48, MENU_ROW = 11;
 export function menuRect(i: number, n: number): Box {
-  const r = slotRect(i), { w, h } = game.view;
+  const r = rowRect(i - listTop(i)), { w, h } = game.view;
   const bh = n * MENU_ROW + 3;
   return {
     x: Math.min(Math.max(Math.round(r.x + r.w / 2 - MENU_W / 2), 2), w - MENU_W - 2),
@@ -396,15 +417,11 @@ export const menuPick = (m: PauseMenu): string => menuOptions(m.menu!.slot)[m.me
 /** Run the picked option and close. Tossing a worn piece leaves you bare. */
 export function menuApply(m: PauseMenu): void {
   const i = m.menu!.slot, equip = menuPick(m) === 'EQUIP';
-  if (equip) wear(gridSlot(i));
-  else {
-    if (i < WORN_SLOTS) gear[WORN[i]] = null;
-    else inventory.splice(gridSlot(i), 1);
-    recalcStats();
-  }
+  if (equip) wear(i);
+  else { inventory.splice(i, 1); recalcStats(); }
   m.menu = null;
   // the piece going on emptied this slot, so keep the cursor on a filled one
-  m.row = Math.min(m.row, WORN_SLOTS + inventory.length - 1);
+  m.row = Math.min(m.row, Math.max(0, bagRows() - 1));
 }
 
 /** The open menu's keys: Up/Down move its cursor, Z runs, Esc closes. */
@@ -484,6 +501,13 @@ export function bindMenuClicks(canvas: HTMLCanvasElement): void {
     if (hit === -1 || hit === 1) { turnPage(hit); return; }
     if (hit) { enterPage(hit); return; }
     if (m.page === 'settings') { settingsTap(x, y, game.view.w, game.view.h, pageSettingsKey); return; }
+    // the bag: a click picks a row, a second click on it opens its menu
+    if (m.page === 'inventory') {
+      const row = bagRowAt(x, y, m);
+      if (row < 0) return;
+      if (m.row === row) openMenu(m); else m.row = row;
+      return;
+    }
     if (m.page !== 'stats' || x < LIST.x || x >= LIST.x + LIST.w) return;
     const row = statRows().findIndex((_, i) => y >= rowY(i) - 1.5 && y < rowY(i) - 1.5 + ROW);
     if (row < 0) return;
