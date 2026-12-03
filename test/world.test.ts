@@ -7,7 +7,7 @@ import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
 import { grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
 import { gear, gearFor } from '../src/gear';
-import { isIcy, isTown, mobLevel, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
+import { isIcy, isTown, mobLevel, pathById, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
 import { killMob } from '../src/combat';
 import { spawnAlpha } from '../src/mobai';
 import { makeShape, SHAPES } from '../src/floorshape';
@@ -563,16 +563,16 @@ describe('spawn groups', () => {
 describe('the map', () => {
   it('enemy levels climb a path\'s range, spread over its floors', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
-    expect(mobLevel({ path: 'shore', floor: 3 })).toBe(5);
-    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(6);
-    expect(mobLevel({ path: 'woods', floor: 5 })).toBe(10);
-    expect(mobLevel({ path: 'reef', floor: 8 })).toBe(75);
+    expect(mobLevel({ path: 'shore', floor: 2 })).toBe(10);
+    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(11);
+    expect(mobLevel({ path: 'woods', floor: 3 })).toBe(20);
+    expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(60);
   });
 
-  it('the world runs from Lv.1 to Lv.95', () => {
+  it('the world runs from Lv.1 to Lv.60', () => {
     const ends = PATHS.flatMap((p) => [mobLevel({ path: p.id, floor: 1 }), mobLevel({ path: p.id, floor: p.floors })]);
     expect(Math.min(...ends)).toBe(1); // Sunlit Shore 1
-    expect(Math.max(...ends)).toBe(95); // Chapel Spire 9
+    expect(Math.max(...ends)).toBe(60); // Tide Pools 5
   });
 
   it('every path\'s levels start above the paths leading into its town', () => {
@@ -598,7 +598,7 @@ describe('the map', () => {
 
     it('each tier starts above where the one below tops out', () => {
       const tiers = pathsByTier();
-      for (let t = 2; t <= 7; t++) expect(lowest(tiers.get(t)!)).toBeGreaterThan(highest(tiers.get(t - 1)!));
+      for (let t = 2; t <= 6; t++) expect(lowest(tiers.get(t)!)).toBeGreaterThan(highest(tiers.get(t - 1)!));
     });
   });
 });
@@ -670,27 +670,30 @@ describe('icy ground (a property of the cold areas)', () => {
     return player.x - x;
   }
 
-  it('the four cold areas are icy on every floor, the rest are not', () => {
-    for (const path of ['mirror', 'crags', 'summit', 'reef']) expect(isIcy({ path, floor: 1 })).toBe(true);
+  it('the cold areas are icy on every floor, the rest are not', () => {
+    for (const path of ['tidepools']) {
+      expect(isIcy({ path, floor: 1 })).toBe(true);
+      expect(isIcy({ path, floor: pathById(path)!.floors })).toBe(true);
+    }
     expect(isIcy({ path: 'shore', floor: 1 })).toBe(false);
-    expect(isIcy({ town: 'stillwater' })).toBe(false);
+    expect(isIcy({ town: 'gearholm' })).toBe(false);
   });
 
   it('the floor modifier hook is empty for now', () => {
-    expect(rollMods('Mirror Lake', () => 0)).toEqual([]);
-    expect(generateFloor({ path: 'mirror', floor: 1 }).mods).toBeFalsy();
+    expect(rollMods('Tide Pools', () => 0)).toEqual([]);
+    expect(generateFloor({ path: 'tidepools', floor: 1 }).mods).toBeFalsy();
   });
 
   it('on ice your grip drops, and you slide further after letting go', () => {
     arena();
     const dry = slideDistance();
-    gotoPlace({ path: 'mirror', floor: 1 });
+    gotoPlace({ path: 'tidepools', floor: 1 });
     expect(grip()).toBe(ICE_GRIP);
     expect(slideDistance()).toBeGreaterThan(dry * 2);
   });
 
   it('an icy floor pays its flat coin rate', () => {
-    gotoPlace({ path: 'mirror', floor: 1 });
+    gotoPlace({ path: 'tidepools', floor: 1 });
     expect(modLine()).toBe('');
     drops.length = 0;
     const m = dummy(100);

@@ -119,10 +119,13 @@ function buildRest(k: TownKit): { x: number; y: number } {
   const deck = level(7, 8, 1);
   ladder(7, deck.top, G);
   npc('shop', at(11) + 4, deck.top);
+  npc('board', at(11), G);
   const terrace = level(21, 8, 1);
   rope(28, terrace.top, G);
-  const bridge = level(13, 6, 2);
-  ladder(13, bridge.top, deck.top); rope(18, bridge.top, terrace.top);
+  const bridge = level(13, 7, 2);
+  ladder(13, bridge.top, deck.top); rope(19, bridge.top, G);
+  npc('stylist', at(22), terrace.top);
+  npc('chairs', at(19), G);
   deco('house', at(10) + T / 2, deck.top); deco('lamp', at(24), terrace.top);
   deco('flowers', at(15) - 2, bridge.top); deco('bench', at(17), G);
   return { x: at(16) + T / 2, y: bridge.top };

@@ -29,7 +29,8 @@ export function dpsTick(m: Mob): void {
   if (counts && (!meter.best || final.dps > meter.best.dps)) meter.best = final;
 }
 
-const dpsFinal = (meter: DpsMeter): DpsRead => reading(meter.dmg, meter.end - meter.start);
+/** The combo's reading, with the millisecond noise of frame-stepped `game.time` rounded off. */
+const dpsFinal = (meter: DpsMeter): DpsRead => reading(meter.dmg, Math.round((meter.end - meter.start) * 1000) / 1000);
 
 /** What the meter shows now: live, damage so far over the time since the
  *  first hit (waits count); frozen, the finished combo's final reading. */

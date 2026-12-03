@@ -96,7 +96,7 @@ describe('status effects', () => {
   });
 
   it('your hits don\'t inflict the area\'s element (enemies\' contact hits do)', () => {
-    gotoPlace({ path: 'swamp', floor: 1 });
+    gotoPlace({ path: 'riverbank', floor: 1 });
     game.mobs = [];
     game.floor.spawns = [];
     const m = dummy(200);

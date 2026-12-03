@@ -77,7 +77,7 @@ describe('enemy types', () => {
   });
 
   describe('on a Beach floor', () => {
-    const beachFloors = [2, 3, 4];
+    const beachFloors = [2, 3];
 
     it('the floor fields a beach pair, and its platforms use only those', () => {
       for (const n of beachFloors) {

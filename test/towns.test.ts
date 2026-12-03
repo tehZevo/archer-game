@@ -40,12 +40,11 @@ describe('Driftwood Rest', () => {
     expect(JSON.stringify(game.floor.platforms)).toBe(layout);
   });
 
-  it('has two ways up and one down, and only training dummies', () => {
-    const [left, right, down] = ways(game.floor);
-    expect(ways(game.floor).length).toBe(3);    expect(placeKey(left.to)).toBe('woods-1');
-    expect(placeKey(right.to)).toBe('meadows-1');
-    expect(left.down).toBeFalsy();
-    expect(right.down).toBeFalsy();
+  it('has one way up and one down, and only training dummies', () => {
+    const [up, down] = ways(game.floor);
+    expect(ways(game.floor).length).toBe(2);
+    expect(placeKey(up.to)).toBe('woods-1');
+    expect(up.down).toBeFalsy();
     expect(down.down).toBe(true);
     expect(placeKey(down.to)).toBe('saltwick');
     for (const m of game.mobs) expect(m.training).toBe(true);
@@ -74,28 +73,21 @@ describe('Driftwood Rest', () => {
     expect(deckTop - loftBottom).toBeGreaterThanOrEqual(player.h + 4);
   });
 
-  it('the right portal leads up into the Meadows, without refilling HP or MP', () => {
+  it('the way up leads into the Woods, without refilling HP or MP', () => {
     player.hp = 5;
     player.mp = 1;
-    standAt(game.floor.portals[1]);
+    standAt(game.floor.portals[0]);
     tap('up');
-    tap('z');
-    expect(here()).toBe('meadows-1');
+    expect(here()).toBe('woods-1');
     expect(player.hp).toBe(5);
     expect(player.mp).toBe(1);
   });
 
-  it('the left portal leads up into the Woods, a different layout', () => {
-    standAt(game.floor.portals[1]);
-    tap('up');
-    tap('z');
-    const meadows = JSON.stringify(game.floor.platforms);
-    gotoPlace(DRIFTWOOD);
-    standAt(game.floor.portals[0]);
-    tap('up');
-    tap('z');
-    expect(here()).toBe('woods-1');
-    expect(JSON.stringify(game.floor.platforms)).not.toBe(meadows);
+  it('the way up leads into the Woods, a different layout', () => {
+    gotoPlace({ path: 'woods', floor: 1 });
+    const woods = JSON.stringify(game.floor.platforms);
+    gotoPlace({ path: 'shore', floor: 1 });
+    expect(JSON.stringify(game.floor.platforms)).not.toBe(woods);
   });
 
   it('skills work in town', () => {
@@ -111,10 +103,10 @@ describe('other towns', () => {
   beforeEach(() => release());
 
   it('a town\'s way down goes to the town its path started from, not the floor below', () => {
-    gotoPlace({ town: 'lanternhollow' });
+    gotoPlace({ town: 'mossgate' });
     standAt(game.floor.portals[game.floor.portals.length - 1]);
     tap('up');
-    expect(here()).toBe('driftwood');
+    expect(here()).toBe('fernwick');
     expect(game.floor.town).toBeTruthy();
   });
 });
@@ -164,7 +156,7 @@ describe('every town', () => {
     t.rest = true;
     gotoPlace({ town: 'driftwood' });
     expect(game.floor.layout).toBe('rest');
-    expect(game.floor.npcs?.map((n) => n.kind)).toEqual(['shop']);
+    expect(game.floor.npcs?.map((n) => n.kind)).toEqual(['shop', 'board', 'stylist', 'chairs']);
     t.rest = false;
   });
 
@@ -309,19 +301,19 @@ describe('the map of towns and paths', () => {
 
 describe('places (a town, or a path and a floor)', () => {
   it('a path\'s floors are followed by the town it ends in', () => {
-    expect(isTown(climb(1))).toBe(true);
-    expect(isTown(climb(2))).toBe(false);
-    expect(isTown(climb(4))).toBe(false);
-    expect(isTown(climb(5))).toBe(true);
-    expect(isTown(climb(6))).toBe(false);
-    expect(isTown(climb(11))).toBe(true);
+    expect(isTown(climb(1))).toBe(true);   // Saltwick Port
+    expect(isTown(climb(2))).toBe(false);  // Sunlit Shore 1
+    expect(isTown(climb(3))).toBe(false);  // Sunlit Shore 2
+    expect(isTown(climb(4))).toBe(true);   // Driftwood Rest
+    expect(isTown(climb(5))).toBe(false);  // Whispering Woods 1
+    expect(isTown(climb(8))).toBe(true);   // Fernwick Hamlet
   });
 
   it('a place reads as its area (no floor number) or its town', () => {
     expect(placeName({ path: 'shore', floor: 1 })).toBe('Sunlit Shore');
     expect(placeName({ path: 'woods', floor: 2 })).toBe('Whispering Woods');
     expect(placeName({ town: 'mossgate' })).toBe('Mossgate Village');
-    expect(placeName({ town: 'lanternhollow' })).toBe('Lanternhollow Town');
+    expect(placeName({ town: 'gearholm' })).toBe('Gearholm City');
   });
 
   it('the HUD shows a floor with its number', () => {
@@ -337,13 +329,13 @@ describe('places (a town, or a path and a floor)', () => {
   });
 
   it('a path ending at several towns gives each one a way down', () => {
-    const p = PATHS.find((x) => x.id === 'caves')!;
-    expect(pathsInto('driftwood').map((x) => x.id)).toEqual(['shore']);
-    p.to.push('driftwood'); // the Caves now end at Driftwood as well as Fernwick
-    gotoPlace({ town: 'driftwood' });
-    expect(pathsInto('driftwood').map((x) => x.id)).toEqual(['shore', 'caves']);
+    const p = PATHS.find((x) => x.id === 'woods')!;
+    expect(pathsInto('fernwick').map((x) => x.id)).toEqual(['woods']);
+    p.to.push('mossgate'); // the Woods now end at Mossgate as well as Fernwick
+    gotoPlace({ town: 'mossgate' });
+    expect(pathsInto('mossgate').map((x) => x.id)).toEqual(['woods', 'riverbank']);
     const downs = game.floor.portals.filter((q) => q.down);
-    expect(downs.map((q) => placeKey(q.to))).toEqual(['saltwick', 'mossgate']);
+    expect(downs.map((q) => placeKey(q.to))).toEqual(['driftwood', 'fernwick']);
     expect(downs.every((q) => q.x > 0 && q.x < WORLD.w)).toBe(true); // both stand on the ground
     p.to.pop();
   });
@@ -355,15 +347,16 @@ describe('places (a town, or a path and a floor)', () => {
     }
   });
 
-  it('some branches end short of the top', () => {
-    const deepest = Math.max(...TOWNS.map((t) => townDepth(t.id)));
-    expect(TOWNS.some((t) => pathsFrom(t.id).length === 0 && townDepth(t.id) < deepest)).toBe(true);
+  it('only the hub tops out with no way up', () => {
+    const leafless = TOWNS.filter((t) => pathsFrom(t.id).length === 0).map((t) => t.id);
+    expect(leafless).toEqual(['gearholm']);
   });
 
   it('the last floor of a path is its end (the boss floor)', () => {
-    expect(isPathEnd({ path: 'shore', floor: 3 })).toBe(true);
-    expect(isPathEnd({ path: 'woods', floor: 5 })).toBe(true);
-    expect(isPathEnd({ path: 'woods', floor: 4 })).toBe(false);
+    expect(isPathEnd({ path: 'shore', floor: 2 })).toBe(true);
+    expect(isPathEnd({ path: 'shore', floor: 1 })).toBe(false);
+    expect(isPathEnd({ path: 'woods', floor: 3 })).toBe(true);
+    expect(isPathEnd({ path: 'woods', floor: 2 })).toBe(false);
     expect(isPathEnd(START)).toBe(false);
   });
 
@@ -413,8 +406,8 @@ describe('training dummy', () => {
     gotoPlace(DRIFTWOOD);
     const d = game.mobs.find((m) => m.training)!;
     expect(ground().y - (d.y + d.h)).toBeLessThanOrEqual(6 * 16); // a few storeys, not seven
-    const rightWayUp = game.floor.portals.find((q) => !q.down && q.x > WORLD.w / 2)!;
-    expect(rightWayUp.y).toBe(ground().y);
+    const wayUp = game.floor.portals.find((q) => !q.down && !q.warp)!;
+    expect(wayUp.y).toBe(ground().y);
   });
 
   it('takes hits and shows every number, but never dies, dodges, moves or gets angry', () => {
