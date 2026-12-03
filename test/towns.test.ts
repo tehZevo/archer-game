@@ -234,6 +234,19 @@ describe('every town', () => {
   });
 
 
+  it('no two portals share the ground they stand on', () => {
+    const bad: string[] = [];
+    for (const id of towns) {
+      gotoPlace({ town: id });
+      const f = game.floor, ps = f.portals;
+      for (let i = 0; i < ps.length; i++)
+        for (let j = i + 1; j < ps.length; j++)
+          if (ps[i].y === ps[j].y && Math.abs(ps[i].x - ps[j].x) < (ps[i].w + ps[j].w) / 2)
+            bad.push(`${id}: ${ps[i].label} on ${ps[j].label}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('no one is standing in a portal', () => {
     const bad: string[] = [];
     for (const id of towns) {
