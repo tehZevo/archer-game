@@ -60,11 +60,11 @@ export const gear = { weapon: null as GearItem | null, armor: null as GearItem |
 export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
-/** The VIT you need in the arm to draw a weapon: 40% of its level, rounded
- *  up, so the bow you can lift is a build choice (a Lv.96 Longbow wants 39).
+/** The VIT you need in the arm to draw a weapon: half its level, rounded up,
+ *  so the bow you can lift is a build choice (a Lv.100 Longbow wants 50).
  *  Armour has no requirement: one gate, one slot. */
 export const req = (item: GearItem): number =>
-  item.kind === 'weapon' ? Math.ceil(item.lvl * 0.4) : 0;
+  item.kind === 'weapon' ? Math.ceil(item.lvl / 2) : 0;
 
 /** True when your VIT is enough to put `item` on. */
 export const liftable = (item: GearItem): boolean => statTotal('vit') >= req(item);
