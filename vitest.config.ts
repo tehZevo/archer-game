@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 // @ts-expect-error: a plain .mjs script, shared with the esbuild build (no types)
 import { MODULE, moduleSource } from './scripts/pngglob.mjs';
+// @ts-expect-error: a plain .mjs script, shared with the esbuild build (no types)
+import { APP_VERSION } from './scripts/version.mjs';
 
 // The game is bundled with esbuild's dataurl loader for .png and .opus: importing
 // one gives you its contents as a data URL string. This does the same in tests.
@@ -25,6 +27,8 @@ const pngGlob = {
 
 export default defineConfig({
   plugins: [pngAsDataUrl, pngGlob],
+  // the same define the esbuild build makes (see scripts/esbuild.mjs)
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   test: {
     include: ['test/**/*.test.ts'],
     setupFiles: ['test/setup.ts'],

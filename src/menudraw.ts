@@ -122,6 +122,8 @@ export function drawMenu(): void {
   const note = menu.note || HINT[items()[menu.sel]];
   text(ctx, note, w / 2, h - 22, 1, menu.note ? GOLD : DIM, 'center');
   text(ctx, 'ARROWS MOVE   Z OR ENTER SELECT', w / 2, h - 11, 1, '#5d708f', 'center');
+  // the build's version, bottom-right (baked in from package.json)
+  text(ctx, `v${__APP_VERSION__}`, w - 2, h - 11, 1, '#5d708f', 'right');
   if (stylist.open) drawStylist(w, h);
   if (settingsUi.open) drawSettings(w, h);
   if (achUi.open) drawAchievements(w, h);
