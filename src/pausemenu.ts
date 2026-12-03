@@ -2,7 +2,6 @@ import { confirmed, pressed } from './input';
 import { POTION_HEAL } from './economy';
 import { critChance, critMult, critOverflow } from './combat';
 import { ctx } from './canvas';
-import { art } from './artsheets';
 import { game, player } from './state';
 import { dev, resetStats } from './dev';
 import { spendStat, STAT_INFO, STAT_KEYS, statTotal, recalcStats } from './progress';
@@ -281,10 +280,9 @@ export function bagRowAt(x: number, y: number, m: PauseMenu): number {
   return r >= 0 && r < VISIBLE ? listTop(m.row) + r : -1;
 }
 
-/** The icon a row's item wears: a 12x12 tile centred in the row (#910).
- *  Potions bring their own per-tier art; gear and trophies share a glyph. */
+/** The icon a row's item wears: a 12x12 tile centred in the row (#910). */
 function itemIcon(x: number, y: number, item: Item): void {
-  ctx.drawImage(item.what === 'potion' ? art(`potion/${item.potion}/${item.tier}`) : itemTile(item), x + 1, y + 1);
+  ctx.drawImage(itemTile(item), x + 1, y + 1);
 }
 
 /** The row's name: a piece of gear names its level, a stack its kind. */
