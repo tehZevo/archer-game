@@ -353,32 +353,40 @@ function drawDev(): void {
 
 /* ---------------- the message feed ----------------
    The game's notes to you (loot, EXP, gold, the boss calling for help)
-   stack bottom-left, newest at the bottom, five tall. Returns the y the
-   chat box sits above. */
-const FEED_X = 2, FEED_ROW = 9, FEED_SWATCH = 5, FEED_SWATCH_GAP = 3;
+   stack up the left edge in the tiny font, newest at the bottom, five
+   tall. Each line sits on its own strip, so the two fade out together.
+   Returns the y the chat box sits above. */
+const FEED_X = 0, FEED_ROW = TINY_H + 2, FEED_SWATCH = 5, FEED_SWATCH_GAP = 3, FEED_PAD = 2;
 function drawFeed(): number {
   const { h } = game.view;
-  const base = h - BAR_BOTTOM - BAR_H - 3; // the lowest line, over the bottom panel
+  const base = h - PANEL.h - 2; // the lowest line, clear of the bars
   const lines = feedLines();
   if (!lines.length) return base;
-  // the backdrop is only as wide as the widest line, so it reads over the world
-  const wide = lines.reduce((m, l) => Math.max(m, textWidth(l.text) + (l.icon ? FEED_SWATCH + FEED_SWATCH_GAP : 0)), 0);
-  const top = base - (lines.length - 1) * FEED_ROW;
-  ctx.fillStyle = '#050a1490';
-  ctx.fillRect(FEED_X, top - 1, Math.min(wide + 6, game.view.w - FEED_X - 2), lines.length * FEED_ROW);
-  lines.forEach((l, i) => {
-    const y = base - (lines.length - 1 - i) * FEED_ROW;
-    let x = FEED_X + 3;
-    ctx.globalAlpha = feedAlpha(l);
-    if (l.icon) { // the loot tile's colour, the same one the item wears on the floor
-      ctx.fillStyle = l.icon;
-      ctx.fillRect(x, y + 1, FEED_SWATCH, FEED_SWATCH);
+  // one strip per line, as wide as that line's own text
+  const rows = lines.map((l, i) => ({
+    l,
+    y: base - (lines.length - 1 - i) * FEED_ROW,
+    w: FEED_PAD * 2 + (l.icon ? FEED_SWATCH + FEED_SWATCH_GAP : 0) + tinyWidth(l.text),
+  }));
+  hudShadow(false); // the strips are flat; the text keeps the HUD's shadow
+  for (const r of rows) {
+    ctx.globalAlpha = feedAlpha(r.l);
+    ctx.fillStyle = '#050a1490';
+    ctx.fillRect(FEED_X, r.y, r.w, FEED_ROW - 1);
+  }
+  hudShadow(true);
+  for (const r of rows) {
+    ctx.globalAlpha = feedAlpha(r.l);
+    let x = FEED_X + FEED_PAD;
+    if (r.l.icon) { // the loot tile's colour, the same one the item wears on the floor
+      ctx.fillStyle = r.l.icon;
+      ctx.fillRect(x, r.y + 1, FEED_SWATCH, FEED_SWATCH);
       x += FEED_SWATCH + FEED_SWATCH_GAP;
     }
-    text(ctx, l.text, x, y, 1, l.col, 'left');
-    ctx.globalAlpha = 1;
-  });
-  return top - FEED_ROW;
+    tinyText(ctx, r.l.text, x, r.y + 1, r.l.col);
+  }
+  ctx.globalAlpha = 1;
+  return rows[0].y - FEED_ROW;
 }
 
 /* ---------------- chat log ----------------

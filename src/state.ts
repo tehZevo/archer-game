@@ -358,8 +358,8 @@ function levelUp(): void {
   // prompt is the headline here, so it takes over the banner from the level-up.
   const j = jobForLevel(player.level);
   if (j.level === player.level && j.job > player.job.job) {
+    // the banner is the headline here, so the feed doesn't repeat it
     bannerMsg(`BECOME A ${j.name.toUpperCase()}`, 'VISIT THE SAGE IN TOWN');
-    logMsg(`You can become a <b>${j.name}</b>: visit the Sage in town`);
   } else {
     bannerMsg(`LEVEL ${player.level}`, `+1 AP${pick ? ' +1 SP' : ''} - ESC TO SPEND`);
   }
