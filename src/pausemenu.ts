@@ -124,22 +124,24 @@ export function move(m: PauseMenu, k: 'up' | 'down' | 'left' | 'right'): void {
 
 /** Open the Esc menu on a page. */
 export function openPause(page: PausePage = 'stats'): void {
-  game.pause = { page, row: 0, layer: 0 };
+  game.pause = { page, row: 0 };
   enterPage(page);
 }
 
-/** Show `page`, from its top. */
+/** Show `page`, from its top. The cursor stays on the page strip's tab you
+ *  picked (see nav.ts), so the page's list is primed at its top row. */
 function enterPage(page: PausePage): void {
   const m = game.pause;
   if (!m) return;
   m.page = page;
   m.row = 0;
-  m.layer = 0;
   m.menu = null;
   if (page === 'skills') resetSkillScreen();
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
   if (page === 'help') resetHelp();
+  // the strip is the top layer of every page's stack
+  m.layer = stack(m).layers.length - 1;
 }
 
 /** Page left (-1) or right (+1), wrapping round. */
