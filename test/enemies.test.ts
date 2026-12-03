@@ -63,11 +63,20 @@ describe('enemy movement', () => {
 describe('enemy types', () => {
   const beach = areaMobs('Sunlit Shore').map((m) => m.n);
 
-  it('every area fields its own 2-3 enemies', () => {
+  it('every area fields its own 2 to AREA_MOB_CAP enemies', () => {
     for (const p of PATHS) {
       const fielded = areaMobs(p.name);
       expect(fielded.length, p.name).toBeGreaterThanOrEqual(2);
-      expect(fielded.length, p.name).toBeLessThanOrEqual(3);
+      expect(fielded.length, p.name).toBeLessThanOrEqual(AREA_MOB_CAP);
+    }
+  });
+
+  it('every path fields a theme in each half of its 10-level band', () => {
+    for (const p of PATHS) {
+      const lvls = areaMobs(p.name).map((m) => m.lvl);
+      const mid = p.lvl[0] + 4; // the band splits 1-5 and 6-10
+      expect(lvls.some((l) => l <= mid), p.name).toBe(true);
+      expect(lvls.some((l) => l > mid), p.name).toBe(true);
     }
   });
 
