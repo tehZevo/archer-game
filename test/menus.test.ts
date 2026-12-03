@@ -361,6 +361,7 @@ describe('the Esc menu\'s HELP page', () => {
   it('Up climbs from the list to the topic column, then up it, then to the strip', () => {
     tap('h');
     tap('z'); // the topic with a list, so there is a row to climb from
+    tap('down'); tap('down'); // off the page strip, down through the column
     tap('up');
     expect(game.pause?.layer).toBe(1);
     expect(helpUi.tab).toBe(1); // climbing to the column keeps the topic showing
@@ -376,6 +377,7 @@ describe('the Esc menu\'s HELP page', () => {
   it('Down scrolls the list', () => {
     tap('h');
     tap('z');
+    game.pause!.layer = 0; // start in the list, below the topic column
     tap('down');
     expect(helpUi.sel).toBe(1);
   });
@@ -422,6 +424,37 @@ describe('Esc menu key repeat', () => {
     const row = game.pause!.row;
     step(5);
     expect(game.pause!.row).toBe(row);
+  });
+});
+
+// The page strip along the top keeps the cursor you left it with (#989).
+describe('the Esc menu\'s page strip', () => {
+  afterEach(() => { game.pause = null; });
+
+  it('the cursor starts on the tab, with the page\'s list primed at its top', () => {
+    arena(30);
+    openPause();
+    expect(game.pause!.layer).toBe(1); // the strip, above the page's list
+    expect(game.pause!.page).toBe('stats');
+    expect(game.pause!.row).toBe(0);
+  });
+
+  it('Left/Right page from the tab and the cursor stays on it', () => {
+    arena(30);
+    openPause();
+    tap('right');
+    expect(game.pause!.page).toBe('inventory');
+    expect(game.pause!.layer).toBe(1);
+    expect(game.pause!.row).toBe(0); // the BAG opens on its first slot
+  });
+
+  it('on SKILLS, one Down descends from the strip to the tier row', () => {
+    arena(10);
+    player.job = JOBS[1];
+    openPause('skills');
+    expect(game.pause!.layer).toBe(2); // the strip, above the tier row
+    tap('down');
+    expect(game.pause!.layer).toBe(1);
   });
 });
 
