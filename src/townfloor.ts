@@ -1,3 +1,4 @@
+import { NPC_R } from './economy';
 import { WORLD, TILE } from './config';
 import { pathsFrom, pathsInto, placeName, townById, townIndex, type Place } from './world';
 import type { Rng } from './rng';
@@ -183,15 +184,26 @@ export function townFloor(town: string, rng: Rng): Floor {
   // The warp pedestal: a plinth four tiles wide and one high in the middle of
   // the square. You can jump up onto it and stand there, and it is the town's
   // one way to travel town to town (the ways up only lead up: see usePortal).
-  // It takes the first four columns the plan's decks leave clear, so it never
-  // stands inside one of them.
+  // It takes the first four columns the rest of the town leaves clear, so it
+  // never stands inside a deck, under a climb, or on top of a person.
   const WIDTH = 4;
-  const occupied = (col: number): boolean => platforms.some((p) => p !== ground && p.x === col * T && p.y < G);
+  /** The warp's trigger reaches this far past the plinth on each side, so
+   *  clearance is measured over the wider of the two. */
+  const REACH = 10;
+  const taken = (col: number): boolean => {
+    const lo = col * T - REACH, hi = lo + WIDTH * T + 2 * REACH;
+    // Anything standing in the span counts: a deck, a climb, or a person, who
+    // takes up a body's width either side of where they stand.
+    const overlaps = (from: number, to: number): boolean => to > lo && from < hi;
+    return platforms.some((p) => p !== ground && p.y < G && overlaps(p.x, p.x))
+      || [...ladders, ...ropes].some((c) => overlaps(c.x, c.x))
+      || npcs.some((n) => overlaps(n.x - NPC_R, n.x + NPC_R));
+  };
   const centre = Math.floor(COLS / 2) - (WIDTH >> 1);
   const pedCol = (() => {
     for (let d = 0; d <= COLS; d++)
       for (const c of d ? [centre + d, centre - d] : [centre])
-        if (c >= 0 && c + WIDTH <= COLS && !Array.from({ length: WIDTH }, (_, i) => c + i).some(occupied)) return c;
+        if (c >= 0 && c + WIDTH <= COLS && !taken(c)) return c;
     return centre;
   })();
   // `plinth` is one tile tall, so its top is a single step up from the ground
