@@ -1,10 +1,10 @@
-import { P } from './config';
+import { GEAR_POOL, P, POTION_POOL } from './config';
 import { MAX_LEVEL, recalcStats, statTotal } from './progress';
 import { COIN_LIFE, fallDrop } from './economy';
-import { addGear, addTrophy, clearInventory, invFull, inventory, itemLabel, type FloorItem } from './inventory';
+import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
-import type { DropTable, Floor, Mob } from './types';
+import type { Floor, LootRates, Mob } from './types';
 
 /* ============================================================
  * Equipment: a weapon and an armor piece, one equipped per slot,
@@ -70,7 +70,8 @@ export const liftable = (item: GearItem): boolean => statTotal('vit') >= req(ite
 
 /** True when picking this up would succeed: a stack always has room for one
  *  more, a piece of gear needs a free slot. */
-export const takeable = (item: FloorItem): boolean => item.what === 'trophy' || !invFull();
+export const takeable = (item: FloorItem): boolean =>
+  item.what === 'trophy' || item.what === 'potion' && potionCount(item.potion) < CARRY_MAX || !invFull();
 
 /** Put a piece of gear in the inventory grid. False when it is full. */
 export function equip(item: GearItem): boolean {
@@ -106,10 +107,11 @@ export function clearGear(): void {
 }
 
 /* ---------------- Drops ----------------
- * A defeated enemy rolls its drop table: its trophy (see the `drop` on each
- * MOB_TYPES row, #750) plus a weapon and an armour piece, each on its own.
- * Whatever lands falls to the floor under the body and sits there until you
- * walk over it, then stacks in the bag. */
+ * A defeated enemy rolls the game's three loot rates (#953): each trophy on
+ * its list, a piece of gear from the shared pool, and a potion. Each rolls on
+ * its own, so one kill can drop several. An item's chance is its kind's rate
+ * divided by its rarity, and a boss multiplies all three. Whatever lands
+ * falls to the floor under the body and sits there until you walk over it. */
 
 export interface GearDrop {
   item: FloorItem;
@@ -120,16 +122,12 @@ export interface GearDrop {
   t: number;
 }
 
-/** What a mob with no `drops` of its own rolls: the trophy at one in twelve,
- *  each piece of gear at one in a hundred and twenty. */
-export const DEFAULT_DROPS: DropTable = {
-  trophy: P.TROPHY_CHANCE, weapon: P.GEAR_CHANCE, armor: P.GEAR_CHANCE,
+/** The table one kill rolls: the game's three rates, a boss's multiplied. */
+export const dropTable = (m: Mob): LootRates => {
+  const r = P.LOOT_RATES;
+  if (!m.boss) return r;
+  return { trophy: r.trophy * P.BOSS_LOOT_MULT, gear: r.gear * P.BOSS_LOOT_MULT, potion: r.potion * P.BOSS_LOOT_MULT };
 };
-
-/** The table one kill rolls: the defaults, with whatever the mob overrides.
- *  A boss takes everything. */
-export const dropTable = (m: Mob): DropTable =>
-  m.boss ? { trophy: 1, weapon: 1, armor: 1 } : { ...DEFAULT_DROPS, ...m.type.drops };
 
 export const gearDrops: GearDrop[] = [];
 /** A piece just picked up, on its way into your hands (the item is already
@@ -143,16 +141,30 @@ const GEAR_LIFT = 4;
 /** The floor the drops lie on: they are left behind with it, like coins. */
 let onFloor: Floor | null = null;
 
-/** Roll the mob's table and drop what lands: one pile per piece, all three
- *  can land on the same kill. Gear is made for the enemy's level. */
+/** Pick one entry from a shared pool: its chance is the pool's rate divided by
+ *  the entry's own rarity, which defaults to 1.0. */
+function pick<T extends { rarity?: number }>(pool: T[], rate: number): T | null {
+  if (pool.length === 0) return null;
+  const e = pool[Math.floor(Math.random() * pool.length)];
+  return Math.random() < rate / (e.rarity ?? 1) ? e : null;
+}
+
+/** Roll the mob's three rates and drop what lands: one pile per piece, all
+ *  three can land on the same kill. Gear is sized for the player. */
 export function dropGear(m: Mob): void {
   const t = dropTable(m), y = m.y + m.h - GEAR_LIFT;
   const drop = (item: FloorItem): void => {
     gearDrops.push({ item, x: m.x, y, vy: -150, landed: false, t: COIN_LIFE });
   };
-  if (Math.random() < t.trophy) drop({ what: 'trophy', trophy: m.type.drop ?? 'Trophy', count: 1 });
-  if (Math.random() < t.weapon) drop({ what: 'gear', gear: gearFor('weapon', m.level) });
-  if (Math.random() < t.armor) drop({ what: 'gear', gear: gearFor('armor', m.level) });
+  // Each trophy on the mob's list rolls on its own, at the game's trophy rate.
+  for (const trophy of m.type.drops ?? ['Trophy'])
+    if (Math.random() < t.trophy) drop({ what: 'trophy', trophy, count: 1 });
+  // Gear and potions come from the game's shared pools, not the mob's row,
+  // and a piece of gear is made for the player who earned it.
+  for (const kind of ['weapon', 'armor'] as const)
+    if (pick(GEAR_POOL[kind], t.gear)) drop({ what: 'gear', gear: gearFor(kind, player.level) });
+  const p = pick(POTION_POOL, t.potion);
+  if (p) drop({ what: 'potion', potion: p.potion, count: p.count ?? 1 });
 }
 
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
@@ -177,7 +189,9 @@ export function updateGear(dt: number): void {
  *  to the pet. */
 export function takeGear(d: GearDrop, byPet = false): boolean {
   if (!takeable(d.item)) return false;
-  if (d.item.what === 'gear') equip(d.item.gear); else addTrophy(d.item.trophy, d.item.count);
+  if (d.item.what === 'gear') equip(d.item.gear);
+  else if (d.item.what === 'potion') addPotion(d.item.potion, d.item.count);
+  else addTrophy(d.item.trophy, d.item.count);
   gearDrops.splice(gearDrops.indexOf(d), 1);
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
   logMsg(`Bagged ${itemLabel(d.item)}`);

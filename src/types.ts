@@ -154,19 +154,18 @@ export interface MobType {
   fly?: boolean;
   /** Areas this enemy lives in (see world.ts); none = the fallback pool for areas without their own set. */
   areas?: string[];
-  /** The trophy this kind is known for, e.g. 'Green Shell' (see #750). */
-  drop?: string;
-  /** Chances to raise above the shared defaults for a generous mob (see gear.ts). */
-  drops?: Partial<DropTable>;
+  /** The trophies this kind carries, e.g. ['Green Shell'] (see #750 and #953).
+   *  Each one rolls on its own at the game's trophy rate. */
+  drops?: string[];
 }
 
-/** What one kill rolls. Each piece is rolled on its own, so a kill can drop
- *  more than one thing; the rates default to `P` and a mob's `drops` row
- *  overrides them (see gear.ts's `dropTable`). */
-export interface DropTable {
+/** The game's three drop rates, one per kind of loot (see P.LOOT_RATES). An
+ *  item's own chance is its kind's rate divided by its rarity, and a boss
+ *  multiplies all three (see gear.ts's `dropTable`). */
+export interface LootRates {
   trophy: number;
-  weapon: number;
-  armor: number;
+  gear: number;
+  potion: number;
 }
 
 /** A spawn zone: one per platform that has enemies. Waves top it up to `cap`. */

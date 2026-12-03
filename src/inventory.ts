@@ -23,9 +23,9 @@ export interface PotionStack { what: 'potion'; potion: PotionKind; count: number
 export interface TrophyStack { what: 'trophy'; trophy: string; count: number }
 export type Item = GearSlot | PotionStack | TrophyStack;
 
-/** What lies on the floor waiting to be picked up (see gear.ts): potions come
- *  out of a mob as coins, so only these two kinds are ever lying there. */
-export type FloorItem = GearSlot | TrophyStack;
+/** What lies on the floor waiting to be picked up (see gear.ts): a mob's three
+ *  rolls — its trophy, a piece of gear, a potion. */
+export type FloorItem = GearSlot | PotionStack | TrophyStack;
 
 /** What the shopkeeper buys back: gear and potions (trophies are for keeping). */
 export type Sellable = GearSlot | PotionStack;

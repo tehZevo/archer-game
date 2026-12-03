@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, climb, dummy, ground, memoryStorage, SNAIL, step, tap } from './helpers';
-import { MOB_TYPES, P } from '../src/config';
+import { GEAR_POOL, MOB_TYPES, P } from '../src/config';
 import { confirmUi } from '../src/confirm';
 import { visitSage } from '../src/sage';
 import { skillStatus } from '../src/skillscreen';
@@ -315,24 +315,53 @@ describe('equipment', () => {
       expect(gearDrops[0].item.count).toBe(1);
     });
 
-    it('the table rolls a trophy and both gear slots, each on its own', () => {
-      expect(dropTable(dummy(100))).toEqual({ trophy: P.TROPHY_CHANCE, weapon: P.GEAR_CHANCE, armor: P.GEAR_CHANCE });
-      const m = dummy(100);
-      m.type = { ...m.type, drops: { weapon: 1 } }; // a mob generous with its weapons
-      expect(dropTable(m)).toEqual({ trophy: P.TROPHY_CHANCE, weapon: 1, armor: P.GEAR_CHANCE });
+    it('the table is the game\'s three rates, a boss\'s all multiplied', () => {
+      expect(dropTable(dummy(100))).toEqual(P.LOOT_RATES);
+      const b = dummy(100);
+      b.boss = true;
+      expect(dropTable(b)).toEqual({
+        trophy: P.LOOT_RATES.trophy * P.BOSS_LOOT_MULT,
+        gear: P.LOOT_RATES.gear * P.BOSS_LOOT_MULT,
+        potion: P.LOOT_RATES.potion * P.BOSS_LOOT_MULT,
+      });
     });
 
-    it('one kill can drop all three', () => {
+    it('a mob\'s list is plain trophies and each one rolls on its own', () => {
       gearDrops.length = 0;
       const m = dummy(100);
-      m.type = { ...m.type, drops: { trophy: 1, weapon: 1, armor: 1 } };
+      m.type = { ...m.type, drops: ['Blue Shell', 'Crab Claw', 'Rabbit\'s Foot'] };
+      vi.spyOn(Math, 'random').mockReturnValue(0); // everything rolls true
       killMob(m);
-      expect(gearDrops).toHaveLength(3);
+      expect(gearDrops.filter((d) => d.item.what === 'trophy').map((d) => (d.item as { trophy: string }).trophy))
+        .toEqual(['Blue Shell', 'Crab Claw', 'Rabbit\'s Foot']);
+      vi.restoreAllMocks();
+    });
+
+    it('gear and potions come off the shared pools, the gear sized for you', () => {
+      gearDrops.length = 0;
+      player.level = 20; // the enemy is a Lv.8 snail, you are not
+      vi.spyOn(Math, 'random').mockReturnValue(0); // everything rolls true
+      killMob(dummy(100));
       const items = gearDrops.map((d) => d.item);
-      expect(items.some((i) => i.what === 'trophy' && i.trophy === 'Blue Shell')).toBe(true);
-      // the gear is made for the level of the enemy it came off
-      expect(items.some((i) => i.what === 'gear' && i.gear.kind === 'weapon' && i.gear.lvl === m.level)).toBe(true);
-      expect(items.some((i) => i.what === 'gear' && i.gear.kind === 'armor' && i.gear.lvl === m.level)).toBe(true);
+      expect(items.some((i) => i.what === 'gear' && i.gear.kind === 'weapon' && i.gear.lvl === 20)).toBe(true);
+      expect(items.some((i) => i.what === 'gear' && i.gear.kind === 'armor' && i.gear.lvl === 20)).toBe(true);
+      expect(items.some((i) => i.what === 'potion')).toBe(true);
+      vi.restoreAllMocks();
+    });
+
+    it('an item\'s rarity divides its kind\'s rate', () => {
+      gearDrops.length = 0;
+      const pool = GEAR_POOL.weapon;
+      pool.length = 0;
+      pool.push({ rarity: 2 }); // one item, at half the gear rate
+      vi.spyOn(Math, 'random').mockReturnValue(P.LOOT_RATES.gear / 2 - 0.001); // just under
+      killMob(dummy(100));
+      expect(gearDrops.some((d) => d.item.what === 'gear' && d.item.gear.kind === 'weapon')).toBe(true);
+      gearDrops.length = 0;
+      vi.spyOn(Math, 'random').mockReturnValue(P.LOOT_RATES.gear / 2 + 0.001); // just over
+      killMob(dummy(100));
+      expect(gearDrops.some((d) => d.item.what === 'gear' && d.item.gear.kind === 'weapon')).toBe(false);
+      vi.restoreAllMocks();
     });
 
     it('a piece dropped in mid-air falls and lands on the floor', () => {
