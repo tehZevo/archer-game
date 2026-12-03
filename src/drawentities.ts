@@ -350,8 +350,12 @@ const ECHO_TINT = '#7fb8ff';
  *  shoot animation's draw, release and follow-through fit a hasted attack. */
 const castSince = (): number => (player.castTotal - player.castT) * atkSpeed();
 
-/** A missed attack's i-frames are invisible (see combat's MISS_IFRAMES). */
-const invulnAlpha = (): number => (player.invuln > 0 && !player.invulnQuiet ? 0.8 : 1);
+/** A missed attack's i-frames are invisible (see combat's MISS_IFRAMES).
+ *  A real hit blinks: she swaps between see-through and opaque every
+ *  BLINK_STEP s, for the whole of the i-frames. */
+export const BLINK_STEP = 1 / 8, HIT_ALPHA = 0.8;
+export const invulnAlpha = (): number =>
+  player.invuln > 0 && !player.invulnQuiet && Math.floor(player.invuln / BLINK_STEP) % 2 === 0 ? HIT_ALPHA : 1;
 
 export function drawPlayer(): void {
   if (getPlayerDeath()) return; // down: the tombstone and ghost stand in for her (drawPlayerDeath)
