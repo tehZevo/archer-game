@@ -21,10 +21,13 @@ function standOn(p: Portal): void {
   player.climb = null;
 }
 
-/** Stand on the town's way up. */
-function atTheSummit(): void { standOn(game.floor.portals.find((q) => !q.down)!); }
+/** Stand on the town's warp pedestal (the one portal that lists the towns). */
+function atThePedestal(): void { standOn(game.floor.portals.find((q) => q.warp)!); }
 
-describe('the summit portal warp', () => {
+/** Stand on the town's way up (one per path out of town). */
+function atTheSummit(): void { standOn(game.floor.portals.find((q) => !q.down && !q.warp)!); }
+
+describe('the warp pedestal', () => {
   beforeEach(() => {
     release();
     closeWarp();
@@ -39,46 +42,38 @@ describe('the summit portal warp', () => {
     expect(game.visited.length).toBe(3); // a repeat visit doesn't list it twice
   });
 
-  it('the way up is free, and each town you have reached costs the fee', () => {
-    const up = game.floor.portals.find((q) => !q.down)!;
-    atTheSummit();
+  it('the pedestal lists every town you have reached, for the fee', () => {
+    atThePedestal();
     tap('up');
     expect(warpUi.open).toBe(true);
-    const rows = warpRows();
-    expect(rows[0].to).toEqual(up.to);
-    expect(rows[0].price).toBe(0);
-    expect(rows[0].label).toBe(up.label);
     // the town you're standing in isn't on offer
-    expect(rows.map((r) => r.label)).toEqual([up.label, 'Mossgate Village', 'Saltwick Port']);
-    expect(rows[1].price).toBe(WARP_FEE);
-    expect(nextPlace(DRIFTWOOD)).toEqual(up.to);
+    expect(warpRows().map((r) => r.label)).toEqual(['Mossgate Village', 'Saltwick Port']);
+    expect(warpRows()[0].to).toEqual({ town: 'mossgate' });
+    expect(warpRows()[0].price).toBe(WARP_FEE);
   });
 
   it('Z on a town pays the fee and warps you there', () => {
-    atTheSummit();
+    atThePedestal();
     tap('up');
     wallet.coins = 800;
-    tap('down'); // Mossgate Village
+    tap('down'); // Saltwick Port
     tap('z');
-    expect(here()).toBe('mossgate');
+    expect(here()).toBe('saltwick');
     expect(wallet.coins).toBe(800 - WARP_FEE);
     expect(warpUi.open).toBe(false);
   });
 
-  it('the way up costs nothing', () => {
+  it('the way up costs nothing, and shows no list', () => {
     atTheSummit();
     tap('up');
-    wallet.coins = 100;
-    tap('z');
+    expect(warpUi.open).toBe(false);
     expect(here()).toBe('woods-1');
-    expect(wallet.coins).toBe(100);
   });
 
   it('a town you can\'t afford says so and stays on the list', () => {
-    atTheSummit();
+    atThePedestal();
     tap('up');
     wallet.coins = WARP_FEE - 1;
-    tap('down');
     tap('z');
     expect(warpUi.open).toBe(true);
     expect(warpUi.note).toBe(`NEED ${WARP_FEE}G`);
@@ -88,11 +83,11 @@ describe('the summit portal warp', () => {
 
   it('the list scrolls to keep the picked town in view', () => {
     game.visited = ['saltwick', 'driftwood', 'mossgate', 'fernwick', 'sporehollow', 'glimmerdeep', 'gearholm', 'reedmouth', 'tidewatch'];
-    atTheSummit();
+    atThePedestal();
     tap('up');
-    expect(warpRows().length).toBe(9); // the way up plus eight towns
-    for (let i = 0; i < 8; i++) tap('down');
-    expect(warpUi.sel).toBe(8);
+    expect(warpRows().length).toBe(8); // eight towns, minus the one you're in
+    for (let i = 0; i < 7; i++) tap('down');
+    expect(warpUi.sel).toBe(7);
     expect(warpRows()[warpUi.sel].label).toBe('Tidewatch Outpost');
     // the window shows eight rows, so the picked one sits at the bottom of them
     expect(warpRows().length - warpScroll()).toBeLessThanOrEqual(8);

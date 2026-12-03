@@ -61,8 +61,8 @@ export const SHAPES = Object.keys(PROFILES);
 
 /** Town-only profiles, kept out of SHAPES so climb floors never pick them:
  *  `perch` is the training dummy's narrow ledge against the wall, `step` the
- *  one-tile hop up to its ladder. */
-const TOWN_PROFILES: Record<string, Profile> = { perch: '333', step: '1' };
+ *  one-tile hop up to its ladder, `plinth` the warp pedestal's column. */
+const TOWN_PROFILES: Record<string, Profile> = { perch: '333', step: '1', plinth: '4' };
 
 /** Each slope token: which way it rises (1 up to the right, -1 down) and its run. */
 const SLOPE_TOKENS: Record<string, { dir: 1 | -1; run: SlopeRun }> = {

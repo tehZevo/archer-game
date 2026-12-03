@@ -513,6 +513,8 @@ export interface Portal {
   to: Place;
   /** A town's way back down (always open, even with a boss up). */
   down?: boolean;
+  /** A town's warp pedestal: the one portal that offers the towns you've reached. */
+  warp?: boolean;
   /** Shown above it (towns: where each portal goes). */
   label?: string;
   /** A town's ways up: the level of the enemies where it leads (shown under the label). */
