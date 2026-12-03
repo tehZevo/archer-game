@@ -451,10 +451,6 @@ function drawStrip(m: PauseMenu): void {
     }
     text(ctx, PAGE_NAMES[p], r.x + r.w / 2, r.y + 3, 1, on ? GOLD : DIM, 'center');
   });
-  // a point waiting to be spent: a gold pip on its page's tab
-  const pip = (p: PausePage): void => { const r = tabRect(PAGES.indexOf(p)); ctx.fillStyle = GOLD; ctx.fillRect(r.x + r.w - 4, r.y + 2, 2, 2); };
-  if (player.ap && m.page !== 'stats') pip('stats');
-  if (player.sp && m.page !== 'skills') pip('skills');
   text(ctx, '<', ARROW_W / 2, 5, 1, HI, 'center');
   text(ctx, '>', w - ARROW_W / 2, 5, 1, HI, 'center');
 }
