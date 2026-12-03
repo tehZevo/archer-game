@@ -362,7 +362,7 @@ export const AREA_MOB_CAP = 3;
  *  its last hit; DPS divides by at least MIN_T s, so the first hit doesn't read
  *  as infinite; only combos of BEST_MIN s or more can set the BEST. */
 export const DUMMY_DPS = { GAP: 2, MIN_T: 1, BEST_MIN: 3 } as const;
-export const ELITE = { CHANCE: 1 / 25, SCALE: 2, HP: 5, DMG: 1.6, EXP: 5, COINS: 5 } as const; // rarer, tougher, richer (was 1/8, x4 HP, x1.3 dmg, x3 EXP, 3 piles)
+export const ELITE = { CHANCE: 1 / 25, SCALE: 1.5, HP: 5, DMG: 1.6, EXP: 5, COINS: 5 } as const; // rarer, tougher, richer (was 1/8, x4 HP, x1.3 dmg, x3 EXP, 3 piles)
 
 /** Animation length of each effect; an effect's lifetime t must not exceed it. */
 export const FX_DUR: Record<Fx['type'], number> = {

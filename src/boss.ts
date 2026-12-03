@@ -26,7 +26,7 @@ import type { Mob, MobType, Portal, Spawn } from './types';
 
 export const BOSS = {
   /** size multiple of the enemy it's based on */
-  SCALE: 3,
+  SCALE: 2,
   /** HP, damage and EXP multiples */
   HP: 10, DMG: 3, EXP: 12,
   /** coin piles it drops */
