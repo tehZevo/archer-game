@@ -313,7 +313,7 @@ function slotNote(i: number): string {
   const s = slotItem(i);
   if (!s) return i < WORN_SLOTS ? `${WORN[i].toUpperCase()}: nothing worn` : 'Empty slot';
   if (s.what === 'potion') return `${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores 40% ${s.potion.toUpperCase()}`;
-  if (s.what === 'trophy') return `${s.trophy.toUpperCase()} x${s.count}: a trophy`;
+  if (s.what === 'trophy') return `${s.trophy.toUpperCase()} x${s.count}: a misc`;
   return `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `DEF ${Math.round(armorDef(s.gear))}`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
 }
 

@@ -27,8 +27,8 @@ export type Item = GearSlot | PotionStack | TrophyStack;
  *  rolls — its trophy, a piece of gear, a potion. */
 export type FloorItem = GearSlot | PotionStack | TrophyStack;
 
-/** What the shopkeeper buys back: gear and potions (trophies are for keeping). */
-export type Sellable = GearSlot | PotionStack;
+/** What the shopkeeper buys back: gear, potions, and a mob's misc loot. */
+export type Sellable = GearSlot | PotionStack | TrophyStack;
 
 /** The carried items, in the order they were picked up. The grid draws its
  *  empty slots after the last one. */
