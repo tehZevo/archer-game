@@ -119,6 +119,13 @@ export function addTrophy(name: string, n = 1): boolean {
   return true;
 }
 
+/** The colour each kind of loot wears (the placeholder for the art pass, #751). */
+export function lootColour(item: FloorItem): string {
+  if (item.what === 'trophy') return '#7fc97f';
+  if (item.what === 'potion') return item.potion === 'hp' ? '#e0707a' : '#7a9ce0';
+  return item.gear.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
+}
+
 /** What an item is called, in the bag and in the log line it logs. */
 export const itemLabel = (i: Item): string =>
   i.what === 'gear' ? `${i.gear.name} Lv.${i.gear.lvl}`

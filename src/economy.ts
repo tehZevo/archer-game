@@ -12,6 +12,7 @@ import { openChairShop } from './chairs';
 import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorDef } from './gear';
 import { addPotion, clearInventory, inventory, potionCount, setPotions, strongestPotion } from './inventory';
+import { feedMsg } from './feed';
 import type { GearItem, GearKind } from './gear';
 import type { Sellable } from './inventory';
 import type { PotionTier } from './potionart';
@@ -169,7 +170,7 @@ export function pickUp(): number {
   }
   wallet.coins += got;
   bump('coins', got);
-  if (got) sfx.coin();
+  if (got) { sfx.coin(); feedMsg(`+${got} Gold`); }
   return got;
 }
 

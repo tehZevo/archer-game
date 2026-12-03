@@ -30,6 +30,7 @@ import { stylist } from './stylist';
 import { drawStylist } from './stylistdraw';
 import { drawSkillEditor, skillEditor } from './skilleditor';
 import { chat, logLines, wrap as wrapChat } from './chat';
+import { feedAlpha, feedLines } from './feed';
 import { STATUS } from './status';
 import { modLine } from './floormods';
 import { text, textWidth } from './font';
@@ -330,7 +331,7 @@ function drawHUDItems(): void {
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
   const ey = drawStatusEffects(pad, drawBottomBars());
-  drawChatLog(ey);
+  drawChatLog(Math.min(ey, drawFeed()));
   if (dev.open || game.pause || shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open || warpUi.open) hudShadow(false); // full-screen panels have their own backdrops
   drawOverlays(w, h);
 }
@@ -350,14 +351,44 @@ function drawDev(): void {
   });
 }
 
+/* ---------------- the message feed ----------------
+   The game's notes to you (loot, EXP, gold, the boss calling for help)
+   stack bottom-left, newest at the bottom, five tall. Returns the y the
+   chat box sits above. */
+const FEED_X = 2, FEED_ROW = 9, FEED_SWATCH = 5, FEED_SWATCH_GAP = 3;
+function drawFeed(): number {
+  const { h } = game.view;
+  const base = h - BAR_BOTTOM - BAR_H - 3; // the lowest line, over the bottom panel
+  const lines = feedLines();
+  if (!lines.length) return base;
+  // the backdrop is only as wide as the widest line, so it reads over the world
+  const wide = lines.reduce((m, l) => Math.max(m, textWidth(l.text) + (l.icon ? FEED_SWATCH + FEED_SWATCH_GAP : 0)), 0);
+  const top = base - (lines.length - 1) * FEED_ROW;
+  ctx.fillStyle = '#050a1490';
+  ctx.fillRect(FEED_X, top - 1, Math.min(wide + 6, game.view.w - FEED_X - 2), lines.length * FEED_ROW);
+  lines.forEach((l, i) => {
+    const y = base - (lines.length - 1 - i) * FEED_ROW;
+    let x = FEED_X + 3;
+    ctx.globalAlpha = feedAlpha(l);
+    if (l.icon) { // the loot tile's colour, the same one the item wears on the floor
+      ctx.fillStyle = l.icon;
+      ctx.fillRect(x, y + 1, FEED_SWATCH, FEED_SWATCH);
+      x += FEED_SWATCH + FEED_SWATCH_GAP;
+    }
+    text(ctx, l.text, x, y, 1, l.col, 'left');
+    ctx.globalAlpha = 1;
+  });
+  return top - FEED_ROW;
+}
+
 /* ---------------- chat log ----------------
-   The last few lines sit above the bars (all recent ones while typing),
+   The last few lines sit above the feed (all recent ones while typing),
    and the line being typed sits right above the bars. */
 const LOG_CHARS = 38;
-function drawChatLog(barsY: number): void {
+function drawChatLog(top: number): void {
   const { w } = game.view;
   const now = performance.now();
-  let y = barsY - 3;
+  let y = top;
   if (chat.typing) {
     const caret = Math.floor(now / 400) % 2 ? '_' : ' ';
     const line = ('> ' + chat.draft.toUpperCase() + caret).slice(-LOG_CHARS);
