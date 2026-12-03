@@ -355,22 +355,23 @@ function drawDev(): void {
 /* ---------------- the message feed ----------------
    The game's notes to you (loot, EXP, gold, the boss calling for help)
    stack up the left edge in the tiny font, newest at the bottom, five
-   tall. Each line sits on its own strip so the two fade out together;
-   the strips are all as wide as the widest line, so they read as one
-   block. Returns the y the chat box sits above. */
+   tall. Each line sits on its own strip, sized to that line so the text
+   and its backing fade out together. Returns the y the chat box sits
+   above. */
 const FEED_X = 0, FEED_ROW = TINY_H + 2, FEED_PAD = 2;
 function drawFeed(): number {
   const { h } = game.view;
   const base = h - PANEL.h; // the block's bottom rests on the bars' panel
   const lines = feedLines();
   if (!lines.length) return base;
-  const wide = lines.reduce((m, l) => Math.max(m, tinyWidth(l.text)), 0) + FEED_PAD * 2;
-  const rows = lines.map((l, i) => ({ l, y: base - (lines.length - i) * FEED_ROW }));
+  const rows = lines.map((l, i) => ({
+    l, y: base - (lines.length - i) * FEED_ROW, w: tinyWidth(l.text) + FEED_PAD * 2,
+  }));
   hudShadow(false); // the strips are flat; the text keeps the HUD's shadow
   for (const r of rows) {
     ctx.globalAlpha = feedAlpha(r.l);
     ctx.fillStyle = '#050a1490';
-    ctx.fillRect(FEED_X, r.y, wide, FEED_ROW);
+    ctx.fillRect(FEED_X, r.y, r.w, FEED_ROW);
   }
   hudShadow(true);
   for (const r of rows) {
