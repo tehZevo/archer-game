@@ -66,7 +66,7 @@ export const P = {
   RUSH_DIST: 80,      // px the Rush Toss slide always travels: it stops here, not early
   RUSH_GRAB: 22,      // px ahead of the player the slide picks enemies up
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts
-  RUSH_HIT: 0.4,      // the slide hits each enemy once as it scoops them up, at this share of Rush Toss's damage
+  RUSH_HIT: 1,        // the slide hits each enemy once as it scoops them up, for the skill's advertised damage (the toss adds its own hit on top)
   // Electric Blitz: Q's charged upgrade. A rush you can bank up to 2 of.
   BLITZ_CHARGE_T: 4,   // s to recharge one charge, its only cooldown: one charge refills at a time (a linked skill cuts 1s off)
   BLITZ_MAX: 2,        // charges banked at full

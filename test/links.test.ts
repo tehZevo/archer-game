@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dummy, learn, linksOpen, release, step, stockFervor, tap } from './helpers';
-import { bubbleUp, critChance } from '../src/combat';
+import { baseAttack, bubbleUp, critChance } from '../src/combat';
 import { useTime } from '../src/castrules';
 import { P, SKILLS } from '../src/config';
 import { PLAYER_DEATH_T } from '../src/deaths';
@@ -147,6 +147,19 @@ describe("the rush's toss phase", () => {
     step(1); // the buffered press fires as the move ends
     expect(player.casting.key).toBe('rising-arrows');
     expect(player.face).toBe(-1); // and it fires the way the rush was travelling
+  });
+
+  it('the rush hits for its advertised damage and the toss adds one hit on top', () => {
+    learn(20, 'rush-toss');
+    const m = dummy(130); // one the slide runs into and picks up
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // no crit, average variance
+    const hit = Math.round(baseAttack() * SKILLS['rush-toss'].dmg / 100); // 120% of your attack
+    tap('q'); // the frame the cast starts
+    step(slideFrames() - 3); // mid-slide: the scoop has landed
+    expect(m.hp).toBe(1e6 - hit); // the rush's own 120%
+    step(3); // the slide's use time ends, and the toss strikes
+    expect(m.hp).toBe(1e6 - hit * 2); // and it's one hit, also 120%
+    vi.restoreAllMocks();
   });
 
   it('an empty slide still plays the full toss', () => {
