@@ -230,6 +230,17 @@ describe('enemy waves', () => {
     expect(zones.every((z) => on(z) >= 3 && on(z) <= waveCeil(z))).toBe(true);
   });
 
+  it('the mobs a floor starts with are already on it, and a wave\'s rise in', () => {
+    release();
+    gotoPlace(climb(2));
+    expect(game.mobs.length).toBeGreaterThan(0);
+    expect(game.mobs.every((m) => !m.fadeIn)).toBe(true);
+    game.mobs = [];
+    spawnWave();
+    expect(game.mobs.length).toBeGreaterThan(0);
+    expect(game.mobs.every((m) => m.fadeIn === P.SPAWN_FADE)).toBe(true);
+  });
+
   it('a new enemy fades in over half a second, walking as it arrives', () => {
     arena();
     game.mobs = [];
