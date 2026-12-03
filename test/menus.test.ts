@@ -17,7 +17,9 @@ import {
 } from '../src/settings';
 import { keysUi } from '../src/keys';
 import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
-import { move, openPause, stack } from '../src/pausemenu';
+import { bagRows, itemDelta, itemNumber, listTop, move, openPause, rowItem, stack, VISIBLE } from '../src/pausemenu';
+import { equip, gearFor, wear, weaponWatt } from '../src/gear';
+import { addPotion, addTrophy, clearInventory } from '../src/inventory';
 import { helpUi, isList, linkable, TOPICS } from '../src/linkhelp';
 import { bannerMsg, game, player } from '../src/state';
 import type { SkillKey } from '../src/types';
@@ -866,6 +868,50 @@ describe('the EXP bar', () => {
     player.level = MAX_LEVEL;
     expect(expBar().text).toBe('');
     expect(expBar().pct).toBe(1);
+  });
+});
+
+// The Bag as a scrolling list of what you carry, with a pane beside it (#973).
+describe('the bag list', () => {
+  beforeEach(() => {
+    arena(10);
+    clearInventory();
+  });
+  afterEach(() => { release(); game.pause = null; });
+
+  it('lists what you carry, in the order you picked it up', () => {
+    equip(gearFor('weapon', 5)); // a Short Bow
+    addPotion('hp', 3, 'large');
+    addTrophy('Blue Shell', 2);
+    openPause('inventory');
+    expect(bagRows()).toBe(3); // no blank rows for the 30-slot cap
+    expect(rowItem(0)!.gear.name).toBe('Short Bow');
+    expect(rowItem(1)!.count).toBe(3);
+    expect(rowItem(2)!.trophy).toBe('Blue Shell');
+    expect(game.pause!.row).toBe(0); // and it opens on the first one
+  });
+
+  it('scrolls one row at a time, once the cursor passes the middle', () => {
+    for (let i = 0; i < 20; i++) equip(gearFor('armor', i + 1));
+    openPause('inventory');
+    expect(listTop(0)).toBe(0); // the top of the list starts at the top
+    expect(listTop(VISIBLE / 2)).toBe(0); // the middle row is still on screen
+    game.pause!.row = 5;
+    expect(listTop(5)).toBe(1); // one row past the middle scrolls one row
+    game.pause!.row = 19;
+    expect(listTop(19)).toBe(20 - VISIBLE); // the last row ends at the bottom
+  });
+
+  it('the pane gives the row its number and the change against what you wear', () => {
+    const worn = gearFor('weapon', 10), spare = gearFor('weapon', 20);
+    equip(worn);
+    wear(0); // the Lv.10 goes on, so the list is empty
+    expect(bagRows()).toBe(0); // the pair you wear isn't in the list
+    equip(spare);
+    openPause('inventory');
+    expect(rowItem(0)!.gear.lvl).toBe(20);
+    expect(itemNumber(rowItem(0)!)).toBe(`${Math.round(weaponWatt(spare))} WATT`);
+    expect(itemDelta(rowItem(0)!)).toBe(Math.round(weaponWatt(spare) - weaponWatt(worn)));
   });
 });
 

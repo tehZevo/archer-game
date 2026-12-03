@@ -8,7 +8,6 @@ import { hurtPlayer } from '../src/boss';
 import { killMob } from '../src/combat';
 import { baseWatt, clearGear, dropTable, equip, gear, gearDrops, gearFor, gearDef, req, unequip, wear } from '../src/gear';
 import { SLOTS, addTrophy, inventory, trophyCount } from '../src/inventory';
-import { WORN_SLOTS } from '../src/pausemenu';
 
 /** The gear levels sitting in the grid (a slot's `count` for a potion stack). */
 const levels = (i = -1): number[] | number => {
@@ -256,19 +255,19 @@ describe('equipment', () => {
 
   it('in the Esc menu, Z opens a piece\'s menu: it goes on, then goes', () => {
     equip(gearFor('weapon', 20));
-    equip(gearFor('weapon', 7)); // into the grid's second slot, above the Lv.20
+    equip(gearFor('weapon', 7)); // into the list's second row, below the Lv.20
     tap('escape');
     game.pause!.page = 'inventory';
-    game.pause!.row = WORN_SLOTS + 1; // the grid's second slot, the Lv.7 bow
+    game.pause!.row = 1; // the list's second row, the Lv.7 bow
 
-    tap('z'); // the menu opens over the slot; nothing happens yet
-    expect(game.pause!.menu?.slot).toBe(WORN_SLOTS + 1);
+    tap('z'); // the menu opens over the row; nothing happens yet
+    expect(game.pause!.menu?.slot).toBe(1);
     tap('z'); // its first option is EQUIP
     expect(gear.weapon?.lvl).toBe(7);
     expect(levels(0)).toBe(20); // the Lv.20 bow took its slot back
 
-    tap('z'); // the menu over the grid's first slot, now holding the Lv.20
-    expect(game.pause!.menu?.slot).toBe(WORN_SLOTS);
+    tap('z'); // the menu over the list's first row, now holding the Lv.20
+    expect(game.pause!.menu?.slot).toBe(0);
     tap('down'); // down past EQUIP to TOSS
     tap('z');
     expect(inventory).toHaveLength(0);
