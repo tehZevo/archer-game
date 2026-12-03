@@ -10,6 +10,7 @@ import { armorDef, gear, wear, weaponWatt } from './gear';
 import type { GearKind } from './gear';
 import { SLOTS, inventory } from './inventory';
 import type { Item } from './inventory';
+import { itemTile } from './itemicons';
 import { arrowsFree, settingsKey, settingsTap, settingsUi, SETTING_ROWS, stepSetting } from './settings';
 import { drawSettings } from './settingsdraw';
 import { achUi, ACHIEVEMENTS } from './achievements';
@@ -293,13 +294,10 @@ const slotItem = (i: number): Item | null =>
 /** The grid slot a cursor below the worn pair points at. */
 const gridSlot = (i: number): number => i - WORN_SLOTS;
 
-/** The one icon every item wears, until each kind gets its own art. */
+/** The icon a slot's item wears: a 12x12 tile centred in the 14x14 cell (#910).
+ *  Potions bring their own per-tier art; gear and trophies share a glyph. */
 function itemIcon(x: number, y: number, item: Item): void {
-  // each tier of potion wears its own icon, sized to the tier (see #726)
-  if (item.what === 'potion') { ctx.drawImage(art(`potion/${item.potion}/${item.tier}`), x + 1, y + 1); return; }
-  ctx.fillStyle = '#3a4c68'; ctx.fillRect(x + 3, y + 3, 8, 8);
-  ctx.fillStyle = '#8ea3c2'; ctx.fillRect(x + 3, y + 3, 8, 2);
-  ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 9, 9);
+  ctx.drawImage(item.what === 'potion' ? art(`potion/${item.potion}/${item.tier}`) : itemTile(item), x + 1, y + 1);
 }
 
 /** What a slot reads as, in the gap under its cell. The worn pair name the
