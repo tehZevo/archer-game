@@ -151,7 +151,8 @@ function placePlatform(rng: () => number, c: Climb, layout: Layout, i: number, y
 }
 
 /** Hang a rope/ladder from a summit tile of this block, down to the surface
- *  below. Keep to the tiles `roomy` accepts (when given and any do), and
+ *  below (one pixel short of it, so its foot reads as lying on the ground).
+ *  Keep to the tiles `roomy` accepts (when given and any do), and
  *  among those prefer columns that land on a flat tile so the bottom is easy
  *  to catch. Returns the chosen summit tile (the block's "top"). */
 function hangClimb(rng: () => number, c: Climb, tops: Platform[], roomy?: (t: Platform) => boolean): Platform {
@@ -160,8 +161,11 @@ function hangClimb(rng: () => number, c: Climb, tops: Platform[], roomy?: (t: Pl
   const from = spacious.length ? spacious : tops;
   const flatLanding = from.filter((t) => !landing(t).p.slope);
   const top = pick(rng, flatLanding.length ? flatLanding : from);
-  const climb: Climbable = { x: top.x + TILE / 2, y1: top.y, y2: landing(top).y };
-  if (chance(rng, 0.5)) c.ropes.push(climb); else c.ladders.push(climb);
+  // a rope's foot sits a pixel above the surface it hangs to, so it reads as
+  // lying on the ground rather than sunk into the tile
+  const rope = chance(rng, 0.5);
+  const climb: Climbable = { x: top.x + TILE / 2, y1: top.y, y2: landing(top).y - (rope ? 1 : 0) };
+  if (rope) c.ropes.push(climb); else c.ladders.push(climb);
   return top;
 }
 
