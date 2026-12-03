@@ -7,7 +7,7 @@ import {
   buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICE, SAGE_ITEMS, sellList, shop,
   shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
-import { addPotion, addTrophy, potionCount, SLOTS, inventory } from '../src/inventory';
+import { addPotion, addTrophy, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -429,5 +429,19 @@ describe('the inventory', () => {
     for (let i = 0; i < SLOTS - 1; i++) expect(equip(gearFor('weapon', 1))).toBe(true);
     expect(equip(gearFor('weapon', 2))).toBe(true); // the 30th slot
     expect(equip(gearFor('weapon', 3))).toBe(false);
+  });
+});
+
+// Loot's name, in the feed and on the floor it lies on (see src/inventory.ts).
+describe('an item\'s name', () => {
+  it('gives a potion its size, so a Small and a Large read apart', () => {
+    expect(itemLabel({ what: 'potion', potion: 'hp', tier: 'small', count: 1 })).toBe('Small HP Potion');
+    expect(itemLabel({ what: 'potion', potion: 'mp', tier: 'medium', count: 3 })).toBe('Medium MP Potion');
+    expect(itemLabel({ what: 'potion', potion: 'hp', tier: 'huge', count: 1 })).toBe('Huge HP Potion');
+  });
+
+  it('leaves gear and a mob\'s loot as they are', () => {
+    expect(itemLabel({ what: 'gear', gear: gearFor('weapon', 12) })).toBe('Composite Bow Lv.12');
+    expect(itemLabel({ what: 'trophy', trophy: 'Blue Shell', count: 3 })).toBe('Blue Shell');
   });
 });
