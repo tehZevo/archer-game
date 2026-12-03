@@ -17,7 +17,7 @@ export const MISC_TILE = 12;
 const BAG = [
   '........Rr',
   '.......rRr',
-  '...oooR...',
+  '...oooRr..',
   '...ohhr...',
   '..orrrro..',
   '.ohbbbbBo.',
