@@ -299,8 +299,8 @@ describe('Electric Blitz (the Q upgrade)', () => {
     const x0 = player.x;
     tap('q');
     setKey('right', true);
-    step(Math.floor(P.BLITZ_BUILD * 30) - 2); // still building, and free to turn
-    expect(player.face).toBe(1);
+    step(Math.floor(P.BLITZ_BUILD * 30) - 2); // still building, and locked facing left
+    expect(player.face).toBe(-1);
     expect(player.rush.t).toBe(0);
     setKey('right', false); // let go, so the walk that follows isn't measured too
     step(SLIDE_FRAMES);
@@ -995,7 +995,7 @@ describe('Glide and Acrobatics (bought with SP, not given)', () => {
     setKey('left', true);
     step(1);
     setKey('left', false);
-    expect(player.face).toBe(-1);
+    expect(player.face).toBe(1); // the tumble keeps the direction it launched in
     expect(player.vx).toBeGreaterThan(0);
     expect(player.onGround).toBe(false);
   });
