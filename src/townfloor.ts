@@ -171,6 +171,18 @@ export function townFloor(town: string, rng: Rng): Floor {
     npcs.push({ x, y, kind, name });
   };
   const deco = (kind: DecorKind, x: number, y: number, flip = false): void => { decor.push({ x, y, kind, ...(flip ? { flip } : {}) }); };
+  // The dummy stands on its own low ledge against the right wall (clear of the
+  // minimap up in the corner), one tile up a step and a short ladder. It is
+  // built after the plans, so its place in the floor's lists is the last, but
+  // the warp's clearance check below reads it, so it is described here.
+  const block = (kind: string, cols: number, base: number): number => {
+    const sh = makeShape(kind, (COLS - cols) * T, base, cols, false, rng), id = ++blockId;
+    sh.tiles.forEach((t) => { t.block = id; });
+    platforms.push(...sh.tiles);
+    return Math.min(...sh.tiles.map((t) => t.y));
+  };
+  const perchTop = G - 4 * T, stepTop = G - T;
+  const dummyLadder: Climbable = { x: at(COLS - 1), y1: perchTop, y2: stepTop };
 
   // The plan's decks, climbs, NPCs and decor, and where its way down sits.
   const downAt = buildPlan(plan, { G, T, level, at, ladder, rope, npc, deco });
@@ -185,19 +197,22 @@ export function townFloor(town: string, rng: Rng): Floor {
   // the square. You can jump up onto it and stand there, and it is the town's
   // one way to travel town to town (the ways up only lead up: see usePortal).
   // It takes the first four columns the rest of the town leaves clear, so it
-  // never stands inside a deck, under a climb, or on top of a person.
+  // never stands inside a deck, under a climb, on top of a person, or on the
+  // same patch of ground as one of the town's other ways in and out.
   const WIDTH = 4;
   /** The warp's trigger reaches this far past the plinth on each side, so
    *  clearance is measured over the wider of the two. */
   const REACH = 10;
   const taken = (col: number): boolean => {
     const lo = col * T - REACH, hi = lo + WIDTH * T + 2 * REACH;
-    // Anything standing in the span counts: a deck, a climb, or a person, who
-    // takes up a body's width either side of where they stand.
+    // Anything standing in the span counts: a deck, a climb that starts on the
+    // ground (the ones you drop off), a person (who takes a body's width either
+    // side), or another portal (whose own width is the ground it occupies).
     const overlaps = (from: number, to: number): boolean => to > lo && from < hi;
-    return platforms.some((p) => p !== ground && p.y < G && overlaps(p.x, p.x))
-      || [...ladders, ...ropes].some((c) => overlaps(c.x, c.x))
-      || npcs.some((n) => overlaps(n.x - NPC_R, n.x + NPC_R));
+    return platforms.some((p) => p !== ground && p.y < G && overlaps(p.x, p.x + T))
+      || [...ladders, ...ropes, dummyLadder].some((c) => c.y2 >= G - T && overlaps(c.x - 17, c.x + 17))
+      || npcs.some((n) => overlaps(n.x - NPC_R, n.x + NPC_R))
+      || [...ups, ...down].some((p) => overlaps(p.x - p.w / 2, p.x + p.w / 2));
   };
   const centre = Math.floor(COLS / 2) - (WIDTH >> 1);
   const pedCol = (() => {
@@ -219,19 +234,9 @@ export function townFloor(town: string, rng: Rng): Floor {
   for (const n of npcs)
     for (const p of [...ups, ...down, pedestal])
       if (n.y === p.y && Math.abs(n.x - p.x) < p.w / 2) n.x = p.x + p.w / 2;
-  // the training dummy's perch against the right wall, high over the way up
-  // under it; its ladder stands on a one-tile step you hop onto, so climbing
-  // down never drops you into that portal
-  const block = (kind: string, cols: number, base: number): number => {
-    const sh = makeShape(kind, (COLS - cols) * T, base, cols, false, rng), id = ++blockId;
-    sh.tiles.forEach((t) => { t.block = id; });
-    platforms.push(...sh.tiles);
-    return Math.min(...sh.tiles.map((t) => t.y));
-  };
-  // the dummy stands on its own low ledge against the right wall (clear of
-  // the minimap up in the corner), one tile up a step and a short ladder
-  const perchTop = block('perch', PERCH_W, G - 4 * T), stepTop = block('step', 1, G - T);
-  ladder(COLS - 1, perchTop, stepTop);
+  // the dummy stands on its own low ledge against the right wall
+  block('perch', PERCH_W, perchTop); block('step', 1, stepTop);
+  ladders.push(dummyLadder);
   return {
     dummy: { x: (COLS - PERCH_W) * T + 4, y: perchTop },
     place: { town }, town: true, h: GEN_H, layout: plan,
