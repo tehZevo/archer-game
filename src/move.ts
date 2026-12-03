@@ -11,6 +11,7 @@ import { clamp } from './util';
 import { easeSlide, landDive, travelDive } from './rush';
 import { setPose } from './skillfx';
 import { streaming } from './rapid';
+import { chainsAim } from './castrules';
 
 /** Countdown to Acrobatics's next rising-streak effect. */
 let climbFxT = 0;
@@ -172,10 +173,12 @@ function steer(dt: number, locked: boolean): void {
   // backward keeps it firing ahead.
   // A Feather Step's commitment is the exception: in the air you can turn round in
   // its use and recovery (the tumble keeps its momentum; only facing turns).
-  // A ground rush's slide is the other: its carry and the toss that ends it
-  // follow the slide's own direction (see rush.ts), so turning costs nothing.
+  // A ground rush's slide is the other: its carry, the toss that ends it and
+  // the skill chained off it all follow the slide's own direction (see
+  // rush.ts), so she stays facing it for the whole combo. The Blitz's build,
+  // which happens before the slide, is where she aims.
   const turn = !streaming() && (!locked
-    || player.cast === 'rush'
+    || (player.cast === 'rush' && (player.rush.t <= 0 || chainsAim(player.casting.queued)))
     || (!player.onGround && player.casting.key === 'feather-step'));
   if (turn && held('left')) player.face = -1;
   if (turn && held('right')) player.face = 1;

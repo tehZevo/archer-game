@@ -12,7 +12,7 @@ import { getPlayerDeath, setPlayerDeath, updateCorpses, updatePlayerDeath } from
 import { cast } from './skills';
 import { updateRush } from './rush';
 import { updateRapid } from './rapid';
-import { AIR_FORM, rushHolding } from './castrules';
+import { AIR_FORM, chainsAim, rushHolding } from './castrules';
 import { activeSkill } from './progress';
 import { sfx } from './audio';
 import { decayBoost, waveRate } from './boost';
@@ -162,12 +162,13 @@ function bufferHeld(): boolean {
 /** Fire the buffered skill on the first free frame. It aims the direction you
  *  were holding when you pressed it (captured in queuedFace); holding a new
  *  direction while it's buffered re-aims it, so a buffered combo follows your
- *  stick even though the cast you're in stays locked facing one way. */
+ *  stick even though the cast you're in stays locked facing one way. A chain
+ *  off a ground rush is the exception: it keeps the rush's direction. */
 function fireBuffered(): void {
   const k = player.casting.queued;
   if (!k) return;
   const aim = heldDir();
-  if (aim !== 0) player.casting.queuedFace = aim; // re-aim while buffered
+  if (aim !== 0 && chainsAim(k)) player.casting.queuedFace = aim; // re-aim while buffered
   if (player.casting.queuedFace !== 0) player.face = player.casting.queuedFace;
   if (bufferHeld()) return;
   player.casting.queued = null;

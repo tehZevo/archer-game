@@ -59,6 +59,12 @@ export const rushHolding = (): boolean => {
     && player.castTotal - player.castT < castTime(player.casting.key ?? 'rush-toss');
 };
 
+/** Whether a skill chained off a ground rush picks its own direction. The rush
+ *  keeps her facing the way she started, so the link fires the same way and the
+ *  combo reads as one move; Electric Blitz is the exception, since its bolt
+ *  builds in front of her and a Blitz after a rush goes wherever she turns to. */
+export const chainsAim = (kind: SkillKey | null): boolean => kind === 'electric-blitz';
+
 
 /** Movement skills a rope/ladder grab cuts short: grabbing the climb is the
  *  next move, so it doesn't wait out the Feather Step's use time the way an attack's

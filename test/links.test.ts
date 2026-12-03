@@ -134,6 +134,21 @@ describe("the rush's toss phase", () => {
     expect(player.casting.key).toBe('rising-arrows'); // so it fires once the toss is done
   });
 
+  it('a link off the toss keeps the rush\'s direction, wherever you hold', () => {
+    learn(20, 'rush-toss', 'rising-arrows');
+    player.face = -1; // the rush goes left
+    dummy(130);
+    tap('q');
+    setKey('rising-arrows', true); // buffered, with Right held
+    setKey('right', true);
+    step(1);
+    setKey('rising-arrows', false);
+    linksOpen();
+    step(1); // the buffered press fires as the move ends
+    expect(player.casting.key).toBe('rising-arrows');
+    expect(player.face).toBe(-1); // and it fires the way the rush was travelling
+  });
+
   it('an empty slide still plays the full toss', () => {
     learn(20, 'rush-toss');
     tap('q'); // nothing in range to carry
@@ -151,8 +166,8 @@ describe("the rush's toss phase", () => {
     step(slideFrames() - 4); // mid-slide
     setKey('right', true); // turned round, with the slide still running
     step(1);
-    expect(player.face).toBe(1); // facing follows the key...
-    expect(m.x).toBeLessThan(player.x); // ...but the carried enemy rides the charge
+    expect(player.face).toBe(-1); // the slide keeps its direction...
+    expect(m.x).toBeLessThan(player.x); // ...and so does the carried enemy riding it
     step(3); // the slide's use time ends, and its toss lands
     expect(m.airTime).toBeGreaterThan(0); // tossed, on the side the rush was travelling
     expect(m.x).toBeLessThan(player.x);
