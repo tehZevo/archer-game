@@ -180,26 +180,26 @@ export function townFloor(town: string, rng: Rng): Floor {
     return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true };
   });
   if (down.length) deco('sign', downAt.x - 30, downAt.y);
-  // The warp pedestal: a plinth one tile wide and four high in the middle of
+  // The warp pedestal: a plinth four tiles wide and one high in the middle of
   // the square. You can jump up onto it and stand there, and it is the town's
   // one way to travel town to town (the ways up only lead up: see usePortal).
-  // It takes the first column the plan's decks leave clear, so it never
+  // It takes the first four columns the plan's decks leave clear, so it never
   // stands inside one of them.
+  const WIDTH = 4;
   const occupied = (col: number): boolean => platforms.some((p) => p !== ground && p.x === col * T && p.y < G);
-  const centre = Math.floor(COLS / 2);
+  const centre = Math.floor(COLS / 2) - (WIDTH >> 1);
   const pedCol = (() => {
     for (let d = 0; d <= COLS; d++)
       for (const c of d ? [centre + d, centre - d] : [centre])
-        if (c >= 0 && c < COLS && !occupied(c)) return c;
+        if (c >= 0 && c + WIDTH <= COLS && !Array.from({ length: WIDTH }, (_, i) => c + i).some(occupied)) return c;
     return centre;
   })();
-  // `plinth` is four tiles tall, so its base (the bottom tile's surface) sits
-  // one tile up from the ground and its top three tiles above that
-  const pedestalTop = G - 4 * T;
-  const pedestalShape = makeShape('plinth', pedCol * T, G - T, 1, false, rng);
+  // `plinth` is one tile tall, so its top is a single step up from the ground
+  const pedestalTop = G - T, pedestalX = pedCol * T;
+  const pedestalShape = makeShape('plinth', pedestalX, pedestalTop, WIDTH, false, rng);
   pedestalShape.tiles.forEach((t) => { t.block = ++blockId; });
   platforms.push(...pedestalShape.tiles);
-  const pedestal = { ...P(pedCol * T + T / 2, pedestalTop, { town }, 'Warp'), w: T, warp: true };
+  const pedestal = { ...P(pedestalX + (WIDTH * T) / 2, pedestalTop, { town }, 'Warp'), w: WIDTH * T, warp: true };
   // A way up or down you cannot reach because someone is standing in it is the
   // worst kind of town furniture, and the plans place their people by eye. The
   // way down's spot is the plan's own return value, so this settles it once
