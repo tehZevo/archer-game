@@ -11,6 +11,7 @@ import { HATS, hatGrid } from './hatart';
 import { PET_FRAMES, PET_LIST, petGrid } from './petart';
 import { BAKED_ART } from './baked';
 import { panelGrid } from './hudart';
+import { miscGrid } from './miscart';
 import type { DecorKind } from './types';
 
 /* ============================================================
@@ -25,6 +26,7 @@ import type { DecorKind } from './types';
      hat/<n>                  the hats (hatart.ts)
      chair/<kind>             the chairs you sit on (chairart.ts)
      potion/<kind>/<tier>     the inventory's potion icons (potionart.ts)
+     misc/bag                 the generic misc loot icon (miscart.ts)
      hud/panel                the panel behind the bottom bars (hudart.ts)
    baked from those painters by `npm run bake`. art(key) is the loaded
    PNG, or the painter's output until it has loaded.
@@ -44,6 +46,7 @@ export const ART_GEN: Record<string, () => Grid> = {
   ...Object.fromEntries(Array.from({ length: PORTAL_FRAMES }, (_, f) => [`portal/${f}`, () => portalGrid(f)])),
   'npc/board': boardGrid,
   'hud/panel': panelGrid,
+  'misc/bag': miscGrid,
   ...Object.fromEntries((['shop', 'stylist', 'trainer', 'pets', 'sage', 'chairs'] as NpcLook[]).flatMap((k) =>
     Array.from({ length: NPC_FRAMES }, (_, f) => [`npc/${k}/${f}`, () => npcGrid(k, f)]))),
   ...Object.fromEntries(CHAIR_LIST.map((k) => [`chair/${k}`, () => chairGrid(k)])),
