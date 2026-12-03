@@ -146,6 +146,18 @@ describe("the rush's toss phase", () => {
     expect(player.casting.key).toBe('rising-arrows'); // so it fires once the toss is done
   });
 
+  it('the toss keeps the slide\'s direction, wherever you hold', () => {
+    learn(20, 'rush-toss');
+    player.face = -1; // the rush goes left
+    dummy(130);
+    tap('q');
+    step(slideFrames()); // the slide's use time ends, and the toss plays
+    expect(player.castT).toBeGreaterThan(0); // the move is still going
+    setKey('right', true); // turning during the toss...
+    step(1);
+    expect(player.face).toBe(-1); // ...doesn't turn her until the move ends
+  });
+
   it('a link off the toss keeps the rush\'s direction, wherever you hold', () => {
     learn(20, 'rush-toss', 'rising-arrows');
     player.face = -1; // the rush goes left
@@ -380,6 +392,19 @@ describe('aerial links', () => {
     untilQueuedFires();
     expect(player.face).toBe(-1);
     expect(player.vx).toBeLessThan(0); // and the tumble carries her left
+  });
+
+  it('a skill linked off a Talon Dive goes the way you hold', () => {
+    learn(20, 'talon-dive', 'double-shot');
+    jump();
+    tap('q'); // the dive starts, facing right...
+    step(1);
+    setKey('left', true); // ...and she turns to face left as she falls
+    tap('z'); // the shot linked off the dive's landing
+    linksOpen();
+    untilQueuedFires(); // the dive lands and the shot fires
+    expect(player.casting.key).toBe('double-shot');
+    expect(player.face).toBe(-1);
   });
 
   it('Cyclone Sweep links into Ember Rain', () => {

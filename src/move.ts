@@ -11,7 +11,7 @@ import { clamp } from './util';
 import { easeSlide, landDive, travelDive } from './rush';
 import { setPose } from './skillfx';
 import { streaming } from './rapid';
-import { chainsAim, turnsInAir } from './castrules';
+import { chainsAim, tossTime, turnsInAir } from './castrules';
 
 /** Countdown to Acrobatics's next rising-streak effect. */
 let climbFxT = 0;
@@ -178,7 +178,8 @@ function steer(dt: number, locked: boolean): void {
   // rush.ts), so she stays facing it for the whole combo. The Blitz's build,
   // which happens before the slide, is where she aims.
   const turn = !streaming() && (!locked
-    || (player.cast === 'rush' && (player.rush.t <= 0 || chainsAim(player.casting.queued)))
+    || (player.cast === 'rush' && (player.rush.t <= 0 && player.casting.useT > tossTime()
+      || chainsAim(player.casting.queued)))
     || turnsInAir());
   if (turn && held('left')) player.face = -1;
   if (turn && held('right')) player.face = 1;

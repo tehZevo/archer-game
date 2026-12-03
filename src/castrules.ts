@@ -65,17 +65,22 @@ export const rushHolding = (): boolean => {
  *  builds in front of her and a Blitz after a rush goes wherever she turns to. */
 export const chainsAim = (kind: SkillKey | null): boolean => kind === 'electric-blitz';
 
-/** The cast she can turn in: a Feather Step's tumble keeps its momentum and
+/** The casts she can turn in: a Feather Step's tumble keeps its momentum and
  *  only her facing turns (see move.ts's steer). */
 export const turnsInAir = (): boolean => !player.onGround && player.casting.key === 'feather-step';
 
+/** The cast whose linked skill aims afresh even though the cast itself is
+ *  locked: a Talon Dive keeps the direction it started in, and the ground skill
+ *  chained off its landing goes the way you're holding. */
+export const diveLinked = (): boolean => player.cast === 'dive';
+
 /** Whether a skill sitting on the input buffer follows the direction she turns
  *  to while it waits: the skills that chain afresh, the Feather Step (which
- *  goes wherever she points it), and anything queued in the turn a Feather
- *  Step gives her. A ground rush's chain is not one of them — it keeps the
- *  direction of the slide (see #958). */
+ *  goes wherever she points it), anything queued in the turn a Feather Step
+ *  gives her, and a ground skill linked off a Talon Dive. A ground rush's chain
+ *  is not one of them — it keeps the direction of the slide (see #958). */
 export const bufferedAims = (kind: SkillKey | null): boolean =>
-  chainsAim(kind) || kind === 'feather-step' || turnsInAir();
+  chainsAim(kind) || kind === 'feather-step' || turnsInAir() || diveLinked();
 
 
 /** Movement skills a rope/ladder grab cuts short: grabbing the climb is the
