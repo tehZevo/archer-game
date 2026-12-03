@@ -23,15 +23,18 @@ export const FADE_T = 30, FADE_CYCLE = 2;
 export const fadeAlpha = (t: number): number =>
   t >= FADE_T ? 1 : 0.25 + 0.75 * Math.abs(Math.sin((Math.PI * t) / FADE_CYCLE));
 
+/** A slow 2px bob, each drop in its own phase (so a row of them doesn't
+ *  breathe as one). Every landed drop floats this way, coin pile or loot. */
+export const bob = (x: number, now = performance.now() / 1000): number =>
+  Math.round((Math.sin(now * 2.2 + x * 0.37) - 1) * 1.5);
+
 /** A coin pile: 1-3 stacked coins by value. Landed piles bob slowly up and
  *  down; a pile fades out over its last seconds; picked-up piles fly into you. */
 export function drawCoins(): void {
   const now = performance.now() / 1000;
   for (const c of drops) {
     ctx.globalAlpha = fadeAlpha(c.t);
-    // a slow 2px bob, each pile in its own phase
-    const bob = c.landed ? Math.round((Math.sin(now * 2.2 + c.x * 0.37) - 1) * 1.5) : 0;
-    pile(c.x, c.y + bob, c.v);
+    pile(c.x, c.y + (c.landed ? bob(c.x, now) : 0), c.v);
   }
   ctx.globalAlpha = 1;
   // flying: ease from where it lay to your chest, shrinking to one coin
@@ -66,11 +69,11 @@ function lootColour(item: FloorItem): string {
 }
 
 /** Loot lying on the floor: a small crate-coloured tile with its name above
- *  it, fading out the way a coin pile does. */
+ *  it, fading out the way a coin pile does, and floating on the same slow bob. */
 export function drawGearDrops(): void {
   for (const d of gearDrops) {
     ctx.globalAlpha = fadeAlpha(d.t);
-    const x = Math.round(d.x), y = Math.round(d.y);
+    const x = Math.round(d.x), y = Math.round(d.y) + (d.landed ? bob(d.x) : 0);
     crate(x, y, d.item);
     const label = itemLabel(d.item);
     labelShadow(ctx);
