@@ -3,7 +3,7 @@ import { areaOf, isIcy, isTown, START, type Place } from './world';
 import { generateFloor } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
-import { feedMsg } from './feed';
+import { FEED_ITEM, feedMsg } from './feed';
 import { spawnBoss } from './boss';
 import { visitArea } from './achievements';
 import { sfx } from './audio';
@@ -363,7 +363,7 @@ function levelUp(): void {
   } else {
     bannerMsg(`LEVEL ${player.level}`, `+1 AP${pick ? ' +1 SP' : ''} - ESC TO SPEND`);
   }
-  logMsg(`Level up! (${player.level})`);
+  feedMsg(`Leveled up to ${player.level}!`, { col: FEED_ITEM });
 }
 
 /** Show a note in the feed (see feed.ts). The pixel font has one weight, so

@@ -3,7 +3,7 @@ import { MAX_LEVEL, recalcStats, statTotal } from './progress';
 import { COIN_LIFE, fallDrop, potionStock } from './economy';
 import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
 import { game, player } from './state';
-import { feedMsg } from './feed';
+import { FEED_ITEM, feedMsg } from './feed';
 import { pressed } from './input';
 import type { Floor, LootRates, Mob } from './types';
 
@@ -199,7 +199,7 @@ export function takeGear(d: GearDrop, byPet = false): boolean {
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
   // the feed names what went in, the way it names the gold you scoop up
   const n = d.item.what === 'gear' || d.item.count === 1 ? '' : ` x${d.item.count}`;
-  feedMsg(`+${itemLabel(d.item)}${n}`);
+  feedMsg(`+${itemLabel(d.item)}${n}`, { col: FEED_ITEM });
   return true;
 }
 

@@ -18,6 +18,10 @@ export const FEED_FADE_MS = 2000;
 export const FEED_LIFE_MS = 3000;
 /** Plain notes are written in the HUD's text colour. */
 export const FEED_COL = '#dbe6f5';
+/** What you earn (gold, EXP) wears the HUD's gold. */
+export const FEED_GAIN = '#ffd166';
+/** ...and what you pick up wears a blue that reads against the dark. */
+export const FEED_ITEM = '#8ec5ff';
 
 /** One line: what it says and the colour it's written in, plus when it arrived. */
 export interface FeedLine { text: string; col: string; at: number }
