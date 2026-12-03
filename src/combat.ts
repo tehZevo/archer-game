@@ -35,7 +35,7 @@ export const critOverflow = (stacks?: number): number => Math.max(0, rawCrit(sta
 export const CRIT_BASE = 2;
 export const critMult = (stacks?: number): number => CRIT_BASE + critOverflow(stacks);
 /** Built-in damage bonus every attack gets. */
-export const passiveDmg = (): number => 1.20;
+export const passiveDmg = (): number => 1.0;
 /** Twin Echoes doubles your arrows (see shotCount) at the cost of per-hit
  *  damage: each arrow deals 60%, so total damage rises from 100% to ~120%. */
 export const twinEchoMult = (): number => passiveBonus('twin-echoes') > 0 ? 0.6 : 1;
