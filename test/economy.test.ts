@@ -298,11 +298,11 @@ describe('the shop', () => {
   });
 
   it('a town stocks the potion tier made for its level', () => {
-    gotoPlace({ town: 'glimmerdeep' }); // the 61-80 band: Huge, and nothing below
+    gotoPlace({ town: 'gearholm' }); // the 51-60 band: Large, and nothing below
     const names = shopStock().map((r) => r.name);
-    expect(names).toContain('HUGE HP POTION');
-    expect(names).toContain('HUGE MP POTION');
-    expect(names).not.toContain('LARGE HP POTION');
+    expect(names).toContain('LARGE HP POTION');
+    expect(names).toContain('LARGE MP POTION');
+    expect(names).not.toContain('MEDIUM HP POTION');
   });
 
   it('the sell list is your bag, priced on the item, not the shop\'s stock', () => {

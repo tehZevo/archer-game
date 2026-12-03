@@ -217,12 +217,12 @@ describe('rooms by the hour', () => {
     const was = net.hour;
     const layout = (): string => JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
     net.hour = '2026112414';
-    gotoPlace(climb(4));
+    gotoPlace(climb(3));
     const first = layout();
-    gotoPlace(climb(4));
+    gotoPlace(climb(3));
     expect(layout()).toBe(first); // the same hour, the same rooms
     net.hour = '2026112415';
-    gotoPlace(climb(4));
+    gotoPlace(climb(3));
     net.hour = was;
     expect(layout()).not.toBe(first);
   });

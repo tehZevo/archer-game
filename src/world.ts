@@ -61,58 +61,24 @@ export const TOWNS: readonly Town[] = [
   // the start: a calm dock whose way up leads to the Beach
   { id: 'saltwick', name: 'Saltwick Port', look: 'Harbor' },
   { id: 'driftwood', name: 'Driftwood Rest' },
+  { id: 'fernwick', name: 'Fernwick Hamlet', rest: true },
   { id: 'mossgate', name: 'Mossgate Village' },
-  { id: 'fernwick', name: 'Fernwick Hamlet' },
-  { id: 'sporehollow', name: 'Sporehollow Camp' },
-  { id: 'glimmerdeep', name: 'Glimmerdeep Town' },
+  { id: 'sporehollow', name: 'Sporehollow Camp', rest: true },
+  { id: 'glimmerdeep', name: 'Glimmerdeep Town', rest: true },
   { id: 'gearholm', name: 'Gearholm City' },
-  { id: 'reedmouth', name: 'Reedmouth Village' },
-  { id: 'tidewatch', name: 'Tidewatch Outpost' },
-  { id: 'wrackhaven', name: 'Wrackhaven Cove' },
-  { id: 'stillwater', name: 'Stillwater Town' },
-  { id: 'thistledown', name: 'Thistledown Station' },
-  { id: 'lanternhollow', name: 'Lanternhollow Town' },
-  { id: 'emberfold', name: 'Emberfold Village' },
-  { id: 'highcrag', name: 'Highcrag Hold' },
-  { id: 'cloudharbor', name: 'Cloudharbor Town' },
-  { id: 'windrest', name: 'Windrest Camp' },
-  { id: 'summitlodge', name: 'Summit Lodge' },
-  { id: 'hollowmere', name: 'Hollowmere Town' },
-  { id: 'bellcourt', name: 'Bellcourt Abbey' },
-  { id: 'willowmere', name: 'Willowmere Village' },
-  { id: 'duskmeadow', name: 'Duskmeadow Hamlet' },
-  { id: 'nullhaven', name: 'Nullhaven Refuge' },
-  { id: 'ashengate', name: 'Ashen Gate Fort' },
 ];
 
-// A town's ways up are its paths in this order, left to right. A path's tier is
-// its start town's depth + 1, and every tier climbs past the last: T1 Lv.1-5,
-// T2 6-15, T3 16-30, T4 31-45, T5 46-60, T6 61-80, T7 81-95. Each path spans
-// 5 levels, shared by the 2-3 mobs that live in its area.
+// The straight 1-60: six ten-level paths, one per band, each climbing from one
+// stop to the next. A town's ways up are its paths in this order, left to right,
+// and a path's tier is its start town's depth + 1. Each path's floors run
+// through its area's own mix of the shared layouts (see LAYOUTS in floor.ts).
 export const PATHS: readonly Path[] = [
-  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 3, lvl: [1, 5], layouts: { stack: 3, open: 2 } },
-  { id: 'woods', name: 'Whispering Woods', from: ['driftwood'], to: ['mossgate'], floors: 5, lvl: [6, 10], layouts: { stack: 5, zigzag: 3, open: 1 } },
-  { id: 'caves', name: 'Echoing Caves', from: ['mossgate'], to: ['fernwick'], floors: 5, lvl: [16, 20], layouts: { stack: 3, zigzag: 5 } },
-  { id: 'grotto', name: 'Mushroom Grotto', from: ['fernwick'], to: ['sporehollow'], floors: 6, lvl: [31, 35], layouts: { stack: 4, zigzag: 3, open: 1 } },
-  { id: 'crystal', name: 'Crystal Caverns', from: ['sporehollow'], to: ['glimmerdeep'], floors: 7, lvl: [46, 50], layouts: { stack: 2, zigzag: 3 } },
-  { id: 'clockwork', name: 'Clockwork Spire', from: ['glimmerdeep'], to: ['gearholm'], floors: 8, lvl: [61, 65], layouts: { stack: 2, zigzag: 4 } },
-  { id: 'riverbank', name: 'Misty Riverbank', from: ['mossgate'], to: ['reedmouth'], floors: 5, lvl: [21, 25], layouts: { stack: 3, open: 4 } },
-  { id: 'ruins', name: 'Sunken Ruins', from: ['reedmouth'], to: ['tidewatch'], floors: 6, lvl: [36, 40], layouts: { stack: 5, zigzag: 2, open: 2 } },
-  { id: 'tidepools', name: 'Tide Pools', from: ['tidewatch'], to: ['wrackhaven'], floors: 7, lvl: [51, 55], layouts: { stack: 2, open: 5 } },
-  { id: 'mirror', name: 'Mirror Lake', from: ['wrackhaven'], to: ['stillwater'], floors: 8, lvl: [66, 70], layouts: { stack: 2, open: 5 }, icy: true },
-  { id: 'starfall', name: 'Starfall Observatory', from: ['stillwater'], to: ['thistledown'], floors: 9, lvl: [81, 85], layouts: { stack: 3, zigzag: 4 } },
-  { id: 'meadows', name: 'Sunny Meadows', from: ['driftwood'], to: ['lanternhollow'], floors: 5, lvl: [11, 15], layouts: { stack: 3, open: 5 } },
-  { id: 'hills', name: 'Rolling Hills', from: ['lanternhollow'], to: ['emberfold'], floors: 5, lvl: [26, 30], layouts: { stack: 5, open: 3 } },
-  { id: 'crags', name: 'Craggy Mountains', from: ['emberfold'], to: ['highcrag'], floors: 6, lvl: [36, 40], layouts: { stack: 4, zigzag: 4 }, icy: true },
-  { id: 'sky', name: 'Endless Sky', from: ['highcrag'], to: ['cloudharbor'], floors: 7, lvl: [56, 60], layouts: { zigzag: 4, open: 3 } },
-  { id: 'reef', name: 'Sky Reef', from: ['cloudharbor'], to: ['windrest'], floors: 8, lvl: [71, 75], layouts: { stack: 2, zigzag: 3, open: 3 }, icy: true },
-  { id: 'summit', name: 'Frozen Summit', from: ['windrest'], to: ['summitlodge'], floors: 9, lvl: [86, 90], layouts: { stack: 3, zigzag: 5 }, icy: true },
-  { id: 'keep', name: 'Old Keep', from: ['cloudharbor'], to: ['hollowmere'], floors: 8, lvl: [76, 80], layouts: { stack: 6, zigzag: 2 } },
-  { id: 'chapel', name: 'Chapel Spire', from: ['hollowmere'], to: ['bellcourt'], floors: 9, lvl: [91, 95], layouts: { stack: 2, zigzag: 4 } },
-  { id: 'swamp', name: 'Murky Swamp', from: ['lanternhollow'], to: ['willowmere'], floors: 5, lvl: [26, 30], layouts: { stack: 3, open: 4 } },
-  { id: 'dreamwood', name: 'Dreamwood', from: ['willowmere'], to: ['duskmeadow'], floors: 6, lvl: [41, 45], layouts: { stack: 4, zigzag: 2, open: 2 } },
-  { id: 'void', name: 'Void Garden', from: ['duskmeadow'], to: ['nullhaven'], floors: 7, lvl: [56, 60], layouts: { stack: 3, zigzag: 3, open: 3 } },
-  { id: 'wastes', name: 'Ember Wastes', from: ['nullhaven'], to: ['ashengate'], floors: 8, lvl: [76, 80], layouts: { stack: 3, open: 5 } },
+  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 2, lvl: [1, 10], layouts: { stack: 3, open: 2 } },
+  { id: 'woods', name: 'Whispering Woods', from: ['driftwood'], to: ['fernwick'], floors: 3, lvl: [11, 20], layouts: { stack: 5, zigzag: 3, open: 1 } },
+  { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick'], to: ['mossgate'], floors: 4, lvl: [21, 30], layouts: { stack: 3, open: 4 } },
+  { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 4, lvl: [31, 40], layouts: { stack: 4, zigzag: 3, open: 1 } },
+  { id: 'dreamwood', name: 'Dreamwood', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [41, 50], layouts: { stack: 4, zigzag: 2, open: 2 } },
+  { id: 'tidepools', name: 'Tide Pools', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [51, 60], layouts: { stack: 2, open: 5 }, icy: true },
 ];
 
 const TOWN_BY_ID = new Map(TOWNS.map((t) => [t.id, t]));

@@ -48,13 +48,13 @@ describe('archer sprite sheet', () => {
 
 describe('tilesets', () => {
   // areas with no set of their own yet use the Harbor's
-  const FALLBACK = ['Old Keep', 'Ember Wastes', 'Sky Reef', 'Chapel Spire', 'Frozen Summit'];
+  const FALLBACK = ['Harbor', 'Dreamwood'];
 
-  it('every area in play has a tileset, and Clockwork Spire is on the map', () => {
-    for (const area of ['Sunlit Shore', 'Whispering Woods', 'Echoing Caves', 'Murky Swamp', 'Craggy Mountains', 'Endless Sky', 'Clockwork Spire']) {
+  it('every area in play has a tileset, and Tide Pools is on the map', () => {
+    for (const area of ['Sunlit Shore', 'Whispering Woods', 'Misty Riverbank', 'Mushroom Grotto', 'Dreamwood', 'Tide Pools']) {
       expect(tilesetFor(area)).toBeTruthy();
     }
-    expect(MAP_AREAS).toContain('Clockwork Spire');
+    expect(MAP_AREAS).toContain('Tide Pools');
   });
 
   it('every other area on the map has its own tileset', () => {

@@ -82,13 +82,13 @@ describe('the warp pedestal', () => {
   });
 
   it('the list scrolls to keep the picked town in view', () => {
-    game.visited = ['saltwick', 'driftwood', 'mossgate', 'fernwick', 'sporehollow', 'glimmerdeep', 'gearholm', 'reedmouth', 'tidewatch'];
+    game.visited = ['saltwick', 'driftwood', 'fernwick', 'mossgate', 'sporehollow', 'glimmerdeep', 'gearholm'];
     atThePedestal();
     tap('up');
-    expect(warpRows().length).toBe(8); // eight towns, minus the one you're in
-    for (let i = 0; i < 7; i++) tap('down');
-    expect(warpUi.sel).toBe(7);
-    expect(warpRows()[warpUi.sel].label).toBe('Tidewatch Outpost');
+    expect(warpRows().length).toBe(6); // six towns, minus the one you're in
+    for (let i = 0; i < 5; i++) tap('down');
+    expect(warpUi.sel).toBe(5);
+    expect(warpRows()[warpUi.sel].label).toBe('Gearholm City');
     // the window shows eight rows, so the picked one sits at the bottom of them
     expect(warpRows().length - warpScroll()).toBeLessThanOrEqual(8);
   });
@@ -111,7 +111,7 @@ describe('a path floor\'s portals', () => {
   beforeEach(() => {
     release();
     closeWarp();
-    gotoPlace({ path: 'woods', floor: 3 });
+    gotoPlace({ path: 'woods', floor: 2 });
   });
 
   it('the way up warps on Up, with no destination list', () => {
@@ -119,7 +119,7 @@ describe('a path floor\'s portals', () => {
     tap('up');
     expect(warpUi.open).toBe(false);
     expect(confirmUi.open).toBe(false);
-    expect(here()).toBe('woods-4');
+    expect(here()).toBe('woods-3');
   });
 
   it('the way back asks first, then goes to the town below', () => {

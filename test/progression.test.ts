@@ -466,13 +466,13 @@ describe('saving and loading', () => {
 
   it('you resume in the latest town: the town itself, or the start of the path you were on', () => {
     expect(lastTown({ town: 'mossgate' })).toBe('mossgate');
-    expect(lastTown({ path: 'meadows', floor: 5 })).toBe('driftwood');
+    expect(lastTown({ path: 'woods', floor: 3 })).toBe('driftwood');
     expect(lastTown({ path: 'shore', floor: 2 })).toBe('saltwick');
   });
 
   it('a save made on a path resumes in the town the path starts from', () => {
     arena(1);
-    gotoPlace({ path: 'meadows', floor: 3 });
+    gotoPlace({ path: 'woods', floor: 3 });
     save();
     gotoPlace(START);
     expect(samePlace(load(), { town: 'driftwood' })).toBe(true);

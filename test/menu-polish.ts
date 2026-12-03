@@ -33,9 +33,9 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
 
 {
   // tilesets: every area has one; the pieces paint valid colours for every pixel and variant
-  check('every area on the map (incl. Clockwork Spire) has a tileset (Classic until it gets its own)',
-    MAP_AREAS.includes('Clockwork Spire') && ['Sunlit Shore', 'Whispering Woods', 'Echoing Caves', 'Murky Swamp', 'Craggy Mountains', 'Endless Sky', 'Clockwork Spire'].every((a) => !!tilesetFor(a)));
-  const fallback = ['Old Keep', 'Ember Wastes', 'Sky Reef', 'Chapel Spire', 'Frozen Summit']; // no sets of their own yet
+  check('every area on the map has a tileset (Classic until it gets its own)',
+    MAP_AREAS.every((a) => !!tilesetFor(a)));
+  const fallback = ['Harbor', 'Dreamwood']; // no sets of their own yet
   const own = MAP_AREAS.filter((a) => !fallback.includes(a));
   check('every area in play and on the planned route has its own tileset', own.every((a) => tilesetFor(a).name === a),
     own.filter((a) => tilesetFor(a).name !== a).join(', '));
@@ -140,9 +140,9 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
     roomId('shore-2', 2, '', '2026112414') === 'eurekaland-shore-2-c2-h2026112414' && roomId('shore-2', 1, 'ABCDE', '2026112414').endsWith('-pABCDE-h2026112414')
     && roomId('driftwood', 1, '', '2026112414') === 'eurekaland-driftwood-c1' && roomId('shore-2', 1, '', '') === 'eurekaland-shore-2-c1');
   const was = net.hour;
-  net.hour = '2026112414'; gotoPlace(climb(4)); const a = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
-  gotoPlace(climb(4)); const a2 = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
-  net.hour = '2026112415'; gotoPlace(climb(4)); const b = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
+  net.hour = '2026112414'; gotoPlace(climb(3)); const a = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
+  gotoPlace(climb(3)); const a2 = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
+  net.hour = '2026112415'; gotoPlace(climb(3)); const b = JSON.stringify(game.floor.platforms.map((p) => [p.x, p.y]));
   check('a floor\'s layout is built afresh each hour, and is the same for everyone in it', a === a2 && a !== b);
   net.hour = was;
 }
@@ -167,7 +167,7 @@ import { seeded, cleanEmote, clearEmotes, EMOTE_ART, EMOTE_MS, EMOTE_PAL, EMOTES
   const sameHurt = Object.keys(MOB_ART).filter((n) => [0, 1, 2, 3].some((f) => rects(n, HURT) === rects(n, f)));
   check('every painted enemy has its own hurt pose', sameHurt.length === 0, sameHurt.join(', '));
   let pairsOk = true, singles = 0, doubles = 0;
-  for (const n of [2, 3, 4]) { // the Beach
+  for (const n of [2, 3]) { // the Beach's two floors
     gotoPlace(climb(n));
     const ground = game.floor.spawns[game.floor.spawns.length - 1].types;
     const [a, b] = ground;
