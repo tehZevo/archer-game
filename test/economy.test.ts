@@ -8,8 +8,8 @@ import {
   buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, POTION_HEAL, potionPrice, potionStock, PRICES,
   RESPEC_PRICE, SAGE_ITEMS, sellList, shop, shopStock, POTION_CD, potionTap, potionSweep, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
-import { addPotion, addTrophy, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
-import { FADE_CYCLE, FADE_T, fadeAlpha, potionSlot, walletLine } from '../src/economydraw';
+import { addPotion, addTrophy, clearInventory, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
+import { FADE_CYCLE, FADE_T, fadeAlpha, potionSlot, potionSlotCount, walletLine } from '../src/economydraw';
 import { miniRect } from '../src/minimap';
 import { ICON } from '../src/icons';
 import { apply, clearSave, load, save } from '../src/save';
@@ -150,7 +150,7 @@ describe('the potion slots', () => {
   beforeEach(() => {
     release();
     arena(5);
-    emptyWallet();
+    clearInventory();
     step(Math.ceil(POTION_CD / P.STEP) + 1);
   });
 
@@ -166,6 +166,12 @@ describe('the potion slots', () => {
   it('the gold line keeps the gold, the slots take the counts', () => {
     wallet.coins = 120; wallet.hp = 3;
     expect(walletLine()).toBe('120G');
+  });
+
+  it('counts the tier it shows, not every potion of that kind', () => {
+    addPotion('hp', 1, 'small');
+    addPotion('hp', 3, 'large');
+    expect(potionSlotCount('hp')).toBe(3); // the A key drinks the Large, so that's the count
   });
 
   it('a click on a slot drinks that potion', () => {

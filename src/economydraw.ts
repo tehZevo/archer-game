@@ -170,18 +170,21 @@ export function potionSlot(kind: PotionKind): { x: number; y: number; w: number;
   return { x: b.x + (kind === 'mp' ? SLOT + SLOT_GAP : 0), y: b.y, w: SLOT, h: SLOT };
 }
 
+/** How many of the potion the slot shows (the biggest tier you carry) are left. */
+export const potionSlotCount = (kind: PotionKind): number => strongestPotion(kind)?.count ?? 0;
+
 /** The two potions you carry, side by side: each is a skill-style icon wearing
  *  the potion its key drinks (the biggest tier you carry), its liquid saying
- *  which kind it is, and the count riding its corner. Drinking sweeps the icon
- *  dark over the lockout, as a skill slot does. */
+ *  which kind it is, and how many of that tier are left riding its corner.
+ *  Drinking sweeps the icon dark over the lockout, as a skill slot does. */
 export function drawPotions(): void {
   for (const kind of ['hp', 'mp'] as PotionKind[]) {
     const r = potionSlot(kind), stack = strongestPotion(kind);
     iconFrame(ctx, r.x, r.y);
     ctx.drawImage(art(`potion/${kind}/${stack?.tier ?? 'small'}`), r.x, r.y);
     shadeIcon(ctx, r.x, r.y, potionSweep(kind));
-    // the count, straddling the corner so it reads as the icon's own
-    const n = String(wallet[kind]);
+    // the count of the tier shown, straddling the corner so it reads as its own
+    const n = String(potionSlotCount(kind));
     tinyText(ctx, n, r.x + SLOT - tinyWidth(n) + 1, r.y + SLOT - TINY_H + 1, '#eaf2ff');
   }
 }
