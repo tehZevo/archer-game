@@ -14,7 +14,7 @@ import { equip, gearFor, weaponWatt, armorDef } from './gear';
 import { addPotion, clearInventory, inventory, potionCount, setPotions, strongestPotion } from './inventory';
 import { FEED_GAIN, feedMsg } from './feed';
 import type { GearItem, GearKind } from './gear';
-import type { Sellable } from './inventory';
+import type { PotionKind, Sellable } from './inventory';
 import type { PotionTier } from './potionart';
 import { mobLevel } from './world';
 import { MOB_TYPES } from './config';
@@ -80,23 +80,28 @@ export const FLY_T = 0.25;       // s a picked-up pile takes to reach you
 
 export const COIN_LIFE = 300;    // s before an uncollected pile vanishes (5 minutes)
 export const PICK_R = 16;        // px from your centre a pile can be picked up
-/** What a potion of each tier restores, flat, whatever level you are (#726). */
-export const POTION_HEAL: Record<PotionTier, number> = { small: 100, medium: 300, large: 1200, huge: 3000 };
+/** What a potion of each tier restores, flat, whatever level you are (#726).
+ *  Each tier is sized to about 40% of the bar in the middle of the job band
+ *  it is made for (#993). */
+export const POTION_HEAL: Record<PotionTier, number> = { small: 50, medium: 100, large: 400, huge: 1000 };
 export const POTION_CD = 0.5;    // s between potions of the same kind
-/** What a potion of each tier costs. Both kinds are priced the same. */
-export const PRICES: Record<PotionTier, number> = { small: 30, medium: 90, large: 360, huge: 900 };
+/** What an HP potion of each tier costs. */
+export const PRICES: Record<PotionTier, number> = { small: 25, medium: 50, large: 200, huge: 500 };
+/** An MP potion costs double the same size of HP potion. */
+export const MP_MULT = 2;
+
+/** What a potion of this kind and tier costs at the shop. */
+export const potionPrice = (kind: PotionKind, tier: PotionTier): number =>
+  PRICES[tier] * (kind === 'mp' ? MP_MULT : 1);
 
 /** The tiers a town's shop stocks, by the level of the mobs above it: each
- *  town sells the tiers made for its band, and stops selling the ones below
- *  (see #726's table). The last tier in the row is also what mobs on the way
- *  up there drop. */
+ *  town sells the one tier made for its band (see #993's table). That tier is
+ *  also what mobs on the way up there drop. */
 const POTION_STOCK: Array<{ upTo: number, tiers: PotionTier[] }> = [
-  { upTo: 5, tiers: ['small'] },
-  { upTo: 15, tiers: ['small', 'medium'] },
-  { upTo: 28, tiers: ['medium'] },
-  { upTo: 43, tiers: ['medium', 'large'] },
+  { upTo: 10, tiers: ['small'] },
+  { upTo: 30, tiers: ['medium'] },
   { upTo: 60, tiers: ['large'] },
-  { upTo: 80, tiers: ['large', 'huge'] },
+  { upTo: 80, tiers: ['huge'] },
   { upTo: MAX_LEVEL, tiers: ['huge'] },
 ];
 
@@ -256,7 +261,7 @@ export const stockCount = (row: ShopRow): number =>
  *  a potion by its shelf price, mob loot by the coin pile its mob drops. */
 export const itemValue = (item: Sellable): number =>
   item.what === 'gear' ? gearPrice(item.gear.lvl, item.gear.kind)
-    : item.what === 'potion' ? PRICES[item.tier] : miscValue(item.trophy);
+    : item.what === 'potion' ? potionPrice(item.potion, item.tier) : miscValue(item.trophy);
 
 /** What the shopkeeper pays for one of them: half its value, mob loot whole. */
 export const itemSellPrice = (item: Sellable): number =>
@@ -302,7 +307,7 @@ export function shopStock(): ShopRow[] {
     name: `${tier.toUpperCase()} ${potion.toUpperCase()} POTION`,
     key: potion === 'hp' ? 'A' : 's',
     desc: itemDesc({ what: 'potion', potion, tier, count: 1 }),
-    price: PRICES[tier],
+    price: potionPrice(potion, tier),
   })));
   return [
     ...pots,

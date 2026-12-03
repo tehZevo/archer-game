@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, dummy, memoryStorage, release, step, tap } from './helpers';
 import { P } from '../src/config';
-import { JOBS } from '../src/progress';
+import { JOBS, MAX_LEVEL } from '../src/progress';
 import { killMob } from '../src/combat';
 import {
-  buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICE, SAGE_ITEMS, sellList, shop,
-  shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
+  buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, POTION_HEAL, potionPrice, potionStock, PRICES,
+  RESPEC_PRICE, SAGE_ITEMS, sellList, shop, shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
 import { addPotion, addTrophy, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
@@ -133,6 +133,32 @@ describe('potions', () => {
   });
 });
 
+/* The four tiers, each sized to the job band it is made for (#993). */
+describe('the potion tiers', () => {
+  it('heal about 40% of the bar in the middle of their band', () => {
+    expect(POTION_HEAL).toEqual({ small: 50, medium: 100, large: 400, huge: 1000 });
+  });
+
+  it('cost half their heal, an MP potion double the same size of HP', () => {
+    expect(potionPrice('hp', 'small')).toBe(25);
+    expect(potionPrice('mp', 'small')).toBe(50);
+    expect(potionPrice('hp', 'huge')).toBe(POTION_HEAL.huge / 2);
+    expect(potionPrice('mp', 'huge')).toBe(POTION_HEAL.huge);
+  });
+
+  it('the shop stocks one tier per band, the four bands covering the ladder', () => {
+    expect(potionStock(1)).toEqual(['small']);
+    expect(potionStock(10)).toEqual(['small']);
+    expect(potionStock(11)).toEqual(['medium']);
+    expect(potionStock(30)).toEqual(['medium']);
+    expect(potionStock(31)).toEqual(['large']);
+    expect(potionStock(60)).toEqual(['large']);
+    expect(potionStock(61)).toEqual(['huge']);
+    expect(potionStock(80)).toEqual(['huge']);
+    expect(potionStock(MAX_LEVEL)).toEqual(['huge']); // the fifth tier is #992
+  });
+});
+
 describe('the shop', () => {
   const keeper = () => game.floor.npcs!.find((n) => n.kind === 'shop')!;
 
@@ -210,12 +236,12 @@ describe('the shop', () => {
     expect(game.pause).toBeFalsy();
   });
 
-  it('a town stocks the potion tiers made for its level', () => {
-    gotoPlace({ town: 'glimmerdeep' }); // the 61-80 band: Large and Huge
+  it('a town stocks the potion tier made for its level', () => {
+    gotoPlace({ town: 'glimmerdeep' }); // the 61-80 band: Huge, and nothing below
     const names = shopStock().map((r) => r.name);
-    expect(names).toContain('LARGE HP POTION');
+    expect(names).toContain('HUGE HP POTION');
     expect(names).toContain('HUGE MP POTION');
-    expect(names).not.toContain('SMALL HP POTION');
+    expect(names).not.toContain('LARGE HP POTION');
   });
 
   it('the sell list is your bag, priced on the item, not the shop\'s stock', () => {
@@ -229,7 +255,7 @@ describe('the shop', () => {
     expect(shop.selling).toBe(true);
     // the stack and the bow, in the grid's order, each at half its own value
     expect(sellList().map((r) => r.name)).toEqual(['SMALL HP POTION', bow.name]);
-    expect(sellList().map((r) => r.price)).toEqual([PRICES.small / 2, gearPrice(20, 'weapon') / 2]);
+    expect(sellList().map((r) => r.price)).toEqual([Math.round(PRICES.small / 2), gearPrice(20, 'weapon') / 2]);
   });
 
   it('X sells one of the highlighted thing; a stack peels one at a time', () => {
@@ -240,7 +266,7 @@ describe('the shop', () => {
     tap('right');
     wallet.coins = 0;
     tap('x');
-    expect(wallet.coins).toBe(PRICES.small / 2);
+    expect(wallet.coins).toBe(Math.round(potionPrice('mp', 'small') / 2));
     expect(wallet.mp).toBe(2);
     expect(inventory).toHaveLength(1); // the stack stays in the grid
   });
