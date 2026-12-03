@@ -127,7 +127,7 @@ export const WORLD = { w: 640, h: 640 };
 /** Camera deadzone, as fractions of the view: the player (centre x, feet y)
  *  moves freely inside this box; outside it the camera eases toward the
  *  position that puts the player back on the box edge. */
-export const CAM = { left: 0.46, right: 0.54, top: 0.64, bottom: 0.80, LERP: 8 };
+export const CAM = { left: 0.46, right: 0.54, top: 0.60, bottom: 0.76, LERP: 8 };
 export const TILE = 16;
 
 /* ---------------- skills ----------------
