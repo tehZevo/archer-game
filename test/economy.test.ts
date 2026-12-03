@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sfx } from '../src/audio';
 import { arena, dummy, memoryStorage, release, step, tap } from './helpers';
 import { P } from '../src/config';
 import { JOBS, MAX_LEVEL } from '../src/progress';
@@ -130,6 +131,14 @@ describe('potions', () => {
     expect(wallet.mp).toBe(0);
     expect(wallet.hp).toBe(0);
     expect(player.hp).toBeGreaterThan(10);
+  });
+
+  it('drinking sounds like a drink', () => {
+    const gulp = vi.spyOn(sfx, 'potion');
+    wallet.hp = 1;
+    player.hp = 10;
+    tap('a');
+    expect(gulp).toHaveBeenCalledTimes(1);
   });
 });
 
