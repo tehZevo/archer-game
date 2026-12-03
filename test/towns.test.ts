@@ -7,11 +7,14 @@ import { LAYOUTS } from '../src/floor';
 import { net } from '../src/net';
 import { game, gotoPlace, player } from '../src/state';
 import { TOWN_PLANS } from '../src/townfloor';
-import type { Floor, Mob, Platform } from '../src/types';
+import type { Floor, Mob, Platform, Portal } from '../src/types';
 import { isPathEnd, isTown, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, START, TOWNS, townDepth } from '../src/world';
 
 const DRIFTWOOD = { town: 'driftwood' };
 const here = (): string => placeKey(game.floor.place);
+
+/** A town's ways up and down, ignoring the warp pedestal in its square. */
+const ways = (f: Floor): Portal[] => f.portals.filter((p) => !p.warp);
 
 /** Put the player standing still at a point (a portal's foot, say). */
 function standAt(pt: { x: number; y: number }): void {
@@ -38,9 +41,8 @@ describe('Driftwood Rest', () => {
   });
 
   it('has two ways up and one down, and only training dummies', () => {
-    const [left, right, down] = game.floor.portals;
-    expect(game.floor.portals.length).toBe(3);
-    expect(placeKey(left.to)).toBe('woods-1');
+    const [left, right, down] = ways(game.floor);
+    expect(ways(game.floor).length).toBe(3);    expect(placeKey(left.to)).toBe('woods-1');
     expect(placeKey(right.to)).toBe('meadows-1');
     expect(left.down).toBeFalsy();
     expect(right.down).toBeFalsy();
@@ -121,11 +123,12 @@ describe('every town', () => {
   const towns = TOWNS.map((t) => t.id);
   const tops = (f: Floor): Platform[] => f.platforms.filter((p) => !p.inner);
 
-  /** The block (level) standing at a point: 0 for the ground, undefined for mid-air. */
+  /** The block (level) standing at a point: 0 for the ground, undefined for mid-air.
+   *  Every tile of a level carries the same block, so the inner ones count too:
+   *  the warp pedestal's top tile is one of them. */
   function blockAt(f: Floor, x: number, y: number): number | undefined {
-    const top = tops(f).find((p) => p.y === y && x >= p.x && x <= p.x + p.w);
-    if (top) return top.block ?? 0;
-    return tops(f).some((p) => p.ground && p.y === y) ? 0 : undefined;
+    const top = f.platforms.find((p) => p.y === y && x >= p.x && x <= p.x + p.w);
+    return top ? top.block ?? 0 : undefined;
   }
 
   /** The levels you can reach from the ground by walking along levels and climbing. */
@@ -182,6 +185,9 @@ describe('every town', () => {
     for (const id of towns) {
       gotoPlace({ town: id });
       const f = game.floor, reach = reachable(f);
+      // the pedestal has no climb of its own: you jump up onto it from the ground
+      const ped = f.portals.find((q) => q.warp);
+      if (ped) reach.add(blockAt(f, ped.x, ped.y)!);
       for (const q of f.portals) {
         const b = blockAt(f, q.x, q.y);
         if (b === undefined || !reach.has(b)) bad.push(`${id}: portal ${q.label}`);
@@ -358,8 +364,8 @@ describe('places (a town, or a path and a floor)', () => {
   it('a town at the end of a branch has only its way down, and nothing lies past it', () => {
     release();
     gotoPlace({ town: 'gearholm' });
-    expect(game.floor.portals.length).toBe(1);
-    expect(game.floor.portals[0].down).toBe(true);
+    expect(game.floor.portals.filter((p) => !p.warp).length).toBe(1);
+    expect(game.floor.portals.find((p) => p.down)!.down).toBe(true);
     gotoPlace(nextPlace(game.floor.place)); // a warp past it stays in the town
     expect(game.floor.town).toBeTruthy();
     expect(placeName(game.floor.place)).toBe('Gearholm City');

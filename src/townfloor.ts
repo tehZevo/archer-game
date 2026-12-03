@@ -150,8 +150,8 @@ export function townFloor(town: string, rng: Rng): Floor {
     return { ...P(doorX(i), G, to, placeName(to)), lvl: p.lvl[0] };
   });
   const platforms: Platform[] = [ground], ladders: Climbable[] = [], ropes: Climbable[] = [];
-  const npcs: Npc[] = [], decor: Decor[] = [];
   let blockId = 0;
+  const npcs: Npc[] = [], decor: Decor[] = [];
   /** A level: a 3-tile block `w` tiles wide from column `col`, on storey 1 (over the
    *  ground) or 2 (over storey 1), each with two tiles of headroom under it, or
    *  three when lifted a tile (so the decks' heights vary a little). */
@@ -180,12 +180,32 @@ export function townFloor(town: string, rng: Rng): Floor {
     return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true };
   });
   if (down.length) deco('sign', downAt.x - 30, downAt.y);
+  // The warp pedestal: a plinth one tile wide and four high in the middle of
+  // the square. You can jump up onto it and stand there, and it is the town's
+  // one way to travel town to town (the ways up only lead up: see usePortal).
+  // It takes the first column the plan's decks leave clear, so it never
+  // stands inside one of them.
+  const occupied = (col: number): boolean => platforms.some((p) => p !== ground && p.x === col * T && p.y < G);
+  const centre = Math.floor(COLS / 2);
+  const pedCol = (() => {
+    for (let d = 0; d <= COLS; d++)
+      for (const c of d ? [centre + d, centre - d] : [centre])
+        if (c >= 0 && c < COLS && !occupied(c)) return c;
+    return centre;
+  })();
+  // `plinth` is four tiles tall, so its base (the bottom tile's surface) sits
+  // one tile up from the ground and its top three tiles above that
+  const pedestalTop = G - 4 * T;
+  const pedestalShape = makeShape('plinth', pedCol * T, G - T, 1, false, rng);
+  pedestalShape.tiles.forEach((t) => { t.block = ++blockId; });
+  platforms.push(...pedestalShape.tiles);
+  const pedestal = { ...P(pedCol * T + T / 2, pedestalTop, { town }, 'Warp'), w: T, warp: true };
   // A way up or down you cannot reach because someone is standing in it is the
   // worst kind of town furniture, and the plans place their people by eye. The
   // way down's spot is the plan's own return value, so this settles it once
   // every portal is known: anyone standing in one steps to the side of it.
   for (const n of npcs)
-    for (const p of [...ups, ...down])
+    for (const p of [...ups, ...down, pedestal])
       if (n.y === p.y && Math.abs(n.x - p.x) < p.w / 2) n.x = p.x + p.w / 2;
   // the training dummy's perch against the right wall, high over the way up
   // under it; its ladder stands on a one-tile step you hop onto, so climbing
@@ -204,7 +224,7 @@ export function townFloor(town: string, rng: Rng): Floor {
     dummy: { x: (COLS - PERCH_W) * T + 4, y: perchTop },
     place: { town }, town: true, h: GEN_H, layout: plan,
     platforms, ladders, ropes, spawns: [],
-    portal: ups[0] ?? down[0], portals: [...ups, ...down],
+    portal: ups[0] ?? down[0], portals: [...ups, pedestal, ...down],
     npcs, decor,
   };
 }
