@@ -4,6 +4,17 @@
 import { beforeEach } from 'vitest';
 import { resetSeed } from './seed';
 
+// The tests run in plain node, so the drawing modules' module-level
+// document.createElement('canvas') needs somewhere to land. runtime.ts picks
+// its headless canvas off the same global, so keep getElementById there too.
+if (typeof globalThis.document === 'undefined') {
+  const canvas = () => ({ width: 0, height: 0, getContext: () => ({}) });
+  globalThis.document = {
+    createElement: (tag: string) => (tag === 'canvas' ? canvas() : {}),
+    getElementById: () => canvas(),
+  } as never;
+}
+
 beforeEach(() => {
   resetSeed();
 });

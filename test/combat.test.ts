@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arena, CRAB, dummy, ground, SNAIL, step } from './helpers';
+import { arena, CRAB, dummy, ground, release, SNAIL, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
-import { capAdd, hurtPlayer } from '../src/boss';
+import { capAdd, HIT_IFRAMES, hurtPlayer } from '../src/boss';
 import { clearGear, equip, gearFor, wear } from '../src/gear';
 import { critChance, critMult, critOverflow, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
@@ -10,6 +10,7 @@ import { START } from '../src/world';
 import { cast } from '../src/skills';
 import { shotBox } from '../src/skillfx';
 import { useTime } from '../src/castrules';
+import { BLINK_STEP, HIT_ALPHA, invulnAlpha } from '../src/drawentities';
 import { dev } from '../src/dev';
 import { sfx } from '../src/audio';
 import { game, player } from '../src/state';
@@ -502,5 +503,31 @@ describe('the enemy you are hitting (the HUD names it)', () => {
     near.barT = far.barT = 1; // both bars are showing
     expect(near.name).toBe('Garden Snail');
     expect(shotBox(1)).toEqual([near]); // and only this bar draws it
+  });
+});
+
+// How she looks while a hit's i-frames run out (see src/drawentities.ts).
+describe('the invulnerability blink', () => {
+  beforeEach(() => {
+    release();
+    arena();
+    player.invulnQuiet = false;
+  });
+
+  it('steps between see-through and opaque every eighth of a second', () => {
+    player.invuln = HIT_IFRAMES;
+    expect(invulnAlpha()).toBe(HIT_ALPHA); // it starts see-through
+    player.invuln = HIT_IFRAMES - BLINK_STEP;
+    expect(invulnAlpha()).toBe(1); // an eighth of a second on, opaque
+    player.invuln = HIT_IFRAMES - BLINK_STEP * 2;
+    expect(invulnAlpha()).toBe(HIT_ALPHA); // and back again the next
+    player.invuln = BLINK_STEP / 2;
+    expect(invulnAlpha()).toBe(HIT_ALPHA); // ...and it keeps going to the end
+  });
+
+  it('is not a blink at all for a dodged attack', () => {
+    player.invuln = HIT_IFRAMES;
+    player.invulnQuiet = true;
+    expect(invulnAlpha()).toBe(1);
   });
 });
