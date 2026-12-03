@@ -1,4 +1,5 @@
 import { confirmed, pressed } from './input';
+import { POTION_HEAL } from './economy';
 import { critChance, critMult, critOverflow } from './combat';
 import { ctx } from './canvas';
 import { art } from './artsheets';
@@ -292,8 +293,8 @@ const gridSlot = (i: number): number => i - WORN_SLOTS;
 
 /** The one icon every item wears, until each kind gets its own art. */
 function itemIcon(x: number, y: number, item: Item): void {
-  // potions all carry one tier until #726 splits them, so they wear the medium icon
-  if (item.what === 'potion') { ctx.drawImage(art(`potion/${item.potion}/medium`), x + 1, y + 1); return; }
+  // each tier of potion wears its own icon, sized to the tier (see #726)
+  if (item.what === 'potion') { ctx.drawImage(art(`potion/${item.potion}/${item.tier}`), x + 1, y + 1); return; }
   ctx.fillStyle = '#3a4c68'; ctx.fillRect(x + 3, y + 3, 8, 8);
   ctx.fillStyle = '#8ea3c2'; ctx.fillRect(x + 3, y + 3, 8, 2);
   ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 9, 9);
@@ -305,14 +306,14 @@ const slotLabel = (i: number): string => {
   if (i < WORN_SLOTS) return WORN[i].toUpperCase();
   const s = inventory[gridSlot(i)];
   if (!s) return '';
-  return s.what === 'potion' ? s.potion.toUpperCase() : s.what === 'trophy' ? `x${s.count}` : `L${s.gear.lvl}`;
+  return s.what === 'potion' ? `${s.potion.toUpperCase()} ${s.tier.toUpperCase()}` : s.what === 'trophy' ? `x${s.count}` : `L${s.gear.lvl}`;
 };
 
 /** The selected slot's full description, shown under the grid. */
 function slotNote(i: number): string {
   const s = slotItem(i);
   if (!s) return i < WORN_SLOTS ? `${WORN[i].toUpperCase()}: nothing worn` : 'Empty slot';
-  if (s.what === 'potion') return `${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores 40% ${s.potion.toUpperCase()}`;
+  if (s.what === 'potion') return `${s.tier.toUpperCase()} ${s.potion === 'hp' ? 'HP' : 'MP'} POTION x${s.count}: restores ${POTION_HEAL[s.tier]} ${s.potion.toUpperCase()}`;
   if (s.what === 'trophy') return `${s.trophy.toUpperCase()} x${s.count}: a misc`;
   return `${s.gear.name} Lv.${s.gear.lvl}: ${s.gear.kind === 'weapon' ? `${Math.round(weaponWatt(s.gear))} attack` : `DEF ${Math.round(armorDef(s.gear))}`}${i < WORN_SLOTS ? '. Z: take off' : ''}`;
 }

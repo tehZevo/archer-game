@@ -11,13 +11,14 @@ import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorDef } from './gear';
-import { addPotion, clearInventory, inventory, potionCount, setPotions } from './inventory';
+import { addPotion, clearInventory, inventory, potionCount, setPotions, strongestPotion } from './inventory';
 import type { GearItem, GearKind } from './gear';
 import type { Sellable } from './inventory';
+import type { PotionTier } from './potionart';
 import { mobLevel } from './world';
 import { MOB_TYPES } from './config';
 import type { MobType } from './types';
-import { recalcStats, SP_PER_LEVEL, STAT_KEYS } from './progress';
+import { MAX_LEVEL, recalcStats, SP_PER_LEVEL, STAT_KEYS } from './progress';
 import { shopTabBox } from './economydraw';
 import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
 
@@ -46,8 +47,8 @@ export const wallet = {
 /** The kit every run begins with: two stacks at the start of the grid. */
 function startingKit(): void {
   clearInventory();
-  addPotion('hp', START_POTIONS);
-  addPotion('mp', START_POTIONS);
+  addPotion('hp', START_POTIONS, 'small');
+  addPotion('mp', START_POTIONS, 'small');
 }
 
 // the accessors have no storage of their own, so the grid opens holding the kit
@@ -78,9 +79,29 @@ export const FLY_T = 0.25;       // s a picked-up pile takes to reach you
 
 export const COIN_LIFE = 300;    // s before an uncollected pile vanishes (5 minutes)
 export const PICK_R = 16;        // px from your centre a pile can be picked up
-export const POTION_HEAL = 0.4;  // a potion restores 40% of max HP / MP
+/** What a potion of each tier restores, flat, whatever level you are (#726). */
+export const POTION_HEAL: Record<PotionTier, number> = { small: 100, medium: 300, large: 1200, huge: 3000 };
 export const POTION_CD = 0.5;    // s between potions of the same kind
-export const PRICES = { hp: 30, mp: 30 };
+/** What a potion of each tier costs. Both kinds are priced the same. */
+export const PRICES: Record<PotionTier, number> = { small: 30, medium: 90, large: 360, huge: 900 };
+
+/** The tiers a town's shop stocks, by the level of the mobs above it: each
+ *  town sells the tiers made for its band, and stops selling the ones below
+ *  (see #726's table). The last tier in the row is also what mobs on the way
+ *  up there drop. */
+const POTION_STOCK: Array<{ upTo: number, tiers: PotionTier[] }> = [
+  { upTo: 5, tiers: ['small'] },
+  { upTo: 15, tiers: ['small', 'medium'] },
+  { upTo: 28, tiers: ['medium'] },
+  { upTo: 43, tiers: ['medium', 'large'] },
+  { upTo: 60, tiers: ['large'] },
+  { upTo: 80, tiers: ['large', 'huge'] },
+  { upTo: MAX_LEVEL, tiers: ['huge'] },
+];
+
+/** The tiers the town at `lvl` sells. */
+export const potionStock = (lvl: number): PotionTier[] =>
+  POTION_STOCK.find((s) => lvl <= s.upTo)?.tiers ?? ['huge'];
 
 /** Mob loot (the misc a kill leaves behind) sells for this many times the coin
  *  pile a mob of its own level drops, so it is a second source of gold
@@ -152,13 +173,16 @@ export function pickUp(): number {
   return got;
 }
 
-/** Drink a potion (if you have one, need it, and aren't still drinking). */
+/** Drink a potion (if you have one, need it, and aren't still drinking).
+ *  The key drinks the biggest tier you carry, so a swig is worth most when
+ *  the bar is low. */
 export function drink(kind: 'hp' | 'mp'): boolean {
+  const stack = strongestPotion(kind);
   const cur = kind === 'hp' ? player.hp : player.mp, max = kind === 'hp' ? player.hpMax : player.mpMax;
-  if (wallet[kind] <= 0 || cur >= max || potT[kind] > 0 || player.hp <= 0) return false;
-  wallet[kind]--;
+  if (!stack || cur >= max || potT[kind] > 0 || player.hp <= 0) return false;
+  stack.count--;
   potT[kind] = POTION_CD;
-  const v = Math.min(max, cur + Math.ceil(max * POTION_HEAL));
+  const v = Math.min(max, cur + POTION_HEAL[stack.tier]);
   if (kind === 'hp') player.hp = v; else player.mp = v;
   game.fx.push({ type: 'hit', x: player.x, y: player.y + 6, t: 0.2 });
   return true;
@@ -192,11 +216,16 @@ export interface ShopRow {
   price: number;
   /** Gear rows carry the actual piece on offer. */
   item?: GearItem;
+  /** Potion rows say which tier they are; the shop stocks the town's own. */
+  tier?: PotionTier;
   /** Sell rows: the grid slot the item comes out of. */
   slot?: number;
   /** Sell rows: how many you carry (a potion stack; gear is one). */
   count?: number;
 }
+
+/** A stock row for one tier of one kind of potion: the tier is required. */
+export interface PotionStock extends ShopRow { kind: 'hp' | 'mp'; tier: PotionTier; item?: undefined }
 
 export type ShopKind = 'hp' | 'mp' | 'weapon' | 'armor' | 'misc';
 
@@ -212,7 +241,8 @@ export const sellPrice = (row: ShopRow): number => Math.round(row.price / 2);
  *  matching pieces lying in the grid for a piece of gear. */
 export const stockCount = (row: ShopRow): number =>
   row.item ? inventory.filter((s) => s.what === 'gear' && s.gear.name === row.name).length
-    : wallet[row.kind as 'hp' | 'mp'];
+    : row.tier ? potionCount(row.kind as 'hp' | 'mp', row.tier)
+      : wallet[row.kind as 'hp' | 'mp'];
 
 /* ---------------- selling the whole bag ----------------
    The shopkeeper buys anything, not just the four things he stocks, so the
@@ -223,7 +253,7 @@ export const stockCount = (row: ShopRow): number =>
  *  a potion by its shelf price, mob loot by the coin pile its mob drops. */
 export const itemValue = (item: Sellable): number =>
   item.what === 'gear' ? gearPrice(item.gear.lvl, item.gear.kind)
-    : item.what === 'potion' ? PRICES[item.potion] : miscValue(item.trophy);
+    : item.what === 'potion' ? PRICES[item.tier] : miscValue(item.trophy);
 
 /** What the shopkeeper pays for one of them: half its value, mob loot whole. */
 export const itemSellPrice = (item: Sellable): number =>
@@ -231,7 +261,7 @@ export const itemSellPrice = (item: Sellable): number =>
 
 /** The line under an item's name: what it does. */
 export const itemDesc = (item: Sellable): string =>
-  item.what === 'potion' ? `RESTORES ${Math.round(POTION_HEAL * 100)}% ${item.potion.toUpperCase()}`
+  item.what === 'potion' ? `RESTORES ${POTION_HEAL[item.tier]} ${item.potion.toUpperCase()}`
     : item.what === 'trophy' ? 'A MISC'
       : item.gear.kind === 'weapon' ? `${Math.round(weaponWatt(item.gear))} WATT`
         : `DEF ${Math.round(armorDef(item.gear))}`;
@@ -243,7 +273,8 @@ export function sellList(): ShopRow[] {
   inventory.forEach((item, slot) => {
     rows.push({
       kind: item.what === 'gear' ? item.gear.kind : item.what === 'potion' ? item.potion : 'misc',
-      name: item.what === 'gear' ? item.gear.name : item.what === 'potion' ? `${item.potion.toUpperCase()} POTION` : item.trophy,
+      name: item.what === 'gear' ? item.gear.name
+        : item.what === 'potion' ? `${item.tier.toUpperCase()} ${item.potion.toUpperCase()} POTION` : item.trophy,
       key: '',
       desc: itemDesc(item),
       price: itemSellPrice(item),
@@ -258,14 +289,20 @@ export function sellList(): ShopRow[] {
 /** The list the window shows right now: the shop's stock, or your bag. */
 export const shopRows = (): ShopRow[] => (shop.selling ? sellList() : shopStock());
 
-/** The shopkeeper's stock: potions, plus a weapon and an armor
- *  piece built for this town's level, so each town sells its own tier. */
+/** The shopkeeper's stock: the potion tiers made for this town's level, plus a
+ *  weapon and an armor piece built for it, so each town sells its own tier. */
 export function shopStock(): ShopRow[] {
   const lvl = mobLevel(game.floor.place);
   const bow = gearFor('weapon', lvl), plate = gearFor('armor', lvl);
+  const pots = potionStock(lvl).flatMap<PotionStock>((tier) => (['hp', 'mp'] as const).map((potion) => ({
+    kind: potion, tier,
+    name: `${tier.toUpperCase()} ${potion.toUpperCase()} POTION`,
+    key: potion === 'hp' ? 'A' : 's',
+    desc: itemDesc({ what: 'potion', potion, tier, count: 1 }),
+    price: PRICES[tier],
+  })));
   return [
-    { kind: 'hp', name: 'HP POTION', key: 'A', desc: itemDesc({ what: 'potion', potion: 'hp', count: 1 }), price: PRICES.hp },
-    { kind: 'mp', name: 'MP POTION', key: 's', desc: itemDesc({ what: 'potion', potion: 'mp', count: 1 }), price: PRICES.mp },
+    ...pots,
     { kind: 'weapon', name: bow.name, key: '', price: gearPrice(bow.lvl, 'weapon'), item: bow,
       desc: `${itemDesc({ what: 'gear', gear: bow })} - LV.${bow.lvl}` },
     { kind: 'armor', name: plate.name, key: '', price: gearPrice(plate.lvl, 'armor'), item: plate,
@@ -317,10 +354,8 @@ export function resetStatPoints(): boolean {
   return true;
 }
 
-/** Buy one of an item; false if you can't afford it or can't carry more. */
-export function buy(kind: ShopKind): boolean {
-  const row = shopStock().find((r) => r.kind === kind);
-  if (!row) return false;
+/** Buy one of the row's item; false if you can't afford it or can't carry more. */
+export function buy(row: ShopRow): boolean {
   if (wallet.coins < row.price) return false;
   // gear goes straight into the inventory grid (see gear.ts)
   if (row.item) {
@@ -328,8 +363,8 @@ export function buy(kind: ShopKind): boolean {
     wallet.coins -= row.price;
     return true;
   }
-  const pot = kind as 'hp' | 'mp';
-  if (!addPotion(pot)) return false; // the stack is full
+  const pot = row.kind as 'hp' | 'mp';
+  if (!addPotion(pot, 1, row.tier ?? 'small')) return false; // the stack is full
   wallet.coins -= row.price;
   return true;
 }
@@ -392,7 +427,7 @@ export function shopInput(): void {
   if (pressed('up')) shop.sel = (shop.sel + n - 1) % n;
   if (pressed('down')) shop.sel = (shop.sel + 1) % n;
   if (pressed('double-shot') || pressed('enter') || pressed(' ') || pressed('x')) {
-    if (shop.selling) sell(rows[shop.sel]); else buy(rows[shop.sel].kind);
+    if (shop.selling) sell(rows[shop.sel]); else buy(rows[shop.sel]);
   }
   if (pressed('escape')) shop.open = false;
 }

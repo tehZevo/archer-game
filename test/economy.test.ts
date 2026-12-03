@@ -7,7 +7,7 @@ import {
   buy, COIN_LIFE, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICE, SAGE_ITEMS, sellList, shop,
   shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
-import { addPotion, addTrophy, SLOTS, inventory } from '../src/inventory';
+import { addPotion, addTrophy, potionCount, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha } from '../src/economydraw';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -87,6 +87,16 @@ describe('potions', () => {
     step(Math.ceil(POTION_CD / P.STEP) + 1); // let the last test's potion cooldown run out
   });
 
+  it('A drinks the biggest HP potion you carry, and it restores that tier flat', () => {
+    addPotion('hp', 1, 'small');
+    addPotion('hp', 1, 'large');
+    player.hp = 10;
+    tap('a');
+    expect(player.hp).toBe(player.hpMax); // a Large tops a Lv.5 bar to the top
+    expect(potionCount('hp', 'large')).toBe(0); // the Large went first
+    expect(potionCount('hp', 'small')).toBe(1); // the Small is left for a top-up
+  });
+
   it('have a short cooldown', () => {
     wallet.hp = 2;
     player.hp = 10;
@@ -149,7 +159,7 @@ describe('the shop', () => {
   });
 
   it('Up beside the shopkeeper opens the shop, and Z buys a potion', () => {
-    wallet.coins = PRICES.hp + 5;
+    wallet.coins = PRICES.small + 5;
     standAt(keeper());
     tap('up');
     expect(shop.open).toBe(true);
@@ -159,7 +169,7 @@ describe('the shop', () => {
   });
 
   it('you can\'t buy without the coins', () => {
-    expect(buy('mp')).toBe(false);
+    expect(buy(shopStock().find((r) => r.kind === 'mp')!)).toBe(false);
     expect(wallet.mp).toBe(0);
   });
 
@@ -200,6 +210,14 @@ describe('the shop', () => {
     expect(game.pause).toBeFalsy();
   });
 
+  it('a town stocks the potion tiers made for its level', () => {
+    gotoPlace({ town: 'glimmerdeep' }); // the 61-80 band: Large and Huge
+    const names = shopStock().map((r) => r.name);
+    expect(names).toContain('LARGE HP POTION');
+    expect(names).toContain('HUGE MP POTION');
+    expect(names).not.toContain('SMALL HP POTION');
+  });
+
   it('the sell list is your bag, priced on the item, not the shop\'s stock', () => {
     clearGear();
     addPotion('hp', 2);
@@ -210,8 +228,8 @@ describe('the shop', () => {
     tap('right');
     expect(shop.selling).toBe(true);
     // the stack and the bow, in the grid's order, each at half its own value
-    expect(sellList().map((r) => r.name)).toEqual(['HP POTION', bow.name]);
-    expect(sellList().map((r) => r.price)).toEqual([PRICES.hp / 2, gearPrice(20, 'weapon') / 2]);
+    expect(sellList().map((r) => r.name)).toEqual(['SMALL HP POTION', bow.name]);
+    expect(sellList().map((r) => r.price)).toEqual([PRICES.small / 2, gearPrice(20, 'weapon') / 2]);
   });
 
   it('X sells one of the highlighted thing; a stack peels one at a time', () => {
@@ -222,7 +240,7 @@ describe('the shop', () => {
     tap('right');
     wallet.coins = 0;
     tap('x');
-    expect(wallet.coins).toBe(PRICES.mp / 2);
+    expect(wallet.coins).toBe(PRICES.small / 2);
     expect(wallet.mp).toBe(2);
     expect(inventory).toHaveLength(1); // the stack stays in the grid
   });
@@ -399,7 +417,7 @@ describe('the inventory', () => {
     addPotion('hp', 5);
     expect(inventory).toEqual([
       { what: 'gear', gear: gearFor('weapon', 10) },
-      { what: 'potion', potion: 'hp', count: 5 },
+      { what: 'potion', potion: 'hp', tier: 'small', count: 5 },
     ]);
     expect(wallet.hp).toBe(5); // the wallet reads the grid's stack
     addPotion('hp', 2);

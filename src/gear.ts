@@ -1,6 +1,6 @@
 import { GEAR_POOL, P, POTION_POOL } from './config';
 import { MAX_LEVEL, recalcStats, statTotal } from './progress';
-import { COIN_LIFE, fallDrop } from './economy';
+import { COIN_LIFE, fallDrop, potionStock } from './economy';
 import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
 import { game, logMsg, player } from './state';
 import { pressed } from './input';
@@ -71,7 +71,7 @@ export const liftable = (item: GearItem): boolean => statTotal('vit') >= req(ite
 /** True when picking this up would succeed: a stack always has room for one
  *  more, a piece of gear needs a free slot. */
 export const takeable = (item: FloorItem): boolean =>
-  item.what === 'trophy' || item.what === 'potion' && potionCount(item.potion) < CARRY_MAX || !invFull();
+  item.what === 'trophy' || item.what === 'potion' && potionCount(item.potion, item.tier) < CARRY_MAX || !invFull();
 
 /** Put a piece of gear in the inventory grid. False when it is full. */
 export function equip(item: GearItem): boolean {
@@ -164,7 +164,9 @@ export function dropGear(m: Mob): void {
   for (const kind of ['weapon', 'armor'] as const)
     if (pick(GEAR_POOL[kind], t.gear)) drop({ what: 'gear', gear: gearFor(kind, player.level) });
   const p = pick(POTION_POOL, t.potion);
-  if (p) drop({ what: 'potion', potion: p.potion, count: p.count ?? 1 });
+  // the tier a mob leaves is the one made for its floor, so a Blue Crab drops
+  // a Small and an Ice Yeti a Huge (see #726)
+  if (p) drop({ what: 'potion', potion: p.potion, tier: potionStock(m.level)[potionStock(m.level).length - 1], count: p.count ?? 1 });
 }
 
 /** Fade the pieces left on the floor and pick up (with X) the ones under you. */
@@ -190,7 +192,7 @@ export function updateGear(dt: number): void {
 export function takeGear(d: GearDrop, byPet = false): boolean {
   if (!takeable(d.item)) return false;
   if (d.item.what === 'gear') equip(d.item.gear);
-  else if (d.item.what === 'potion') addPotion(d.item.potion, d.item.count);
+  else if (d.item.what === 'potion') addPotion(d.item.potion, d.item.count, d.item.tier);
   else addTrophy(d.item.trophy, d.item.count);
   gearDrops.splice(gearDrops.indexOf(d), 1);
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });

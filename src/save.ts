@@ -25,7 +25,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 const KEY = 'archer-game:save';
-const VERSION = 7; // 4: the starting kit (3 HP + 3 MP potions); 5: skill ids are slugs; 6: the bag is a 30-slot grid; 7: SPI and LUK merge into WIS
+const VERSION = 8; // 5: skill ids are slugs; 6: the bag is a 30-slot grid; 7: SPI and LUK merge into WIS; 8: potions are one of four tiers
 export const SAVE_EVERY = 5; // s between autosaves
 
 export interface SaveData {
@@ -106,7 +106,7 @@ const cleanGear = (v: unknown, kind: GearKind): GearItem | null => {
 /** Rebuild one inventory slot (a piece of gear, or a stack of potions). */
 const cleanItem = (v: unknown): Item | null => {
   const i = v as Item | undefined;
-  if (i?.what === 'potion') return { what: 'potion', potion: i.potion === 'mp' ? 'mp' : 'hp', count: int(i.count, 0, CARRY_MAX, 0) };
+  if (i?.what === 'potion') return { what: 'potion', potion: i.potion === 'mp' ? 'mp' : 'hp', tier: i.tier ?? 'small', count: int(i.count, 0, CARRY_MAX, 0) };
   if (i?.what === 'trophy' && i.trophy) return { what: 'trophy', trophy: String(i.trophy), count: int(i.count, 0, CARRY_MAX, 0) };
   const slot = i?.what === 'gear' ? i : undefined;
   const gear = cleanGear(slot?.gear, slot?.gear.kind === 'armor' ? 'armor' : 'weapon');
@@ -138,8 +138,8 @@ export function migrate(d: SaveData): SaveData {
   if (v < 6 && !d.inv) {
     d.inv = [
       ...(d.bag ?? []).map((g): GearSlot => ({ what: 'gear', gear: g })),
-      { what: 'potion', potion: 'hp', count: d.potions?.hp ?? START_POTIONS },
-      { what: 'potion', potion: 'mp', count: d.potions?.mp ?? START_POTIONS },
+      { what: 'potion', potion: 'hp', tier: 'small', count: d.potions?.hp ?? START_POTIONS },
+      { what: 'potion', potion: 'mp', tier: 'small', count: d.potions?.mp ?? START_POTIONS },
     ];
   }
   // v7 merges SPI and LUK into one WIS; an old save keeps its better investment
