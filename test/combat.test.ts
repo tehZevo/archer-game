@@ -301,8 +301,7 @@ describe('getting hit (bumps you up and back, away from the enemy)', () => {
     arena(1, 120);
     player.invuln = 0;
     const m = dummy(player.x + 8);
-    m.dmg = 1;
-    m.atkCd = 0;
+    m.dmg = 1;    m.atkCd = 0;
     m.aggro = true;
     const before = { x: player.x, hp: player.hp };
     step(1);

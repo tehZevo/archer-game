@@ -230,18 +230,37 @@ describe('enemy waves', () => {
     expect(zones.every((z) => on(z) >= 3 && on(z) <= waveCeil(z))).toBe(true);
   });
 
-  it('a new enemy fades in over a second, walking as it arrives', () => {
+  it('a new enemy fades in over half a second, walking as it arrives', () => {
     arena();
     game.mobs = [];
     spawnMob({ x: player.x + 40, y: ground().y, types: ['Garden Snail'] } as never, SNAIL);
     const m = game.mobs[0];
     expect(spawnAlpha(m)).toBe(0); // it arrives transparent...
-    step(Math.round(0.5 / P.STEP)); // ...half-way in, moving the whole time
+    step(Math.round(0.25 / P.STEP)); // ...half-way in, moving the whole time
     expect(m.fadeIn).toBeGreaterThan(0);
     expect(m.vx).not.toBe(0);
     expect(spawnAlpha(m)).toBeLessThan(1);
-    step(Math.round(0.5 / P.STEP));
-    expect(spawnAlpha(m)).toBeCloseTo(1); // a second on, it is fully there
+    step(Math.round(0.25 / P.STEP));
+    expect(spawnAlpha(m)).toBeCloseTo(1); // half a second on, it is fully there
+  });
+
+  it('a fresh spawn cannot hurt you until it has faded in', () => {
+    arena();
+    game.mobs = [];
+    spawnMob({ x: player.x, y: ground().y, types: ['Garden Snail'] } as never, SNAIL);
+    const m = game.mobs[0];
+    player.invuln = 0;
+    m.x = player.x; // right on top of you, and still fading in
+    expect(m.fadeIn).toBeGreaterThan(0);
+    const hp = player.hp;
+    step(1);
+    expect(player.hp).toBe(hp);
+    m.x = player.x;
+    step(Math.round(P.SPAWN_FADE / P.STEP)); // fully arrived
+    expect(m.fadeIn).toBe(0);
+    m.x = player.x;
+    step(1);
+    expect(player.hp).toBeLessThan(hp);
   });
 });
 

@@ -86,6 +86,7 @@ describe('a boss fight', () => {
     boss.y = ground.y - boss.h;
     boss.vx = 0;
     boss.vy = 0;
+    boss.fadeIn = 0; // placed here, not fading in
     boss.boss = { act, t, cd: 9, air: false } as never;
   }
 

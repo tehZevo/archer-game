@@ -58,7 +58,7 @@ export const P = {
   BANNER_FADE: 0.4,    // s of that it spends fading out (the rest is full brightness)
   ACCEL: 1600,         // groundedAccelForce
   MOB_SPEED: 0.5,     // ...and the most move too fast: every enemy's spd is halved
-  SPAWN_FADE: 1,      // s a fresh enemy takes to fade in (it fights from the first frame)
+  SPAWN_FADE: 0.5,    // s a fresh enemy takes to fade in (it can't hit you until it's in)
   RUSH_DIST: 80,      // px the Rush Toss slide always travels: it stops here, not early
   RUSH_GRAB: 22,      // px ahead of the player the slide picks enemies up
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts
