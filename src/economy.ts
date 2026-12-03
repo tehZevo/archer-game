@@ -114,17 +114,19 @@ const mobForMisc = (name: string): MobType | undefined =>
   MOB_TYPES.find((m) => m.drops?.includes(name));
 
 /** What a stack of one mob's loot is worth: 2.5x that mob's coin pile, so a
- *  Blue Shell is 25 gold and the top of the world's loot is worth thousands. */
+ *  Blue Shell is 25 gold and the top of the world's loot is worth thousands.
+ *  It prices off the flat pile, not the rolled one, so the shop's offer for a
+ *  Blue Shell doesn't change while you're looking at it. */
 export const miscValue = (name: string): number =>
-  Math.round(MISC_MULT * coinValue(mobForMisc(name)?.lvl ?? 1));
+  Math.round(MISC_MULT * coinBase(mobForMisc(name)?.lvl ?? 1));
 
 /** Coins a defeated enemy drops: an exponential 10 at Lv.1 to 1000 at Lv.100
  *  (the same curve as enemy HP), each pile 80–100% of that. */
 export const COIN_1 = 10, COIN_100 = 1000;
-export function coinValue(level: number, r = Math.random()): number {
-  const base = COIN_1 * (COIN_100 / COIN_1) ** levelCurve(level);
-  return Math.round(base * (0.8 + 0.2 * r));
-}
+/** The flat value of a mob's level, before the 80%-100% roll its pile gets. */
+export const coinBase = (level: number): number => COIN_1 * (COIN_100 / COIN_1) ** levelCurve(level);
+export const coinValue = (level: number, r = Math.random()): number =>
+  Math.round(coinBase(level) * (0.8 + 0.2 * r));
 
 export function dropCoins(m: Mob): void {
   sameFloor();

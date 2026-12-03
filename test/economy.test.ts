@@ -4,7 +4,7 @@ import { P } from '../src/config';
 import { JOBS } from '../src/progress';
 import { killMob } from '../src/combat';
 import {
-  buy, COIN_LIFE, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICE, SAGE_ITEMS, sellList, shop,
+  buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, PRICES, RESPEC_PRICE, SAGE_ITEMS, sellList, shop,
   shopStock, POTION_CD, START_POTIONS, trainer, wallet } from '../src/economy';
 import { clearGear, equip, gear, gearFor } from '../src/gear';
 import { addPotion, addTrophy, potionCount, SLOTS, inventory } from '../src/inventory';
@@ -245,7 +245,7 @@ describe('the shop', () => {
     expect(inventory).toHaveLength(1); // the stack stays in the grid
   });
 
-  it('mob loot sells as misc, at 2.5x the coin pile its own mob drops', () => {
+  it('mob loot sells as misc, at 2.5x the flat coin value its own mob drops', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     clearGear();
     addTrophy('Blue Shell', 7); // the Blue Crab's loot, and it is Lv.1
@@ -255,7 +255,7 @@ describe('the shop', () => {
     const row = sellList()[0];
     expect(row.name).toBe('Blue Shell');
     expect(row.count).toBe(7);
-    expect(row.price).toBe(Math.round(2.5 * coinValue(1)));
+    expect(row.price).toBe(Math.round(2.5 * coinBase(1)));
     // one tap takes the whole stack
     wallet.coins = 0;
     tap('x');
