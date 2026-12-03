@@ -7,6 +7,7 @@ import { COIN_LIFE, drops, pickUp } from '../src/economy';
 import { gearDrops, takeGear, type GearDrop } from '../src/gear';
 import { loadCheer } from '../src/cheer';
 import { logMsg, player } from '../src/state';
+import { chat } from '../src/chat';
 
 /* The bottom-left feed: the game's one-line notes to you, drawn on the
    canvas in place of the old DOM log. Five lines tall, newest at the
@@ -37,9 +38,10 @@ describe('the message feed', () => {
     expect(feedLines(line.at + FEED_LIFE_MS + 1)).toHaveLength(0);
   });
 
-  it('carries the game\'s notes without the old panel\'s markup', () => {
+  it('keeps what you earn, and nothing the world tells you', () => {
     logMsg('The way up is sealed. Defeat <b>Garden Snail</b> first.');
-    expect(feed.at(-1)).toMatchObject({ text: 'The way up is sealed. Defeat Garden Snail first.' });
+    expect(chat.log.at(-1)).toMatchObject({ text: 'The way up is sealed. Defeat Garden Snail first.', name: '' });
+    expect(feed).toHaveLength(0);
   });
 
   it('reports what a kill pays out, the gold you scoop up, and what you bag', () => {

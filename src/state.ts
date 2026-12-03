@@ -3,7 +3,8 @@ import { areaOf, isIcy, isTown, START, type Place } from './world';
 import { generateFloor } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
-import { FEED_ITEM, feedMsg } from './feed';
+import { FEED_COL, FEED_ITEM, feedMsg } from './feed';
+import { addNote } from './chat';
 import { spawnBoss } from './boss';
 import { visitArea } from './achievements';
 import { sfx } from './audio';
@@ -370,8 +371,12 @@ function levelUp(): void {
 
 /** Show a note in the feed (see feed.ts). The pixel font has one weight, so
  *  the emphasis markup the old DOM log used is stripped. */
+/** A note to you in the chat log above the bars (see chat.ts). It carries the
+ *  world's news — the boss, the Sage, the floor you're on — as opposed to the
+ *  feed's loot and payouts, and it keeps its history rather than living 3s.
+ *  The markup is for the old panel's bold, and the log has no markup. */
 export function logMsg(html: string): void {
-  feedMsg(html.replace(/<\/?b>/g, ''));
+  addNote(html.replace(/<\/?b>/g, ''), FEED_COL, performance.now());
 }
 
 /** Run `fn` after `delay` seconds of game time. */

@@ -75,9 +75,6 @@ initMenu(() => {
   gotoPlace(resumePlace);
   save(); // your character now exists: the look locks (town stylists change it from here)
   net.net.started = true;
-  logMsg(net.net.code
-    ? `Private instance <b>${net.net.code}</b>. Share the code to play together.`
-    : 'Welcome to <b>Eurekaland</b>. Chain skills for Fervor.');
   bannerMsg('Archer', 'Elven Bow · Arrow keys to move');
 }, resumePlace);
 bindMenu(cv);
