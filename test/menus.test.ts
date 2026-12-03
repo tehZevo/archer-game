@@ -562,9 +562,9 @@ describe('skills screen', () => {
 
   it('tabs are labelled by level, and every skill sits in exactly one', () => {
     expect(tabLabel(0)).toBe('1-10');
-    expect(tabLabel(2)).toBe('30-100');
+    expect(tabLabel(2)).toBe('30-60');
     expect(tabLabel(3)).toBe('60-100'); // the dev-only 4th tab
-    const all = LADDER.flatMap((_, i) => tabSkills(i));
+    const all = JOBS.flatMap((_, i) => tabSkills(i));
     // Quick Shot is hidden from the tabs (it is the Z key, not a listed skill)
     const listed = Object.keys(SKILLS).filter((k) => !SKILLS[k].hidden);
     expect(all.length).toBe(listed.length);
@@ -581,9 +581,8 @@ describe('skills screen', () => {
   });
 
   it('the Windrunner tab lists its actives first, then its passives', () => {
-    // the 4th job's skills ride on this tab: it is where the ladder stops
-    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling',
-      'bolt-flurry', 'electric-blitz', 'cyclone-sweep', 'crystal-tide', 'trefoil-tempest', 'gale-stream', 'haste']);
+    // the 4th job's seven skills are on their own tab, not here
+    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling']);
   });
 
   it('Z on a learnable skill spends the SP and learns it; Esc closes the screen', () => {
