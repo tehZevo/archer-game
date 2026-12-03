@@ -239,7 +239,7 @@ export function bossMove(m: Mob, dt: number, lo: number, hi: number): void {
         quakes.push({ x: m.x, y: m.y + m.h, t: QUAKE_T });
         sfx.hit({ x: m.x, y: m.y + m.h });
         const feet = player.y + player.h;
-        if (player.onGround && Math.abs(d) < BOSS.QUAKE_R + m.w / 2 && Math.abs(feet - (m.y + m.h)) < 20) hurtPlayer(Math.round(m.dmg * BOSS.QUAKE_DMG), m.x, m.level);
+        if (player.onGround && !m.fadeIn && Math.abs(d) < BOSS.QUAKE_R + m.w / 2 && Math.abs(feet - (m.y + m.h)) < 20) hurtPlayer(Math.round(m.dmg * BOSS.QUAKE_DMG), m.x, m.level);
         rest(m);
       }
       break;

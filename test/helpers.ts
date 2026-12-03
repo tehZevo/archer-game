@@ -158,6 +158,7 @@ export function dummy(x: number, hp = 1e6): Mob {
   mob.hpMax = hp;
   mob.vx = 0;
   mob.spd = 0;
+  mob.fadeIn = 0; // already on the floor, not fading in
   return mob;
 }
 

@@ -108,11 +108,12 @@ function patrol(m: Mob, dt: number, lo: number, hi: number): void {
   }
 }
 
-/** Contact damage: only when the bodies actually overlap (x is centre, y is top). */
+/** Contact damage: only when the bodies actually overlap (x is centre, y is top),
+ *  and only once the enemy has finished fading in. */
 function contact(m: Mob, dt: number): void {
   const touching = Math.abs(player.x - m.x) < (m.w + player.w) / 2
     && player.y < m.y + m.h && m.y < player.y + player.h;
-  if (touching && m.atkCd <= 0) {
+  if (touching && !m.fadeIn && m.atkCd <= 0) {
     m.atkCd = 1.1;
     if (hurtPlayer(m.dmg, m.x, m.level)) maybeInflict(player, INFLICT.mob);
   }
