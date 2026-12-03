@@ -65,6 +65,7 @@ function crate(x: number, y: number, item: FloorItem): void {
 /** The colour each kind of loot wears (the placeholder for the art pass, #751). */
 function lootColour(item: FloorItem): string {
   if (item.what === 'trophy') return '#7fc97f';
+  if (item.what === 'potion') return item.potion === 'hp' ? '#e0707a' : '#7a9ce0';
   return item.gear.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
 }
 
