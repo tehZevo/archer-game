@@ -1,3 +1,7 @@
+/** The app version ("0.2.0"), baked in by scripts/esbuild.mjs from
+ *  package.json. Shown on the title screen and the loading screen. */
+declare const __APP_VERSION__: string;
+
 declare module '*.png' {
   const url: string;
   export default url;

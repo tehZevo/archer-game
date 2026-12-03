@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { arena, memoryStorage, release, step, tap } from './helpers';
 import { activate, autoChannel, disabled, channelChoices, initMenu, items, menu, menuKey, MENU_ROW, MENU_TOP, MENU_W, MENU_X, menuTap, menuText } from '../src/menu';
@@ -832,5 +833,14 @@ describe('the EXP bar', () => {
     player.level = MAX_LEVEL;
     expect(expBar().text).toBe('');
     expect(expBar().pct).toBe(1);
+  });
+});
+
+// The title screen prints the build's version in the corner (see src/menudraw.ts).
+describe('the title screen version', () => {
+  it('is the version in package.json, so npm version keeps it current', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(__APP_VERSION__).toBe(pkg.version);
+    expect(__APP_VERSION__).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });

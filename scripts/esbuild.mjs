@@ -1,5 +1,6 @@
 import * as esbuild from 'esbuild';
 import { pngGlob } from './pngglob.mjs';
+import { APP_VERSION } from './version.mjs';
 
 /* esbuild with the PNG glob plugin (plugins need the JS API, not the CLI):
      node scripts/esbuild.mjs <entry> <outfile> [--node] [--minify] [--watch] [--sourcemap]
@@ -19,6 +20,8 @@ const options = {
   logLevel: 'warning',
   minify: flags.includes('--minify'),
   sourcemap: flags.includes('--sourcemap'),
+  // the title screen's version number (see src/menudraw.ts)
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   ...(node ? { platform: 'node', target: 'node18' } : { format: 'iife', target: 'es2020' }),
 };
 
