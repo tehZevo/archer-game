@@ -365,6 +365,7 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
     expect(player.war).toBeCloseTo(50, 9);
     // the bow's watt is the level term: a Lv.21 bow is worth ~9.16
     equip(gearFor('weapon', 21));
+    player.stats.vit = 1; // a Lv.21 bow wants 11 VIT, 1 more than the start
     wear(0); // and it goes on from the grid
     expect(player.war).toBeCloseTo(9.16 * 10, 0);
   });
