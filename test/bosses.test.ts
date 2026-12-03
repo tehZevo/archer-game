@@ -33,6 +33,11 @@ describe('where bosses are', () => {
     expect(game.mobs.filter((m) => m.boss).length).toBe(1);
   });
 
+  it('is already standing there when you arrive, with no rise-in', () => {
+    gotoPlace(climb(BOSS_N));
+    expect(bossAlive()!.fadeIn).toBeUndefined();
+  });
+
   it('the boss is one of the area\'s enemies, grown huge and much tougher', () => {
     gotoPlace(climb(BOSS_N));
     const boss = bossAlive()!;

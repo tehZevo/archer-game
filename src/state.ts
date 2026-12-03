@@ -140,7 +140,9 @@ export const mobHp = (type: MobType, level: number, hpMult = 1): number =>
 export const mobDmg = (type: MobType, level: number, dmgMult = 1): number =>
   Math.round(LV_1_DMG * (LV_100_DMG / LV_1_DMG) ** levelCurve(level) * (type.dmg / 3) * dmgMult);
 
-export function spawnMob(s: Spawn, type: MobType, elite = false): void {
+/** Stand a mob on the floor. `instant` (the floor's starting group) puts it
+ *  there already arrived, with no fade-in; a wave's mobs rise in as before. */
+export function spawnMob(s: Spawn, type: MobType, elite = false, instant = false): void {
   // Each mob is a creature of its own: its level comes from its row, so a
   // Garden Snail is the same Lv.1 snail on every floor it appears on.
   const level = type.lvl;
@@ -160,7 +162,7 @@ export function spawnMob(s: Spawn, type: MobType, elite = false): void {
     fly: !!type.fly, col: type.col,
     level, exp: mobExp(level) * e.EXP,
     stun: 0, atkCd: 0, airTime: 0, aggro: false, hitFlash: 0, barT: 0, anim: Math.random() * 6,
-    fadeIn: P.SPAWN_FADE,
+    ...(instant ? {} : { fadeIn: P.SPAWN_FADE }),
     spawn: s,
     ...(elite ? { elite: true } : {}),
   });
@@ -174,16 +176,16 @@ export const waveCeil = (z: Spawn): number => Math.max(1, Math.round((z.cap ?? 1
 export const floorBudget = (): number => game.floor.spawns.reduce((n, z) => n + (z.cap ?? 1), 0);
 
 /** Field `n` enemies of this zone's own types on its platform. */
-function spawnGroup(z: Spawn, n: number): void {
+function spawnGroup(z: Spawn, n: number, instant = false): void {
   for (let i = 0; i < n; i++) {
     const type = mobTypeFor(z.types[Math.floor(Math.random() * z.types.length)]);
-    spawnMob(z, type, Math.random() < ELITE.CHANCE);
+    spawnMob(z, type, Math.random() < ELITE.CHANCE, instant);
   }
 }
 
 /** A fresh floor starts with every platform at its default group. */
 function spawnStart(): void {
-  game.floor.spawns.forEach((z) => spawnGroup(z, z.cap ?? 1));
+  game.floor.spawns.forEach((z) => spawnGroup(z, z.cap ?? 1, true));
 }
 
 /** An enemy wave: half of what the floor is missing from its budget, so a floor
