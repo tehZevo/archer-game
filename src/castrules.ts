@@ -65,6 +65,16 @@ export const rushHolding = (): boolean => {
  *  builds in front of her and a Blitz after a rush goes wherever she turns to. */
 export const chainsAim = (kind: SkillKey | null): boolean => kind === 'electric-blitz';
 
+/** The cast she can turn in: a Feather Step's tumble keeps its momentum and
+ *  only her facing turns (see move.ts's steer). */
+export const turnsInAir = (): boolean => !player.onGround && player.casting.key === 'feather-step';
+
+/** Whether a skill sitting on the input buffer follows the direction she turns
+ *  to while it waits: the skills that chain afresh, and anything queued in the
+ *  turn a Feather Step gives her. A ground rush's chain is not one of them —
+ *  it keeps the direction of the slide (see #958). */
+export const bufferedAims = (kind: SkillKey | null): boolean => chainsAim(kind) || turnsInAir();
+
 
 /** Movement skills a rope/ladder grab cuts short: grabbing the climb is the
  *  next move, so it doesn't wait out the Feather Step's use time the way an attack's

@@ -11,7 +11,7 @@ import { clamp } from './util';
 import { easeSlide, landDive, travelDive } from './rush';
 import { setPose } from './skillfx';
 import { streaming } from './rapid';
-import { chainsAim } from './castrules';
+import { chainsAim, turnsInAir } from './castrules';
 
 /** Countdown to Acrobatics's next rising-streak effect. */
 let climbFxT = 0;
@@ -179,7 +179,7 @@ function steer(dt: number, locked: boolean): void {
   // which happens before the slide, is where she aims.
   const turn = !streaming() && (!locked
     || (player.cast === 'rush' && (player.rush.t <= 0 || chainsAim(player.casting.queued)))
-    || (!player.onGround && player.casting.key === 'feather-step'));
+    || turnsInAir());
   if (turn && held('left')) player.face = -1;
   if (turn && held('right')) player.face = 1;
   let target = 0;

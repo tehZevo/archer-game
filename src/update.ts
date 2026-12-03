@@ -12,7 +12,7 @@ import { getPlayerDeath, setPlayerDeath, updateCorpses, updatePlayerDeath } from
 import { cast } from './skills';
 import { updateRush } from './rush';
 import { updateRapid } from './rapid';
-import { AIR_FORM, chainsAim, rushHolding } from './castrules';
+import { AIR_FORM, bufferedAims, rushHolding } from './castrules';
 import { activeSkill } from './progress';
 import { sfx } from './audio';
 import { decayBoost, waveRate } from './boost';
@@ -168,7 +168,7 @@ function fireBuffered(): void {
   const k = player.casting.queued;
   if (!k) return;
   const aim = heldDir();
-  if (aim !== 0 && chainsAim(k)) player.casting.queuedFace = aim; // re-aim while buffered
+  if (aim !== 0 && bufferedAims(k)) player.casting.queuedFace = aim; // re-aim while buffered
   if (player.casting.queuedFace !== 0) player.face = player.casting.queuedFace;
   if (bufferHeld()) return;
   player.casting.queued = null;
