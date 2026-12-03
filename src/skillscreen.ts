@@ -6,7 +6,7 @@ import { text } from './font';
 import { wrap } from './util';
 import { dev } from './dev';
 import { ICON, skillIcon } from './icons';
-import { branchLocked, canSpendSp, isLearned, JOBS, LADDER, skillRows, spendSkill, taken, upgradesOf } from './progress';
+import { branchLocked, canSpendSp, isLearned, JOBS, skillRows, spendSkill, taken, upgradesOf } from './progress';
 import type { PauseMenu, SkillKey } from './types';
 
 /* ============================================================
@@ -45,18 +45,15 @@ export const resetSkillScreen = (): void => {
 /** The tabs you can see (indexes into JOBS): your job's tier and the ones before it (all in dev mode). */
 export const visibleTabs = (): number[] => JOBS.map((_, i) => i).filter((i) => dev.on || JOBS[i].job <= player.job.job);
 
-/** A tab's level range label: from its job's level to the next job's. The top
- *  of the ladder runs to the cap, so the 3rd job reads 30-100 - and the dev-only
- *  4th tab still reads 60-100. */
+/** A tab's level range label: from its job's level to the next job's. The
+ *  ladder's next rung is at 60, so the 3rd job's tab reads 30-60 (the 4th
+ *  job's skills are not offered in play), and the dev-only 4th tab 60-100. */
 export const tabLabel = (i: number): string =>
-  `${JOBS[i].level}-${LADDER[i + 1]?.level ?? 100}`;
+  `${JOBS[i].level}-${JOBS[i + 1]?.level ?? 100}`;
 
-/** The skills a tab lists: every skill its job grants, in table order, plus
- *  the 4th job's on the top tab - that is where the ladder stops, and so where
- *  they become yours. */
+/** The skills a tab lists: every skill its own job grants, in table order. */
 export const tabSkills = (i: number): SkillKey[] =>
-  (Object.keys(SKILLS) as SkillKey[]).filter((k) => !SKILLS[k].hidden &&
-    (SKILLS[k].job === JOBS[i].job || (JOBS[i].job === LADDER.length && SKILLS[k].job > JOBS[i].job)));
+  (Object.keys(SKILLS) as SkillKey[]).filter((k) => !SKILLS[k].hidden && SKILLS[k].job === JOBS[i].job);
 
 /** What a skill is to you right now, and whether one SP would learn it. */
 export function skillStatus(k: SkillKey): { label: string; col: string; action: string } {
