@@ -10,6 +10,7 @@ import { armorDef, gear, wear, weaponWatt } from './gear';
 import type { GearItem, GearKind } from './gear';
 import { SLOTS, inventory, itemLabel } from './inventory';
 import type { Item } from './inventory';
+import { itemTile } from './itemicons';
 import { clamp } from './util';
 import { arrowsFree, settingsKey, settingsTap, settingsUi, SETTING_ROWS, stepSetting } from './settings';
 import { drawSettings } from './settingsdraw';
@@ -280,13 +281,10 @@ export function bagRowAt(x: number, y: number, m: PauseMenu): number {
   return r >= 0 && r < VISIBLE ? listTop(m.row) + r : -1;
 }
 
-/** The one icon every item wears, until each kind gets its own art. */
+/** The icon a row's item wears: a 12x12 tile centred in the row (#910).
+ *  Potions bring their own per-tier art; gear and trophies share a glyph. */
 function itemIcon(x: number, y: number, item: Item): void {
-  // each tier of potion wears its own icon, sized to the tier (see #726)
-  if (item.what === 'potion') { ctx.drawImage(art(`potion/${item.potion}/${item.tier}`), x + 1, y + 1); return; }
-  ctx.fillStyle = '#3a4c68'; ctx.fillRect(x + 3, y + 3, 8, 8);
-  ctx.fillStyle = '#8ea3c2'; ctx.fillRect(x + 3, y + 3, 8, 2);
-  ctx.strokeStyle = '#1b2637'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, 9, 9);
+  ctx.drawImage(item.what === 'potion' ? art(`potion/${item.potion}/${item.tier}`) : itemTile(item), x + 1, y + 1);
 }
 
 /** The row's name: a piece of gear names its level, a stack its kind. */
