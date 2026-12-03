@@ -15,10 +15,10 @@ import { fillRect, newGrid, type Grid } from './grid';
 export const MISC_TILE = 12;
 
 const BAG = [
-  '........rr',
+  '........Rr',
   '.......rRr',
-  '...oooo...',
-  '...ohho...',
+  '...oooR...',
+  '...ohhr...',
   '..orrrro..',
   '.ohbbbbBo.',
   '.ohbbbbBo.',
