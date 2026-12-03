@@ -484,6 +484,17 @@ describe('saving and loading', () => {
     expect(samePlace(load(), START)).toBe(true);
   });
 
+  it('a save from the old 5-level map resumes at Saltwick, keeping its progress', () => {
+    arena(35);
+    gotoPlace({ town: 'glimmerdeep' });
+    save();
+    const saved = JSON.stringify({ ...snapshot(), v: 8 }); // the same save, written before the paths merged into 10-level runs
+    arena(1);
+    localStorage.setItem('archer-game:save', saved);
+    expect(samePlace(load(), START)).toBe(true);
+    expect(player.level).toBe(35); // the wipe is the place only
+  });
+
   it('loading works out your derived stats again', () => {
     arena(35);
     save();
