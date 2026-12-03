@@ -157,6 +157,13 @@ export const sfx = {
   },
   portal: (): void => tone(330, 0.3, 'sine', 0.2, 990),
   coin: (): void => { tone(988, 0.06, 'square', 0.1); tone(1319, 0.14, 'square', 0.1, undefined, 0.055); },
+  /** Drinking a potion: a gulp — a quick rising swallow of air landing on a
+   *  bright note as the potion bites. */
+  potion: (): void => {
+    osc({ type: 'sine', f: 280, to: 720, dur: 0.13, vol: 0.2, drive: 0.2 });
+    noise({ dur: 0.1, vol: 0.12, filter: { type: 'bandpass', f: 900, to: 2400, q: 2 } });
+    tone(1046, 0.16, 'triangle', 0.1, undefined, 0.1);
+  },
   /** Up beside an NPC: a short, friendly chirp as their window opens. */
   npc: (): void => { tone(587, 0.07, 'triangle', 0.14); tone(880, 0.11, 'triangle', 0.12, undefined, 0.06); },
 };

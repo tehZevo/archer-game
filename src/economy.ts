@@ -192,6 +192,7 @@ export function drink(kind: 'hp' | 'mp'): boolean {
   potT[kind] = POTION_CD;
   const v = Math.min(max, cur + POTION_HEAL[stack.tier]);
   if (kind === 'hp') player.hp = v; else player.mp = v;
+  sfx.potion();
   game.fx.push({ type: 'hit', x: player.x, y: player.y + 6, t: 0.2 });
   return true;
 }
