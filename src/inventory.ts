@@ -126,10 +126,14 @@ export function lootColour(item: FloorItem): string {
   return item.gear.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
 }
 
-/** What an item is called, in the bag and in the log line it logs. */
+/** What an item is called, in the bag and in the log line it logs. A potion's
+ *  tier leads, since the liquid alone doesn't say which potion it is: a Small
+ *  and a Large HP Potion heal very differently. */
 export const itemLabel = (i: Item): string =>
   i.what === 'gear' ? `${i.gear.name} Lv.${i.gear.lvl}`
-    : i.what === 'potion' ? `${i.potion.toUpperCase()} Potion` : i.trophy;
+    : i.what === 'potion'
+      ? `${i.tier[0].toUpperCase()}${i.tier.slice(1)} ${i.potion.toUpperCase()} Potion`
+      : i.trophy;
 
 /** Drop the grid's contents (a new run). */
 export function clearInventory(): void { inventory.length = 0; }
