@@ -1,8 +1,9 @@
 import { GEAR_POOL, P, POTION_POOL } from './config';
 import { MAX_LEVEL, recalcStats, statTotal } from './progress';
 import { COIN_LIFE, fallDrop, potionStock } from './economy';
-import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
-import { game, logMsg, player } from './state';
+import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, lootColour, potionCount, type FloorItem } from './inventory';
+import { game, player } from './state';
+import { feedMsg } from './feed';
 import { pressed } from './input';
 import type { Floor, LootRates, Mob } from './types';
 
@@ -94,7 +95,7 @@ export function wear(i: number): boolean {
 export function unequip(kind: GearKind): boolean {
   const item = gear[kind];
   if (!item) return false;
-  if (!addGear(item)) { logMsg('Your bag is full'); return false; } // it stays on
+  if (!addGear(item)) return false; // it stays on
   gear[kind] = null;
   recalcStats(); // back to the 10-watt bow you always have
   return true;
@@ -196,7 +197,9 @@ export function takeGear(d: GearDrop, byPet = false): boolean {
   else addTrophy(d.item.trophy, d.item.count);
   gearDrops.splice(gearDrops.indexOf(d), 1);
   carrying.push({ x: d.x, y: d.y, item: d.item, t: 0, byPet });
-  logMsg(`Bagged ${itemLabel(d.item)}`);
+  // the feed names what went in, wearing the same colour it wore on the floor
+  feedMsg(itemLabel(d.item) + (d.item.what === 'gear' || d.item.count === 1 ? '' : ` x${d.item.count}`),
+    { icon: lootColour(d.item) });
   return true;
 }
 

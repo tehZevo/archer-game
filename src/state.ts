@@ -3,7 +3,7 @@ import { areaOf, isIcy, isTown, START, type Place } from './world';
 import { generateFloor } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
-import { runtime } from './runtime';
+import { feedMsg } from './feed';
 import { spawnBoss } from './boss';
 import { visitArea } from './achievements';
 import { sfx } from './audio';
@@ -366,8 +366,10 @@ function levelUp(): void {
   logMsg(`Reached <b>Level ${player.level}</b>`);
 }
 
+/** Show a note in the feed (see feed.ts). The pixel font has one weight, so
+ *  the emphasis markup the old DOM log used is stripped. */
 export function logMsg(html: string): void {
-  runtime.log(html);
+  feedMsg(html.replace(/<\/?b>/g, ''));
 }
 
 /** Run `fn` after `delay` seconds of game time. */

@@ -5,7 +5,7 @@ import { labelShadow, text, textWidth } from './font';
 import { nextJob } from './progress';
 import { keyName } from './input';
 import { CARRY_T, carrying, gearDrops } from './gear';
-import { itemLabel, type FloorItem } from './inventory';
+import { itemLabel, lootColour, type FloorItem } from './inventory';
 import { drops, FLY_T, flying, npcNear, RESPEC_PRICE, SAGE_ITEMS, shop, shopRows, stockCount, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
@@ -60,13 +60,6 @@ function crate(x: number, y: number, item: FloorItem): void {
   ctx.fillStyle = '#00000080'; ctx.fillRect(x - 5, y - 8, 11, 11);
   ctx.fillStyle = lootColour(item); ctx.fillRect(x - 4, y - 7, 9, 9);
   ctx.fillStyle = '#00000060'; ctx.fillRect(x - 2, y - 5, 5, 5);
-}
-
-/** The colour each kind of loot wears (the placeholder for the art pass, #751). */
-function lootColour(item: FloorItem): string {
-  if (item.what === 'trophy') return '#7fc97f';
-  if (item.what === 'potion') return item.potion === 'hp' ? '#e0707a' : '#7a9ce0';
-  return item.gear.kind === 'weapon' ? '#c9a26a' : '#8ea3c2';
 }
 
 /** Loot lying on the floor: a small crate-coloured tile with its name above

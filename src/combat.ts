@@ -8,6 +8,7 @@ import { localKill } from './boost';
 import { dropGear } from './gear';
 import { dropCoins } from './economy';
 import { game, gainExp, gotoPlace, later, logMsg, player } from './state';
+import { feedMsg } from './feed';
 import { lastTown, townById } from './world';
 import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
@@ -214,7 +215,9 @@ export function killMob(m: Mob): void {
   localKill(); // shared with the instance: speeds up other players' waves
   addCorpse(m, m.boss ? BOSS.SCALE : m.elite ? ELITE.SCALE : 1); // it dies its own way (deaths.ts)
   sfx.mobDeath(m.name, !!(m.boss || m.elite)); // ...and sounds its own way (mobvoices.ts)
-  gainExp(Math.round(m.exp * expMult()));
+  const exp = Math.round(m.exp * expMult());
+  feedMsg(`+${exp} EXP`); // what the kill paid out, before any level-up it causes
+  gainExp(exp);
   dropCoins(m);
   dropGear(m); // a rare piece of gear, scaled to the enemy's level
   if (m.elite) for (let i = 1; i < ELITE.COINS; i++) dropCoins({ ...m, x: m.x + (i % 2 ? 6 : -6) * Math.ceil(i / 2) });
