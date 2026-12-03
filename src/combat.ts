@@ -7,9 +7,9 @@ import { dev } from './dev';
 import { localKill } from './boost';
 import { dropGear } from './gear';
 import { dropCoins } from './economy';
-import { game, gainExp, gotoPlace, later, logMsg, player } from './state';
+import { game, gainExp, gotoPlace, later, player } from './state';
 import { FEED_GAIN, feedMsg } from './feed';
-import { lastTown, townById } from './world';
+import { lastTown } from './world';
 import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
@@ -282,11 +282,9 @@ export function revive(): void {
   // floor you fell on
   const town = { town: lastTown(game.floor.place) };
   gotoPlace(town);
-  logMsg(`You were knocked out. <b>Revived in ${townById(town.town).name}.</b>`);
 }
 
 /** Refill her bars where she fell, leaving her on the spot (dev mode only). */
 export function reviveInPlace(): void {
   reviveCommon();
-  logMsg('You were knocked out. <b>Revived in place.</b>');
 }
