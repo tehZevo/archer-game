@@ -1,7 +1,7 @@
 import { WORLD } from './config';
-import { BASE_H, BASE_W, smoothOn } from './viewsize';
+import { BASE_H, BASE_W } from './viewsize';
 import { corpses } from './deaths';
-import { applySmoothing, ctx, present } from './canvas';
+import { applySmoothing, ctx, present, surfaceSmooth } from './canvas';
 import { cameraPixel, game, playerNudgeX } from './state';
 import { drawDecorLive, drawTopsLive, floorLayers } from './floorlayer';
 import { quakes } from './boss';
@@ -25,7 +25,7 @@ export function resize(): void {
 /** Draw one frame: the backdrop, then the world in camera space, back to front, then the HUD. */
 export function render(): void {
   const { w, h } = game.view;
-  ctx.imageSmoothingEnabled = smoothOn(settings.smoothing);
+  ctx.imageSmoothingEnabled = surfaceSmooth(settings.smoothing);
   ctx.clearRect(0, 0, w, h);
   const ts = tileset();
   const cam = cameraPixel();

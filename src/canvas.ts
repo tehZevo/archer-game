@@ -11,6 +11,12 @@ export let ctx = runtime.ctx as CanvasRenderingContext2D;
  *  use, so the headless tests (no DOM) never touch it. */
 let lowCanvas: HTMLCanvasElement | null = null;
 
+/** Whether the drawing surface bilinear-filters what it draws. Only HIGH does:
+ *  LOW's softness is CSS filtering the single 480×360 frame present() lands, so
+ *  its surface blits 1:1 blocks. The one source of truth — render() sets it on
+ *  the surface every frame, applySmoothing() sets it when the surface is made. */
+export const surfaceSmooth = (level: Smoothing): boolean => level === 'high';
+
 /** Crisp pixels (OFF, the default) or a smooth bilinear upscale — see
  *  settings.ts. OFF and HIGH draw straight to the page's 240×180 canvas, which
  *  CSS scales up to the window; LOW draws to an offscreen 240×180 surface that
@@ -29,7 +35,7 @@ export function applySmoothing(level: Smoothing): void {
     cv.width = BASE_W * LOW_SCALE;
     cv.height = BASE_H * LOW_SCALE;
   }
-  ctx.imageSmoothingEnabled = smoothOn(level);
+  ctx.imageSmoothingEnabled = surfaceSmooth(level);
   cv.classList.toggle('smooth', smoothOn(level));
 }
 
