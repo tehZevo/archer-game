@@ -310,7 +310,16 @@ export function generateFloor(place: Place): Floor {
   for (let i = 0; i < count; i++) {
     const { shape, x, minY } = placePlatform(rng, c, layout, i, y, prev);
     shape.tiles.forEach((t) => { t.x += x; t.block = i + 1; c.platforms.push(t); });
-    const tops = shape.tiles.filter((t) => t.y === minY && !t.slope && hangs(c, t, 0));
+    // The walkable summit: flat tiles on the block's highest row (slope tiles
+    // share that row's y but their surface is lower). A climb prefers a tile
+    // with a flat neighbour beside it, so the top doesn't drop you on the
+    // platform's end tile; a one-tile-wide top leaves the one tile as the only
+    // choice.
+    const flat = shape.tiles.filter((t) => t.y === minY && !t.slope && hangs(c, t, 0));
+    const beside = (t: Platform): boolean =>
+      shape.tiles.some((n) => n !== t && n.y === t.y && !n.slope && Math.abs(n.x - t.x) === TILE);
+    const sided = flat.filter(beside);
+    const tops = sided.length ? sided : flat;
     const summit = shape.tiles.filter((t) => t.y === minY && !t.slope && t.x >= 0 && t.x + TILE <= WORLD.w);
     // the summit's climb leaves room beside it for the exit portal
     const roomy = i === count - 1 ? (t: Platform) => portalRoom(summit, t) : undefined;
