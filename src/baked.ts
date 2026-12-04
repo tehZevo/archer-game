@@ -1,6 +1,5 @@
 import urls from 'sprite-urls';
 import data from '../assets/sprites.json';
-import type { ArcherPose, SheetRow } from './archer';
 
 /* ============================================================
    BAKED SPRITES
@@ -33,8 +32,6 @@ interface SpriteIndex {
   /** Scenery: one image per piece. */
   art: Record<string, SpriteEntry>;
   tiles: Record<string, { sheets: SpriteEntry[]; at: number[] }>;
-  /** The archer: one sheet per "style-body", and where each pose's row sits on it. */
-  archer: { sheets: Record<string, SpriteEntry>; rows: Record<ArcherPose, SheetRow> };
 }
 const index: SpriteIndex = data;
 
@@ -51,4 +48,3 @@ export const BAKED_MOBS = each(index.mobs, withSrc);
 export const BAKED_DEATHS = each(index.deaths, withSrc);
 export const BAKED_ART = each(index.art, withSrc);
 export const BAKED_TILES: Record<string, BakedTiles> = each(index.tiles, (t) => ({ sheets: t.sheets.map(withSrc), at: t.at }));
-export const BAKED_ARCHER = { sheets: each(index.archer.sheets, withSrc), rows: index.archer.rows };

@@ -68,7 +68,7 @@ export const OUTFITS: readonly [string, string, string, string][] = [
   ['#f0c040', '#b88a20', '#7a2a8a', '#561c62'], // gold and purple (an achievement unlocks it)
 ];
 
-/** Hair styles (see archer.ts); CROP onward are cut for the male build, but anyone can wear them. */
+/** Hair styles (layered.ts draws one per body until #689); CROP onward are cut for the male build, but anyone can wear them. */
 export const STYLE_NAMES = ['SWEPT', 'SHORT', 'LONG', 'CROP', 'SPIKY', 'SLICKED', 'BUN', 'PONYTAIL'] as const;
 
 /** How many styles and hair colours everyone has; the rest come from town stylists. */

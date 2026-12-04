@@ -28,8 +28,6 @@ export const dev = {
   oneDamage: false,
   /** . toggles the hitbox overlay (see hitboxes.ts) */
   hitboxes: false,
-  /** , toggles the new layered player sprite, until it replaces the old one */
-  newSprite: false,
 };
 
 /** The dev menu's rows: a single flat list of every town (marked "(town)") and

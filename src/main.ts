@@ -24,7 +24,6 @@ import { loadMobSheets } from './sprites';
 import { loadDeathSheets } from './deathsheet';
 import { loadTileSheets } from './tilebake';
 import { loadArtSheets } from './artsheets';
-import { loadArcherSheets } from './archer';
 import { TILESETS } from './tileset';
 import { loadLayout } from './input';
 import { hasSave, load, save, startRun, tickSave } from './save';
@@ -87,7 +86,6 @@ loadMobSheets(); // enemies, likewise (see sprites.ts)
 loadDeathSheets(); // and their deaths (see deathsheet.ts)
 loadTileSheets(Object.values(TILESETS)); // and tilesets (see tilebake.ts)
 loadArtSheets(); // and the scenery: props, town decor, backdrops (see artsheets.ts)
-loadArcherSheets(); // and the archer (see archer.ts)
 loadMusic(); // and the music, decoded in the background (see loading.ts)
 bootReady(); // the loading screen goes once they're all in (see loading.ts)
 // a background tab has no frames: keep publishing our (still) position anyway

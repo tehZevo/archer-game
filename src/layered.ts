@@ -6,7 +6,7 @@ import { archerFrameIndex } from './archer';
 import type { Emote } from './emotes';
 
 /* ============================================================
-   LAYERED PLAYER SPRITE (#390, behind the dev toggle for now)
+   LAYERED PLAYER SPRITE (#390)
    The new 20x28 archer, drawn as layers stacked back to front:
    [back hair,] back crossbow, back arm, body, head, face, hair, hat, front
    crossbow, front arm. Each layer is
@@ -636,8 +636,8 @@ function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: n
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), ox + c.x + dx, oy + c.y + dy);
   under.forEach(put);
   if (look.hat && !f.rear) {
-    const { big } = HATS[look.hat - 1];
-    x.drawImage(art(`hat/${look.hat}/big`), ox + f.head[0] + big.left, oy + f.head[1] + big.top);
+    const h = HATS[look.hat - 1];
+    x.drawImage(art(`hat/${look.hat}`), ox + f.head[0] + h.left, oy + f.head[1] + h.top);
   }
   over.forEach(put);
 }

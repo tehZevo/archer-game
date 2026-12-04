@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { archerFrame, climbPhase, GRIDS, POSE_FPS } from '../src/archer';
+import { POSE_FPS } from '../src/archer';
 import { POSES } from '../src/ghost';
 import { BACKDROPS, meteorFade, particlesAt } from '../src/backdrop';
 import { HURT, MOB_ART, paintMob } from '../src/mobart';
@@ -26,12 +26,9 @@ function boxChecker(w: number, h: number, colour = HEX6) {
   return { paint, bad };
 }
 
-describe('archer sprite sheet', () => {
-
-
-  it('every networked pose has frames and a frame rate', () => {
+describe('archer poses', () => {
+  it('every networked pose has a frame rate', () => {
     for (const pose of POSES) {
-      expect(GRIDS[pose].length).toBeGreaterThan(0);
       expect(POSE_FPS[pose]).toBeGreaterThan(0);
     }
   });
