@@ -465,6 +465,29 @@ describe('the Esc menu\'s page strip', () => {
     expect(game.pause!.row).toBe(1); // a later visit lands where you left it
   });
 
+  it('a remembered bag row is kept inside a bag that has since shrunk (#1104)', () => {
+    arena(30);
+    clearInventory();
+    lastRow.inventory = 9;
+    addTrophy('Blue Shell');
+    addTrophy('Rabbit Foot');
+    openPause('inventory');
+    tap('down');
+    expect(game.pause!.row).toBe(1); // the last item, not past the end
+  });
+
+  it('paging onto the skills page from a list leaves the cursor on the strip, not the tiers (#1104)', () => {
+    arena(30);
+    clearInventory();
+    addTrophy('Blue Shell');
+    openPause('inventory');
+    tap('down');
+    expect(game.pause!.layer).toBe(0); // in the bag's list
+    tap('right');
+    expect(game.pause!.page).toBe('skills');
+    expect(game.pause!.layer).toBe(2); // the strip, above the tiers (1) and the list (0)
+  });
+
   it('the skills page keeps its skill, and its tier, between visits', () => {
     arena(10);
     player.job = JOBS[1];
@@ -558,7 +581,8 @@ describe('skills screen', () => {
       player.job = JOBS[1]; // tiers 0 and 1 showing
       press('escape');
       press('right');
-      press('right'); // past the BAG page, onto SKILLS
+      press('right'); // past the BAG page, onto SKILLS (the cursor stays on the strip)
+      press('down'); // down to the tier row
       press('down'); // and down into the list, where these tests start
     });
 
