@@ -1,6 +1,7 @@
 import { NPC_R } from './economy';
 import { WORLD, TILE } from './config';
-import { pathsFrom, pathsInto, placeName, townById, townIndex, type Place } from './world';
+import { pathsFrom, pathsInto, placeName, townById, townIndex, townLevel, type Place } from './world';
+import { sageName } from './npcart';
 import type { Rng } from './rng';
 import { makeShape } from './floorshape';
 import { GEN_H, groundSlab } from './floorframe';
@@ -172,7 +173,8 @@ export function townFloor(town: string, rng: Rng): Floor {
   const ladder = (col: number, top: number, bottom: number): void => { ladders.push({ x: at(col), y1: top, y2: bottom }); };
   const rope = (col: number, top: number, bottom: number): void => { ropes.push({ x: at(col), y1: top, y2: bottom }); };
   const npc = (kind: Npc['kind'], x: number, y: number): void => {
-    const name = { shop: 'SHOP', stylist: 'STYLIST', board: 'QUESTS', pets: 'PETS', sage: 'SAGE', chairs: 'CHAIRS' }[kind];
+    const name = { shop: 'SHOP', stylist: 'STYLIST', board: 'QUESTS', pets: 'PETS',
+      sage: sageName(townLevel(town)), chairs: 'CHAIRS' }[kind];
     if (kind === 'chairs' && !hasChairs(town)) return;
     npcs.push({ x, y, kind, name });
   };

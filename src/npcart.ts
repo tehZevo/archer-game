@@ -353,6 +353,15 @@ export function sageFor(level: number): SageLook {
   return level >= 60 ? 'sage-stormcaller' : level >= 30 ? 'sage-windrunner' : 'sage-fleetfoot';
 }
 
+/** The name the sage goes by, the same tier as his look (see sageFor). */
+const SAGE_NAME: Record<SageLook, string> = {
+  'sage-fleetfoot': 'FLEETFOOT TRAINER',
+  'sage-windrunner': 'WINDRUNNER SAGE',
+  'sage-stormcaller': 'STORMCALLER EXPERT',
+};
+/** The name of the sage standing in the town you reach at `level`. */
+export const sageName = (level: number): string => SAGE_NAME[sageFor(level)];
+
 /** The rows of an NPC's frame (see NPC_FRAMES). */
 export function npcRows(kind: NpcLook, frame: number): string[] {
   const a = ART[kind], rows = a.rows.slice();
