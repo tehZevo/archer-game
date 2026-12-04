@@ -19,6 +19,9 @@ import { npcFrame } from './npcart';
 /* Coins, town NPCs and the shop window (drawing only; see economy.ts). */
 
 const GOLD = '#ffd166', DARK_GOLD = '#c9952f', HI = '#eaf2ff', DIM = '#8ea3c2';
+/** The dark plate behind a number that sits over a sprite, so light digits
+ *  don't lose themselves in the potion's liquid (see hud.ts's bars). */
+const PLATE = '#0a1120', PLATE_PAD = 2;
 
 /** How long a drop's last warning lasts, and how long one in/out pulse takes. */
 export const FADE_T = 30, FADE_CYCLE = 2;
@@ -181,9 +184,13 @@ export function drawPotions(): void {
     iconFrame(ctx, r.x, r.y);
     ctx.drawImage(art(`potion/${kind}/${stack?.tier ?? 'small'}`), r.x, r.y);
     shadeIcon(ctx, r.x, r.y, potionSweep(kind));
-    // the count of the tier shown, straddling the corner so it reads as its own
+    // the count of the tier shown, straddling the corner so it reads as its own.
+    // The plate is sized to the digits, so a lone 3 and a 99 both sit snugly.
     const n = String(potionSlotCount(kind));
-    tinyText(ctx, n, r.x + SLOT - tinyWidth(n) + 1, r.y + SLOT - TINY_H + 1, '#eaf2ff');
+    const w = tinyWidth(n), x = r.x + SLOT - w + 1, y = r.y + SLOT - TINY_H + 1;
+    ctx.fillStyle = PLATE;
+    ctx.fillRect(x - PLATE_PAD, y - PLATE_PAD, w + PLATE_PAD * 2, TINY_H + PLATE_PAD * 2);
+    tinyText(ctx, n, x, y, HI);
   }
 }
 
