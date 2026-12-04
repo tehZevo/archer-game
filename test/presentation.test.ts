@@ -13,7 +13,7 @@ import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
-  FEMALE_ROLL, ROLL, RUSH, SHOOT, SPIN, stackRows, WALK,
+  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, stackRows, WALK,
 } from '../src/layered';
 import { NPC_R, wallet } from '../src/economy';
 import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, stepLook } from '../src/look';
@@ -496,6 +496,7 @@ describe('the archer\'s sprites', () => {
         'the female fall': FEMALE_FALL, 'the male shot': SHOOT, 'the male spin': SPIN,
         'the female shot': FEMALE_SHOOT, 'the female spin': FEMALE_SPIN, 'the male rush': RUSH, 'the male dive': DIVE,
         'the female rush': FEMALE_RUSH, 'the female dive': FEMALE_DIVE, 'the male climb': CLIMB, 'the female climb': FEMALE_CLIMB,
+        'the male sit': SIT, 'the male prone': PRONE, 'the female sit': FEMALE_SIT, 'the female prone': FEMALE_PRONE,
         'the male roll': [ROLL], 'the female roll': [FEMALE_ROLL],
       };
       for (const [pose, load] of POSES) {
