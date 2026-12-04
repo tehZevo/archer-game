@@ -497,6 +497,53 @@ describe('the archer\'s sprites', () => {
       for (const h of HATS) expect(lowestHead + h.big.top, h.name).toBeGreaterThanOrEqual(-LAYER_PAD);
     });
 
+    describe('the crossbows (#686)', () => {
+      const ALL = [
+        ...IDLE, ...WALK, ...JUMP, ...FALL, ...SHOOT, ...SPIN, ...RUSH, ...DIVE, ...SIT, ...PRONE,
+        ...FEMALE_IDLE, ...FEMALE_WALK, ...FEMALE_JUMP, ...FEMALE_FALL, ...FEMALE_SHOOT, ...FEMALE_SPIN,
+        ...FEMALE_RUSH, ...FEMALE_DIVE, ...FEMALE_SIT, ...FEMALE_PRONE,
+      ];
+      /** How many of a letter a grid of rows has. */
+      const count = (rows: string[], ch: string): number => rows.join('').split(ch).length - 1;
+      /** A frame stacked on a canvas big enough for anything, crossbows and all. */
+      const roomy = (f: typeof IDLE[0]): string[] => stackRows(f, 80, 80, 30, 30, true);
+
+      it('the bare archer has no crossbow, as the sketches draw it', () => {
+        expect(count(stackRows(IDLE[0], 80, 80, 30, 30), 'q')).toBe(0);
+      });
+
+      it('the idle\'s back hand holds a crossbow, its prod 8px ahead of the fist', () => {
+        const [x, y] = IDLE[0].hands[0];
+        expect(roomy(IDLE[0])[30 + y - 1][30 + x + 8]).toBe('g');
+      });
+
+      it('the idle\'s front hand holds a crossbow, its prod 8px ahead of the fist', () => {
+        const [x, y] = IDLE[0].hands[1];
+        expect(roomy(IDLE[0])[30 + y - 1][30 + x + 8]).toBe('g');
+      });
+
+      it('the fist covers the crossbow\'s grip', () => {
+        const [x, y] = IDLE[0].hands[1];
+        expect(roomy(IDLE[0])[30 + y][30 + x]).not.toBe('k');
+        expect(roomy(IDLE[0])[30 + y][30 + x]).not.toBe('K');
+      });
+
+      it('the climb puts the crossbows away', () => {
+        expect(roomy(CLIMB[0])).toEqual(stackRows(CLIMB[0], 80, 80, 30, 30));
+      });
+
+      it('the roll puts the crossbows away', () => {
+        expect(roomy(ROLL)).toEqual(stackRows(ROLL, 80, 80, 30, 30));
+      });
+
+      it('every crossbow fits on the stacking canvas', () => {
+        for (const [i, f] of ALL.entries()) {
+          const onCanvas = stackRows(f, 20 + LAYER_PAD * 2, 28 + LAYER_PAD, LAYER_PAD, LAYER_PAD, true);
+          expect(count(onCanvas, 'g'), `frame ${i}`).toBe(count(roomy(f), 'g'));
+        }
+      });
+    });
+
     it('each emote shows on the face as its sketch draws it', async () => {
       const emo = await import('../specs/rendering/player-sketches/emo.mjs');
       for (const e of EMOTES) expect(stackRows(withEmote(IDLE[0], e)), e).toEqual(emo.EMOTES[e]);

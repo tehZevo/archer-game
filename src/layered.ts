@@ -8,12 +8,13 @@ import type { Emote } from './emotes';
 /* ============================================================
    LAYERED PLAYER SPRITE (#390, behind the dev toggle for now)
    The new 20x28 archer, drawn as layers stacked back to front:
-   [back hair,] back arm, body, head, face, hair, hat, front arm. Each layer is
+   [back hair,] back crossbow, back arm, body, head, face, hair, hat, front
+   crossbow, front arm. Each layer is
    hand-drawn per frame as letter rows (facing right), recoloured per
    look like the old sheets. The head, face and hair are drawn once
    and placed at each frame's head offset, so faces and hair styles
-   work in every pose. Each frame also gives its two hand points, for
-   the weapons to come.
+   work in every pose. Each frame also gives its two hand points, where
+   the crossbows are held (one sprite, the same in every pose).
    Long hair also has a back layer, behind everything; hair may reach past
    the 20x28 frame, into the stacking canvas's padding.
    Poses not drawn yet show the idle. The art comes from specs/rendering/player-sketches
@@ -41,6 +42,8 @@ interface LayerFrame {
   hair?: Cel; hairBack?: Cel;
   /** seen from behind (the climb): the back of the head, its hair, no face or hat */
   rear?: boolean;
+  /** the crossbows put away (the climb and the roll need both hands) */
+  stowed?: boolean;
 }
 
 /** Rows written run-length style: '3. o 2h' is three clear cells, an outline, two hair. */
@@ -59,6 +62,8 @@ const FIXED: Record<string, string> = {
   f: '#3e3028', F: '#1c1410', // boots, outline
   n: '#3a2a20', y: '#d4ac52', // belt, buckle
   M: '#b8323a', u: '#f0a49a', t: '#8fd0ff', // an open mouth, a blush, tears and sweat
+  k: '#a8743c', K: '#7a5028', q: '#3a2414', // crossbow stock, shadow, outline
+  g: '#c9d3de', z: '#3c4656', x: '#ece4cc', // its steel prod, the prod's dark edge, the string
 };
 
 /** A colour mixed part way (0-1) toward another. */
@@ -326,8 +331,7 @@ export const FEMALE_JUMP: LayerFrame[] = FEMALE_JUMP_FRAMES.map(femAirFrame);
 export const FEMALE_FALL: LayerFrame[] = FEMALE_FALL_FRAMES.map(femAirFrame);
 
 /* ---------------- shot and spin ----------------
-   Both arms come up toward the target (the hands empty for now, their
-   points kept for the two crossbows): the draw raises them, the release
+   Both arms come up toward the target, a crossbow in each fist: the draw raises them, the release
    kicks them up and back a pixel in the recoil, the follow-through holds
    them out as the scarf tail settles. The spin (either side of Cyclone
    Sweep's whirl) tucks the knees up. From shoot.mjs and femshoot.mjs. */
@@ -455,7 +459,7 @@ const FEMALE_CLIMB_FRAMES = [
 // end cels
 interface Rear { body: Cel; back: Cel; front: Cel; hands: Hands; hair?: Cel }
 const rearFrame = ({ body, back, front, hands, hair }: Rear): LayerFrame => ({
-  body, back, front, hands, head: [0, 0], face: null, hair: hair ?? HAIR_REAR, rear: true,
+  body, back, front, hands, head: [0, 0], face: null, hair: hair ?? HAIR_REAR, rear: true, stowed: true,
 });
 export const CLIMB: LayerFrame[] = CLIMB_FRAMES.map(rearFrame);
 export const FEMALE_CLIMB: LayerFrame[] = FEMALE_CLIMB_FRAMES.map((f) => ({ ...rearFrame(f), head: [0, 2] }));
@@ -470,7 +474,7 @@ export const FEMALE_CLIMB: LayerFrame[] = FEMALE_CLIMB_FRAMES.map((f) => ({ ...r
    roll.mjs and femroll.mjs. */
 // cels:roll (written by `npm run cels` from roll.mjs: edit the sketch, not these)
 const ROLL_BALL = { body: cel(-1, 9, ['3. 3Q 16.', '2. Q 2c Q 16.', '. Q 2c C Q 16.', '. Q 2c C Q 16.', 'Q 3c C Q 16.', 'Q 3c C Q 12. 2Y 2.', 'Q 3c C Q 11. Y 3p Y', 'Q 3c C Q 10. Y 3p P Y', 'Q 3c C Q 10. Y 3p P Y', 'Q 4c C Q 9. Y 3p P Y', '. Q 3c C Q 2Z 7. Y 3p P Y', '. Q 3c C Z r R Z 6. Y 3p P Y', '2. Q 3c C Q Z 6. Y 3p P Y .', '2. Q 4c C Q 5. Y 4p P Y .', '3. Q 4c C Q Y 4P F 2f F 3.', '4. Q 4c Q P 2p F 4f F 3.', '5. 2Q 2c Q 2P F 5f F 3.', '7. 2Q Y 2P F 5f F 3.', '9. 2Y 7F 4.']),
-  back: cel(16, 17, ['. 2D', 'D s S D', '. 2D .']), front: cel(10, 20, ['D 5s 2D .', 'D p 3s S s D', '. D 3S D S D', '5. 2D .']), head: [0,5] as [number, number], hands: [[17,18],[16,21]] as Hands };
+  back: cel(16, 17, ['. 2D', 'D s S D', '. 2D .']), front: cel(10, 20, ['D 5s 2D .', 'D p 3s S s D', '. D 3S D S D', '5. 2D .']), head: [0,5] as [number, number], hands: [[17,18],[16,21]] as Hands, stowed: true };
 // end cels
 // cels:femroll (written by `npm run cels` from femroll.mjs: edit the sketch, not these)
 const FEMALE_ROLL_HEAD = { head: [0,3] as [number, number],
@@ -545,26 +549,50 @@ export function layerFrame(l: Look, pose: string, t: number, since?: number): La
   return idle[idleIndex(t)];
 }
 
+/* ---------------- crossbows (#686) ---------------- */
+
+/** The crossbow, facing right: a chunky stock with the butt dropping behind
+ *  the grip, a wide steel prod bowed forward at its nose, and the string
+ *  between the prod's tips. One in each hand, gripped at XBOW_GRIP (the fist
+ *  covers the grip). */
+const XBOW = cel(0, 0, [
+  '9. 2z 3.',
+  '9. x g z 2.',
+  '9. x . g z .',
+  '11q g z .',
+  'q 11k g z',
+  'q 10K g z .',
+  'q 3K 7q g z .',
+  '. 3q 5. x g z 2.',
+  '9. 2z 3.',
+]);
+const XBOW_GRIP: [number, number] = [4, 5];
+/** A crossbow held at a hand point. */
+const xbowAt = ([x, y]: [number, number]): [Cel, number, number] => [XBOW, x - XBOW_GRIP[0], y - XBOW_GRIP[1]];
+/** A frame's crossbow in one hand (0 back, 1 front), if it holds them and they aren't stowed. */
+const xbowIn = (f: LayerFrame, hand: 0 | 1, bows: boolean): [Cel, number, number][] => (bows && !f.stowed ? [xbowAt(f.hands[hand])] : []);
+
 /** Each layer of a frame, back to front, with its top-left in frame pixels
- *  (the hat goes in between, see drawLayered). */
-export function frameCels(f: LayerFrame): { under: [Cel, number, number][]; over: [Cel, number, number][] } {
+ *  (the hat goes in between, see drawLayered). With `bows`, each hand holds a
+ *  crossbow, just under its arm so the fist wraps the grip. */
+export function frameCels(f: LayerFrame, bows = false): { under: [Cel, number, number][]; over: [Cel, number, number][] } {
   const [hx, hy] = f.head;
   return {
     under: [
       ...(f.hairBack ? [[f.hairBack, hx, hy] as [Cel, number, number]] : []),
-      [f.back, 0, 0], [f.body, 0, 0], [f.rear ? HEAD_REAR : HEAD, hx, hy],
+      ...xbowIn(f, 0, bows), [f.back, 0, 0], [f.body, 0, 0], [f.rear ? HEAD_REAR : HEAD, hx, hy],
       ...(f.face ? [[FACES[f.face], hx, hy] as [Cel, number, number]] : []), [f.hair ?? HAIR, hx, hy],
     ],
-    over: [[f.front, 0, 0]],
+    over: [...xbowIn(f, 1, bows), [f.front, 0, 0]],
   };
 }
 
 /** A frame's letters, as one grid of rows (no hat): what the layers stack up
- *  to. The grid is w x h with the frame's top-left at (ox, oy); anything
- *  past it is cut off. */
-export function stackRows(f: LayerFrame, w = LAYER_W, h = LAYER_H, ox = 0, oy = 0): string[] {
+ *  to (the bare archer, as sketched, unless `bows` adds the crossbows). The
+ *  grid is w x h with the frame's top-left at (ox, oy); anything past it is cut off. */
+export function stackRows(f: LayerFrame, w = LAYER_W, h = LAYER_H, ox = 0, oy = 0, bows = false): string[] {
   const out = Array.from({ length: h }, () => Array<string>(w).fill('.'));
-  const { under, over } = frameCels(f);
+  const { under, over } = frameCels(f, bows);
   for (const [c, dx, dy] of [...under, ...over]) {
     c.rows.forEach((r, y) => [...r].forEach((ch, x) => {
       const X = c.x + dx + x + ox, Y = c.y + dy + y + oy;
@@ -604,7 +632,7 @@ let stackCv: HTMLCanvasElement | null = null;
 
 /** A frame's layers, hat and all, drawn onto `x` with the frame's top-left at (ox, oy). */
 function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: number, oy: number): void {
-  const { under, over } = frameCels(f);
+  const { under, over } = frameCels(f, true);
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), ox + c.x + dx, oy + c.y + dy);
   under.forEach(put);
   if (look.hat && !f.rear) {
