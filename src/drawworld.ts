@@ -51,11 +51,13 @@ function portalSprite(key: string, filter: string): HTMLCanvasElement {
 }
 
 /** The portal's spinning frame in its look: the ways up rise, the town warp
- *  spins blue, a way down spins red, and a sealed way up (boss still up) is dark. */
+ *  spins blue, a red way down (the rests and the area floors) spins red, a
+ *  town's standard-look way down spins blue, and a sealed way up (boss still
+ *  up) is dark. */
 function portalFrame(p: Portal): { s: HTMLCanvasElement; tinted: HTMLCanvasElement } {
   const f = Math.floor((performance.now() / 1000) * PORTAL_FPS) % PORTAL_FRAMES;
   const key = p.down || p.warp ? `portal/${f}` : `portal-up/${f}`;
-  const filter = !portalOpen(p) ? 'grayscale(1) brightness(0.55)' : p.down ? 'hue-rotate(150deg)' : 'none';
+  const filter = !portalOpen(p) ? 'grayscale(1) brightness(0.55)' : p.down && p.red ? 'hue-rotate(150deg)' : 'none';
   return { s: art(key), tinted: portalSprite(key, filter) };
 }
 

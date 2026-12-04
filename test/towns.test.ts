@@ -300,6 +300,15 @@ describe('the map of towns and paths', () => {
       expect(doors.filter((p) => p.down).length).toBeLessThanOrEqual(1);
     }
   });
+
+  it('the full towns\' way down is the standard look; the rests stay red', () => {
+    for (const t of TOWNS) {
+      gotoPlace({ town: t.id });
+      const down = game.floor.portals.find((p) => p.down);
+      if (!down) continue; // the start town is the bottom of the world: no way down
+      expect(!!down.red, t.name).toBe(!!t.rest);
+    }
+  });
 });
 
 describe('places (a town, or a path and a floor)', () => {

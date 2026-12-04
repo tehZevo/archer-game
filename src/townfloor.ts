@@ -200,7 +200,8 @@ export function townFloor(town: string, rng: Rng): Floor {
   const downTowns = [...new Set(pathsInto(town).map((p) => p.from[0]))];
   const down = downTowns.map((id, i) => {
     const to: Place = { town: id };
-    return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true };
+    // the full towns' way down is the standard look; the rests keep the red
+    return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true, red: plan === 'rest' };
   });
   if (down.length) deco('sign', downAt.x - 30, downAt.y);
   // The warp pedestal: a plinth four tiles wide and one high in the middle of

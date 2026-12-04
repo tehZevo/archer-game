@@ -273,7 +273,7 @@ function floorPortals(rng: () => number, place: Place, ground: Platform, tops: P
   // in from the far end until it clears any climb landing on the ground
   let backX = WORLD.w - 4 * TILE;
   while (backX > WORLD.w / 2 && coversClimb(backX, ground.y, climbs)) backX -= TILE;
-  const back: Portal = { x: backX, y: ground.y, w: PORTAL_W, h: 56, to: { town: lastTown(place) }, down: true, label: placeName({ town: lastTown(place) }) };
+  const back: Portal = { x: backX, y: ground.y, w: PORTAL_W, h: 56, to: { town: lastTown(place) }, down: true, red: true, label: placeName({ town: lastTown(place) }) };
   return [portal, back];
 }
 
