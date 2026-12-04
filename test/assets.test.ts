@@ -7,6 +7,7 @@ import { PROP_H, PROP_W, propAt, PROPS } from '../src/props';
 import { PORTAL_H, PORTAL_W, portalGrid } from '../src/portalart';
 import { BOT_H, hash, TILESETS, tilesetFor, TOP_H, TOP_W, variantAt } from '../src/tileset';
 import { MAP_AREAS } from '../src/world';
+import { fillRect, newGrid } from '../src/grid';
 import fontPng from '../assets/font.png';
 import { FONT_CHARS } from '../src/font';
 import { bubbleable, bubbleText, bubbleWidth, dmgLabel, DMG_H } from '../src/dmgfont';
@@ -200,5 +201,19 @@ describe('item icons (#910)', () => {
 
   it('on the floor a gear tier shows its bare glyph', () => {
     expect(gearGrid('weapon', 'Repeaters', true).w).toBe(GLYPH);
+  });
+});
+
+describe('see-through colours (#714)', () => {
+  it('a #rrggbbaa colour sets the pixel\'s alpha', () => {
+    const g = newGrid(1, 1);
+    fillRect(g, 0, 0, 1, 1, '#ff000080');
+    expect(g.px[3]).toBe(0x80);
+  });
+
+  it('a #rrggbb colour is opaque', () => {
+    const g = newGrid(1, 1);
+    fillRect(g, 0, 0, 1, 1, '#ff0000');
+    expect(g.px[3]).toBe(255);
   });
 });

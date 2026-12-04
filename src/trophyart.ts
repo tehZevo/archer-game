@@ -413,6 +413,18 @@ const GOO = [
   '..oooo.od.',
   '........o.',
 ];
+const VINE = [ // a curl of vine with a leaf
+  '..........',
+  '......oo..',
+  '.....olco.',
+  '....olcdo.',
+  '...ocdoo..',
+  '..ocdo....',
+  '.olcdo.oo.',
+  '.ocdo.oclo',
+  '..oo..odo.',
+  '.......o..',
+];
 const GLOB = [ // a round blob, wobbling
   '..........',
   '....oo....',
@@ -519,6 +531,8 @@ export const TROPHIES: Record<string, Trophy> = {
   'Ram Horn': { col: '#8a8478', rows: RAM_HORN },
   'Slime Goo': { col: '#7ac04a', rows: GOO },
   'Bog Goo': { col: '#7a5a8a', rows: GOO },
+  'Canopy Gel': { col: '#6ae08a', rows: GOO },
+  'Vine Tendril': { col: '#3aa868', rows: VINE },
   'Mushroom Cap': { col: '#b4508a', rows: CAP },
   'Spore Dust': { col: '#c8a8f0', rows: DUST },
   'Toadstool Cap': { col: '#d83a3a', rows: CAP },

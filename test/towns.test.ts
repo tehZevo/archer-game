@@ -41,11 +41,13 @@ describe('Driftwood Rest', () => {
     expect(JSON.stringify(game.floor.platforms)).toBe(layout);
   });
 
-  it('has one way up and one down, and only training dummies', () => {
-    const [up, down] = ways(game.floor);
-    expect(ways(game.floor).length).toBe(2);
-    expect(placeKey(up.to)).toBe('woods-1');
-    expect(up.down).toBeFalsy();
+  it('has two ways up (the Woods and the Canopy Climb, #714) and one down, and only training dummies', () => {
+    const [woods, canopy, down] = ways(game.floor);
+    expect(ways(game.floor).length).toBe(3);
+    expect(placeKey(woods.to)).toBe('woods-1');
+    expect(woods.down).toBeFalsy();
+    expect(placeKey(canopy.to)).toBe('canopy-1');
+    expect(canopy.down).toBeFalsy();
     expect(down.down).toBe(true);
     expect(placeKey(down.to)).toBe('saltwick');
     for (const m of game.mobs) expect(m.training).toBe(true);

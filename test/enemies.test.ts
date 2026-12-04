@@ -3,9 +3,9 @@ import { arena, BEE, climb, dummy, ground, release, step } from './helpers';
 import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
 import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
-import { DRAWN, hasMobArt } from '../src/mobart';
+import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
 import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
-import { PATHS, pathsFrom, pathsInto, type Path } from '../src/world';
+import { isWarpable, pathById, PATHS, pathsFrom, pathsInto, type Path } from '../src/world';
 import { ANIM_RATE, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
@@ -403,5 +403,37 @@ describe('flying enemies', () => {
     m.y += 3; // sunk into the slope, as a fixed hover height leaves it
     step(1);
     expect(m.y + m.h).toBeLessThanOrEqual(surfaceYAt(ramp, m.x) + 0.5); // lifted back onto it
+  });
+});
+
+describe('the Canopy Climb (#714)', () => {
+  const canopy = pathById('canopy')!;
+
+  it('climbs out of Driftwood', () => {
+    expect(canopy.from).toEqual(['driftwood']);
+  });
+
+  it('can be warped to (it has a backdrop)', () => {
+    expect(isWarpable(canopy)).toBe(true);
+  });
+
+  it('fields the two slimes', () => {
+    expect(areaMobs('Canopy Climb').map((m) => m.n)).toEqual(['Canopy Slime', 'Vine Slime']);
+  });
+
+  it('its slimes hop', () => {
+    for (const m of areaMobs('Canopy Climb')) expect(m.jump, m.n).toBe(true);
+  });
+
+  it('a bouncing slime paints a jump frame', () => {
+    expect(paintsJump('Canopy Slime')).toBe(true);
+  });
+
+  it('a bouncing slime paints an idle', () => {
+    expect(paintsIdle('Canopy Slime')).toBe(true);
+  });
+
+  it('an oozing slime paints no jump frame', () => {
+    expect(paintsJump('Slime')).toBe(false);
   });
 });

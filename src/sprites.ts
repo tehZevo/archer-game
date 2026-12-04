@@ -3,7 +3,7 @@
 // scripts/bake.ts), and turned into canvases when first drawn.
 
 import { loadGroup, loadImage } from './loading';
-import { FRAMES, HURT, IDLE, IDLE_FRAMES, IDLE_PLANS, JUMP, JUMP_PLANS, MOB_ART, mobSize, paintMob } from './mobart';
+import { FRAMES, HURT, IDLE, IDLE_FRAMES, JUMP, MOB_ART, mobSize, paintMob, paintsIdle, paintsJump } from './mobart';
 import { VARIANT_ART } from './variantart';
 import { canvasGrid, fillRect, gridCanvas, newGrid, type Grid } from './grid';
 import { BAKED_MOBS } from './baked';
@@ -332,8 +332,8 @@ const gullHurt = (): Sprite => grid(marked(gullRows(0), [[11, 4, 'k'], [12, 4, '
 const artMob = (name: string, fps: number): MobAnim => {
   const { w, h } = mobSize(name);
   const bake = (f: number): Sprite => { const s = make(w, h); paintMob(name, f, (x, y, col, gw = 1, gh = 1) => px(s, x, y, col, gw, gh)); return s; };
-  return anim(bake, FRAMES, fps, () => bake(HURT), IDLE_PLANS.includes(MOB_ART[name].plan.kind) ? (i) => bake(IDLE + i) : undefined,
-    JUMP_PLANS.includes(MOB_ART[name].plan.kind) ? () => bake(JUMP) : undefined);
+  return anim(bake, FRAMES, fps, () => bake(HURT), paintsIdle(name) ? (i) => bake(IDLE + i) : undefined,
+    paintsJump(name) ? () => bake(JUMP) : undefined);
 };
 
 /* ---------------- enemy sheets ----------------
