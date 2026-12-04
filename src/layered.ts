@@ -446,6 +446,29 @@ const rearFrame = ({ body, back, front, hands, hair }: Rear): LayerFrame => ({
 export const CLIMB: LayerFrame[] = CLIMB_FRAMES.map(rearFrame);
 export const FEMALE_CLIMB: LayerFrame[] = FEMALE_CLIMB_FRAMES.map((f) => ({ ...rearFrame(f), head: [0, 2] }));
 
+/* ---------------- roll ----------------
+   The dodge roll: curled into a ball, knees drawn up under the chin, the
+   mantle round the back, the front arm hugging the shins, eyes squeezed
+   shut. Only this first frame is drawn; the others are it stacked for the
+   look (hair, hat and all) and turned a quarter turn at a time
+   (anticlockwise: rolling backward, away from the facing), exact for pixel
+   art, so every look rolls whole. Her long hair sweeps out behind. From
+   roll.mjs and femroll.mjs. */
+// cels:roll (written by `npm run cels` from roll.mjs: edit the sketch, not these)
+const ROLL_BALL = { body: cel(-1, 9, ['3. 3Q 16.', '2. Q 2c Q 16.', '. Q 2c C Q 16.', '. Q 2c C Q 16.', 'Q 3c C Q 16.', 'Q 3c C Q 12. 2Y 2.', 'Q 3c C Q 11. Y 3p Y', 'Q 3c C Q 10. Y 3p P Y', 'Q 3c C Q 10. Y 3p P Y', 'Q 4c C Q 9. Y 3p P Y', '. Q 3c C Q 2Z 7. Y 3p P Y', '. Q 3c C Z r R Z 6. Y 3p P Y', '2. Q 3c C Q Z 6. Y 3p P Y .', '2. Q 4c C Q 5. Y 4p P Y .', '3. Q 4c C Q Y 4P F 2f F 3.', '4. Q 4c Q P 2p F 4f F 3.', '5. 2Q 2c Q 2P F 5f F 3.', '7. 2Q Y 2P F 5f F 3.', '9. 2Y 7F 4.']),
+  back: cel(16, 17, ['. 2D', 'D s S D', '. 2D .']), front: cel(10, 20, ['D 5s 2D .', 'D p 3s S s D', '. D 3S D S D', '5. 2D .']), head: [0,5] as [number, number], hands: [[17,18],[16,21]] as Hands };
+// end cels
+// cels:femroll (written by `npm run cels` from femroll.mjs: edit the sketch, not these)
+const FEMALE_ROLL_HEAD = { head: [0,3] as [number, number],
+  hairBack: cel(-6, -1, ['10. 9o', '8. 2o 2h 4i 3h', '6. 2o h 3i 4h H 2h', '4. 2o 2h i 2h H 5h H h', '5. o 6h H 5h H', '4. o 8h H 4h H', '4. o 8h H 5h', '2. 2o 10h H 3h H', '2. o 15h H', '. o 3h H 4h H 4h H 3h', '. o 3h H 4h H 4h H 3h', '. o 4h H 4h H 4h H 2h', '. o 4h H 4h H 4h H 2h', 'o h H 3h o H 4h H 4h 2H', '. o H 2h o . o 3h H . H 3h H .', '2. o h o 3. o h H 3. H h H 2.', '3. o 5. o 5. h 3.']),
+  hair: cel(-1, -1, ['5. 9o 6.', '3. 2o 2h 4i 3h 2o 4.', '2. o h 3i 4h H 4h o 3.', '. 2h i 2h H 5h H 4h o 2.', 'o 6h H 5h H 3h o 2.', '8h H 4h H 4h o .', '8h H 5h H 3h o .', '9h 3H 3h H 2h o .', '8h H 3. H 3h H h o .', 'H 4h H 2h 7. H . H o .', 'H 4h H h H 9. H o .', 'h H 2h 4H 9. H o .', 'h H h H 12. H 2h o', 'h o 2H 13. H h o', '17. 3o']) };
+// end cels
+export const ROLL: LayerFrame = { ...ROLL_BALL, face: 'blink' };
+export const FEMALE_ROLL: LayerFrame = {
+  ...ROLL_BALL, head: [FEMALE_ROLL_HEAD.head[0], FEMALE_ROLL_HEAD.head[1] + 2], face: 'lashesBlink',
+  hair: FEMALE_ROLL_HEAD.hair, hairBack: FEMALE_ROLL_HEAD.hairBack,
+};
+
 /** A look's frame for a pose at cycle time t (s); a shot picks its frame by
  *  `since`, the time since it began, as the old sprite's (archerFrameIndex).
  *  Poses not drawn yet show the idle. */
@@ -455,6 +478,7 @@ export function layerFrame(l: Look, pose: string, t: number, since?: number): La
   if (pose === 'dive') { const d = l.body === 0 ? FEMALE_DIVE : DIVE; return d[Math.floor(t * DIVE_FPS) % d.length]; }
   if (pose === 'spin') return (l.body === 0 ? FEMALE_SPIN : SPIN)[0];
   if (pose === 'climb') { const c = l.body === 0 ? FEMALE_CLIMB : CLIMB; return c[archerFrameIndex('climb', c.length, t)]; }
+  if (pose === 'roll') return l.body === 0 ? FEMALE_ROLL : ROLL; // turned in drawLayered
   if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
   if (pose === 'jump') return (l.body === 0 ? FEMALE_JUMP : JUMP)[0];
   if (pose === 'fall') { const f = l.body === 0 ? FEMALE_FALL : FALL; return f[Math.floor(t * FALL_FPS) % f.length]; }
@@ -519,21 +543,60 @@ export const LAYER_PAD = 8;
 const PAD = LAYER_PAD;
 let stackCv: HTMLCanvasElement | null = null;
 
+/** A frame's layers, hat and all, drawn onto `x` with the frame's top-left at (ox, oy). */
+function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: number, oy: number): void {
+  const { under, over } = frameCels(f);
+  const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), ox + c.x + dx, oy + c.y + dy);
+  under.forEach(put);
+  if (look.hat && !f.rear) {
+    const h = HATS[look.hat - 1];
+    x.drawImage(art(`hat/${look.hat}`), ox + f.head[0] + HEAD_CIRCLET.x - CIRCLET.x + h.left, oy + f.head[1] + HEAD_CIRCLET.y - CIRCLET.y + h.top);
+  }
+  over.forEach(put);
+}
+
+/** The roll turns on a square this size, centred on the ball, with the
+ *  frame's top-left at (ROLL_OX, ROLL_OY): room for the tallest hat on any side. */
+const ROLL_SQ = 36, ROLL_OX = 8, ROLL_OY = 1;
+/** Each look's four roll frames, made the first time it rolls. */
+const rolls = new Map<string, HTMLCanvasElement[]>();
+function rollFrames(look: Look): HTMLCanvasElement[] {
+  const k = lookKey(look);
+  let frames = rolls.get(k);
+  if (!frames) {
+    const square = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
+      const c = document.createElement('canvas'); c.width = c.height = ROLL_SQ;
+      const x = c.getContext('2d') as CanvasRenderingContext2D;
+      x.imageSmoothingEnabled = false;
+      return [c, x];
+    };
+    const [first, fx] = square();
+    stackOnto(fx, look, layerFrame(look, 'roll', 0), ROLL_OX, ROLL_OY);
+    /** The first frame turned `n` quarter turns anticlockwise (whole pixels: nothing lost). */
+    const turned = (n: number): HTMLCanvasElement => {
+      const [c, x] = square();
+      x.translate(ROLL_SQ / 2, ROLL_SQ / 2);
+      x.rotate((-n * Math.PI) / 2);
+      x.drawImage(first, -ROLL_SQ / 2, -ROLL_SQ / 2);
+      return c;
+    };
+    rolls.set(k, (frames = [first, turned(1), turned(2), turned(3)]));
+  }
+  return frames;
+}
+
 /** A pose's frame at cycle time t stacked into one image, hat and all (on a
  *  canvas reused every call, so draw it before stacking another). Stacking
  *  first lets a tint or fade wash the whole archer as one. `left` and `top`
  *  place the image from the archer's feet, facing right. */
 export function drawLayered(look: Look, t: number, pose = 'idle', since?: number): { img: HTMLCanvasElement; left: number; top: number } {
+  if (pose === 'roll') {
+    const frames = rollFrames(look);
+    return { img: frames[archerFrameIndex('roll', frames.length, t)], left: -LAYER_W / 2 - ROLL_OX, top: -LAYER_H - ROLL_OY };
+  }
   if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD; }
   const x = stackCv.getContext('2d') as CanvasRenderingContext2D;
   x.clearRect(0, 0, stackCv.width, stackCv.height);
-  const f = layerFrame(look, pose, t, since), { under, over } = frameCels(f);
-  const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), PAD + c.x + dx, PAD + c.y + dy);
-  under.forEach(put);
-  if (look.hat && !f.rear) {
-    const h = HATS[look.hat - 1];
-    x.drawImage(art(`hat/${look.hat}`), PAD + f.head[0] + HEAD_CIRCLET.x - CIRCLET.x + h.left, PAD + f.head[1] + HEAD_CIRCLET.y - CIRCLET.y + h.top);
-  }
-  over.forEach(put);
+  stackOnto(x, look, layerFrame(look, pose, t, since), PAD, PAD);
   return { img: stackCv, left: -LAYER_W / 2 - PAD, top: -LAYER_H - PAD };
 }
