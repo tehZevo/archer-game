@@ -8,7 +8,8 @@ import { net } from '../src/net';
 import { game, gotoPlace, player } from '../src/state';
 import { TOWN_PLANS } from '../src/townfloor';
 import type { Floor, Mob, Platform, Portal } from '../src/types';
-import { isPathEnd, isTown, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, START, TOWNS, townDepth } from '../src/world';
+import { isPathEnd, isTown, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, START, TOWNS, townDepth, townLevel } from '../src/world';
+import { sageFor } from '../src/npcart';
 
 const DRIFTWOOD = { town: 'driftwood' };
 const here = (): string => placeKey(game.floor.place);
@@ -508,5 +509,27 @@ describe('training dummy DPS meter', () => {
     gotoPlace(START);
     const fresh = game.mobs.find((m) => m.training)!;
     expect(fresh.dps).toBeUndefined();
+  });
+});
+
+describe('tier sages', () => {
+  it('the start town shows the Fleetfoot Sage', () => {
+    expect(sageFor(townLevel('saltwick'))).toBe('sage-fleetfoot');
+  });
+
+  it('the Lv.20 town still shows the Fleetfoot Sage', () => {
+    expect(sageFor(townLevel('fernwick'))).toBe('sage-fleetfoot');
+  });
+
+  it('the Lv.30 town shows the Windrunner Sage', () => {
+    expect(sageFor(townLevel('mossgate'))).toBe('sage-windrunner');
+  });
+
+  it('the Lv.50 town still shows the Windrunner Sage', () => {
+    expect(sageFor(townLevel('glimmerdeep'))).toBe('sage-windrunner');
+  });
+
+  it('the Lv.60 town shows the Stormcaller Sage', () => {
+    expect(sageFor(townLevel('gearholm'))).toBe('sage-stormcaller');
   });
 });
