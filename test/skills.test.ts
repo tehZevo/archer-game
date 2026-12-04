@@ -63,6 +63,16 @@ describe('Double Shot (Z)', () => {
     expect(game.shots[0].t).toBeGreaterThan(0); // and it has the range to fly
     expect(game.fx.some((f) => f.type === 'muzzle')).toBe(true);
   });
+
+  it('a whiff flies only as far as the shot can hit', () => {
+    learn(1);
+    game.shots.length = 0;
+    tap('z');
+    step(Math.ceil(P.Z_WINDUP / P.STEP)); // the release
+    const arrow = game.shots[0];
+    const end = arrow.x + arrow.vx * arrow.t;
+    expect(end - player.x).toBeCloseTo(P.SHOT_REACH, 0);
+  });
 });
 
 describe('cast timing', () => {
