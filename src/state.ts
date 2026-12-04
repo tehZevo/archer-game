@@ -3,8 +3,7 @@ import { areaOf, isIcy, isTown, START, type Place } from './world';
 import { generateFloor } from './floor';
 import { expToNext, jobForLevel, mobExp, recalcStats, SKILL_PICK_EVERY, statsForLevel } from './progress';
 import { baseWatt } from './gear';
-import { FEED_COL, FEED_ITEM, feedMsg } from './feed';
-import { addNote } from './chat';
+import { FEED_ITEM, feedMsg } from './feed';
 import { spawnBoss } from './boss';
 import { visitArea } from './achievements';
 import { sfx } from './audio';
@@ -277,7 +276,7 @@ export function gotoPlace(place: Place): void {
   player.rapid.armed = player.rapid.on = false;
   player.rush.t = 0; player.rush.hold = false; player.rush.dist = 0; player.rush.carry = []; player.rush.look = null;
   player.effects.length = 0; // effects don't follow you to another floor
-  if (isIcy(game.floor.place)) logMsg('The ground here is <b>icy</b>: mind your footing.');
+  if (isIcy(game.floor.place)) feedMsg('The ground here is icy: mind your footing.');
 }
 
 /** Snap the camera onto the player (a fresh floor, a respawn): the position
@@ -367,16 +366,6 @@ function levelUp(): void {
     bannerMsg(`LEVEL ${player.level}`, `+1 AP${pick ? ' +1 SP' : ''} - ESC TO SPEND`);
   }
   feedMsg(`Leveled up to ${player.level}!`, { col: FEED_ITEM });
-}
-
-/** Show a note in the feed (see feed.ts). The pixel font has one weight, so
- *  the emphasis markup the old DOM log used is stripped. */
-/** A note to you in the chat log above the bars (see chat.ts). It carries the
- *  world's news — the boss, the Sage, the floor you're on — as opposed to the
- *  feed's loot and payouts, and it keeps its history rather than living 3s.
- *  The markup is for the old panel's bold, and the log has no markup. */
-export function logMsg(html: string): void {
-  addNote(html.replace(/<\/?b>/g, ''), FEED_COL, performance.now());
 }
 
 /** Run `fn` after `delay` seconds of game time. */

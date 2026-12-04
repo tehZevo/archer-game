@@ -1,5 +1,5 @@
 import { keepAliveWhileHidden } from './background';
-import { bannerMsg, game, gainExp, gotoPlace, logMsg } from './state';
+import { bannerMsg, game, gainExp, gotoPlace } from './state';
 import { feedMsg } from './feed';
 import { START } from './world';
 import { bindMusicUnlock, loadMusic, playMusic } from './music';
@@ -32,12 +32,12 @@ const { sync } = net;
 declare global {
   interface Window {
     game: typeof game
-    archer: { gainExp: typeof gainExp; spendSp: typeof spendSp; skillStats: typeof skillStats; gotoPlace: typeof gotoPlace; net: typeof net; boost: typeof boost; netStatus: typeof net.netStatus; logMsg: typeof logMsg; feedMsg: typeof feedMsg }
+    archer: { gainExp: typeof gainExp; spendSp: typeof spendSp; skillStats: typeof skillStats; gotoPlace: typeof gotoPlace; net: typeof net; boost: typeof boost; netStatus: typeof net.netStatus; feedMsg: typeof feedMsg }
   }
 }
 /** Handy for console poking and automated checks. */
 window.game = game;
-window.archer = { gainExp, spendSp, skillStats, gotoPlace, net, boost, netStatus: net.netStatus, logMsg, feedMsg };
+window.archer = { gainExp, spendSp, skillStats, gotoPlace, net, boost, netStatus: net.netStatus, feedMsg };
 
 /** One display frame: advance the world on the fixed step (see loop.ts for
  *  the stepping and input contract), then draw. */

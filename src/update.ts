@@ -5,7 +5,7 @@ import { EMOTES } from './emotes';
 import { netEmote } from './net';
 import { bump } from './achievements';
 import { CAM, P, SKILL_ORDER, slotOf } from './config';
-import { cameraTarget, gainExp, game, gotoPlace, logMsg, player, READY_FLASH, spawnWave } from './state';
+import { cameraTarget, gainExp, game, gotoPlace, player, READY_FLASH, spawnWave } from './state';
 import { pressed } from './input';
 import { openDeath } from './deathui';
 import { getPlayerDeath, setPlayerDeath, updateCorpses, updatePlayerDeath } from './deaths';
@@ -20,7 +20,7 @@ import { talk, updateEconomy } from './economy';
 import { updateGear } from './gear';
 import { buildStats, dev, maxOut } from './dev';
 import { tickBoxes } from './hitboxes';
-import { bossAlive, portalOpen, updateQuakes } from './boss';
+import { portalOpen, updateQuakes } from './boss';
 import { updatePet } from './pets';
 import { updateChair } from './chairs';
 import { updateStatus } from './status';
@@ -180,7 +180,7 @@ function usePortal(): boolean {
   const p = game.floor.portals.find((q) => player.onGround && Math.abs(player.x - q.x) < q.w / 2 + 10 && feet >= q.y - 4 && feet <= q.y + 8);
   if (talk()) return true; // (before the portals: NPCs and portals never overlap)
   if (!p || !pressed('up')) return false;
-  if (!portalOpen(p)) { logMsg(`The way up is sealed. Defeat <b>${bossAlive()!.name}</b> first.`); return false; }
+  if (!portalOpen(p)) return false;
   // A town's warp pedestal is the one portal that lists the towns you've
   // reached for a fee. Every other portal leads to exactly one place, so Up
   // goes there.

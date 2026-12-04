@@ -1,6 +1,6 @@
 import { P, WORLD } from './config';
 import { clamp } from './util';
-import { game, logMsg, mobDmg, mobHp, player, spawnMob } from './state';
+import { game, mobDmg, mobHp, player, spawnMob } from './state';
 import { areaMobs } from './floor';
 import { CHASE_TURN } from './mobai';
 import { qAttack } from './castrules';
@@ -121,7 +121,7 @@ export function summon(m: Mob): void {
     const s = game.mobs[game.mobs.length - 1];
     s.aggro = true;
   }
-  if (n > 0) { sfx.hit({ x: m.x, y: m.y + m.h }); logMsg(`${m.name} calls for help!`); }
+  if (n > 0) { sfx.hit({ x: m.x, y: m.y + m.h }); feedMsg(`${m.name} calls for help!`); }
 }
 
 
@@ -270,7 +270,7 @@ export function bossDown(m: Mob, drop: (m: Mob) => void): void {
   const area = areaOf(game.floor.place);
   if (!bossBeaten(area)) game.bossesBeaten.push(area);
   for (let i = 0; i < BOSS.COINS; i++) drop({ ...m, x: m.x + (i - BOSS.COINS / 2) * 6 });
-  feedMsg(`<b>${m.name}</b> defeated`);
+  feedMsg(`${m.name} defeated`);
 }
 
 /** Can a portal be used? Ways up stay sealed while the boss stands. */

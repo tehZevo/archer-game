@@ -1,4 +1,5 @@
-import { bannerMsg, logMsg } from './state';
+import { bannerMsg } from './state';
+import { feedMsg } from './feed';
 import { OUTFITS, lookLocks } from './look';
 
 /* ============================================================
@@ -100,7 +101,7 @@ function check(): void {
     if (isDone(a.id) || record.stats[a.stat] < a.goal) continue;
     record.done.push(a.id);
     bannerMsg('ACHIEVEMENT', a.name);
-    logMsg(`Achievement: <b>${a.name}</b>${a.reward ? ` (${rewardText(a.reward).toLowerCase()})` : ''}`);
+    feedMsg(`Achievement: ${a.name}${a.reward ? ` (${rewardText(a.reward)})` : ''}`);
   }
 }
 
