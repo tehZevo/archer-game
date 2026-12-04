@@ -3,7 +3,7 @@ import { BACKDROPS, LAYER, wrapPaint } from './backdrop';
 import { DECOR_FRAMES, DECOR_SIZE, paintDecor, paintSmoke, SMOKE, TOWN_PALS } from './towndecor';
 import { PROPS, propSize } from './props';
 import { canvasGrid, fillRect, flipGrid, gridCanvas, newGrid, type Grid } from './grid';
-import { PORTAL_FRAMES, portalGrid } from './portalart';
+import { PORTAL_FRAMES, portalGrid, upPortalGrid } from './portalart';
 import { boardGrid, NPC_FRAMES, npcGrid, type NpcLook } from './npcart';
 import { CHAIR_LIST, chairGrid } from './chairart';
 import { POTION_TIERS, potionGrid } from './potionart';
@@ -21,6 +21,7 @@ import type { DecorKind } from './types';
      decor/<kind>/<palette>/<frame>  town decor in each town palette (towndecor.ts), and decor/smoke/<frame>
      backdrop/<area>/far|mid  an area's two parallax layers (backdrop.ts)
      portal/<frame>           the warp pad (portalart.ts)
+     portal-up/<frame>        the ways up the tower (portalart.ts)
      npc/<kind>/<frame>       town NPCs (npcart.ts), and npc/board
      pet/<kind>/<frame>       the pets (petart.ts)
      hat/<n>                  the hats (hatart.ts)
@@ -44,6 +45,7 @@ function paint(w: number, h: number, draw: (p: (x: number, y: number, col: strin
 /** Every piece of scenery's painter, by key. */
 export const ART_GEN: Record<string, () => Grid> = {
   ...Object.fromEntries(Array.from({ length: PORTAL_FRAMES }, (_, f) => [`portal/${f}`, () => portalGrid(f)])),
+  ...Object.fromEntries(Array.from({ length: PORTAL_FRAMES }, (_, f) => [`portal-up/${f}`, () => upPortalGrid(f)])),
   'npc/board': boardGrid,
   'hud/panel': panelGrid,
   'misc/bag': miscGrid,
