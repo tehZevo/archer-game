@@ -152,6 +152,9 @@ export interface MobType {
   dmg: number;
   col: string;
   fly?: boolean;
+  /** The element this kind's touch inflicts on you (see status.ts). Every kind
+   *  has its own, so a mob that lives in two areas carries the same one in both. */
+  status: StatusKind;
   /** Areas this enemy lives in (see world.ts); none = the fallback pool for areas without their own set. */
   areas?: string[];
   /** The trophies this kind carries, e.g. ['Green Shell'] (see #750 and #953).
