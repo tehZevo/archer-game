@@ -4,15 +4,15 @@ import { P } from '../src/config';
 import { COIN_LIFE, drops, flying, wallet } from '../src/economy';
 import { CARRY_T, carrying, equip, gearDrops, gearFor } from '../src/gear';
 import { SLOTS, inventory } from '../src/inventory';
-import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, petSample, SCOOP_RADIUS, toggleCustom } from '../src/pets';
+import { choosePet, clearPets, pet, PET, PET_KINDS, petCustoms, petSample, RANGE_RADIUS, SCOOP_RADIUS, toggleCustom } from '../src/pets';
 import { PET_LIST } from '../src/petart';
 import { apply, clearSave, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { TOWNS } from '../src/world';
 
-/** A landed coin pile `dx` px from you, worth `v`. */
+/** A landed coin pile `dx` px from you, worth `v`, lying at your feet. */
 function pile(dx: number, v: number) {
-  const coin = { x: player.x + dx, y: ground().y, vy: 0, v, t: COIN_LIFE, landed: true };
+  const coin = { x: player.x + dx, y: player.y + player.h, vy: 0, v, t: COIN_LIFE, landed: true };
   drops.push(coin);
   return coin;
 }
@@ -123,25 +123,33 @@ describe('fetching coins', () => {
     expect(wallet.coins).toBe(0);
   });
 
-  it('reaches a pile at its own feet, not just at yours', () => {
-    pile(-20, 6); // 8px behind the pet, 20px behind you
+  it('reaches a pile at your feet, on either side', () => {
+    pile(12, 6); // a tile to your right, on the ground
     settle(() => wallet.coins > 0);
     expect(drops.length).toBe(0);
     expect(wallet.coins).toBe(6);
   });
 
+  it('the reach is a radius, so a pile up the platform is out of it', () => {
+    const high = pile(0, 8);
+    high.y = player.y; // straight above your feet, a body's height up
+    wait(1);
+    expect(drops).toEqual([high]);
+    expect(wallet.coins).toBe(0);
+  });
+
   it('it dips to the pile instead of running sideways to it', () => {
-    pile(-20, 6);
+    pile(-12, 6);
     const x = pet.x;
     step(1); // the frame it commits to the fetch
     expect(drops.length).toBe(1);
     expect(Math.abs(pet.x - x)).toBeLessThan(1); // it drops, it doesn't run
   });
 
-  it('the Swift Owl reaches farther', () => {
-    toggleCustom('goldfinch', 'range'); // RANGE: it seeks out to the kind's own reach
-    pile(PET_KINDS.owl.range - 20, 9);
-    choosePet('owl');
+  it('every pet reaches the same, with or without RANGE', () => {
+    toggleCustom('goldfinch', 'range');
+    pile(RANGE_RADIUS - 4, 9);
+    choosePet('owl'); // the Swift Owl is no longer the long-reaching one
     wait(1.5);
     expect(drops.length).toBe(0);
     expect(wallet.coins).toBe(9);
@@ -230,7 +238,7 @@ describe('pet customizations', () => {
   });
 
   it('RANGE on lets it reach a pile past its base reach', () => {
-    pile(PET_KINDS.goldfinch.range - 20, 5);
+    pile(RANGE_RADIUS - 4, 5);
     wait(1);
     expect(wallet.coins).toBe(0);
     toggleCustom('goldfinch', 'range');
