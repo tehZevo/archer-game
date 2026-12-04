@@ -150,7 +150,7 @@ tap('down'); tap('down'); tap('z'); // off the page strip, past DEX, to VIT
 check('pause menu spends AP on a stat', player.stats.vit === vit0 + 1 && player.hpMax > hp0 && player.ap === 8);
 tap('right'); tap('right'); // past the BAG page, to the next one
 check('Right from the Esc menu\'s stats page pages to SKILLS, on the first tier', game.pause?.page === 'skills' && skillScreen.tab === 0 && visibleTabs().join() === '0,1', `page ${game.pause?.page} tab ${skillScreen.tab} tabs ${visibleTabs().join()}`);
-tap('right'); // and the tier is yours to pick: over to your job's
+tap('down'); tap('right'); // paging leaves the cursor on the strip: down to the tiers, over to your job's
 check('Right moves to the next tier', skillScreen.tab === 1, `tab ${skillScreen.tab}`);
 // Rising Arrows is the airborne follow-up to Rush Toss, so the rush is bought first.
 tap('z'); // Q: Rush Toss

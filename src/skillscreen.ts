@@ -123,7 +123,8 @@ function drawLearnBurst(y: number): void {
 
 /** Draw the skills screen, a page of the Esc menu under its strip (which
  *  stands in for a title). The job tier is its own layer of the menu's
- *  stack, so it shows the cursor's box when the cursor has climbed to it. */
+ *  stack, so the cursor's box shows on the tier it's on when the cursor has
+ *  climbed to it. */
 export function drawSkillScreen(m: PauseMenu): void {
   const { w, h } = game.view;
   // the tier tabs
@@ -132,7 +133,7 @@ export function drawSkillScreen(m: PauseMenu): void {
   tabs.forEach((i, ti) => {
     const x = 6 + ti * tw, on = i === skillScreen.tab;
     ctx.fillStyle = on ? '#16223a' : '#0d1526'; ctx.fillRect(x, TAB_Y - 3, tw - 2, 12);
-    if (boxed) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, TAB_Y - 2.5, tw - 3, 11); }
+    if (boxed && on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, TAB_Y - 2.5, tw - 3, 11); }
     if (on) { ctx.fillStyle = GOLD; ctx.fillRect(x + 2, TAB_Y + 7, tw - 6, 1); }
     text(ctx, `LV ${tabLabel(i)}`, x + (tw - 2) / 2, TAB_Y, 1, on ? GOLD : DIM, 'center');
   });

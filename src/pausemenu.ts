@@ -129,11 +129,13 @@ export const stack = (m: PauseMenu): Nav => {
 /** One arrow key on the page's stack. The row moves through the layer's own
  *  setter; only the cursor's layer needs writing back. */
 export function move(m: PauseMenu, k: 'up' | 'down' | 'left' | 'right'): void {
-  const n = stack(m);
+  const n = stack(m), page = m.page;
   if (k === 'up') navUp(n);
   else if (k === 'down') navDown(n);
   else navTab(n, k === 'left' ? -1 : 1);
-  m.layer = n.layer;
+  // a page turn already put the cursor on the new page's strip: the layer
+  // index from the old page's stack means something else there
+  if (m.page === page) m.layer = n.layer;
 }
 
 /** Open the Esc menu on a page. */
@@ -150,6 +152,8 @@ function enterPage(page: PausePage): void {
   m.page = page;
   m.row = remembered(page);
   m.menu = null;
+  // kept inside a list that has shrunk since (a bag with items taken out)
+  if (page !== 'skills') m.row = Math.min(m.row, listLayer(m).count() - 1);
   if (page === 'skills') resetSkillScreen(remembered(page));
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
