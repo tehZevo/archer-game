@@ -111,7 +111,7 @@ describe('a path floor\'s portals', () => {
   beforeEach(() => {
     release();
     closeWarp();
-    gotoPlace({ path: 'woods', floor: 2 });
+    gotoPlace({ path: 'woods', floor: 1 });
   });
 
   it('the way up warps on Up, with no destination list', () => {
@@ -119,7 +119,7 @@ describe('a path floor\'s portals', () => {
     tap('up');
     expect(warpUi.open).toBe(false);
     expect(confirmUi.open).toBe(false);
-    expect(here()).toBe('woods-3');
+    expect(here()).toBe('woods-2');
   });
 
   it('the way back asks first, then goes to the town below', () => {

@@ -7,7 +7,7 @@ import { generateFloor, LAYOUTS, type Layout } from '../src/floor';
 import { grip, ICE_GRIP, modLine, rollMods } from '../src/floormods';
 import { coinValue, drops } from '../src/economy';
 import { gear, gearFor } from '../src/gear';
-import { isIcy, isTown, mobLevel, pathById, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
+import { cleanPlace, isIcy, isTown, mobLevel, pathById, PATHS, pathsInto, placeKey, townDepth } from '../src/world';
 import { killMob } from '../src/combat';
 import { spawnAlpha } from '../src/mobai';
 import { makeShape, SHAPES } from '../src/floorshape';
@@ -563,25 +563,40 @@ describe('spawn groups', () => {
 describe('the map', () => {
   it('enemy levels climb a path\'s range, spread over its floors', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
-    expect(mobLevel({ path: 'shore', floor: 5 })).toBe(5);
+    expect(mobLevel({ path: 'shore', floor: 2 })).toBe(5);   // a two-floor area: both ends
     expect(mobLevel({ path: 'woods', floor: 1 })).toBe(6);
-    expect(mobLevel({ path: 'woods', floor: 3 })).toBe(8);
+    expect(mobLevel({ path: 'caves', floor: 2 })).toBe(18);  // the middle of a three-floor spread
     expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(55);
   });
 
   it('the world runs from Lv.1 to Lv.60', () => {
     const ends = PATHS.flatMap((p) => [mobLevel({ path: p.id, floor: 1 }), mobLevel({ path: p.id, floor: p.floors })]);
     expect(Math.min(...ends)).toBe(1); // Sunlit Shore 1
-    expect(Math.max(...ends)).toBe(60); // Tide Pools 5
+    expect(Math.max(...ends)).toBe(60); // Clockwork Spire 5
   });
 
   it('every path\'s levels start above the paths leading into its town', () => {
     for (const p of PATHS) {
       expect(p.lvl[0]).toBeLessThanOrEqual(p.lvl[1]);
-      expect(p.floors, p.name).toBeGreaterThanOrEqual(3);
+      expect(p.floors, p.name).toBeGreaterThanOrEqual(2);
       expect(p.floors, p.name).toBeLessThanOrEqual(5);
       for (const before of pathsInto(p.from)) expect(before.lvl[1]).toBeLessThan(p.lvl[0]);
     }
+  });
+
+  it('each area runs its hand-picked floor count, shortening toward the bottom', () => {
+    const counts: Record<string, number> = {
+      shore: 2, woods: 2, meadows: 2, caves: 3, riverbank: 3, crags: 4,
+      grotto: 4, ruins: 4, dreamwood: 5, caverns: 5, tidepools: 5, clockwork: 5,
+    };
+    for (const p of PATHS) expect(p.floors, p.name).toBe(counts[p.id]);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(44); // the 1-60 in 44 floors
+  });
+
+  it('a place from untrusted data clamps a floor past the path to its last', () => {
+    expect(cleanPlace({ path: 'woods', floor: 4 })).toEqual({ path: 'woods', floor: 2 });
+    expect(cleanPlace({ path: 'woods', floor: 2 })).toEqual({ path: 'woods', floor: 2 });
+    expect(cleanPlace({ path: 'nowhere', floor: 1 })).toBeNull();
   });
 
   describe('tiers (a path\'s tier is its start town\'s depth + 1)', () => {
@@ -734,8 +749,8 @@ describe('the world\'s top and bottom', () => {
 });
 
 describe('the return portal', () => {
-  const here = { path: 'woods', floor: 3 };
-  /** Go to woods 3 and stand in its return portal; returns the portal. */
+  const here = { path: 'woods', floor: 2 };
+  /** Go to woods 2 and stand in its return portal; returns the portal. */
   function standInIt() {
     gotoPlace(here);
     const back = game.floor.portals.find((q) => q.down)!;
@@ -758,7 +773,7 @@ describe('the return portal', () => {
     standInIt();
     tap('up');
     expect(confirmUi.open).toBe(true);
-    expect(game.floor.place.floor).toBe(3);
+    expect(game.floor.place.floor).toBe(2);
     expect(windowOpen()).toBe(true);
     confirmUi.yes = false;
     tap('enter');
@@ -771,7 +786,7 @@ describe('the return portal', () => {
     confirmUi.yes = false;
     tap('z');
     expect(confirmUi.open).toBe(false);
-    expect(game.floor.place.floor).toBe(3);
+    expect(game.floor.place.floor).toBe(2);
   });
 
   it('saying yes takes you to the town', () => {

@@ -29,7 +29,7 @@ describe('music by place', () => {
     ['a town with no track of its own', TOWN, TOWN_TRACK],
     ['an area floor with no track of its own', FLOOR, AREA_TRACK],
     // a boss floor with no boss track yet falls back while the boss stands
-    ['a boss floor with no boss track yet', { place: { path: 'shore', floor: 3 }, title: false, boss: true }, AREA_TRACK],
+    ['a boss floor with no boss track yet', { place: { path: 'shore', floor: 2 }, title: false, boss: true }, AREA_TRACK],
   ];
 
   it('falls back to the theme, the town track, or the area track', () => {

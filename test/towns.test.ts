@@ -303,13 +303,13 @@ describe('the map of towns and paths', () => {
 });
 
 describe('places (a town, or a path and a floor)', () => {
-  it('the climb runs five floors, a seam into the next area, then the town', () => {
+  it('the climb runs two floors, a seam into the next area, then the town', () => {
     expect(isTown(climb(1))).toBe(true);   // Saltwick Port
     expect(isTown(climb(2))).toBe(false);  // Sunlit Shore 1
-    expect(isTown(climb(6))).toBe(false);  // Sunlit Shore 5, the seam floor
-    expect(isTown(climb(7))).toBe(false);  // Whispering Woods 1, across the seam
-    expect(isTown(climb(11))).toBe(false); // Whispering Woods 5
-    expect(isTown(climb(12))).toBe(true);  // Driftwood Rest
+    expect(isTown(climb(3))).toBe(false);  // Sunlit Shore 2, the seam floor
+    expect(isTown(climb(4))).toBe(false);  // Whispering Woods 1, across the seam
+    expect(isTown(climb(5))).toBe(false);  // Whispering Woods 2
+    expect(isTown(climb(6))).toBe(true);   // Driftwood Rest
   });
 
   it('a place reads as its area (no floor number) or its town', () => {
@@ -356,16 +356,16 @@ describe('places (a town, or a path and a floor)', () => {
   });
 
   it('the last floor of a path is its end (the boss floor)', () => {
-    expect(isPathEnd({ path: 'shore', floor: 5 })).toBe(true);
+    expect(isPathEnd({ path: 'shore', floor: 2 })).toBe(true);
     expect(isPathEnd({ path: 'shore', floor: 1 })).toBe(false);
-    expect(isPathEnd({ path: 'woods', floor: 5 })).toBe(true);
-    expect(isPathEnd({ path: 'woods', floor: 4 })).toBe(false);
+    expect(isPathEnd({ path: 'woods', floor: 2 })).toBe(true);
+    expect(isPathEnd({ path: 'woods', floor: 1 })).toBe(false);
     expect(isPathEnd(START)).toBe(false);
   });
 
   it('a path leads on across its seam; a town leads up its first area', () => {
     expect(placeKey(nextPlace({ path: 'shore', floor: 1 }))).toBe('shore-2');
-    expect(placeKey(nextPlace({ path: 'shore', floor: 5 }))).toBe('woods-1'); // across the seam
+    expect(placeKey(nextPlace({ path: 'shore', floor: 2 }))).toBe('woods-1'); // across the seam
     expect(placeKey(nextPlace({ town: 'driftwood' }))).toBe('meadows-1');
   });
 

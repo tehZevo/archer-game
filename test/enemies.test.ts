@@ -4,7 +4,7 @@ import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
 import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
 import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
-import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
+import { areaMobs, floorMobs, SPILL_FLOORS, SPILL_MIN_FLOORS } from '../src/floor';
 import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
@@ -114,7 +114,7 @@ describe('enemy types', () => {
     }
   });
 
-  it('every area fields its family across its own five levels', () => {
+  it('every area fields its family across its own levels', () => {
     for (const p of PATHS) {
       const lvls = areaMobs(p.name).map((m) => m.lvl);
       expect(Math.min(...lvls), p.name).toBeLessThanOrEqual(p.lvl[0]);   // a mob at the area's floor
@@ -127,17 +127,19 @@ describe('enemy types', () => {
     expect(orphaned).toEqual([]);
   });
 
-  it('border floors field a neighbour\'s mob, and the rest only their own', () => {
+  it('border floors field a neighbour\'s mob in long areas; short areas field only their own', () => {
     const poolOf = (paths: readonly Path[]): Set<string> =>
       new Set(paths.flatMap((q) => areaMobs(q.name)).map((m) => m.n));
     for (const p of PATHS) {
       const own = new Set(areaMobs(p.name).map((m) => m.n));
-      // mirror spillPaths: a no-stop seam neighbour, else the town's other paths
+      // mirror spillPaths: short areas field nothing; else a no-stop seam
+      // neighbour, or the town's other paths
       const below = poolOf(seamFrom(p) ? [seamFrom(p)!] : pathsInto(p.from[0]));
       const above = poolOf(seamInto(p));
       for (let f = 1; f <= p.floors; f++) {
         const foreign = floorMobs({ path: p.id, floor: f }).filter((n) => !own.has(n));
-        const spills = (f <= SPILL_FLOORS && below.size > 0) || (f > p.floors - SPILL_FLOORS && above.size > 0);
+        const spills = p.floors >= SPILL_MIN_FLOORS
+          && ((f <= SPILL_FLOORS && below.size > 0) || (f > p.floors - SPILL_FLOORS && above.size > 0));
         expect(foreign.length, `${p.name} floor ${f}`).toBeLessThanOrEqual(1);
         expect(foreign.every((n) => below.has(n) || above.has(n)), `${p.name} floor ${f}`).toBe(true);
         if (spills) expect(foreign, `${p.name} floor ${f}`).toHaveLength(1);
@@ -147,7 +149,7 @@ describe('enemy types', () => {
   });
 
   describe('on a Beach floor', () => {
-    const beachFloors = [2, 3, 4];
+    const beachFloors = [2, 3]; // the Beach's two floors
 
     it('the floor fields its beach pair, and its platforms use only those', () => {
       for (const n of beachFloors) {
@@ -175,7 +177,7 @@ describe('enemy types', () => {
   });
 
   it('a floor fields 2 or 3 types, and no platform more than 2', () => {
-    for (const n of [2, 3, 4, 5, 6]) {
+    for (const n of [2, 3, 4, 5]) { // the first two areas' floors
       const place = climb(n);
       const types = floorMobs({ path: place.path!, floor: place.floor! });
       expect(types.length).toBeGreaterThanOrEqual(2);
@@ -188,7 +190,7 @@ describe('enemy types', () => {
   it('the pair climbs the area\'s mobs as you go up', () => {
     const lvl = (floor: number): number[] => floorMobs({ path: 'shore', floor })
       .map((n) => MOB_TYPES.find((m) => m.n === n)!.lvl);
-    const first = lvl(1), last = lvl(5); // the area's bottom and top floors
+    const first = lvl(1), last = lvl(2); // the area's bottom and top floors
     expect(first[0]).toBeLessThan(last[0]); // the top fields a stronger mob than the bottom
     expect(first[1]).toBeGreaterThanOrEqual(first[0]); // the pair straddles upward
   });
