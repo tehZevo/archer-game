@@ -32,8 +32,9 @@ export const DOT = { poison: { mob: 0.25, player: 0.02 }, burn: { mob: 0.5, play
 /** Movement left per chill stack (multiplied). */
 export const CHILL_SLOW = 0.8;
 
-/** The element a mob's touch carries, its kind's own (see MOB_TYPES). */
-export const mobStatus = (t: MobType): StatusKind => t.status;
+/** The element a mob's touch carries, its kind's own (see MOB_TYPES). Mobs
+ *  without one (most of the roster) return undefined and hit for plain damage. */
+export const mobStatus = (t: MobType): StatusKind | undefined => t.status;
 
 type Bearer = { effects?: Status[] };
 
@@ -54,9 +55,10 @@ export function applyStatus(b: Bearer, kind: StatusKind, dose: Dose = {}): void 
   } else list.push({ kind, stacks: Math.min(MAX_STACKS, add), t: dur, tick: 1, dot: dose.dot });
 }
 
-/** Roll the mob's element onto whoever it just hit. */
-export function maybeInflict(b: Bearer, chance: number, kind: StatusKind): void {
-  if (Math.random() < chance) applyStatus(b, kind);
+/** Roll the mob's element onto whoever it just hit. A mob with no element
+ *  inflicts nothing. */
+export function maybeInflict(b: Bearer, chance: number, kind: StatusKind | undefined): void {
+  if (kind && Math.random() < chance) applyStatus(b, kind);
 }
 
 export const stacksOf = (b: Bearer, kind: StatusKind): number => b.effects?.find((e) => e.kind === kind)?.stacks ?? 0;
