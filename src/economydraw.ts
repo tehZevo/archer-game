@@ -21,7 +21,7 @@ import { npcFrame } from './npcart';
 const GOLD = '#ffd166', DARK_GOLD = '#c9952f', HI = '#eaf2ff', DIM = '#8ea3c2';
 /** The dark plate behind a number that sits over a sprite, so light digits
  *  don't lose themselves in the potion's liquid (see hud.ts's bars). */
-const PLATE = '#0a1120', PLATE_PAD = 2;
+const PLATE = '#0a112090', PLATE_PAD = 2;
 
 /** How long a drop's last warning lasts, and how long one in/out pulse takes. */
 export const FADE_T = 30, FADE_CYCLE = 2;
@@ -156,10 +156,10 @@ export const walletLine = (): string => `${wallet.coins}G`;
  *  carry in the tiny font over its bottom-right corner. */
 const SLOT = ICON, SLOT_GAP = 3;
 
-/** The pair's block, hugging the minimap's left edge. */
+/** The pair's block, hugging the minimap's left edge and lined up with its top. */
 function potionBlock(): { x: number; y: number; w: number; h: number } {
   const m = miniRect(), w = 2 * SLOT + SLOT_GAP;
-  return { x: m.x - w - 5, y: m.y + ((m.h - SLOT) >> 1), w, h: SLOT };
+  return { x: m.x - w - 5, y: m.y, w, h: SLOT };
 }
 
 /** One slot's rectangle (screen space), shared by the drawing and the tap. */
@@ -173,7 +173,7 @@ export const potionSlotCount = (kind: PotionKind): number => strongestPotion(kin
 
 /** The two potions you carry, side by side: each is a skill-style icon wearing
  *  the potion its key drinks (the biggest tier you carry), its liquid saying
- *  which kind it is, and how many of that tier are left riding its corner.
+ *  which kind it is, and how many of that tier are left sitting below it.
  *  Drinking sweeps the icon dark over the lockout, as a skill slot does. */
 export function drawPotions(): void {
   for (const kind of ['hp', 'mp'] as PotionKind[]) {
@@ -181,10 +181,11 @@ export function drawPotions(): void {
     iconFrame(ctx, r.x, r.y);
     ctx.drawImage(art(`potion/${kind}/${stack?.tier ?? 'small'}`), r.x, r.y);
     shadeIcon(ctx, r.x, r.y, potionSweep(kind));
-    // the count of the tier shown, straddling the corner so it reads as its own.
-    // The plate is sized to the digits, so a lone 3 and a 99 both sit snugly.
+    // the count of the tier shown, below the icon so it clears the bottle
+    // entirely. The plate is sized to the digits, so a lone 3 and a 99 both sit
+    // snugly.
     const n = String(potionSlotCount(kind));
-    const w = tinyWidth(n), x = r.x + SLOT - w + 1, y = r.y + SLOT - TINY_H + 1;
+    const w = tinyWidth(n), x = r.x + SLOT - w + 1, y = r.y + SLOT + PLATE_PAD + 1;
     ctx.fillStyle = PLATE;
     ctx.fillRect(x - PLATE_PAD, y - PLATE_PAD, w + PLATE_PAD * 2, TINY_H + PLATE_PAD * 2);
     tinyText(ctx, n, x, y, HI);

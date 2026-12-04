@@ -139,7 +139,7 @@ export interface Carrying { x: number; y: number; item: FloorItem; t: number; by
 export const carrying: Carrying[] = [];
 export const CARRY_T = 0.25; // s, the same flight a coin pile takes
 /** A piece rests this many px above the floor (its tile's footing). */
-const GEAR_LIFT = 4;
+const GEAR_LIFT = 0;
 /** The floor the drops lie on: they are left behind with it, like coins. */
 let onFloor: Floor | null = null;
 

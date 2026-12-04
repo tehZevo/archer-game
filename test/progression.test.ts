@@ -371,7 +371,7 @@ describe('equipment', () => {
       const drop = gearDrops[0];
       step(60);
       expect(drop.landed).toBe(true);
-      expect(drop.y).toBe(ground().y - 4);
+      expect(drop.y).toBe(ground().y);
     });
 
     it('walking over it leaves it lying; X picks it up', () => {
