@@ -563,10 +563,10 @@ describe('spawn groups', () => {
 describe('the map', () => {
   it('enemy levels climb a path\'s range, spread over its floors', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
-    expect(mobLevel({ path: 'shore', floor: 5 })).toBe(10);
-    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(11);
-    expect(mobLevel({ path: 'woods', floor: 3 })).toBe(20);
-    expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(60);
+    expect(mobLevel({ path: 'shore', floor: 5 })).toBe(5);
+    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(6);
+    expect(mobLevel({ path: 'woods', floor: 3 })).toBe(8);
+    expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(55);
   });
 
   it('the world runs from Lv.1 to Lv.60', () => {
@@ -751,7 +751,7 @@ describe('the return portal', () => {
   it('every combat floor has one on the ground, back to the town below the path', () => {
     const back = standInIt();
     expect(back.y).toBeGreaterThanOrEqual(game.floor.platforms[0].y - 1);
-    expect(back.to.town).toBe('driftwood');
+    expect(back.to.town).toBe('saltwick');
   });
 
   it('stepping in asks first, and the dialog takes Enter (not the chat line)', () => {
@@ -780,7 +780,7 @@ describe('the return portal', () => {
     confirmUi.yes = true;
     tap('z');
     expect(game.floor.town).toBeTruthy();
-    expect(placeKey(game.floor.place)).toBe('driftwood');
+    expect(placeKey(game.floor.place)).toBe('saltwick');
   });
 });
 

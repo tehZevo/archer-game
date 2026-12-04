@@ -36,7 +36,10 @@ export type LayoutMix = Partial<Record<'stack' | 'zigzag' | 'open', number>>;
 
 /** A path: floors climbed from one town up to another. Both ends are lists, so
  *  one area can be entered from two towns and two areas can finish at the same
- *  one — the map is a graph, not a tree. */
+ *  one — the map is a graph, not a tree. A path's first floor may also follow
+ *  the last of another (the seam between two areas with no stop between); that
+ *  link is data on the graph, so the spill rule (#1119) finds the border
+ *  without a per-border table. */
 export interface Path {
   id: string;
   /** Its area name ("Whispering Woods"): the tileset, enemies and status effects. */
@@ -49,6 +52,9 @@ export interface Path {
   /** Enemy level on its first floor and its last, spread evenly between. */
   lvl: [number, number];
   layouts: LayoutMix;
+  /** The path whose last floor leads into this one's first, at a seam with no
+   *  stop between the two areas (see `next`). */
+  next?: string;
   /** Cold areas have icy ground on every floor (see floormods.ts). */
   icy?: boolean;
 }
@@ -66,23 +72,28 @@ export const TOWNS: readonly Town[] = [
   { id: 'sporehollow', name: 'Sporehollow Camp', rest: true },
   { id: 'glimmerdeep', name: 'Glimmerdeep Town', rest: true },
   { id: 'gearholm', name: 'Gearholm City' },
-  // the top of the canopy climb (#714); its way up joins Fernwick's
-  { id: 'treetop', name: 'Treetop Rest', rest: true },
 ];
 
-// The straight 1-60: six ten-level paths, one per band, each climbing from one
-// stop to the next. A town's ways up are its paths in this order, left to right,
-// and a path's tier is its start town's depth + 1. Each path's floors run
-// through its area's own mix of the shared layouts (see LAYOUTS in floor.ts).
+// The straight 1-60: twelve five-level areas, one mob family each, climbed from
+// one stop to the next. The six internal seams (levels 5, 15, 25, 35, 45, 55)
+// have no stop: an area's last floor leads into the next area's first (`next`),
+// and the seven stops are the only arrivals. A town's ways up are its paths in
+// this order, left to right, and a path's tier is its start town's depth + 1.
+// Each path's floors run through its area's own mix of the shared layouts (see
+// LAYOUTS in floor.ts).
 export const PATHS: readonly Path[] = [
-  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 5, lvl: [1, 10], layouts: { stack: 3, open: 2 } },
-  { id: 'woods', name: 'Whispering Woods', from: ['driftwood'], to: ['fernwick'], floors: 3, lvl: [11, 20], layouts: { stack: 5, zigzag: 3, open: 1 } },
-  // the deeper woods (#714): a side branch off Driftwood, climbing a tower-tall tree
-  { id: 'canopy', name: 'Canopy Climb', from: ['driftwood'], to: ['treetop'], floors: 4, lvl: [11, 20], layouts: { stack: 5, zigzag: 4 } },
-  { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick', 'treetop'], to: ['mossgate'], floors: 4, lvl: [21, 30], layouts: { stack: 3, open: 4 } },
-  { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 4, lvl: [31, 40], layouts: { stack: 4, zigzag: 3, open: 1 } },
-  { id: 'dreamwood', name: 'Dreamwood', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [41, 50], layouts: { stack: 4, zigzag: 2, open: 2 } },
-  { id: 'tidepools', name: 'Tide Pools', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [51, 60], layouts: { stack: 2, open: 5 } },
+  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 5, lvl: [1, 5], layouts: { stack: 3, open: 2 } },
+  { id: 'woods', name: 'Whispering Woods', from: ['saltwick'], to: ['driftwood'], floors: 5, lvl: [6, 10], layouts: { stack: 5, zigzag: 3, open: 1 }, next: 'shore' },
+  { id: 'meadows', name: 'Sunny Meadows', from: ['driftwood'], to: ['fernwick'], floors: 5, lvl: [11, 15], layouts: { stack: 3, open: 4 } },
+  { id: 'caves', name: 'Echoing Caves', from: ['driftwood'], to: ['fernwick'], floors: 5, lvl: [16, 20], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'meadows' },
+  { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick'], to: ['mossgate'], floors: 5, lvl: [21, 25], layouts: { stack: 3, open: 4 } },
+  { id: 'crags', name: 'Craggy Mountains', from: ['fernwick'], to: ['mossgate'], floors: 5, lvl: [26, 30], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'riverbank' },
+  { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 5, lvl: [31, 35], layouts: { stack: 4, zigzag: 3, open: 1 } },
+  { id: 'ruins', name: 'Sunken Ruins', from: ['mossgate'], to: ['sporehollow'], floors: 5, lvl: [36, 40], layouts: { stack: 3, open: 4 }, next: 'grotto' },
+  { id: 'dreamwood', name: 'Dreamwood', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [41, 45], layouts: { stack: 4, zigzag: 2, open: 2 } },
+  { id: 'caverns', name: 'Crystal Caverns', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [46, 50], layouts: { stack: 3, open: 4 }, next: 'dreamwood' },
+  { id: 'tidepools', name: 'Tide Pools', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [51, 55], layouts: { stack: 2, open: 5 } },
+  { id: 'clockwork', name: 'Clockwork Spire', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [56, 60], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'tidepools' },
 ];
 
 const TOWN_BY_ID = new Map(TOWNS.map((t) => [t.id, t]));
@@ -108,6 +119,12 @@ export const isWarpable = (p: Path): boolean => p.name in BACKDROPS;
 export const pathsFrom = (town: string): Path[] => PATHS.filter((p) => p.from.includes(town) && isWarpable(p));
 /** The paths that end at a town (each gives it a way back down to the path's start). */
 export const pathsInto = (town: string): Path[] => PATHS.filter((p) => p.to.includes(town));
+
+/** The path a seam leads into: the one whose last floor a path's first follows
+ *  (`next`), or undefined when the path starts at a town. */
+export const seamFrom = (p: Path): Path | undefined => (p.next ? pathById(p.next) : undefined);
+/** The paths whose last floor leads into a path's first, at a no-stop seam. */
+export const seamInto = (p: Path): Path[] => PATHS.filter((q) => q.next === p.id);
 
 /** The level you reach a town at: the top of the band of the paths that end
  *  there (the start town is Lv.1). Picks the town's sage (sageFor). */
@@ -164,18 +181,24 @@ export const placeName = (p: Place): string => (isTown(p) ? townById(p.town).nam
 /** A place with its floor of the area, for the HUD ("Sunlit Shore 3"); a town is just its name. */
 export const placeWithFloor = (p: Place): string => (isTown(p) ? placeName(p) : `${placeName(p)} ${p.floor}`);
 
-/** The last floor of a path, right before its end town: the boss floor. */
+/** An area's last floor, where its boss stands. The floor after it is the next
+ *  area's first at a no-stop seam, or the path's end town otherwise. */
 export const isPathEnd = (p: Place): boolean => !isTown(p) && p.floor === pathById(p.path)?.floors;
 
 /** Where a place's way up leads: the next floor, the path's end town, or
- *  (from a town) the first floor of its leftmost path. */
+ *  (from a town) the first floor of its leftmost path. A path's last floor at a
+ *  no-stop seam leads into the neighbour's first floor instead of the town. */
 export function nextPlace(p: Place): Place {
   if (isTown(p)) {
     const up = pathsFrom(p.town)[0];
     return up ? { path: up.id, floor: 1 } : p;
   }
   const path = pathById(p.path)!;
-  return p.floor < path.floors ? { path: path.id, floor: p.floor + 1 } : { town: path.to[0] };
+  if (p.floor < path.floors) return { path: path.id, floor: p.floor + 1 };
+  // at a no-stop seam the neighbour's first floor follows (`next` points back at
+  // us); otherwise the path ends at its town
+  const into = seamInto(path)[0];
+  return into ? { path: into.id, floor: 1 } : { town: path.to[0] };
 }
 
 /** The level of a path floor's enemies: its path's range, spread evenly over

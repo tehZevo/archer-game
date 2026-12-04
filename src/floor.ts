@@ -1,6 +1,6 @@
 import { AREA_MOB_CAP, MOB_TYPES, WORLD, TILE } from './config';
 import { net, roomId } from './net';
-import { areaOf, isTown, lastTown, mobLevel, nextPlace, pathById, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, type LayoutMix, type Path, type Place } from './world';
+import { areaOf, isTown, lastTown, mobLevel, nextPlace, pathById, pathsInto, seamFrom, seamInto, placeKey, placeName, placeWithFloor, type LayoutMix, type Path, type Place } from './world';
 import { chance, hashStr, intIn, pick, range, seeded } from './rng';
 import { surfaceYAt } from './surface';
 import { rollMods } from './floormods';
@@ -54,19 +54,23 @@ export function floorMobs(place: { path: string; floor: number }, rng: () => num
 }
 
 /** How many floors at each end of a path field a neighbour's mob. */
-export const SPILL_FLOORS = 2;
+export const SPILL_FLOORS = 1;
 
-/** The neighbour mobs a border floor spills from: the paths leading into its
- *  start town (below) and out of its end town (above), read from the graph, so
- *  rerouting the map needs no spillover edits. A side with no path — the first
- *  path, a dead end — spills from nothing. Mobs keep their row's level, so the
- *  spill fields the neighbour mob nearest the floor's own strongest: a woods
- *  mob on a shore floor is shore strength. */
+/** The neighbour mobs a border floor spills from, read from the graph so
+ *  rerouting the map needs no spillover edits. Below: the path a no-stop seam
+ *  leads into (`seamFrom`), or the paths leading into its start town. Above:
+ *  the paths whose last floor leads into this one's first (`seamInto`), or the
+ *  paths out of its end town. A side with no neighbour — the first path, a dead
+ *  end — spills from nothing. Mobs keep their row's level, so the spill fields
+ *  the neighbour mob nearest the floor's own strongest: a woods mob on a shore
+ *  floor is shore strength. */
 function spillPaths(path: Path | undefined, floor: number, floors: number): MobType[] {
   if (!path) return [];
+  const below = seamFrom(path) ? [seamFrom(path)!] : pathsInto(path.from[0]);
+  const above = seamInto(path);
   const sides = [
-    ...(floor <= SPILL_FLOORS ? pathsInto(path.from[0]) : []),
-    ...(floor > floors - SPILL_FLOORS ? pathsFrom(path.to[0]) : []),
+    ...(floor <= SPILL_FLOORS ? below : []),
+    ...(floor > floors - SPILL_FLOORS ? above : []),
   ];
   const seen = new Map<string, MobType>();
   for (const q of sides) for (const m of areaMobs(q.name)) seen.set(m.n, m);

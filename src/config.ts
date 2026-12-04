@@ -297,27 +297,29 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Blue Crab', lvl: 1, hp: 90, w: 20, h: 13, spd: 92, dmg: 2.7, col: '#4a8ae8', areas: ['Sunlit Shore'], drops: ['Blue Shell'] },
   { n: 'Hermit Crab', lvl: 3, hp: 150, w: 18, h: 16, spd: 40, dmg: 4.5, col: '#e8b48a', areas: ['Sunlit Shore'], drops: ['Hermit Shell'] },
   { n: 'Enemy Crab', lvl: 5, hp: 125, w: 20, h: 13, spd: 70, dmg: 3.8, col: '#e8643c', areas: ['Sunlit Shore'], drops: ['Crab Claw'] },
-  // Sunlit Shore (the snails, Lv.6-10)
-  { n: 'Green Snail', lvl: 6, hp: 80, w: 11, h: 10, spd: 58, dmg: 2.4, col: '#4aa84a', areas: ['Sunlit Shore'], drops: ['Green Shell'] },
-  { n: 'Garden Snail', lvl: 8, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Sunlit Shore'], drops: ['Blue Shell'] },
-  { n: 'Red Snail', lvl: 10, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Sunlit Shore'], drops: ['Red Shell'] },
-  // Whispering Woods (the rabbit and bee, Lv.11-15)
-  { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Whispering Woods'], drops: ['Rabbit\'s Foot'], jump: true },
-  { n: 'Bee', lvl: 13, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Whispering Woods'], drops: ['Bee Stinger'] },
+  // Whispering Woods (the snails, Lv.6-10)
+  { n: 'Green Snail', lvl: 6, hp: 80, w: 11, h: 10, spd: 58, dmg: 2.4, col: '#4aa84a', areas: ['Whispering Woods'], drops: ['Green Shell'] },
+  { n: 'Garden Snail', lvl: 8, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Whispering Woods'], drops: ['Blue Shell'] },
+  { n: 'Red Snail', lvl: 10, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Whispering Woods'], drops: ['Red Shell'] },
+  // Sunny Meadows (the rabbit and bee, Lv.11-15)
+  { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Sunny Meadows'], drops: ['Rabbit\'s Foot'], jump: true },
+  { n: 'Bee', lvl: 13, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Sunny Meadows'], drops: ['Bee Stinger'] },
   { n: 'Brown Hare', lvl: 15, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'], drops: ['Hare\'s Foot'] },
-  // Whispering Woods (the crawlers, Lv.16-20)
-  { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Whispering Woods'], drops: ['Rock Shard'] },
-  { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Whispering Woods'], drops: ['Ember Shard'] },
-  // Canopy Climb (the bouncing slimes, Lv.11-20; #714)
+  // Echoing Caves (the crawlers, Lv.16-20)
+  { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Echoing Caves'], drops: ['Rock Shard'] },
+  { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Echoing Caves'], drops: ['Ember Shard'] },
+  // Canopy Climb (the bouncing slimes, Lv.11-20; #714) — shelved: the 11-20
+  // areas are the Meadows and the Caves; the slimes stay tagged to their theme
+  // until the map widens
   { n: 'Canopy Slime', lvl: 11, hp: 115, ...mobSize('Canopy Slime'), spd: 70, dmg: 3.4, col: '#6ae08a', areas: ['Canopy Climb'], drops: ['Canopy Gel'], jump: true },
   { n: 'Vine Slime', lvl: 17, hp: 150, ...mobSize('Vine Slime'), spd: 60, dmg: 4.5, col: '#3aa868', areas: ['Canopy Climb'], drops: ['Vine Tendril'], jump: true },
   // Misty Riverbank (the frogs and otter, Lv.21-25)
   { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drops: ['Frog Leg'], jump: true },
   { n: 'Otter', lvl: 23, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drops: ['Otter Pelt'] },
   { n: 'Poison Frog', lvl: 25, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, status: 'poison', col: '#3a6ae0', areas: ['Misty Riverbank'], drops: ['Poison Gland'], jump: true },
-  // Misty Riverbank (the goats, Lv.26-30)
-  { n: 'Goat', lvl: 26, hp: 115, ...mobSize('Goat'), spd: 75, dmg: 3.4, col: '#e8e4dc', areas: ['Misty Riverbank'], drops: ['Goat Horn'] },
-  { n: 'Ram', lvl: 30, hp: 150, ...mobSize('Ram'), spd: 68, dmg: 4.5, col: '#8a8478', areas: ['Misty Riverbank'], drops: ['Ram Horn'] },
+  // Craggy Mountains (the goats, Lv.26-30)
+  { n: 'Goat', lvl: 26, hp: 115, ...mobSize('Goat'), spd: 75, dmg: 3.4, col: '#e8e4dc', areas: ['Craggy Mountains'], drops: ['Goat Horn'] },
+  { n: 'Ram', lvl: 30, hp: 150, ...mobSize('Ram'), spd: 68, dmg: 4.5, col: '#8a8478', areas: ['Craggy Mountains'], drops: ['Ram Horn'] },
   // Parked for Phase 2 (#1023): the themes the straight 1-60 does not field
   { n: 'Slime', lvl: 26, hp: 115, ...mobSize('Slime'), spd: 50, dmg: 3.4, status: 'poison', col: '#7ac04a', areas: ['Murky Swamp'], drops: ['Slime Goo'] },
   { n: 'Bog Slime', lvl: 30, hp: 150, ...mobSize('Bog Slime'), spd: 42, dmg: 4.5, status: 'poison', col: '#7a5a8a', areas: ['Murky Swamp'], drops: ['Bog Goo'] },
@@ -325,31 +327,31 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Mushling', lvl: 31, hp: 115, ...mobSize('Mushling'), spd: 55, dmg: 3.4, col: '#b4508a', areas: ['Mushroom Grotto'], drops: ['Mushroom Cap'] },
   { n: 'Spore Puff', lvl: 33, hp: 80, ...mobSize('Spore Puff'), spd: 60, dmg: 2.4, status: 'poison', col: '#c8a8f0', fly: true, areas: ['Mushroom Grotto'], drops: ['Spore Dust'] },
   { n: 'Toadstool', lvl: 35, hp: 150, ...mobSize('Toadstool'), spd: 45, dmg: 4.5, status: 'poison', col: '#d83a3a', areas: ['Mushroom Grotto'], drops: ['Toadstool Cap'] },
-  // Mushroom Grotto (the ruins, Lv.36-40)
-  { n: 'Ruin Guardian', lvl: 36, hp: 125, ...mobSize('Ruin Guardian'), spd: 45, dmg: 3.8, col: '#5a7a7a', areas: ['Mushroom Grotto'], drops: ['Ruin Brick'] },
-  { n: 'Ruin Sentinel', lvl: 40, hp: 150, ...mobSize('Ruin Sentinel'), spd: 40, dmg: 4.5, col: '#8a7a4a', areas: ['Mushroom Grotto'], drops: ['Sentinel Sigil'] },
+  // Sunken Ruins (the ruins, Lv.36-40)
+  { n: 'Ruin Guardian', lvl: 36, hp: 125, ...mobSize('Ruin Guardian'), spd: 45, dmg: 3.8, col: '#5a7a7a', areas: ['Sunken Ruins'], drops: ['Ruin Brick'] },
+  { n: 'Ruin Sentinel', lvl: 40, hp: 150, ...mobSize('Ruin Sentinel'), spd: 40, dmg: 4.5, col: '#8a7a4a', areas: ['Sunken Ruins'], drops: ['Sentinel Sigil'] },
   // Craggy Mountains
   { n: 'Hawk', lvl: 36, hp: 90, ...mobSize('Hawk'), spd: 110, dmg: 2.8, col: '#8a5a34', fly: true, areas: ['Craggy Mountains'], drops: ['Hawk Feather'] },
   { n: 'Bat', lvl: 40, hp: 80, ...mobSize('Bat'), spd: 105, dmg: 2.4, col: '#5a3a6a', fly: true, areas: ['Craggy Mountains'], drops: ['Bat Wing'] },
   // Dreamwood (the moth and fox, Lv.41-45)
   { n: 'Dream Moth', lvl: 41, hp: 80, ...mobSize('Dream Moth'), spd: 90, dmg: 2.4, col: '#c8b0e8', fly: true, areas: ['Dreamwood'], drops: ['Dream Dust'] },
   { n: 'Ghost Fox', lvl: 45, hp: 115, ...mobSize('Ghost Fox'), spd: 125, dmg: 3.4, col: '#d8e4f0', areas: ['Dreamwood'], drops: ['Spectral Pelt'] },
-  // Dreamwood (the golems, Lv.46-50)
-  { n: 'Crystal Golem', lvl: 46, hp: 150, ...mobSize('Crystal Golem'), spd: 40, dmg: 4.5, status: 'chill', col: '#7a6ac8', areas: ['Dreamwood'], drops: ['Crystal Shard'] },
-  { n: 'Quartz Golem', lvl: 50, hp: 115, ...mobSize('Quartz Golem'), spd: 50, dmg: 3.4, col: '#e8dce8', areas: ['Dreamwood'], drops: ['Quartz Chunk'] },
+  // Crystal Caverns (the golems, Lv.46-50)
+  { n: 'Crystal Golem', lvl: 46, hp: 150, ...mobSize('Crystal Golem'), spd: 40, dmg: 4.5, status: 'chill', col: '#7a6ac8', areas: ['Crystal Caverns'], drops: ['Crystal Shard'] },
+  { n: 'Quartz Golem', lvl: 50, hp: 115, ...mobSize('Quartz Golem'), spd: 50, dmg: 3.4, col: '#e8dce8', areas: ['Crystal Caverns'], drops: ['Quartz Chunk'] },
   // Tide Pools (the jellies, Lv.51-55)
   { n: 'Jellyfish', lvl: 51, hp: 125, ...mobSize('Jellyfish'), spd: 50, dmg: 3.8, col: '#e8a0d8', fly: true, areas: ['Tide Pools'], drops: ['Jelly Stinger'] },
   { n: 'Blue Jelly', lvl: 55, hp: 90, ...mobSize('Blue Jelly'), spd: 65, dmg: 2.7, col: '#70a8f0', fly: true, areas: ['Tide Pools'], drops: ['Blue Glob'] },
-  // Tide Pools (the gulls, Lv.56-60)
+  // Tide Pools (the gulls — parked: the 56-60 area is the clockwork family)
   { n: 'Gull', lvl: 56, hp: 80, w: 18, h: 12, spd: 90, dmg: 2.4, col: '#f4f7fc', fly: true, areas: ['Tide Pools'], drops: ['Gull Feather'] },
   { n: 'Storm Gull', lvl: 60, hp: 150, w: 18, h: 12, spd: 105, dmg: 4.5, col: '#8a94a8', fly: true, areas: ['Tide Pools'], drops: ['Storm Feather'] },
   // Void Garden
   { n: 'Void Blossom', lvl: 56, hp: 115, ...mobSize('Void Blossom'), spd: 30, dmg: 3.4, status: 'poison', col: '#8a4ad8', areas: ['Void Garden'], drops: ['Void Petal'] },
   { n: 'Thorn Blossom', lvl: 60, hp: 150, ...mobSize('Thorn Blossom'), spd: 30, dmg: 4.5, col: '#d83a5a', areas: ['Void Garden'], drops: ['Thorn Branch'] },
-  // Clockwork Spire
-  { n: 'Windup Soldier', lvl: 61, hp: 115, ...mobSize('Windup Soldier'), spd: 70, dmg: 3.4, col: '#a83a3a', areas: ['Clockwork Spire'], drops: ['Clockwork Cog'] },
-  { n: 'Clockwork Bird', lvl: 63, hp: 80, ...mobSize('Clockwork Bird'), spd: 115, dmg: 2.4, col: '#a8803a', fly: true, areas: ['Clockwork Spire'], drops: ['Windup Key'] },
-  { n: 'Windup Captain', lvl: 65, hp: 150, ...mobSize('Windup Captain'), spd: 62, dmg: 4.5, status: 'burn', col: '#3a5aa8', areas: ['Clockwork Spire'], drops: ['Brass Cog'] },
+  // Clockwork Spire (the clockwork, Lv.56-60)
+  { n: 'Windup Soldier', lvl: 56, hp: 115, ...mobSize('Windup Soldier'), spd: 70, dmg: 3.4, col: '#a83a3a', areas: ['Clockwork Spire'], drops: ['Clockwork Cog'] },
+  { n: 'Clockwork Bird', lvl: 58, hp: 80, ...mobSize('Clockwork Bird'), spd: 115, dmg: 2.4, col: '#a8803a', fly: true, areas: ['Clockwork Spire'], drops: ['Windup Key'] },
+  { n: 'Windup Captain', lvl: 60, hp: 150, ...mobSize('Windup Captain'), spd: 62, dmg: 4.5, status: 'burn', col: '#3a5aa8', areas: ['Clockwork Spire'], drops: ['Brass Cog'] },
   // Mirror Lake
   { n: 'Reflection', lvl: 66, hp: 115, ...mobSize('Reflection'), spd: 85, dmg: 3.4, status: 'chill', col: '#a8c8e8', areas: ['Mirror Lake'], drops: ['Mirror Shard'] },
   { n: 'Dark Reflection', lvl: 70, hp: 150, ...mobSize('Dark Reflection'), spd: 95, dmg: 4.5, status: 'chill', col: '#2a3a5a', areas: ['Mirror Lake'], drops: ['Shadow Shard'] },

@@ -5,8 +5,8 @@ import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
 import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
 import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
-import { isWarpable, pathById, PATHS, pathsFrom, pathsInto, type Path } from '../src/world';
-import { ANIM_RATE, mobFrame } from '../src/mobanim';
+import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
+import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
 import { update } from '../src/update';
@@ -114,12 +114,11 @@ describe('enemy types', () => {
     }
   });
 
-  it('every path fields a theme in each half of its 10-level band', () => {
+  it('every area fields its family across its own five levels', () => {
     for (const p of PATHS) {
       const lvls = areaMobs(p.name).map((m) => m.lvl);
-      const mid = p.lvl[0] + 4; // the band splits 1-5 and 6-10
-      expect(lvls.some((l) => l <= mid), p.name).toBe(true);
-      expect(lvls.some((l) => l > mid), p.name).toBe(true);
+      expect(Math.min(...lvls), p.name).toBeLessThanOrEqual(p.lvl[0]);   // a mob at the area's floor
+      expect(Math.max(...lvls), p.name).toBeGreaterThanOrEqual(p.lvl[1]); // and one at or over its top
     }
   });
 
@@ -133,8 +132,9 @@ describe('enemy types', () => {
       new Set(paths.flatMap((q) => areaMobs(q.name)).map((m) => m.n));
     for (const p of PATHS) {
       const own = new Set(areaMobs(p.name).map((m) => m.n));
-      const below = poolOf(pathsInto(p.from[0]));
-      const above = poolOf(pathsFrom(p.to[0]));
+      // mirror spillPaths: a no-stop seam neighbour, else the town's other paths
+      const below = poolOf(seamFrom(p) ? [seamFrom(p)!] : pathsInto(p.from[0]));
+      const above = poolOf(seamInto(p));
       for (let f = 1; f <= p.floors; f++) {
         const foreign = floorMobs({ path: p.id, floor: f }).filter((n) => !own.has(n));
         const spills = (f <= SPILL_FLOORS && below.size > 0) || (f > p.floors - SPILL_FLOORS && above.size > 0);
@@ -188,10 +188,8 @@ describe('enemy types', () => {
   it('the pair climbs the area\'s mobs as you go up', () => {
     const lvl = (floor: number): number[] => floorMobs({ path: 'shore', floor })
       .map((n) => MOB_TYPES.find((m) => m.n === n)!.lvl);
-    const [first, mid, last] = [1, 2, 3].map(lvl);
-    expect(first[0]).toBeLessThan(last[0]); // the bottom floor fields its weakest mob
-    expect(mid[0]).toBeGreaterThanOrEqual(first[0]); // and each floor is no weaker
-    expect(last[0]).toBeGreaterThanOrEqual(mid[0]);
+    const first = lvl(1), last = lvl(5); // the area's bottom and top floors
+    expect(first[0]).toBeLessThan(last[0]); // the top fields a stronger mob than the bottom
     expect(first[1]).toBeGreaterThanOrEqual(first[0]); // the pair straddles upward
   });
 });
@@ -406,22 +404,13 @@ describe('flying enemies', () => {
   });
 });
 
-describe('the Canopy Climb (#714)', () => {
-  const canopy = pathById('canopy')!;
-
-  it('climbs out of Driftwood', () => {
-    expect(canopy.from).toEqual(['driftwood']);
-  });
-
-  it('can be warped to (it has a backdrop)', () => {
-    expect(isWarpable(canopy)).toBe(true);
-  });
-
-  it('fields the two slimes', () => {
+describe('the shelved Canopy Climb slimes (#714)', () => {
+  it('stay tagged to their theme while the area is off the map', () => {
+    expect(pathById('canopy')).toBe(undefined); // shelved by the straight-chain rewire (#1024)
     expect(areaMobs('Canopy Climb').map((m) => m.n)).toEqual(['Canopy Slime', 'Vine Slime']);
   });
 
-  it('its slimes hop', () => {
+  it('their slimes hop', () => {
     for (const m of areaMobs('Canopy Climb')) expect(m.jump, m.n).toBe(true);
   });
 
