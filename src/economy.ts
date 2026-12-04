@@ -49,8 +49,8 @@ export const wallet = {
 /** The kit every run begins with: two stacks at the start of the grid. */
 function startingKit(): void {
   clearInventory();
-  addPotion('hp', START_POTIONS, 'small');
-  addPotion('mp', START_POTIONS, 'small');
+  addPotion('hp', START_POTIONS, 'tiny');
+  addPotion('mp', START_POTIONS, 'tiny');
 }
 
 // the accessors have no storage of their own, so the grid opens holding the kit
@@ -84,10 +84,10 @@ export const PICK_R = 16;        // px from your centre a pile can be picked up
 /** What a potion of each tier restores, flat, whatever level you are (#726).
  *  Each tier is sized to about 40% of the bar in the middle of the job band
  *  it is made for (#993). */
-export const POTION_HEAL: Record<PotionTier, number> = { small: 50, medium: 100, large: 400, huge: 1000 };
+export const POTION_HEAL: Record<PotionTier, number> = { tiny: 50, small: 100, medium: 400, large: 1000, huge: 4000 };
 export const POTION_CD = 0.5;    // s between potions of the same kind
 /** What an HP potion of each tier costs. */
-export const PRICES: Record<PotionTier, number> = { small: 25, medium: 50, large: 200, huge: 500 };
+export const PRICES: Record<PotionTier, number> = { tiny: 25, small: 50, medium: 200, large: 500, huge: 2000 };
 /** An MP potion costs double the same size of HP potion. */
 export const MP_MULT = 2;
 
@@ -100,9 +100,10 @@ export const potionPrice = (kind: PotionKind, tier: PotionTier): number =>
  *  cheaper top-up and a pricier fill-up to choose between (#1031). The first
  *  listed tier is also what mobs on the way up there drop. */
 const POTION_STOCK: Array<{ upTo: number, tiers: PotionTier[] }> = [
-  { upTo: 10, tiers: ['small', 'medium'] },
-  { upTo: 30, tiers: ['medium', 'small'] },
-  { upTo: 60, tiers: ['large', 'medium'] },
+  { upTo: 10, tiers: ['tiny', 'small'] },
+  { upTo: 30, tiers: ['small', 'tiny'] },
+  { upTo: 60, tiers: ['medium', 'small'] },
+  { upTo: 80, tiers: ['large', 'medium'] },
   { upTo: MAX_LEVEL, tiers: ['huge', 'large'] },
 ];
 
@@ -386,7 +387,7 @@ export function buy(row: ShopRow): boolean {
     return true;
   }
   const pot = row.kind as 'hp' | 'mp';
-  if (!addPotion(pot, 1, row.tier ?? 'small')) return false; // the stack is full
+  if (!addPotion(pot, 1, row.tier ?? 'tiny')) return false; // the stack is full
   wallet.coins -= row.price;
   return true;
 }

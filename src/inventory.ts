@@ -77,7 +77,7 @@ export const prune = (stack: PotionStack): void => {
 
 /** Set the stack to `n` potions, opening a slot for the tier if you carry
  *  none of it yet. Used by the shop and by a loaded save. */
-export function setPotions(kind: PotionKind, n: number, tier: PotionTier = 'small'): void {
+export function setPotions(kind: PotionKind, n: number, tier: PotionTier = 'tiny'): void {
   const stack = stackFor(kind, tier);
   if (stack) {
     stack.count = Math.max(0, Math.min(CARRY_MAX, Math.round(n)));
@@ -86,7 +86,7 @@ export function setPotions(kind: PotionKind, n: number, tier: PotionTier = 'smal
 }
 
 /** Add `n` potions of one tier to its stack, opening a slot if needed. */
-export function addPotion(kind: PotionKind, n = 1, tier: PotionTier = 'small'): boolean {
+export function addPotion(kind: PotionKind, n = 1, tier: PotionTier = 'tiny'): boolean {
   const stack = stackFor(kind, tier);
   if (!stack || stack.count + n > CARRY_MAX) return false;
   stack.count += n;
