@@ -15,6 +15,7 @@ import { GLYPH, ICON } from '../src/icons';
 import { ITEM_GLYPHS, ITEM_TILE } from '../src/itemicons';
 import { TROPHIES, TROPHY_TILE, trophyGrid } from '../src/trophyart';
 import { MOB_TYPES } from '../src/config';
+import { GEAR_ART, GEAR_TILE, gearGrid } from '../src/gearart';
 
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -182,5 +183,22 @@ describe('item icons (#910)', () => {
 
   it('on the floor a drop shows its bare glyph', () => {
     expect(trophyGrid('Blue Shell', true).w).toBe(GLYPH);
+  });
+
+  it('a gear icon wears the shared 12x12 tile', () => {
+    expect(GEAR_TILE).toBe(ICON);
+  });
+
+  it('a gear tier\'s glyph is 10x10', () => {
+    for (const tiers of Object.values(GEAR_ART)) {
+      for (const [name, t] of Object.entries(tiers)) {
+        expect(t.rows.length, name).toBe(GLYPH);
+        for (const row of t.rows) expect(row.length, name).toBe(GLYPH);
+      }
+    }
+  });
+
+  it('on the floor a gear tier shows its bare glyph', () => {
+    expect(gearGrid('weapon', 'Repeaters', true).w).toBe(GLYPH);
   });
 });
