@@ -63,6 +63,9 @@ export const P = {
   ACCEL: 1600,         // groundedAccelForce
   MOB_SPEED: 0.5,     // ...and the most move too fast: every enemy's spd is halved
   SPAWN_FADE: 0.5,    // s a fresh enemy takes to fade in (it can't hit you until it's in)
+  MOB_HOP_V: 150,     // a jumper's hop off the ground, px/s up (about a tile high)
+  MOB_HOP_SPD: 1.6,   // ...carrying it forward at this many times its walking speed
+  MOB_HOP_GAP: [0.4, 1.2] as [number, number], // s it stands in its idle between hops (random in this range)
   RUSH_DIST: 80,      // px the Rush Toss slide always travels: it stops here, not early
   RUSH_GRAB: 22,      // px ahead of the player the slide picks enemies up
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts
@@ -299,16 +302,16 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Garden Snail', lvl: 8, hp: 90, w: 17, h: 14, spd: 52, dmg: 2.8, col: '#5fb8f0', areas: ['Sunlit Shore'], drops: ['Blue Shell'] },
   { n: 'Red Snail', lvl: 10, hp: 115, w: 17, h: 14, spd: 44, dmg: 3.4, col: '#f07a5a', areas: ['Sunlit Shore'], drops: ['Red Shell'] },
   // Whispering Woods (the rabbit and bee, Lv.11-15)
-  { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Whispering Woods'], drops: ['Rabbit\'s Foot'] },
+  { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Whispering Woods'], drops: ['Rabbit\'s Foot'], jump: true },
   { n: 'Bee', lvl: 13, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Whispering Woods'], drops: ['Bee Stinger'] },
   { n: 'Brown Hare', lvl: 15, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'], drops: ['Hare\'s Foot'] },
   // Whispering Woods (the crawlers, Lv.16-20)
   { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Whispering Woods'], drops: ['Rock Shard'] },
   { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Whispering Woods'], drops: ['Ember Shard'] },
   // Misty Riverbank (the frogs and otter, Lv.21-25)
-  { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drops: ['Frog Leg'] },
+  { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drops: ['Frog Leg'], jump: true },
   { n: 'Otter', lvl: 23, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drops: ['Otter Pelt'] },
-  { n: 'Poison Frog', lvl: 25, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, status: 'poison', col: '#3a6ae0', areas: ['Misty Riverbank'], drops: ['Poison Gland'] },
+  { n: 'Poison Frog', lvl: 25, hp: 80, ...mobSize('Poison Frog'), spd: 85, dmg: 2.4, status: 'poison', col: '#3a6ae0', areas: ['Misty Riverbank'], drops: ['Poison Gland'], jump: true },
   // Misty Riverbank (the goats, Lv.26-30)
   { n: 'Goat', lvl: 26, hp: 115, ...mobSize('Goat'), spd: 75, dmg: 3.4, col: '#e8e4dc', areas: ['Misty Riverbank'], drops: ['Goat Horn'] },
   { n: 'Ram', lvl: 30, hp: 150, ...mobSize('Ram'), spd: 68, dmg: 4.5, col: '#8a8478', areas: ['Misty Riverbank'], drops: ['Ram Horn'] },
