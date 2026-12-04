@@ -533,7 +533,7 @@ const SIT_FRAMES = [
     back: cel(13, 19, ['p 5.', '. s p D 2.', '3. 2s D', '3. 2S D', '3. 2D .']), front: cel(4, 19, ['D p 5.', '. D s p 3.', '3. D 2s D', '3. D 2S D', '4. 2D .']), head: [0,1] as [number, number], hands: [[17,22],[8,22]] as Hands },
 ];
 const PRONE_FRAMES = [
-  { body: cel(-8, 19, ['15. Z 2r Z 5.', '9. 6Q Z R r Z 5.', '7. 2Q 7c Q 2Z 5.', '. F 3. 2Q 6c C 3c Q 6.', 'F f F 2Y Q 7c 2C 3c Q 5.', 'F f F p 2Y 13Q X 4.', 'F f F 4p P Y 2n y 2n X 5v X 3.', 'F f F 4p 2P 6Y 6X 3.', '3F . 4F 16.']),
+  { body: cel(-8, 19, ['15. Z 2r Z 5.', '9. 6Q Z R r Z 5.', '7. 2Q 7c Q 2Z 5.', '. F 3. 2Q 6c C 3c Q 6.', 'F f F 2Y Q 7c 2C 3c Q 5.', 'F f F p 2Y 13Q X 4.', 'F f F 4p P Y 2n y 2n X 5v X 3.', 'F f F 4p 7P X 5V X 3.', '3F . 4F 7Y 6X 3.']),
     back: cel(17, 22, ['. 2D .', 'D 2s D', 'D 2S D', '. 2D .']), front: cel(10, 22, ['5. 2D .', '4. D 2s D', '3. Y p S s D', '2. Y p Y 2D .', '. Y p Y 4.', '4Y 4.']), head: [7,8] as [number, number], hands: [[18,23],[15,23]] as Hands },
 ];
 // end cels
@@ -545,7 +545,7 @@ const FEMALE_SIT_FRAMES = [
     back: cel(12, 21, ['p 5.', '. s p D 2.', '3. 2s D', '3. 2S D', '3. 2D .']), front: cel(5, 21, ['D p 5.', '. D s p 3.', '3. D 2s D', '3. D 2S D', '4. 2D .']), head: [0,1] as [number, number], hands: [[16,24],[9,24]] as Hands, hair: 'lag0' as const },
 ];
 const FEMALE_PRONE_FRAMES = [
-  { body: cel(-8, 19, ['15. Z 2r Z 5.', '9. 6Q Z R r Z 5.', '7. 2Q 7c Q 2Z 5.', '. F 3. 2Q 6c C 3c Q 6.', 'F f F 2Y Q 7c 2C 3c Q 5.', 'F f F p 2Y 13Q X 4.', 'F f F 4p P Y 2n y 2n X 5v X 3.', 'F f F 4p 2P 6Y 6X 3.', '3F . 4F 16.']),
+  { body: cel(-8, 19, ['15. Z 2r Z 5.', '9. 6Q Z R r Z 5.', '7. 2Q 7c Q 2Z 5.', '. F 3. 2Q 6c C 3c Q 6.', 'F f F 2Y Q 7c 2C 3c Q 5.', 'F f F p 2Y 13Q X 4.', 'F f F 4p P Y 2n y 2n X 5v X 3.', 'F f F 4p 7P X 5V X 3.', '3F . 4F 7Y 6X 3.']),
     back: cel(17, 22, ['. 2D .', 'D 2s D', 'D 2S D', '. 2D .']), front: cel(10, 22, ['5. 2D .', '4. D 2s D', '3. Y p S s D', '2. Y p Y 2D .', '. Y p Y 4.', '4Y 4.']), head: [7,6] as [number, number], hands: [[18,23],[15,23]] as Hands, hair: 'tuck' as const },
 ];
 // end cels
