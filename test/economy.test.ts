@@ -208,15 +208,15 @@ describe('the potion tiers', () => {
   });
 
   it('the shop stocks one tier per band, the four bands covering the ladder', () => {
-    expect(potionStock(1)).toEqual(['small']);
-    expect(potionStock(10)).toEqual(['small']);
-    expect(potionStock(11)).toEqual(['medium']);
-    expect(potionStock(30)).toEqual(['medium']);
-    expect(potionStock(31)).toEqual(['large']);
-    expect(potionStock(60)).toEqual(['large']);
-    expect(potionStock(61)).toEqual(['huge']);
-    expect(potionStock(80)).toEqual(['huge']);
-    expect(potionStock(MAX_LEVEL)).toEqual(['huge']); // the fifth tier is #992
+    expect(potionStock(1)).toEqual(['small', 'medium']);
+    expect(potionStock(10)).toEqual(['small', 'medium']);
+    expect(potionStock(11)).toEqual(['medium', 'small']);
+    expect(potionStock(30)).toEqual(['medium', 'small']);
+    expect(potionStock(31)).toEqual(['large', 'medium']);
+    expect(potionStock(60)).toEqual(['large', 'medium']);
+    expect(potionStock(61)).toEqual(['huge', 'large']);
+    expect(potionStock(80)).toEqual(['huge', 'large']);
+    expect(potionStock(MAX_LEVEL)).toEqual(['huge', 'large']); // the fifth tier is #992
   });
 });
 
@@ -297,12 +297,13 @@ describe('the shop', () => {
     expect(game.pause).toBeFalsy();
   });
 
-  it('a town stocks the potion tier made for its level', () => {
-    gotoPlace({ town: 'gearholm' }); // the 51-60 band: Large, and nothing below
+  it('a town stocks the potion tier made for its level, plus the one below', () => {
+    gotoPlace({ town: 'gearholm' }); // the 51-60 band: Large, with Medium beneath it
     const names = shopStock().map((r) => r.name);
     expect(names).toContain('LARGE HP POTION');
     expect(names).toContain('LARGE MP POTION');
-    expect(names).not.toContain('MEDIUM HP POTION');
+    expect(names).toContain('MEDIUM HP POTION');
+    expect(names).not.toContain('SMALL HP POTION');
   });
 
   it('the sell list is your bag, priced on the item, not the shop\'s stock', () => {
