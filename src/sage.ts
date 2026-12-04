@@ -21,6 +21,6 @@ export function visitSage(): void {
     game.fx.push({ type: 'levelUp', x: player.x, y: player.y + player.h, t: 0.9, follow: true });
     sfx.levelUp();
     bannerMsg(n.name.toUpperCase(), `+${gain} HP/MP - NEW SKILLS (K)`);
-    logMsg(`The Sage made you a <b>${n.name}</b>: +${gain} HP and MP, and new skills to learn`);
+    logMsg(`You are now a <b>${n.name}</b>`);
   });
 }
