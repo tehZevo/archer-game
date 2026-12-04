@@ -10,7 +10,10 @@ import { fillRect, newGrid, type Grid } from './grid';
    rest of the scenery (artsheets.ts: npc/<kind>/<frame>).
    ============================================================ */
 
-export type NpcLook = 'shop' | 'stylist' | 'trainer' | 'pets' | 'sage' | 'chairs';
+export type NpcLook = 'shop' | 'stylist' | 'trainer' | 'pets' | SageLook | 'chairs';
+/** The three sages, one per job advancement (see sageFor). */
+export const SAGE_LOOKS = ['sage-fleetfoot', 'sage-windrunner', 'sage-stormcaller'] as const;
+export type SageLook = typeof SAGE_LOOKS[number];
 export const NPC_W = 16, NPC_H = 24;
 /** Frames: 0 standing, 1 breathing in, 2 blinking, 3 waving. */
 export const NPC_FRAMES = 4;
@@ -173,9 +176,90 @@ const PETS_WAVE: [number, number, string][] = [
   [14, 12, 'v'], [15, 12, 'o'], [14, 13, 'o'], [14, 15, 'o'], [15, 15, '.'], [13, 16, 'o'], [14, 16, '.'],
 ];
 
-/* The Sage: an old man in a deep blue hooded robe with a gold-trimmed front
-   and hem, a long white beard, leaning on a gnarled staff topped with a
-   glowing crystal. */
+/* The Fleetfoot Sage (the Lv.10 advancement): a lean young runner with
+   spiky red hair under a green headband whose tails flutter behind him,
+   a short green tunic, bare arms, wrapped shins and a wide stance. */
+const FLEET = [
+  '................',
+  '.....o.o.o......',
+  '....ohohohoo....',
+  '...ohhhhhhhhho..',
+  '...ohhhhhhhhho..',
+  '...oGGGGGGGGGoo.',
+  '...ohsssssssoGGo',
+  '...osesssseso.oo',
+  '...osssssSsso...',
+  '....osssssso....',
+  '.....oossoo.....',
+  '....oTttttTo....',
+  '...osTttttTso...',
+  '...osTttttTso...',
+  '...osTttttTso...',
+  '...osbbbbbbso...',
+  '...ooTttttToo...',
+  '....oooooooo....',
+  '....olloollo....',
+  '....olloollo....',
+  '....owwoowwo....',
+  '....owwoowwo....',
+  '...oBBBooBBBo...',
+  '...oooo..oooo...',
+];
+const FLEET_PAL: Record<string, string> = {
+  h: '#d8542c', G: '#3fa34d', s: '#f2d0a9', S: '#d9a47c', e: OUT, t: '#6cc46a', T: '#3d8a44',
+  b: '#7a4a2a', l: '#5a4030', w: '#e8dcc0', B: '#4a2f1a',
+};
+/** He throws his left arm up, high over his head. */
+const FLEET_WAVE: [number, number, string][] = [
+  [1, 6, 'o'], [0, 7, 'o'], [1, 7, 's'], [2, 7, 'o'], [0, 8, 'o'], [1, 8, 's'], [2, 8, 'o'],
+  [1, 9, 'o'], [2, 9, 's'], [3, 9, 'o'], [1, 10, 'o'], [2, 10, 's'], [3, 10, 'o'], [2, 11, 'o'], [3, 11, 's'],
+  [4, 12, 'o'], [3, 13, '.'], [4, 13, 'o'], [3, 14, '.'], [4, 14, 'o'], [3, 15, '.'], [4, 15, 'o'], [3, 16, '.'],
+];
+
+/* The Windrunner Sage (the Lv.30 advancement): a tall woman whose long
+   silver hair streams out to one side in a wind only she feels, in a teal
+   robe with a white sash down the front, its skirt blown the same way,
+   and a gold hem. */
+const WIND = [
+  '................',
+  '....oooooo......',
+  '...ohhhhhhoo....',
+  '..ohhhhhhhhhoo..',
+  '..ohhhhhhhhhhhoo',
+  '..ohhssssshhhhho',
+  '..ohsessseshhho.',
+  '..ohsssSssshhhho',
+  '..ohhssssshhhho.',
+  '..ohhhosohhhhho.',
+  '..oRrrrrrRhhhho.',
+  '.oRrrrwrrrRhhho.',
+  '.oRRrrwrrrRRo...',
+  '.oRRrrwrrrRRo...',
+  '.oRRrrwrrrRRo...',
+  '.ossggggggsso...',
+  '..oRrrwrrrRo....',
+  '..oRrrwrrrRo....',
+  '.oRrrrwrrrrRo...',
+  '.oRrrrwrrrrRo...',
+  '.oRrrrwrrrrRRo..',
+  'oRrrrrwrrrrrRRo.',
+  'oggggggggggggggo',
+  '..ooBBoooBBoo...',
+];
+const WIND_PAL: Record<string, string> = {
+  h: '#cfe0ee', s: '#f2d0a9', S: '#d9a47c', e: OUT, r: '#2f9c9a', R: '#1d6a6e', w: '#f4f4f0',
+  g: '#ffd166', B: '#3a3040',
+};
+/** She lifts her left hand beside her face. */
+const WIND_WAVE: [number, number, string][] = [
+  [1, 6, 'o'], [0, 7, 'o'], [1, 7, 's'], [0, 8, 'o'], [1, 8, 's'], [0, 9, 'o'], [1, 9, 'R'],
+  [0, 10, 'o'], [1, 10, 'R'], [0, 11, 'o'], [1, 11, 'R'],
+  [2, 12, 'o'], [1, 13, '.'], [2, 13, 'o'], [1, 14, '.'], [2, 14, 'o'], [1, 15, '.'], [2, 15, 'o'], [3, 15, 'R'],
+];
+
+/* The Stormcaller Sage (the Lv.60 advancement): an old man in a deep
+   storm-blue hooded robe with a gold-trimmed front and hem, a long white
+   beard, leaning on a gnarled staff topped with a crackling yellow crystal. */
 const SAGE = [
   '.oo.............',
   'oaao.....oo.....',
@@ -203,10 +287,10 @@ const SAGE = [
   '.ooo.ooooooooooo',
 ];
 const SAGE_PAL: Record<string, string> = {
-  a: '#bff4ff', A: '#5ac8ff', W: '#8a5f2a', c: '#3a4aa8', C: '#24307a', s: '#f2d0a9', S: '#d9a47c',
+  a: '#fff6b0', A: '#ffd23a', W: '#8a5f2a', c: '#3a3f8a', C: '#232660', s: '#f2d0a9', S: '#d9a47c',
   e: OUT, w: '#f4f4f0', g: '#ffd166', G: '#c9952f',
 };
-/** The Sage lifts his free hand in greeting. */
+/** The Stormcaller lifts his free hand in greeting. */
 const SAGE_WAVE: [number, number, string][] = [
   [14, 7, 'o'], [15, 7, 'o'], [14, 8, 's'], [15, 8, 'o'], [14, 9, 'C'], [15, 9, 'o'], [14, 10, 'C'], [15, 10, 'o'],
 ];
@@ -256,9 +340,18 @@ const ART: Record<NpcLook, { rows: string[]; pal: Record<string, string>; wave: 
   stylist: { rows: STYLIST, pal: STYLIST_PAL, wave: STYLIST_WAVE, eyes: 7 },
   trainer: { rows: TRAINER, pal: TRAINER_PAL, wave: TRAINER_WAVE, eyes: 5 },
   pets: { rows: PETS, pal: PETS_PAL, wave: PETS_WAVE, eyes: 8 },
-  sage: { rows: SAGE, pal: SAGE_PAL, wave: SAGE_WAVE, eyes: 7 },
+  'sage-fleetfoot': { rows: FLEET, pal: FLEET_PAL, wave: FLEET_WAVE, eyes: 7 },
+  'sage-windrunner': { rows: WIND, pal: WIND_PAL, wave: WIND_WAVE, eyes: 6 },
+  'sage-stormcaller': { rows: SAGE, pal: SAGE_PAL, wave: SAGE_WAVE, eyes: 7 },
   chairs: { rows: CHAIRS, pal: CHAIRS_PAL, wave: CHAIRS_WAVE, eyes: 7 },
 };
+
+/** Which sage a town shows, by the level you reach it at: the one whose
+ *  advancement you'd take there (Fleetfoot until Lv.30, Windrunner until
+ *  Lv.60, then Stormcaller). Every town in a tier shows the same sage. */
+export function sageFor(level: number): SageLook {
+  return level >= 60 ? 'sage-stormcaller' : level >= 30 ? 'sage-windrunner' : 'sage-fleetfoot';
+}
 
 /** The rows of an NPC's frame (see NPC_FRAMES). */
 export function npcRows(kind: NpcLook, frame: number): string[] {

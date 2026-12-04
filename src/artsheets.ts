@@ -4,7 +4,7 @@ import { DECOR_FRAMES, DECOR_SIZE, paintDecor, paintSmoke, SMOKE, TOWN_PALS } fr
 import { PROPS, propSize } from './props';
 import { canvasGrid, fillRect, flipGrid, gridCanvas, newGrid, type Grid } from './grid';
 import { PORTAL_FRAMES, portalGrid, upPortalGrid } from './portalart';
-import { boardGrid, NPC_FRAMES, npcGrid, type NpcLook } from './npcart';
+import { boardGrid, NPC_FRAMES, npcGrid, SAGE_LOOKS, type NpcLook } from './npcart';
 import { CHAIR_LIST, chairGrid } from './chairart';
 import { POTION_TIERS, potionGrid } from './potionart';
 import { HATS, hatGrid } from './hatart';
@@ -49,7 +49,7 @@ export const ART_GEN: Record<string, () => Grid> = {
   'npc/board': boardGrid,
   'hud/panel': panelGrid,
   'misc/bag': miscGrid,
-  ...Object.fromEntries((['shop', 'stylist', 'trainer', 'pets', 'sage', 'chairs'] as NpcLook[]).flatMap((k) =>
+  ...Object.fromEntries((['shop', 'stylist', 'trainer', 'pets', ...SAGE_LOOKS, 'chairs'] as NpcLook[]).flatMap((k) =>
     Array.from({ length: NPC_FRAMES }, (_, f) => [`npc/${k}/${f}`, () => npcGrid(k, f)]))),
   ...Object.fromEntries(CHAIR_LIST.map((k) => [`chair/${k}`, () => chairGrid(k)])),
   ...Object.fromEntries((['hp', 'mp'] as const).flatMap((k) => POTION_TIERS.map((t) => [`potion/${k}/${t}`, () => potionGrid(k, t)]))),

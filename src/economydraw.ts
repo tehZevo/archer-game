@@ -14,7 +14,8 @@ import { drops, FLY_T, flying, npcNear, potionSweep, RESPEC_PRICE, SAGE_ITEMS, s
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
 import { art } from './artsheets';
-import { npcFrame } from './npcart';
+import { npcFrame, sageFor } from './npcart';
+import { lastTown, townLevel } from './world';
 
 /* Coins, town NPCs and the shop window (drawing only; see economy.ts). */
 
@@ -93,8 +94,9 @@ export function drawNpcs(): void {
 /** Town NPCs (see npcart.ts): idling, and waving at you when you can talk
  *  to them; the quest board just stands there. */
 function drawNpc(n: Npc, near: boolean): void {
+  const look = n.kind === 'sage' ? sageFor(townLevel(lastTown(game.floor.place))) : n.kind;
   const sprite = n.kind === 'board' ? art('npc/board')
-    : art(`npc/${n.kind}/${npcFrame(performance.now() / 1000, near, (n.x * 0.37) % 4)}`);
+    : art(`npc/${look}/${npcFrame(performance.now() / 1000, near, (n.x * 0.37) % 4)}`);
   ctx.drawImage(sprite, Math.round(n.x - sprite.width / 2), Math.round(n.y - sprite.height + 1));
   labelShadow(ctx);
   text(ctx, near ? `UP: ${n.name}` : n.name, Math.round(n.x), Math.round(n.y - sprite.height - 8), 1, near ? GOLD : '#e6d6ff', 'center');

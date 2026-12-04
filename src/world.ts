@@ -105,6 +105,10 @@ export const pathsFrom = (town: string): Path[] => PATHS.filter((p) => p.from.in
 /** The paths that end at a town (each gives it a way back down to the path's start). */
 export const pathsInto = (town: string): Path[] => PATHS.filter((p) => p.to.includes(town));
 
+/** The level you reach a town at: the top of the band of the paths that end
+ *  there (the start town is Lv.1). Picks the town's sage (sageFor). */
+export const townLevel = (id: string): number => Math.max(1, ...pathsInto(id).map((p) => p.lvl[1]));
+
 /** The look a town takes its tileset and backdrop from. */
 export const townArea = (id: string): string => townById(id).look ?? pathsInto(id)[0]?.name ?? 'Harbor';
 
