@@ -52,7 +52,9 @@ Run `node render.mjs` in this folder (Node only, no dependencies). It rewrites `
 - `femshoot.mjs`: hers: his arms on her shoulders, her hair trailing on the recoil; `node render.mjs femshoot`.
 - `rush.mjs`: his rush (crouched low and leaning into the slide, the arms swept back, the scarf tail streaming behind) and dive (Talon Dive struck feet first, so the head stays upright: leaning back, the near leg kicked out, the scarf flapping up), two frames each, on a bigger canvas; `node render.mjs rush`.
 - `femrush.mjs`: hers: her hair trailing on the slide and lifted on the dive; `node render.mjs femrush`.
+- `climb.mjs`: his climb, seen from behind (no face, the back of his head and hair, the scarf tail down his back): one arm reaching high, the other pulling down, the legs stepping up opposite; the second step is the first mirrored. Hats are hidden while climbing until they get back views (#691); `node render.mjs climb`.
+- `femclimb.mjs`: hers: her long hair falls down her back over the body, both arms in front of it; `node render.mjs femclimb`.
 - `ab.mjs`: the merged palette (and the earlier small-head version).
 - `png.mjs`: a tiny PNG writer and grid helpers. Rows are written run-length style: `'3. o 2h'` means three empty cells, an outline cell, then two hair cells.
 
-After changing `fem.mjs`, `walk.mjs`, `femwalk.mjs`, `jump.mjs`, `femjump.mjs`, `shoot.mjs`, `femshoot.mjs`, `rush.mjs` or `femrush.mjs`, run `npm run cels` from the repo root: it writes their cels into `src/layered.ts` (the game doesn't read these files), and the stacking tests check the two still match.
+After changing `fem.mjs`, `walk.mjs`, `femwalk.mjs`, `jump.mjs`, `femjump.mjs`, `shoot.mjs`, `femshoot.mjs`, `rush.mjs`, `femrush.mjs`, `climb.mjs` or `femclimb.mjs`, run `npm run cels` from the repo root: it writes their cels into `src/layered.ts` (the game doesn't read these files), and the stacking tests check the two still match.
