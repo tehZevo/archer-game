@@ -11,7 +11,9 @@ import { snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
-import { FALL, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_WALK, IDLE, JUMP, stackRows, WALK } from '../src/layered';
+import {
+  FALL, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP, SHOOT, SPIN, stackRows, WALK,
+} from '../src/layered';
 import { NPC_R, wallet } from '../src/economy';
 import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
@@ -467,6 +469,10 @@ describe('the archer\'s sprites', () => {
       ['the female walk', async () => import('../specs/rendering/player-sketches/femwalk.mjs')],
       ['the female jump', async () => import('../specs/rendering/player-sketches/femjump.mjs')],
       ['the female fall', async () => shift(await import('../specs/rendering/player-sketches/femjump.mjs'), 1)],
+      ['the male shot', async () => import('../specs/rendering/player-sketches/shoot.mjs')],
+      ['the male spin', async () => shift(await import('../specs/rendering/player-sketches/shoot.mjs'), 3)],
+      ['the female shot', async () => import('../specs/rendering/player-sketches/femshoot.mjs')],
+      ['the female spin', async () => shift(await import('../specs/rendering/player-sketches/femshoot.mjs'), 3)],
     ];
 
     /** The sketch's frames from `n` on (her idle is drawn turned left). */
@@ -478,7 +484,8 @@ describe('the archer\'s sprites', () => {
       const drawn = {
         'the male idle': IDLE, 'the male walk': WALK, 'the male jump': JUMP, 'the male fall': FALL,
         'the female idle': FEMALE_IDLE, 'the female walk': FEMALE_WALK, 'the female jump': FEMALE_JUMP,
-        'the female fall': FEMALE_FALL,
+        'the female fall': FEMALE_FALL, 'the male shot': SHOOT, 'the male spin': SPIN,
+        'the female shot': FEMALE_SHOOT, 'the female spin': FEMALE_SPIN,
       };
       for (const [pose, load] of POSES) {
         const sketch = await load();

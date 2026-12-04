@@ -10,6 +10,8 @@ import * as walk from '../specs/rendering/player-sketches/walk.mjs';
 import * as femwalk from '../specs/rendering/player-sketches/femwalk.mjs';
 import * as jump from '../specs/rendering/player-sketches/jump.mjs';
 import * as femjump from '../specs/rendering/player-sketches/femjump.mjs';
+import * as shoot from '../specs/rendering/player-sketches/shoot.mjs';
+import * as femshoot from '../specs/rendering/player-sketches/femshoot.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
@@ -51,6 +53,20 @@ const BLOCKS = {
     const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
     const step = ({ body, swing, hair }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing},\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
     return ['const FEMALE_JUMP_FRAMES = [', ...femjump.JUMP.map(step), '];', 'const FEMALE_FALL_FRAMES = [', ...femjump.FALL.map(step), '];'];
+  },
+  shoot() {
+    const frame = (o) => {
+      const { body, back, front, hands } = shoot.layers(o);
+      return `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands },`;
+    };
+    return ['const SHOOT_FRAMES = [', ...shoot.SHOT.map(frame), '];', 'const SPIN_FRAMES = [', ...shoot.SPIN.map(frame), '];'];
+  },
+  femshoot() {
+    const frame = (o) => {
+      const { body, back, front, hands, lag } = femshoot.layers(o);
+      return `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands, lag: ${lag} as const },`;
+    };
+    return ['const FEMALE_SHOOT_FRAMES = [', ...femshoot.SHOT.map(frame), '];', 'const FEMALE_SPIN_FRAMES = [', ...femshoot.SPIN.map(frame), '];'];
   },
 };
 
