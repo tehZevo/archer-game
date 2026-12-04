@@ -3,6 +3,7 @@ import { HAIR_COLS, lookKey, OUTFITS, SKINS, type Look } from './look';
 import { CIRCLET, HATS } from './hatart';
 import { art } from './artsheets';
 import { archerFrameIndex } from './archer';
+import type { Emote } from './emotes';
 
 /* ============================================================
    LAYERED PLAYER SPRITE (#390, behind the dev toggle for now)
@@ -57,6 +58,7 @@ const FIXED: Record<string, string> = {
   p: '#6a5040', P: '#4e3a2e', Y: '#2e2219', // trousers and bracers, shadow, outline
   f: '#3e3028', F: '#1c1410', // boots, outline
   n: '#3a2a20', y: '#d4ac52', // belt, buckle
+  M: '#b8323a', u: '#f0a49a', t: '#8fd0ff', // an open mouth, a blush, tears and sweat
 };
 
 /** A colour mixed part way (0-1) toward another. */
@@ -97,9 +99,24 @@ const HEAD = cel(1, 1, [
   '3. o 2S 6s S o 2.', // chin
 ]);
 
+/** The emotes (F1-F7), each a face of its own: shown in place of the pose's
+ *  face while one plays (#687). From emo.mjs. */
+// cels:emotes (written by `npm run cels` from emo.mjs: edit the sketch, not these)
+const EMOTE_FACES = {
+  flinch: cel(7, 7, ['2. H 2. H .', '2H 4. H', '7.', '. 2o 2. 2o', '5. w E', '3. 3o .']),
+  smile: cel(6, 8, ['. 3H 2. 2H .', '9.', '2. o 4. o .', 'u o . o 2. o . u', '3. 4o 2.', '3. o 2M o 2.', '4. 2o 3.']),
+  unamused: cel(7, 9, ['3o 2. 3o', '. 2o 2. 2o .', '. 2E 2. 2E .', '3. S 2o 2.']),
+  cry: cel(7, 7, ['2. o 2. o 2.', '2o 4. 2o', '8.', '. 2o 2. 2o .', '. t 4. t .', '. t . 2o 3.', '2. o 2. o 2.']),
+  angry: cel(7, 7, ['o 6. o', '. 2o 2. 2o .', '. 6o .', '. w e 2. e w .', '. 2w 2. 2w .', '2. 4o 2.', '2. o 2M o 2.', '2. 4o 2.']),
+  surprised: cel(7, 7, ['3o 2. 3o .', '8. t', '. 2o 2. 2o . t', '. w e 2. w e 2.', '. 2w 2. 2w 2.', '3. 2o 4.', '3. 2o 4.']),
+  ugh: cel(7, 8, ['3o 2. 2o', '7.', '. 2o 2. 2o', '7.', '7.', '2. 4o .']),
+};
+// end cels
+
 /** Faces, over the head: brows; eyes (pupil and glint, the iris's dark top
  *  and the pupil, the iris and its corner); a row of skin; a small mouth. */
 const FACES = {
+  ...EMOTE_FACES,
   neutral: cel(7, 8, ['3H 2. 2H', '. e w 2. e w', '. b e 2. b e', '. E o 2. E o', '7.', '3. 2m 2.']),
   blink: cel(7, 8, ['3H 2. 2H', '7.', '. 2o 2. 2o', '7.', '7.', '3. 2m 2.']),
   // hers: each eye's top line runs a pixel past its outer corner and flicks
@@ -603,10 +620,11 @@ function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: n
 /** The roll turns on a square this size, centred on the ball, with the
  *  frame's top-left at (ROLL_OX, ROLL_OY): room for the tallest hat on any side. */
 const ROLL_SQ = 36, ROLL_OX = 8, ROLL_OY = 1;
-/** Each look's four roll frames, made the first time it rolls. */
+/** Each look's four roll frames (per face: an emote turns with the ball),
+ *  made the first time it rolls. */
 const rolls = new Map<string, HTMLCanvasElement[]>();
-function rollFrames(look: Look): HTMLCanvasElement[] {
-  const k = lookKey(look);
+function rollFrames(look: Look, emote?: Emote): HTMLCanvasElement[] {
+  const k = `${lookKey(look)}|${emote ?? ''}`;
   let frames = rolls.get(k);
   if (!frames) {
     const square = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
@@ -616,7 +634,7 @@ function rollFrames(look: Look): HTMLCanvasElement[] {
       return [c, x];
     };
     const [first, fx] = square();
-    stackOnto(fx, look, layerFrame(look, 'roll', 0), ROLL_OX, ROLL_OY);
+    stackOnto(fx, look, withEmote(layerFrame(look, 'roll', 0), emote), ROLL_OX, ROLL_OY);
     /** The first frame turned `n` quarter turns anticlockwise (whole pixels: nothing lost). */
     const turned = (n: number): HTMLCanvasElement => {
       const [c, x] = square();
@@ -630,18 +648,23 @@ function rollFrames(look: Look): HTMLCanvasElement[] {
   return frames;
 }
 
+/** A frame with an emote playing: its face in place of the pose's (a pose
+ *  seen from behind, with no face, shows none). */
+export const withEmote = (f: LayerFrame, emote?: Emote): LayerFrame => (emote && f.face ? { ...f, face: emote } : f);
+
 /** A pose's frame at cycle time t stacked into one image, hat and all (on a
- *  canvas reused every call, so draw it before stacking another). Stacking
- *  first lets a tint or fade wash the whole archer as one. `left` and `top`
- *  place the image from the archer's feet, facing right. */
-export function drawLayered(look: Look, t: number, pose = 'idle', since?: number): { img: HTMLCanvasElement; left: number; top: number } {
+ *  canvas reused every call, so draw it before stacking another), with the
+ *  emote playing, if any, on its face. Stacking first lets a tint or fade
+ *  wash the whole archer as one. `left` and `top` place the image from the
+ *  archer's feet, facing right. */
+export function drawLayered(look: Look, t: number, pose = 'idle', since?: number, emote?: Emote): { img: HTMLCanvasElement; left: number; top: number } {
   if (pose === 'roll') {
-    const frames = rollFrames(look);
+    const frames = rollFrames(look, emote);
     return { img: frames[archerFrameIndex('roll', frames.length, t)], left: -LAYER_W / 2 - ROLL_OX, top: -LAYER_H - ROLL_OY };
   }
   if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD; }
   const x = stackCv.getContext('2d') as CanvasRenderingContext2D;
   x.clearRect(0, 0, stackCv.width, stackCv.height);
-  stackOnto(x, look, layerFrame(look, pose, t, since), PAD, PAD);
+  stackOnto(x, look, withEmote(layerFrame(look, pose, t, since), emote), PAD, PAD);
   return { img: stackCv, left: -LAYER_W / 2 - PAD, top: -LAYER_H - PAD };
 }

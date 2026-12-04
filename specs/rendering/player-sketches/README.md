@@ -61,4 +61,4 @@ Run `node render.mjs` in this folder (Node only, no dependencies). It rewrites `
 - `ab.mjs`: the merged palette (and the earlier small-head version).
 - `png.mjs`: a tiny PNG writer and grid helpers. Rows are written run-length style: `'3. o 2h'` means three empty cells, an outline cell, then two hair cells.
 
-After changing `fem.mjs`, `walk.mjs`, `femwalk.mjs`, `jump.mjs`, `femjump.mjs`, `shoot.mjs`, `femshoot.mjs`, `rush.mjs`, `femrush.mjs`, `climb.mjs`, `femclimb.mjs`, `roll.mjs`, `femroll.mjs`, `prone.mjs` or `femprone.mjs`, run `npm run cels` from the repo root: it writes their cels into `src/layered.ts` (the game doesn't read these files), and the stacking tests check the two still match.
+After changing `emo.mjs` (the game takes each emote's face from it), `fem.mjs`, `walk.mjs`, `femwalk.mjs`, `jump.mjs`, `femjump.mjs`, `shoot.mjs`, `femshoot.mjs`, `rush.mjs`, `femrush.mjs`, `climb.mjs`, `femclimb.mjs`, `roll.mjs`, `femroll.mjs`, `prone.mjs` or `femprone.mjs`, run `npm run cels` from the repo root: it writes their cels into `src/layered.ts` (the game doesn't read these files), and the stacking tests check the two still match.

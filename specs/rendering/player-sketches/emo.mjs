@@ -54,6 +54,8 @@ const ugh = face([
   [12, 10, 'ss'], [13, 9, 'oooo'], // _
 ]);
 
-export const FRAMES = [BASE, flinch, smile, unamused, cry, angry, surprised, ugh];
+/** Each emote's frame, in F1-F7 order. */
+export const EMOTES = { flinch, smile, unamused, cry, angry, surprised, ugh };
+export const FRAMES = [BASE, ...Object.values(EMOTES)];
 export const MS = FRAMES.map(() => 900);
 export const NAME = 'Emotes: neutral, flinch, smile, unamused, cry, angry, surprised, ugh';

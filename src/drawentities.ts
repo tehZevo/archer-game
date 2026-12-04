@@ -1,6 +1,6 @@
 import { drawFxFrame, drawLoop } from './drawfx';
 import { atkSpeed } from './castrules';
-import { EMOTE_ART, EMOTE_PAL, emoteFor, emotes } from './emotes';
+import { EMOTE_ART, EMOTE_PAL, emoteFor, emotes, type Emote } from './emotes';
 import { ELITE, FX_DUR, P } from './config';
 import { TOMB, TOMB_PAL } from './tombart';
 import { deathPose, DEATH_T, ghostRise, getPlayerDeath, tombDrop, type Corpse } from './deaths';
@@ -205,8 +205,9 @@ export function drawMob(m: Mob): void {
 
 /** Draw an archer (the local player or a ghost) with feet at (x, feet), in a pose frame at cycle time t (s).
  *  `breathe` (off for the other players) cycles the idle's second frame, the
- *  one that sinks the body a pixel: a ghost standing still should stand still. */
-export function drawArcher(look: Look, x: number, feet: number, face: number, pose: Pose, t: number, alpha = 1, since?: number, tint?: string, breathe = true): void {
+ *  one that sinks the body a pixel: a ghost standing still should stand still.
+ *  The new sprite shows a playing `emote` on its face. */
+export function drawArcher(look: Look, x: number, feet: number, face: number, pose: Pose, t: number, alpha = 1, since?: number, tint?: string, breathe = true, emote?: Emote | null): void {
   ctx.save();
   ctx.globalAlpha = alpha;
   if (pose === 'spin') {
@@ -220,7 +221,7 @@ export function drawArcher(look: Look, x: number, feet: number, face: number, po
   ctx.translate(Math.round(x), Math.round(feet));
   if (dev.newSprite) {
     // the new sprite: poses not drawn yet show the idle
-    const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose, since);
+    const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose, since, emote ?? undefined);
     if (pose !== 'climb') ctx.scale(face, 1); // climbing is seen from behind
     ctx.drawImage(tint ? tinted(img, tint) : img, left, top);
     ctx.restore();
@@ -295,7 +296,7 @@ export function drawGhosts(): void {
     if (g.pose === 'dive') drawDiveTrail(look ?? DEFAULT_LOOK, g.x, g.y + 24, g.face, now / 1000, 0.85, look ? undefined : col);
     const feet = seated(g.pose, roster.chairs.get(id) ?? 'stool', g.x, g.y + 24, g.face);
     drawArcher(look ?? DEFAULT_LOOK, g.x, feet, g.face, g.pose, now / 1000, 0.85, g.since,
-      look ? undefined : col, false);
+      look ? undefined : col, false, emoteFor(id, now));
     // their pet, flying where they say it is (it fetches their coins, so it
     // isn't pinned to them)
     const pet = roster.pets.get(id);
@@ -313,9 +314,10 @@ export function drawGhosts(): void {
   }
 }
 
-/** A player's emote: a 9x9 face in a little bubble just above and in front
- *  of their head (`top` is the sprite's top). */
+/** A player's emote on the old sprite: a 9x9 face in a little bubble just
+ *  above and in front of their head (`top` is the sprite's top). */
 function drawEmote(id: string, x: number, top: number, face: number, now: number): void {
+  if (dev.newSprite) return; // the new sprite wears it on its face
   const e = emoteFor(id, now);
   if (!e) return;
   const art = EMOTE_ART[e], age = now - (emotes.get(id)?.at ?? now);
@@ -384,7 +386,7 @@ export function drawPlayer(): void {
   }
   const pose = localPose();
   drawArcher(myLook(), player.x, seated(pose, chair.kind ?? 'stool', player.x, player.y + player.h, player.face), player.face, pose,
-    performance.now() / 1000, invulnAlpha(), castSince());
+    performance.now() / 1000, invulnAlpha(), castSince(), undefined, true, emoteFor(SELF, performance.now()));
   // Aqua Barrier: the shield bubble surrounds her for as long as the passive is learned
   if (bubbleUp()) drawLoop('bubble', player.x, player.y + player.h, performance.now() / 1000, 6);
   drawBubble(SELF, player.x, player.y + player.h - ARCHER_H - 2, performance.now()); // over the sprite's head
