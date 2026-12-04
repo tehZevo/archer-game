@@ -606,6 +606,15 @@ describe('skills screen', () => {
       expect(game.pause?.layer).toBe(0);
     });
 
+    it('Climbing out of the list clears its row, and Down starts at the top', () => {
+      skillScreen.tab = 1;
+      skillScreen.sel = 0;
+      press('up'); // climbs to the tier row
+      expect(skillScreen.sel).toBe(-1);
+      press('down');
+      expect(skillScreen.sel).toBe(0);
+    });
+
     it('Right from the page strip leaves the page that comes in on its own strip', () => {
       skillScreen.sel = 0;
       press('up');
