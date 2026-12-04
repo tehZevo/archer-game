@@ -137,9 +137,10 @@ export function lootColour(item: FloorItem): string {
 
 /** What an item is called, in the bag and in the log line it logs. A potion's
  *  tier leads, since the liquid alone doesn't say which potion it is: a Small
- *  and a Large HP Potion heal very differently. */
+ *  and a Large HP Potion heal very differently. Gear carries no level here -
+ *  the bag's detail pane shows it (see pausemenu.itemNumber). */
 export const itemLabel = (i: Item): string =>
-  i.what === 'gear' ? `${i.gear.name} Lv.${i.gear.lvl}`
+  i.what === 'gear' ? i.gear.name
     : i.what === 'potion'
       ? `${i.tier[0].toUpperCase()}${i.tier.slice(1)} ${i.potion.toUpperCase()} Potion`
       : i.trophy;

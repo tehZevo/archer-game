@@ -295,11 +295,12 @@ const rowCount = (item: Item): string => item.what === 'gear' ? '' : `x${item.co
 const statOf = (g: GearItem): number => g.kind === 'weapon' ? weaponWatt(g) : armorDef(g);
 const statName = (g: GearItem): string => g.kind === 'weapon' ? 'WATT' : 'DEF';
 
-/** The pane's line for the selected item: its own number, no rarity. */
+/** The pane's line for the selected item: its own number and the level it was
+ *  made for (the name no longer carries it), no rarity. */
 export function itemNumber(item: Item): string {
   if (item.what === 'potion') return `RESTORES ${POTION_HEAL[item.tier]} ${item.potion.toUpperCase()}`;
   if (item.what === 'trophy') return 'MISC LOOT';
-  return `${Math.round(statOf(item.gear))} ${statName(item.gear)}`;
+  return `${Math.round(statOf(item.gear))} ${statName(item.gear)} - LV.${item.gear.lvl}`;
 }
 
 /** The change against the piece you wear in that slot (bare skin counts 0). */

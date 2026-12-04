@@ -910,7 +910,7 @@ describe('the bag list', () => {
     equip(spare);
     openPause('inventory');
     expect(rowItem(0)!.gear.lvl).toBe(20);
-    expect(itemNumber(rowItem(0)!)).toBe(`${Math.round(weaponWatt(spare))} WATT`);
+    expect(itemNumber(rowItem(0)!)).toBe(`${Math.round(weaponWatt(spare))} WATT - LV.20`);
     expect(itemDelta(rowItem(0)!)).toBe(Math.round(weaponWatt(spare) - weaponWatt(worn)));
   });
 });
