@@ -1,4 +1,4 @@
-import { game, gotoPlace } from './state';
+import { game, gotoPlace, player } from './state';
 import { confirmed, pressed, repeated } from './input';
 import { achKey, achUi } from './achievements';
 import { shop, shopInput, trainer, trainerInput } from './economy';
@@ -53,12 +53,14 @@ export function windowInput(dt: number): boolean {
   if (skillEditor.open) { skillEditorInput(dt); return true; }
   // the Esc menu: Esc opens it on the stats page and resumes from any page
   // (the key editor on the settings page takes its own Esc, and an open item
-  // menu peels off first, leaving its page underneath)
+  // menu peels off first, leaving its page underneath). Mid-air it's
+  // unavailable: only the ground, a ladder, or a rope let you stop to look.
   if (game.pause?.page === 'settings' && keysUi.open) { pageSettingsInput(); return true; }
   if (pressed('escape')) {
     const m = game.pause;
     if (m?.page === 'inventory' && m.menu) { m.menu = null; return true; }
-    if (m) game.pause = null; else openPause();
+    if (m) game.pause = null;
+    else if (player.onGround || player.climb) openPause();
     return true;
   }
   if (game.pause) { pauseInput(game.pause, dt); return true; }
