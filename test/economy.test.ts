@@ -12,6 +12,7 @@ import { addPotion, addTrophy, clearInventory, itemLabel, potionCount, SLOTS, in
 import { FADE_CYCLE, FADE_T, fadeAlpha, potionSlot, potionSlotCount, walletLine } from '../src/economydraw';
 import { miniRect } from '../src/minimap';
 import { ICON } from '../src/icons';
+import { GEAR_ART } from '../src/gearart';
 import { apply, clearSave, load, save } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
 import { mobLevel, START } from '../src/world';
@@ -563,5 +564,21 @@ describe('an item\'s name', () => {
   it('leaves gear and a mob\'s loot as they are', () => {
     expect(itemLabel({ what: 'gear', gear: gearFor('weapon', 12) })).toBe('Twinstaves');
     expect(itemLabel({ what: 'trophy', trophy: 'Blue Shell', count: 3 })).toBe('Blue Shell');
+  });
+});
+
+describe('gear tier icons (#791)', () => {
+  it('every weapon tier has its own icon (#791)', () => {
+    for (let lvl = 1; lvl <= 40; lvl++) {
+      const name = gearFor('weapon', lvl).name;
+      expect(GEAR_ART.weapon[name], name).toBeDefined();
+    }
+  });
+
+  it('every armour tier has its own icon (#791)', () => {
+    for (let lvl = 1; lvl <= 40; lvl++) {
+      const name = gearFor('armor', lvl).name;
+      expect(GEAR_ART.armor[name], name).toBeDefined();
+    }
   });
 });
