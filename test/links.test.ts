@@ -621,10 +621,18 @@ describe('Fervor', () => {
     expect(player.fervor).toBe(0);
   });
 
-  it('stops at 30 stacks', () => {
+  it('stops at 20 stacks', () => {
     learn(20, 'rush-toss', 'skyward-assault', 'fervor');
     dummy(130);
-    stockFervor(P.FERVOR_MAX);
+    stockFervor(20);
+    intoAssaultHover();
+    expect(player.fervor).toBe(20);
+  });
+
+  it('stops at 30 stacks with Eye of the Storm', () => {
+    learn(60, 'rush-toss', 'skyward-assault', 'fervor', 'eye-of-the-storm');
+    dummy(130);
+    stockFervor(30);
     intoAssaultHover();
     expect(player.fervor).toBe(30);
   });

@@ -1,6 +1,6 @@
 import { mobLevel, PATHS, placeTier, TOWNS, townDepth, type Path, type Place, type Town } from './world';
 import { bannerMsg, player } from './state';
-import { AP_PER_LEVEL, expToNext, MAX_LEVEL, recalcStats, STAT_KEYS, TOP_JOB } from './progress';
+import { AP_PER_LEVEL, expToNext, fervorMax, MAX_LEVEL, recalcStats, STAT_KEYS, TOP_JOB } from './progress';
 import { equip, gearFor, req } from './gear';
 import { wallet } from './economy';
 import { P, SKILLS } from './config';
@@ -93,7 +93,7 @@ export const buildStats = (): void => {
   player.stats.wis = 0;
   player.ap = 0;
   recalcStats();
-  player.fervor = P.FERVOR_MAX;
+  player.fervor = fervorMax();
   player.fervorT = P.FERVOR_T;
 };
 

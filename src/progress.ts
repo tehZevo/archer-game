@@ -189,6 +189,9 @@ export function passiveBonus(key: SkillKey): number {
 
 export const isLearned = (key: SkillKey): boolean => player.ranks[activeSkill(key).id];
 
+/** The most Fervor stacks you can hold: the base cap, raised by Eye of the Storm. */
+export const fervorMax = (): number => P.FERVOR_MAX + passiveBonus('eye-of-the-storm');
+
 /* ---------------- Nimble ----------------
    A passive that makes the archer quicker on her feet: +40% move speed and
    +20% jump height once learned. These two multipliers are applied where the

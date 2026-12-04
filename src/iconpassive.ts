@@ -93,4 +93,17 @@ export const PASSIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
     'g...r...a.',
     '..r.......',
   ],
+  // Eye of the Storm: an eye at the still centre of a wind ring
+  'eye-of-the-storm': [
+    '..IIIII...',
+    '.I.....II.',
+    'I..iiii..I',
+    'I.i.aa.i.I',
+    '.i.aooa.i.',
+    '.i.aooa.i.',
+    'I.i.aa.i.I',
+    'I..iiii..I',
+    '.II.....I.',
+    '...IIIII..',
+  ],
 };

@@ -22,7 +22,7 @@ import { drawMenu } from './menudraw';
 import { drawMinimap } from './minimapdraw';
 import { boost, waveRate } from './boost';
 import { ICON, shadeIcon, skillIcon, statusIcon } from './icons';
-import { activeSkill, expBar, isLearned } from './progress';
+import { activeSkill, expBar, fervorMax, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
 import { bubbleUp } from './combat';
@@ -259,14 +259,14 @@ function drawBottomBars(): number {
   return y;
 }
 
-/** Fervor's buff icon: the stack count overlapping its corner, and a dark
+/** Fervor's buff icon: the stack count over the cap (12/20) overlapping its corner, and a dark
  *  overlay that creeps down over it as the stacks fade (the reverse of a
  *  cooldown filling up). Returns the x the next buff starts at. */
 function fervorBuff(x: number, y: number): number {
   ctx.drawImage(skillIcon('fervor'), x, y);
   const faded = 1 - player.fervorT / P.FERVOR_T;
   shadeIcon(ctx, x, y, faded);
-  const count = String(player.fervor);
+  const count = `${player.fervor}/${fervorMax()}`;
   tinyText(ctx, count, x + ICON - 2, y + ICON - TINY_H + 1, '#ffd166');
   return x + ICON - 2 + tinyWidth(count) + BUFF_GAP;
 }
