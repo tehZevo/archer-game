@@ -9,7 +9,7 @@ import { game, gotoPlace, player } from '../src/state';
 import { TOWN_PLANS } from '../src/townfloor';
 import type { Floor, Mob, Platform, Portal } from '../src/types';
 import { isPathEnd, isTown, mobLevel, nextPlace, PATHS, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, START, TOWNS, townDepth, townLevel } from '../src/world';
-import { sageFor } from '../src/npcart';
+import { sageFor, sageName } from '../src/npcart';
 
 const DRIFTWOOD = { town: 'driftwood' };
 const here = (): string => placeKey(game.floor.place);
@@ -533,5 +533,11 @@ describe('tier sages', () => {
 
   it('the Lv.60 town shows the Stormcaller Sage', () => {
     expect(sageFor(townLevel('gearholm'))).toBe('sage-stormcaller');
+  });
+
+  it('each tier names its sage', () => {
+    expect(sageName(townLevel('saltwick'))).toBe('FLEETFOOT TRAINER');
+    expect(sageName(townLevel('mossgate'))).toBe('WINDRUNNER SAGE');
+    expect(sageName(townLevel('gearholm'))).toBe('STORMCALLER EXPERT');
   });
 });

@@ -3,6 +3,8 @@ import { sfx } from './audio';
 import { advanceJob, nextJob } from './progress';
 import { bannerMsg, game, player } from './state';
 import { feedMsg } from './feed';
+import { sageName } from './npcart';
+import { lastTown, townLevel } from './world';
 
 /* ============================================================
    THE SAGE
@@ -15,7 +17,7 @@ import { feedMsg } from './feed';
 export function visitSage(): void {
   const n = nextJob();
   if (!n) return; // the top of the ladder: the Sage simply offers nothing
-  if (player.level < n.level) { bannerMsg('THE SAGE', `RETURN TO ME AT LV.${n.level}`); return; }
+  if (player.level < n.level) { bannerMsg(sageName(townLevel(lastTown(game.floor.place))), `RETURN TO ME AT LV.${n.level}`); return; }
   const gain = n.hpmp - player.job.hpmp;
   openConfirm(`${n.title.toUpperCase()}: ${n.name.toUpperCase()}?`, () => {
     if (!advanceJob()) return;

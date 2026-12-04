@@ -16,7 +16,7 @@ import type { Npc } from './types';
 import { art } from './artsheets';
 import { benchHere, chair } from './chairs';
 import { DECOR_SIZE } from './towndecor';
-import { npcFrame, sageFor } from './npcart';
+import { npcFrame, sageFor, sageName } from './npcart';
 import { lastTown, townLevel } from './world';
 
 /* Coins, town NPCs and the shop window (drawing only; see economy.ts). */
@@ -119,7 +119,7 @@ export function drawTrainer(): void {
   const bw = 208, bh = 52 + SAGE_ITEMS.length * 14, bx = Math.round((w - bw) / 2), by = Math.round((h - bh) / 2);
   ctx.fillStyle = '#101a2e'; ctx.fillRect(bx, by, bw, bh);
   ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-  text(ctx, 'SAGE', w / 2, by + 6, 1, GOLD, 'center');
+  text(ctx, sageName(townLevel(lastTown(game.floor.place))), w / 2, by + 6, 1, GOLD, 'center');
   text(ctx, `${wallet.coins}G`, bx + bw - 6, by + 6, 1, GOLD, 'right');
   SAGE_ITEMS.forEach((label, i) => {
     const y = by + 24 + i * 14, sel = trainer.sel === i;
