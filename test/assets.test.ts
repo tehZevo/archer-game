@@ -13,6 +13,8 @@ import { bubbleable, bubbleText, bubbleWidth, dmgLabel, DMG_H } from '../src/dmg
 import { NUM_LINE } from '../src/combat';
 import { GLYPH, ICON } from '../src/icons';
 import { ITEM_GLYPHS, ITEM_TILE } from '../src/itemicons';
+import { TROPHIES, TROPHY_TILE, trophyGrid } from '../src/trophyart';
+import { MOB_TYPES } from '../src/config';
 
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -161,5 +163,24 @@ describe('item icons (#910)', () => {
 
   it('the glyph wears the shared 12x12 tile', () => {
     expect(ITEM_TILE).toBe(ICON);
+  });
+
+  it('every mob drop has its own icon (#751)', () => {
+    for (const drop of MOB_TYPES.flatMap((t) => t.drops ?? [])) expect(TROPHIES[drop], drop).toBeDefined();
+  });
+
+  it('a drop\'s icon wears the shared 12x12 tile', () => {
+    expect(TROPHY_TILE).toBe(ICON);
+  });
+
+  it('a drop\'s glyph is 10x10', () => {
+    for (const [name, t] of Object.entries(TROPHIES)) {
+      expect(t.rows.length, name).toBe(GLYPH);
+      for (const row of t.rows) expect(row.length, name).toBe(GLYPH);
+    }
+  });
+
+  it('on the floor a drop shows its bare glyph', () => {
+    expect(trophyGrid('Blue Shell', true).w).toBe(GLYPH);
   });
 });

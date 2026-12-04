@@ -4,6 +4,7 @@ import { art } from './artsheets';
 import { fillRect, gridCanvas, newGrid, type Grid } from './grid';
 import { miscGrid } from './miscart';
 import { potionGrid } from './potionart';
+import { TROPHIES, trophyGrid } from './trophyart';
 import type { GearKind } from './gear';
 import type { Item } from './inventory';
 
@@ -11,8 +12,8 @@ import type { Item } from './inventory';
    ITEM ICONS
    The one size every item icon wears (#910): a 10x10 glyph in a 12x12
    tile, the frame and palette the skill icons set (see icons.ts). One
-   glyph per gear slot for now; the per-tier art is #791. Potions and
-   the misc bag ship as their own baked 12x12 art.
+   glyph per gear slot for now; the per-tier art is #791. Potions, mob
+   drops (trophyart.ts) and the misc bag ship as their own baked 12x12 art.
    ============================================================ */
 
 /** The glyph each gear slot wears until its tier gets its own. */
@@ -68,11 +69,14 @@ function gearTile(kind: GearKind): HTMLCanvasElement {
   return c;
 }
 
-/** The icon an item wears, all of them 12x12: a potion's own tier art, the
- *  generic misc bag (#972), or the gear slot's glyph. */
+/** Does this trophy have its own icon (#751)? Any without one wears the misc bag (#972). */
+const hasTrophyArt = (name: string): boolean => !!TROPHIES[name];
+
+/** The icon an item wears, all of them 12x12: a potion's own tier art, a mob
+ *  drop's own icon (or the generic misc bag), or the gear slot's glyph. */
 export function itemTile(item: Item): CanvasImageSource {
   if (item.what === 'potion') return art(`potion/${item.potion}/${item.tier}`);
-  if (item.what === 'trophy') return art('misc/bag');
+  if (item.what === 'trophy') return art(hasTrophyArt(item.trophy) ? `trophy/${item.trophy}` : 'misc/bag');
   return gearTile(item.gear.kind);
 }
 
@@ -88,11 +92,13 @@ const floorBaked = new Map<string, HTMLCanvasElement>();
 /** The icon loot wears on the floor (#1065): the item's own glyph, 10x10,
  *  with none of the 12x12 frame the bag and the HUD's potion slot draw it on. */
 export function floorTile(item: Item): CanvasImageSource {
+  const trophy = item.what === 'trophy' && hasTrophyArt(item.trophy) ? item.trophy : null;
   const key = item.what === 'potion' ? `potion/${item.potion}/${item.tier}`
-    : item.what === 'trophy' ? 'misc/bag' : `gear/${item.gear.kind}`;
+    : trophy ? `trophy/${trophy}` : item.what === 'trophy' ? 'misc/bag' : `gear/${item.gear.kind}`;
   let c = floorBaked.get(key);
   if (!c) {
     const g = item.what === 'potion' ? potionGrid(item.potion, item.tier, true)
+      : trophy ? trophyGrid(trophy, true)
       : item.what === 'trophy' ? miscGrid(true)
       : glyphGrid(ITEM_GLYPHS[item.gear.kind], PAL);
     c = gridCanvas(g);
