@@ -12,6 +12,8 @@ import * as jump from '../specs/rendering/player-sketches/jump.mjs';
 import * as femjump from '../specs/rendering/player-sketches/femjump.mjs';
 import * as shoot from '../specs/rendering/player-sketches/shoot.mjs';
 import * as femshoot from '../specs/rendering/player-sketches/femshoot.mjs';
+import * as rush from '../specs/rendering/player-sketches/rush.mjs';
+import * as femrush from '../specs/rendering/player-sketches/femrush.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
@@ -67,6 +69,15 @@ const BLOCKS = {
       return `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands, lag: ${lag} as const },`;
     };
     return ['const FEMALE_SHOOT_FRAMES = [', ...femshoot.SHOT.map(frame), '];', 'const FEMALE_SPIN_FRAMES = [', ...femshoot.SPIN.map(frame), '];'];
+  },
+  rush() {
+    const frame = ({ body, back, front, head, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${head}] as [number, number], hands: ${JSON.stringify(hands)} as Hands },`;
+    return ['const RUSH_FRAMES = [', ...rush.RUSH.map(frame), '];', 'const DIVE_FRAMES = [', ...rush.DIVE.map(frame), '];'];
+  },
+  femrush() {
+    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
+    const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands,\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
+    return ['const FEMALE_RUSH_FRAMES = [', ...femrush.RUSH.map(frame), '];', 'const FEMALE_DIVE_FRAMES = [', ...femrush.DIVE.map(frame), '];'];
   },
 };
 

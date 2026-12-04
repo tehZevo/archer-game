@@ -353,11 +353,68 @@ export const SPIN: LayerFrame[] = SPIN_FRAMES.map(shotFrame);
 export const FEMALE_SHOOT: LayerFrame[] = FEMALE_SHOOT_FRAMES.map(femShotFrame);
 export const FEMALE_SPIN: LayerFrame[] = FEMALE_SPIN_FRAMES.map(femShotFrame);
 
+/* ---------------- rush and dive ----------------
+   The rush (Rush Toss's slide) crouches low and leans into the slide, the
+   arms swept back and the scarf tail streaming out level behind. The dive
+   (Talon Dive) strikes feet first like a hawk's talons, so the head stays
+   upright: the body leans back, the near leg kicks out down and ahead, and
+   the scarf tail flaps up (her hair lifts as on her fall). The dive sits 3px
+   up so the kicked foot stays in the frame. From rush.mjs and femrush.mjs. */
+// cels:rush (written by `npm run cels` from rush.mjs: edit the sketch, not these)
+const RUSH_FRAMES = [
+  { body: cel(2, 17, ['Z 2R Z 2R 8r R Z 4.', '2Z . R c Z 7r 2R Z Q 3.', '3. Q 5c C 2v r R C c Q 3.', '6. X 5v R X 6.', '6. Y 4n y n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 4P Y 5.', '3. Y 3p Y 4. Y 3P Y 3.', '2. F 2f F 6. F 3f 2F 2.']),
+    back: cel(15, 20, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(3, 20, ['3. D p 2.', '2. D s p 2.', 'D 2s D 3.', 'D 2S D 3.', '. 2D 4.']), head: [2,2] as [number, number], hands: [[18,23],[4,23]] as Hands },
+  { body: cel(2, 17, ['. Z R Z 2R 8r R Z 4.', 'Z R . R c Z 7r 2R Z Q 3.', '3. Q 5c C 2v r R C c Q 3.', '6. X 5v R X 6.', '6. Y 4n y n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 4P Y 5.', '3. Y 3p Y 4. Y 3P Y 3.', '2. F 2f F 6. F 3f 2F 2.']),
+    back: cel(15, 20, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(3, 20, ['3. D p 2.', '2. D s p 2.', 'D 2s D 3.', 'D 2S D 3.', '. 2D 4.']), head: [2,2] as [number, number], hands: [[18,23],[4,23]] as Hands },
+];
+const DIVE_FRAMES = [
+  { body: cel(0, 9, ['20.', 'Z 19.', 'R Z 18.', '5R 8r R Z 5.', '2Z R c Z 6r 2R Z c Q 4.', '2. Q 4c C 2v r R C 2c Q 4.', '5. X 4v R Z X 7.', '6. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 4P Y 5.', '5. Y 4p Y 4P Y 4.', '6. Y 4p Y F 3f F 3.', '7. Y 4p Y 4F 3.', '8. Y 4p Y 6.', '9. F 5f F 4.', '9. F 6f F 3.', '10. 6F 4.']),
+    back: cel(12, 15, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(1, 15, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), head: [-2,-3] as [number, number], hands: [[15,18],[2,18]] as Hands },
+  { body: cel(0, 9, ['20.', 'Z 19.', 'R Z 18.', '5R 8r R Z 5.', '2Z R c Z 6r 2R Z c Q 4.', '2. Q 4c C 2v r R C 2c Q 4.', '5. X 4v R Z X 7.', '6. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 4P Y 5.', '5. Y 4p Y 4P Y 4.', '6. Y 4p Y F 3f F 3.', '7. Y 4p Y 4F 3.', '8. Y 4p Y 6.', '9. F 5f F 4.', '9. F 6f F 3.', '10. 6F 4.']),
+    back: cel(12, 15, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(1, 15, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), head: [-2,-3] as [number, number], hands: [[15,18],[2,18]] as Hands },
+];
+// end cels
+// cels:femrush (written by `npm run cels` from femrush.mjs: edit the sketch, not these)
+const FEMALE_RUSH_FRAMES = [
+  { body: cel(2, 19, ['. Z 2R Z 2R 6r R Z 5.', '. 2Z . R c Z 5r 2R Z Q 4.', '4. Q 4c C v r R C Q 4.', '7. X 3v R X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '3. Y 2p Y 5. Y 2P Y 4.', '. F 2f F 7. F 3f 2F 2.']),
+    back: cel(14, 22, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(4, 22, ['3. D p 2.', '2. D s p 2.', 'D 2s D 3.', 'D 2S D 3.', '. 2D 4.']), head: [2,2] as [number, number], hands: [[17,25],[5,25]] as Hands,
+    hairBack: cel(-7, -1, ['11. 9o', '9. 2o 2h 4i 3h', '7. 2o h 3i 4h H 2h', '5. 2o 2h i 2h H 5h H h', '6. o 6h H 5h H', '5. o 8h H 4h H', '5. o 8h H 5h', '4. o 10h H 3h H', '4. o 14h H', '3. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 3h', '4. o 2h H 4h H 4h H 2h', '4. o 2h H 4h H 4h H 2h', '4. o 3h H 4h H 4h 2H', '4. o 3h H 4h H 4h 2H', '3. o 4h H 4h H 4h H .', '3. o 4h H 4h H 4h H .', '2. o 4h H 4h H 4h H h .', '. o H 4h H 4h H 4h H h .', 'o H 4h H 4h H 4h H 2h .', 'o H 4h o 4h H 4h H 2h .', '. o 3h o . o 3h H . 3h H h 2.', '2. o h o 3. o h o 3. 3h 3.', '3. o 5. o 5. h 4.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '16. h H h o .', '15. 2h H o 2.', '15. h H o 3.', '14. 3o 4.']) },
+  { body: cel(2, 19, ['2. Z R Z 2R 6r R Z 5.', '. Z R . R c Z 5r 2R Z Q 4.', '4. Q 4c C v r R C Q 4.', '7. X 3v R X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '3. Y 2p Y 5. Y 2P Y 4.', '. F 2f F 7. F 3f 2F 2.']),
+    back: cel(14, 22, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(4, 22, ['3. D p 2.', '2. D s p 2.', 'D 2s D 3.', 'D 2S D 3.', '. 2D 4.']), head: [2,2] as [number, number], hands: [[17,25],[5,25]] as Hands,
+    hairBack: cel(-7, -1, ['11. 9o', '9. 2o 2h 4i 3h', '7. 2o h 3i 4h H 2h', '5. 2o 2h i 2h H 5h H h', '6. o 6h H 5h H', '5. o 8h H 4h H', '5. o 8h H 5h', '4. o 10h H 3h H', '4. o 14h H', '3. o 2h H 4h H 4h H 3h', '3. o 2h H 4h H 4h H 3h', '4. o 2h H 4h H 4h H 2h', '4. o 2h H 4h H 4h H 2h', '4. o 3h H 4h H 4h 2H', '4. o 3h H 4h H 4h 2H', '3. o 4h H 4h H 4h H .', '3. o 4h H 4h H 4h H .', '2. o 4h H 4h H 4h H h .', '. o H 4h H 4h H 4h H h .', 'o H 4h H 4h H 4h H 2h .', 'o H 4h o 4h H 4h H 2h .', '. o 3h o . o 3h H . 3h H h 2.', '2. o h o 3. o h o 3. 3h 3.', '3. o 5. o 5. h 4.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '16. h H h o .', '15. 2h H o 2.', '15. h H o 3.', '14. 3o 4.']) },
+];
+const FEMALE_DIVE_FRAMES = [
+  { body: cel(0, 11, ['20.', '2Z 18.', '2R Z 17.', 'Z 5R 6r R Z 6.', '3Z R c Z 4r 2R Z c Q 5.', '. Z R Q 3c C v r R C c Q 5.', '6. X 2v R Z X 8.', '6. Y 2n y n Y 8.', '5. X 8V X 5.', '4. 12X 4.', '5. Y 4p Y 4P Y 4.', '6. Y 4p Y F 3f F 3.', '7. Y 4p Y 4F 3.', '8. Y 4p Y 6.', '9. F 5f F 4.', '9. F 6f F 3.', '10. 6F 4.']),
+    back: cel(11, 17, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(2, 17, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), head: [-2,-3] as [number, number], hands: [[14,20],[3,20]] as Hands,
+    hairBack: cel(-6, -1, ['10. 9o', '8. 2o 2h 4i 3h', '6. 2o h 3i 4h H 2h', '4. 2o 2h i 2h H 5h H h', '5. o 6h H 5h H', '4. o 8h H 4h H', '4. o 8h H 5h', '2. 2o 10h H 3h H', '2. o 15h H', '. o 3h H 4h H 4h H 3h', '. o 3h H 4h H 4h H 3h', '. o 4h H 4h H 4h H 2h', '. o 4h H 4h H 4h H 2h', 'o h H 3h o H 4h H 4h 2H', '. o H 2h o . o 3h H . H 3h H .', '2. o h o 3. o h H 3. H h H 2.', '3. o 5. o 5. h 3.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', 'h o 2H 13. H 2h o', '17. H h o .', '17. 3o .']) },
+  { body: cel(0, 11, ['Z 19.', 'R Z 18.', '2R Z 17.', 'Z 5R 6r R Z 6.', '. 2Z R c Z 4r 2R Z c Q 5.', '. Z R Q 3c C v r R C c Q 5.', '6. X 2v R Z X 8.', '6. Y 2n y n Y 8.', '5. X 8V X 5.', '4. 12X 4.', '5. Y 4p Y 4P Y 4.', '6. Y 4p Y F 3f F 3.', '7. Y 4p Y 4F 3.', '8. Y 4p Y 6.', '9. F 5f F 4.', '9. F 6f F 3.', '10. 6F 4.']),
+    back: cel(11, 17, ['p 4.', '. s p D .', '2. 2s D', '2. 2S D', '2. 2D .']), front: cel(2, 17, ['2. D p 2.', '. D s p 2.', 'D 2s D 2.', 'D 2S D 2.', '. 2D 3.']), head: [-2,-3] as [number, number], hands: [[14,20],[3,20]] as Hands,
+    hairBack: cel(-7, -1, ['11. 9o', '9. 2o 2h 4i 3h', '7. 2o h 3i 4h H 2h', '5. 2o 2h i 2h H 5h H h', '6. o 6h H 5h H', '5. o 8h H 4h H', '4. o 9h H 5h', '3. o 11h H 3h H', '2. o 16h H', '2. o 3h H 4h H 4h H 3h', '. o 4h H 4h H 4h H 3h', '2. o 4h H 4h H 4h H 2h', '. o H 4h H 4h H 4h H 2h', '2. o H 4h H 4h H 4h 2H', '2o h H 2h o h H 3h 2H 4h 2H', '. o h H h o . o H 2h H . H 3h H . H', '2. o H o 3. o 2h 3. 3h 3.', '3. o 5. o 5. h 4.']),
+    hair: cel(-1, -1, ['5. 9o 7.', '3. 2o 2h 4i 3h 2o 5.', '2. o h 3i 4h H 4h o 4.', '. 2h i 2h H 5h H 4h o 3.', 'o 6h H 5h H 3h o 3.', '8h H 4h H 4h o 2.', '8h H 5h H 3h o 2.', '9h 3H 3h H 2h o 2.', '8h H 3. H 3h H h o 2.', 'H 4h H 2h 7. H . H o 2.', 'H 4h H h H 9. H o 2.', 'h H 2h 4H 9. H o 2.', 'h H h H 12. H 2h o .', '2h 2H 13. H 2h o', '17. H 2h o', '17. o h o .', '16. 3o 2.']) },
+];
+// end cels
+/** A frame with the head moved by `head` (in frame pixels). */
+interface Moved { body: Cel; back: Cel; front: Cel; head: [number, number]; hands: Hands }
+const movedFrame = ({ body, back, front, head, hands }: Moved): LayerFrame => ({ body, back, front, head, hands, face: 'neutral' });
+const femMovedFrame = (f: Moved & { hair: Cel; hairBack: Cel }): LayerFrame => ({
+  ...movedFrame(f), head: [f.head[0], f.head[1] + 2], face: 'lashes', hair: f.hair, hairBack: f.hairBack,
+});
+export const RUSH: LayerFrame[] = RUSH_FRAMES.map(movedFrame);
+export const DIVE: LayerFrame[] = DIVE_FRAMES.map(movedFrame);
+export const FEMALE_RUSH: LayerFrame[] = FEMALE_RUSH_FRAMES.map(femMovedFrame);
+export const FEMALE_DIVE: LayerFrame[] = FEMALE_DIVE_FRAMES.map(femMovedFrame);
+export const RUSH_FPS = 8, DIVE_FPS = 10; // as today's
+
 /** A look's frame for a pose at cycle time t (s); a shot picks its frame by
  *  `since`, the time since it began, as the old sprite's (archerFrameIndex).
  *  Poses not drawn yet show the idle. */
 export function layerFrame(l: Look, pose: string, t: number, since?: number): LayerFrame {
   if (pose === 'shoot') { const s = l.body === 0 ? FEMALE_SHOOT : SHOOT; return s[archerFrameIndex('shoot', s.length, t, since)]; }
+  if (pose === 'rush') { const r = l.body === 0 ? FEMALE_RUSH : RUSH; return r[Math.floor(t * RUSH_FPS) % r.length]; }
+  if (pose === 'dive') { const d = l.body === 0 ? FEMALE_DIVE : DIVE; return d[Math.floor(t * DIVE_FPS) % d.length]; }
   if (pose === 'spin') return (l.body === 0 ? FEMALE_SPIN : SPIN)[0];
   if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
   if (pose === 'jump') return (l.body === 0 ? FEMALE_JUMP : JUMP)[0];
