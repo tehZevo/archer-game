@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { arena, climb, dummy, ground, release, step } from './helpers';
 import { damage } from '../src/combat';
-import { P } from '../src/config';
+import { MOB_TYPES, P } from '../src/config';
 import { setKey } from '../src/input';
 import { game, gotoPlace, player } from '../src/state';
-import { applyStatus, areaStatus, CHILL_SLOW, DOT, MAX_STACKS, slowFactor, STATUS, updateStatus } from '../src/status';
+import { applyStatus, CHILL_SLOW, DOT, MAX_STACKS, mobStatus, slowFactor, STATUS, updateStatus } from '../src/status';
+
+const type = (n: string) => MOB_TYPES.find((m) => m.n === n)!;
 
 describe('status effects', () => {
   beforeEach(() => {
@@ -81,9 +83,15 @@ describe('status effects', () => {
     });
   });
 
-  it('the Mushroom Grotto\'s element is poison', () => {
+  it('each mob type carries its own element, not the floor\'s one', () => {
     gotoPlace({ path: 'grotto', floor: 1 });
-    expect(areaStatus()).toBe('poison');
+    // the Grotto's mushrooms poison and its ruins chill, on the same floor
+    expect(mobStatus(type('Mushling'))).toBe('poison');
+    expect(mobStatus(type('Ruin Guardian'))).toBe('chill');
+  });
+
+  it('every mob type names an element the game knows', () => {
+    expect(MOB_TYPES.filter((m) => !STATUS[m.status]).map((m) => m.n)).toEqual([]);
   });
 
   it('burn hurts an enemy each second, and can finish it', () => {

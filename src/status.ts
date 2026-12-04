@@ -1,18 +1,18 @@
 import { game, player } from './state';
 import { dpsHit } from './dummydps';
-import { areaOf } from './world';
 import { killMob } from './combat';
 import { dev } from './dev';
-import type { Mob, Status, StatusKind } from './types';
+import type { Mob, MobType, Status, StatusKind } from './types';
 
 /* ============================================================
    STATUS EFFECTS
-   Some areas carry an element, and it works both ways there:
-   your hits sometimes inflict it on enemies, and its enemies
-   sometimes inflict it on you when they touch you.
-   - poison: damage every second, a long while (Swamp, Void Garden, Grotto)
-   - burn: heavier damage every second, briefly (Ember Wastes)
-   - chill: slows movement (Mirror Lake, Summit)
+   Every mob type carries one element, and its touch sometimes
+   inflicts it on you. It is the mob's own, not the floor's: the
+   same Beast in two areas does the same thing in both. Your
+   attacks do not inflict it.
+   - poison: damage every second, a long while
+   - burn: heavier damage every second, briefly
+   - chill: slows movement
    Effects stack: each new dose adds a stack (up to MAX_STACKS) and
    restarts the timer; damage and slow grow with the stacks. Poison
    and burn never take you below 1 HP. Your effects show as icons
@@ -32,15 +32,8 @@ export const DOT = { poison: { mob: 0.25, player: 0.02 }, burn: { mob: 0.5, play
 /** Movement left per chill stack (multiplied). */
 export const CHILL_SLOW = 0.8;
 
-/** Which element each area carries. */
-export const AREA_STATUS: Record<string, StatusKind> = {
-  'Murky Swamp': 'poison', 'Void Garden': 'poison',
-  'Mushroom Grotto': 'poison', 'Ember Wastes': 'burn',
-  'Mirror Lake': 'chill', 'Frozen Summit': 'chill',
-};
-/** The element of the area you're in (none in towns). */
-export const areaStatus = (): StatusKind | undefined =>
-  game.floor.town ? undefined : AREA_STATUS[areaOf(game.floor.place)];
+/** The element a mob's touch carries, its kind's own (see MOB_TYPES). */
+export const mobStatus = (t: MobType): StatusKind => t.status;
 
 type Bearer = { effects?: Status[] };
 
@@ -61,10 +54,9 @@ export function applyStatus(b: Bearer, kind: StatusKind, dose: Dose = {}): void 
   } else list.push({ kind, stacks: Math.min(MAX_STACKS, add), t: dur, tick: 1, dot: dose.dot });
 }
 
-/** Roll the area's element onto someone who was just hit. */
-export function maybeInflict(b: Bearer, chance: number): void {
-  const k = areaStatus();
-  if (k && Math.random() < chance) applyStatus(b, k);
+/** Roll the mob's element onto whoever it just hit. */
+export function maybeInflict(b: Bearer, chance: number, kind: StatusKind): void {
+  if (Math.random() < chance) applyStatus(b, kind);
 }
 
 export const stacksOf = (b: Bearer, kind: StatusKind): number => b.effects?.find((e) => e.kind === kind)?.stacks ?? 0;

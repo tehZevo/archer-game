@@ -221,7 +221,7 @@ export function spawnWave(): void {
 export const SPAWN_SPREAD = 64;
 
 /** The training dummy's look: a straw target on a post (not one of MOB_TYPES). */
-export const DUMMY_TYPE: MobType = { n: 'Training Dummy', lvl: 1, hp: 100, w: 14, h: 24, spd: 0, dmg: 0, col: '#c9a36b' };
+export const DUMMY_TYPE: MobType = { n: 'Training Dummy', lvl: 1, hp: 100, w: 14, h: 24, spd: 0, dmg: 0, status: 'poison', col: '#c9a36b' };
 
 /** Stand a town's training dummy on its ledge (a floor without one: nothing). */
 function spawnDummy(): void {
