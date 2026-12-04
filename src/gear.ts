@@ -15,7 +15,7 @@ import type { Floor, LootRates, Mob } from './types';
  * Every piece you pick up goes into the inventory; what you wear is
  * only what you put on from there. Each piece keeps its own name and
  * level, and is scaled to the level it is found or bought at, so a
- * bow picked up in the Craggy Mountains is worth more than one
+ * pair picked up in the Craggy Mountains is worth more than one
  * bought on the Beach.
  * ============================================================ */
 
@@ -23,16 +23,18 @@ export type GearKind = 'weapon' | 'armor';
 
 export interface GearItem {
   kind: GearKind;
-  /** The name shown in the menu, e.g. "Yew Bow". */
+  /** The name shown in the menu, e.g. "Windlaces". */
   name: string;
   /** The level it was made for; everything about it scales off this. */
   lvl: number;
 }
 
-/** The names each slot wears, one per 5 levels of the area it comes from. */
+/** The names each slot wears, one per 5 levels of the area it comes from.
+ *  Weapons are a pair of repeating crossbows, one per hand, so each name is
+ *  plural; armour is light, courtly cloth, plain tabard to royal regalia. */
 const NAMES: Record<GearKind, string[]> = {
-  weapon: ['Short Bow', 'Long Bow', 'Composite Bow', 'Yew Bow', 'Hunter Bow', 'War Bow', 'Ranger Bow', 'Longbow'],
-  armor: ['Leather Armor', 'Hide Armor', 'Studded Armor', 'Chainmail', 'Scale Armor', 'Brigandine', 'Plate Armor'],
+  weapon: ['Repeaters', 'Spanners', 'Twinstaves', 'Windlaces', 'Bolters', 'Storm Repeaters', 'Needleworks', 'Longshots'],
+  armor: ['Linen Tabard', 'Court Surcoat', 'Woven Mantle', 'Runed Tabard', 'Gilded Raiment', 'Sovereign Surcoat', 'Crown Regalia'],
 };
 
 /** Make a piece of gear for the given level: the tier is picked by level,
@@ -54,7 +56,7 @@ export const weaponWatt = (i: GearItem): number =>
 export const armorDef = (i: GearItem): number =>
   P.DEF_BASE * (P.DEF_END / P.DEF_BASE) ** ((i.lvl - 1) / (MAX_LEVEL - 1));
 
-/** The two slots. Both start empty (naked and bowless at Lv.1). */
+/** The two slots. Both start empty (unarmed and in plain clothes at Lv.1). */
 export const gear = { weapon: null as GearItem | null, armor: null as GearItem | null };
 
 /** True when `item` beats what is in its slot (the bag's sort order). */
@@ -62,7 +64,7 @@ export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
 /** The VIT you need in the arm to draw a weapon: half its level, rounded up,
- *  so the bow you can lift is a build choice (a Lv.100 Longbow wants 50).
+ *  so the crossbows you can lift are a build choice (Lv.100 Longshots want 50).
  *  Armour has no requirement: one gate, one slot. */
 export const req = (item: GearItem): number =>
   item.kind === 'weapon' ? Math.ceil(item.lvl / 2) : 0;
@@ -98,7 +100,7 @@ export function unequip(kind: GearKind): boolean {
   if (!item) return false;
   if (!addGear(item)) return false; // it stays on
   gear[kind] = null;
-  recalcStats(); // back to the 10-watt bow you always have
+  recalcStats(); // back to the 10-watt crossbows you always have
   return true;
 }
 

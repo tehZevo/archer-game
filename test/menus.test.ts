@@ -918,12 +918,12 @@ describe('the bag list', () => {
   afterEach(() => { release(); game.pause = null; });
 
   it('lists what you carry, in the order you picked it up', () => {
-    equip(gearFor('weapon', 5)); // a Short Bow
+    equip(gearFor('weapon', 5)); // Repeaters
     addPotion('hp', 3, 'large');
     addTrophy('Blue Shell', 2);
     openPause('inventory');
     expect(bagRows()).toBe(3); // no blank rows for the 30-slot cap
-    expect(rowItem(0)!.gear.name).toBe('Short Bow');
+    expect(rowItem(0)!.gear.name).toBe('Repeaters');
     expect(rowItem(1)!.count).toBe(3);
     expect(rowItem(2)!.trophy).toBe('Blue Shell');
     expect(game.pause!.row).toBe(-1); // and it opens with no slot picked
