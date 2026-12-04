@@ -96,6 +96,7 @@ export function drawNpcs(): void {
   if (bench) {
     labelShadow(ctx);
     text(ctx, 'F: SIT', Math.round(bench.x), Math.round(bench.y - DECOR_SIZE.bench.h - 8), 1, GOLD, 'center');
+    labelShadow(ctx, false);
   }
 }
 

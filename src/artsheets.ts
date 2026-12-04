@@ -12,6 +12,8 @@ import { PET_FRAMES, PET_LIST, petGrid } from './petart';
 import { BAKED_ART } from './baked';
 import { panelGrid } from './hudart';
 import { miscGrid } from './miscart';
+import { TROPHIES, trophyGrid } from './trophyart';
+import { GEAR_ART, gearGrid } from './gearart';
 import type { DecorKind } from './types';
 
 /* ============================================================
@@ -29,6 +31,8 @@ import type { DecorKind } from './types';
      chair/<kind>             the chairs you sit on (chairart.ts)
      potion/<kind>/<tier>     the inventory's potion icons (potionart.ts)
      misc/bag                 the generic misc loot icon (miscart.ts)
+     trophy/<name>            each mob drop's own icon (trophyart.ts)
+     gear/<kind>/<name>       each gear tier's own icon (gearart.ts)
      hud/panel                the panel behind the bottom bars (hudart.ts)
    baked from those painters by `npm run bake`. art(key) is the loaded
    PNG, or the painter's output until it has loaded.
@@ -50,12 +54,14 @@ export const ART_GEN: Record<string, () => Grid> = {
   'npc/board': boardGrid,
   'hud/panel': panelGrid,
   'misc/bag': miscGrid,
+  ...Object.fromEntries(Object.keys(TROPHIES).map((n) => [`trophy/${n}`, () => trophyGrid(n)])),
+  ...Object.fromEntries((['weapon', 'armor'] as const).flatMap((k) =>
+    Object.keys(GEAR_ART[k]).map((n) => [`gear/${k}/${n}`, () => gearGrid(k, n)]))),
   ...Object.fromEntries((['shop', 'stylist', 'trainer', 'pets', ...SAGE_LOOKS, 'chairs'] as NpcLook[]).flatMap((k) =>
     Array.from({ length: NPC_FRAMES }, (_, f) => [`npc/${k}/${f}`, () => npcGrid(k, f)]))),
   ...Object.fromEntries(CHAIR_LIST.map((k) => [`chair/${k}`, () => chairGrid(k)])),
   ...Object.fromEntries((['hp', 'mp'] as const).flatMap((k) => POTION_TIERS.map((t) => [`potion/${k}/${t}`, () => potionGrid(k, t)]))),
   ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}`, () => hatGrid(i + 1)])),
-  ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}/big`, () => hatGrid(i + 1, true)])),
   ...Object.fromEntries(PET_LIST.flatMap((k) =>
     Array.from({ length: PET_FRAMES }, (_, f) => [`pet/${k}/${f}`, () => petGrid(k, f)]))),
   ...Object.fromEntries(Object.entries(PROPS).flatMap(([area, ps]) =>

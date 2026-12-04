@@ -25,7 +25,7 @@ import type { SkillKey } from './types';
    ============================================================ */
 
 const KEY = 'archer-game:save';
-const VERSION = 9; // 6: the bag is a 30-slot grid; 7: SPI and LUK merge into WIS; 8: potions are one of four tiers; 9: the 1-60 is six ten-level paths
+const VERSION = 10; // 6: the bag is a 30-slot grid; 7: SPI and LUK merge into WIS; 8: potions are one of four tiers; 9: the 1-60 is six ten-level paths; 10: the 1-60 is twelve five-level areas
 export const SAVE_EVERY = 5; // s between autosaves
 
 export interface SaveData {
@@ -135,6 +135,10 @@ export function migrate(d: SaveData): SaveData {
   // v9 is the rebuilt 1-60: six ten-level paths replace the old 23, so a save
   // from the old map starts over at the bottom. Its level, gear and quests stay.
   if (v < 9) d.town = START_TOWN;
+  // v10 is the twelve five-level areas: the old six paths are gone, so an old
+  // save starts over from the beginning rather than pointing at a place that no
+  // longer exists.
+  if (v < 10) return { v: VERSION, level: 1, exp: 0, ap: 0, sp: 0, stats: {}, ranks: {}, town: START_TOWN };
   // v3 had no starting kit; v4 gives you potions, so an old save keeps what it stored
   // v4 stored the old skill ids: LEGACY_KEYS maps them to the slugs (above)
   // v5 carried a 4-slot bag and separate potion counts; v6 is one grid of both

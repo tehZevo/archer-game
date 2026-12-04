@@ -113,7 +113,6 @@ function keyInput(): boolean {
   if (pressed('\\')) { maxOut(); buildStats(); }
   if (pressed('/')) dev.oneDamage = !dev.oneDamage;
   if (pressed('.')) dev.hitboxes = !dev.hitboxes;
-  if (pressed(',')) dev.newSprite = !dev.newSprite;
   return false;
 }
 

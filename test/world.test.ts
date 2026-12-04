@@ -563,10 +563,10 @@ describe('spawn groups', () => {
 describe('the map', () => {
   it('enemy levels climb a path\'s range, spread over its floors', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
-    expect(mobLevel({ path: 'shore', floor: 5 })).toBe(10);
-    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(11);
-    expect(mobLevel({ path: 'woods', floor: 3 })).toBe(20);
-    expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(60);
+    expect(mobLevel({ path: 'shore', floor: 5 })).toBe(5);
+    expect(mobLevel({ path: 'woods', floor: 1 })).toBe(6);
+    expect(mobLevel({ path: 'woods', floor: 3 })).toBe(8);
+    expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(55);
   });
 
   it('the world runs from Lv.1 to Lv.60', () => {
@@ -650,7 +650,10 @@ describe('floor size', () => {
 });
 
 describe('icy ground (a property of the cold areas)', () => {
+  // no live area is cold today, so these checks flag Tide Pools icy for their duration
+  beforeEach(() => { pathById('tidepools')!.icy = true; });
   afterEach(() => {
+    delete pathById('tidepools')!.icy;
     game.floor.mods = undefined;
     drops.length = 0;
     game.mobs = [];
@@ -670,6 +673,11 @@ describe('icy ground (a property of the cold areas)', () => {
     step(30);
     return player.x - x;
   }
+
+  it('no live area is icy yet', () => {
+    delete pathById('tidepools')!.icy;
+    expect(PATHS.some((p) => p.icy)).toBe(false);
+  });
 
   it('the cold areas are icy on every floor, the rest are not', () => {
     for (const path of ['tidepools']) {
@@ -743,7 +751,7 @@ describe('the return portal', () => {
   it('every combat floor has one on the ground, back to the town below the path', () => {
     const back = standInIt();
     expect(back.y).toBeGreaterThanOrEqual(game.floor.platforms[0].y - 1);
-    expect(back.to.town).toBe('driftwood');
+    expect(back.to.town).toBe('saltwick');
   });
 
   it('stepping in asks first, and the dialog takes Enter (not the chat line)', () => {
@@ -772,7 +780,7 @@ describe('the return portal', () => {
     confirmUi.yes = true;
     tap('z');
     expect(game.floor.town).toBeTruthy();
-    expect(placeKey(game.floor.place)).toBe('driftwood');
+    expect(placeKey(game.floor.place)).toBe('saltwick');
   });
 });
 

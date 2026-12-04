@@ -54,6 +54,8 @@ export const DEATHS: Record<string, DeathRecipe> = {
   Bat: R('flutter', 'smoke', ['#4a3a5a', '#7a6a8a'], 4),
   'Rock Crawler': R('crack', 'rock', ['#7a6a5a', '#b0a090'], 5),
   Slime: R('deflate', 'drop', ['#70d070', '#c0ffb0'], 6),
+  'Canopy Slime': R('deflate', 'drop', ['#6ae08a', '#d8ffe0'], 6),
+  'Vine Slime': R('deflate', 'drop', ['#3aa868', '#b8f0a0'], 6),
   Mushling: R('faceplant', 'spore', ['#e8d8a0', '#ff9080'], 8),
   'Spore Puff': R('burst', 'spore', ['#d8c8f0', '#fff0ff'], 12),
   'Crystal Golem': R('crumble', 'shard', ['#9fe8ff', '#e0f8ff'], 8),

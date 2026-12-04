@@ -26,6 +26,9 @@ export interface Layer {
   /** The layer's Left/Right action, when picking the next item isn't it
    *  (the settings' value stepper, a tab row that hands over at its end). */
   tab?: (d: -1 | 1) => void;
+  /** The row Down lands on when it descends into this list with nothing
+   *  picked (default: the first). */
+  home?: () => number;
 }
 
 /** A window's stack, bottom (its list) first, and the layer the cursor is in. */
@@ -51,14 +54,15 @@ export function navUp(n: Nav): void {
 }
 
 /** Down: move down the list, or descend once at its bottom. Descending into a
- *  list that has nothing picked yet lands on its first row. */
+ *  list that has nothing picked yet lands on its home row (the first, unless
+ *  the list remembers another). */
 export function navDown(n: Nav): void {
   const l = cur(n);
   if (rows(l) && l.get() + 1 < l.count()) { l.set(l.get() + 1); return; }
   if (n.layer <= 0) return;
   n.layer--;
   const below = cur(n);
-  if (rows(below) && below.get() < 0) below.set(0);
+  if (rows(below) && below.get() < 0) below.set(below.home?.() ?? 0);
 }
 
 /** Left/Right: move along the cursor's layer, or the nearest tab row above it

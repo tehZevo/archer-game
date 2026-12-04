@@ -28,8 +28,6 @@ export const dev = {
   oneDamage: false,
   /** . toggles the hitbox overlay (see hitboxes.ts) */
   hitboxes: false,
-  /** , toggles the new layered player sprite, until it replaces the old one */
-  newSprite: false,
 };
 
 /** The dev menu's rows: a single flat list of every town (marked "(town)") and
@@ -43,8 +41,9 @@ export const devStops = (): { place: Place; name: string }[] => {
   };
   const town = (t: Town): { place: Place; name: string } => ({ place: { town: t.id }, name: `T${placeTier({ town: t.id })} ${t.name} (town)` });
   // by tier; each town comes right before the areas that climb up out of it
+  // (an area entered from two towns, listed once, under the first)
   const towns = [...TOWNS].sort((a, b) => townDepth(a.id) - townDepth(b.id));
-  return towns.flatMap((t) => [town(t), ...PATHS.filter((p) => p.from.includes(t.id)).map(area)]);
+  return towns.flatMap((t) => [town(t), ...PATHS.filter((p) => p.from[0] === t.id).map(area)]);
 };
 
 /** Dev menu rows shown at once (it scrolls to keep the selection in view). */

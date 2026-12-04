@@ -44,7 +44,7 @@ describe('Driftwood Rest', () => {
   it('has one way up and one down, and only training dummies', () => {
     const [up, down] = ways(game.floor);
     expect(ways(game.floor).length).toBe(2);
-    expect(placeKey(up.to)).toBe('woods-1');
+    expect(placeKey(up.to)).toBe('meadows-1');
     expect(up.down).toBeFalsy();
     expect(down.down).toBe(true);
     expect(placeKey(down.to)).toBe('saltwick');
@@ -74,12 +74,12 @@ describe('Driftwood Rest', () => {
     expect(deckTop - loftBottom).toBeGreaterThanOrEqual(player.h + 4);
   });
 
-  it('the way up leads into the Woods, without refilling HP or MP', () => {
+  it('the way up leads into the Meadows, without refilling HP or MP', () => {
     player.hp = 5;
     player.mp = 1;
     standAt(game.floor.portals[0]);
     tap('up');
-    expect(here()).toBe('woods-1');
+    expect(here()).toBe('meadows-1');
     expect(player.hp).toBe(5);
     expect(player.mp).toBe(1);
   });
@@ -292,22 +292,24 @@ describe('the map of towns and paths', () => {
     }
   });
 
-  it('a town has room for every way up (two at most) and down (one at most)', () => {
+  it('a town has room for its one way up and one way down', () => {
     for (const t of TOWNS) {
-      expect(pathsFrom(t.id).length).toBeLessThanOrEqual(2);
-      expect(pathsInto(t.id).length).toBeLessThanOrEqual(1);
+      gotoPlace({ town: t.id });
+      const doors = ways(game.floor);
+      expect(doors.filter((p) => !p.down).length).toBeLessThanOrEqual(1);
+      expect(doors.filter((p) => p.down).length).toBeLessThanOrEqual(1);
     }
   });
 });
 
 describe('places (a town, or a path and a floor)', () => {
-  it('a path\'s floors are followed by the town it ends in', () => {
+  it('the climb runs five floors, a seam into the next area, then the town', () => {
     expect(isTown(climb(1))).toBe(true);   // Saltwick Port
     expect(isTown(climb(2))).toBe(false);  // Sunlit Shore 1
-    expect(isTown(climb(6))).toBe(false);  // Sunlit Shore 5
-    expect(isTown(climb(7))).toBe(true);   // Driftwood Rest
-    expect(isTown(climb(8))).toBe(false);  // Whispering Woods 1
-    expect(isTown(climb(11))).toBe(true);  // Fernwick Hamlet
+    expect(isTown(climb(6))).toBe(false);  // Sunlit Shore 5, the seam floor
+    expect(isTown(climb(7))).toBe(false);  // Whispering Woods 1, across the seam
+    expect(isTown(climb(11))).toBe(false); // Whispering Woods 5
+    expect(isTown(climb(12))).toBe(true);  // Driftwood Rest
   });
 
   it('a place reads as its area (no floor number) or its town', () => {
@@ -330,11 +332,11 @@ describe('places (a town, or a path and a floor)', () => {
   });
 
   it('a path ending at several towns gives each one a way down', () => {
-    const p = PATHS.find((x) => x.id === 'woods')!;
-    expect(pathsInto('fernwick').map((x) => x.id)).toEqual(['woods']);
-    p.to.push('mossgate'); // the Woods now end at Mossgate as well as Fernwick
+    const p = PATHS.find((x) => x.id === 'caves')!;
+    expect(pathsInto('fernwick').map((x) => x.id)).toEqual(['meadows', 'caves']);
+    p.to.push('mossgate'); // the Caves now end at Mossgate as well as Fernwick
     gotoPlace({ town: 'mossgate' });
-    expect(pathsInto('mossgate').map((x) => x.id)).toEqual(['woods', 'riverbank']);
+    expect(pathsInto('mossgate').map((x) => x.id)).toEqual(['caves', 'riverbank', 'crags']);
     const downs = game.floor.portals.filter((q) => q.down);
     expect(downs.map((q) => placeKey(q.to))).toEqual(['driftwood', 'fernwick']);
     expect(downs.every((q) => q.x > 0 && q.x < WORLD.w)).toBe(true); // both stand on the ground
@@ -356,15 +358,15 @@ describe('places (a town, or a path and a floor)', () => {
   it('the last floor of a path is its end (the boss floor)', () => {
     expect(isPathEnd({ path: 'shore', floor: 5 })).toBe(true);
     expect(isPathEnd({ path: 'shore', floor: 1 })).toBe(false);
-    expect(isPathEnd({ path: 'woods', floor: 3 })).toBe(true);
-    expect(isPathEnd({ path: 'woods', floor: 2 })).toBe(false);
+    expect(isPathEnd({ path: 'woods', floor: 5 })).toBe(true);
+    expect(isPathEnd({ path: 'woods', floor: 4 })).toBe(false);
     expect(isPathEnd(START)).toBe(false);
   });
 
-  it('a path leads on to its town; a town leads up its leftmost path', () => {
+  it('a path leads on across its seam; a town leads up its first area', () => {
     expect(placeKey(nextPlace({ path: 'shore', floor: 1 }))).toBe('shore-2');
-    expect(placeKey(nextPlace({ path: 'shore', floor: 5 }))).toBe('driftwood');
-    expect(placeKey(nextPlace({ town: 'driftwood' }))).toBe('woods-1');
+    expect(placeKey(nextPlace({ path: 'shore', floor: 5 }))).toBe('woods-1'); // across the seam
+    expect(placeKey(nextPlace({ town: 'driftwood' }))).toBe('meadows-1');
   });
 
 

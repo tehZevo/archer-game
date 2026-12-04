@@ -1,4 +1,4 @@
-import { lookKey, LOOK_KEYS, myLook, setMyLook, stepLook, type Look } from './look';
+import { lookKey, myLook, setMyLook, stepLook, type Look } from './look';
 import { offeredAt, unlockTown } from './townlooks';
 import { wallet } from './economy';
 import { HATS } from './hatart';
@@ -13,19 +13,21 @@ import { HATS } from './hatart';
    (Esc or X walks away unchanged). The body is fixed once created.
    The HAT row is town-only: putting on a new hat costs its price on
    top of the fee (taking one off costs just the fee).
-   A town's stylist also offers its own extra style or colour, which
-   opening it unlocks for good (townlooks.ts). Up/Down picks a row,
-   Left/Right (or Z) changes it. State and input only; see stylistdraw.ts.
+   A town's stylist also offers its own extras (a hair style or colour,
+   and two eye colours), which opening it unlocks for good (townlooks.ts).
+   Up/Down picks a row, Left/Right (or Z) changes it. State and input only; see stylistdraw.ts.
    ============================================================ */
 
 /** What a town stylist charges to keep a changed look. */
 export const STYLE_FEE = 1000;
 
 /** The rows in town (the body is fixed); creating a character adds BODY on top. */
-export const STYLIST_ROWS = ['HAIR', 'HAIR COLOUR', 'SKIN', 'OUTFIT', 'HAT', 'DONE'] as const;
-export const CREATE_ROWS = ['BODY', 'HAIR', 'HAIR COLOUR', 'SKIN', 'OUTFIT', 'DONE'] as const;
-/** The look field each creation row changes (no hats: those come from a stylist). */
-const CREATE_KEYS = ['body', 'style', 'hair', 'skin', 'outfit'] as const;
+export const STYLIST_ROWS = ['HAIR', 'HAIR COLOUR', 'SKIN', 'EYES', 'OUTFIT', 'HAT', 'DONE'] as const;
+export const CREATE_ROWS = ['BODY', 'HAIR', 'HAIR COLOUR', 'SKIN', 'EYES', 'OUTFIT', 'DONE'] as const;
+/** The look field each row changes, in town and when creating (no hats there:
+ *  those come from a stylist). */
+const TOWN_KEYS = ['style', 'hair', 'skin', 'eyes', 'outfit', 'hat'] as const;
+const CREATE_KEYS = ['body', 'style', 'hair', 'skin', 'eyes', 'outfit'] as const;
 
 /** `town`: whose stylist this is (null: creating a character from the menu);
  *  `draft`: the look being tried on in town; `note`: a line under the title
@@ -39,7 +41,7 @@ export function openStylist(town: string | null = null): void {
 
 /** The rows on show, and the look field each changes (undefined: DONE). */
 export const stylistRows = (): readonly string[] => (stylist.town ? STYLIST_ROWS : CREATE_ROWS);
-export const rowKey = (i: number): keyof Look | undefined => (stylist.town ? LOOK_KEYS[i] : CREATE_KEYS[i]);
+export const rowKey = (i: number): keyof Look | undefined => (stylist.town ? TOWN_KEYS[i] : CREATE_KEYS[i]);
 
 /** The look the window shows: the draft in town, your own look when creating. */
 export const shownLook = (): Look => stylist.draft ?? myLook();
@@ -80,7 +82,7 @@ export function stylistKey(k: string): void {
 }
 
 /* layout (screen space), shared with the drawing and the tap hit-test */
-export const ST_W = 200, ST_H = 126, ST_ROW = 14, ST_TOP = 24, ST_ROWS_W = 136;
+export const ST_W = 200, ST_H = 136, ST_ROW = 14, ST_TOP = 24, ST_ROWS_W = 136;
 export const stylistBox = (w: number, h: number): { x: number; y: number } =>
   ({ x: Math.round((w - ST_W) / 2), y: Math.round((h - ST_H) / 2) });
 

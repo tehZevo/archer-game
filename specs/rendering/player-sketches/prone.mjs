@@ -36,7 +36,7 @@ export const SIT = [0, 1].map((dy) => ({
 }));
 
 /* ---- prone ----
-   On his belly: the mantle over his back, the belt and trousers behind,
+   On his belly, flat on the ground: the mantle over his back, the belt and trousers behind,
    the boots at the far end, toes down. The head is propped up at the front
    on his fists, the near elbow on the ground. */
 const PRONE_BODY = [-8, 19, [ // rows 19-27, from x -8
@@ -47,8 +47,8 @@ const PRONE_BODY = [-8, 19, [ // rows 19-27, from x -8
   'FfFYYQcccccccCCcccQ.....',
   'FfFpYYQQQQQQQQQQQQQX....',
   'FfFppppPYnnynnXvvvvvX...',
-  'FfFppppPPYYYYYYXXXXXX...',
-  'FFF.FFFF................',
+  'FfFppppPPPPPPPXVVVVVX...',
+  'FFF.FFFFYYYYYYYXXXXXX...', // the belly flat on the ground, level with the boots
 ]];
 const rows = ([x, y, r]) => [x, y, r.map(rle)];
 const PRONE_ARMS = {

@@ -2,7 +2,7 @@ import { hash, TOP_Y, type Paint, type Tileset } from '../tilekit';
 
 /* ============================================================
    NATURE TILESETS: the early, earthly areas.
-   Tide Pools, Swamp, Mountain, Sky, Meadow, Riverbank, Hills.
+   Tide Pools, Swamp, Mountain, Sky, Meadow, Riverbank, Hills, Canopy Climb.
    (Pieces and sizes: see tileset.ts / tilekit.ts.)
    ============================================================ */
 
@@ -377,6 +377,76 @@ const hills: Tileset = {
   },
 };
 
+/* ---------------- Canopy Climb: a giant tree's limbs, wound in dark vines (#714) ---------------- */
+const VINE = '#1e4a1e', VINE_LIT = '#2e6a2a', LEAF = '#3f8a34', LEAF_LIT = '#6ab84a';
+/** A vine leaf: a 3x2 blade, lit along its top. */
+const leaf = (p: Paint, x: number, y: number): void => { p(x, y, LEAF, 3, 2); p(x, y, LEAF_LIT, 2, 1); };
+const canopy: Tileset = {
+  name: 'Canopy Climb',
+  sway: [1, 2, 3],
+  sky: ['#0e2418', '#1a3a24', '#0a1a10'],
+  fill(x, y, v) {
+    // a great limb's bark: grey-brown ridges running along it, split by dark furrows
+    const ridge = (y + Math.round(1.5 * Math.sin((x + v * 5) * 0.4))) % 4;
+    let col = ridge === 0 ? '#2e2418' : ridge === 1 ? '#5a4a36' : '#4a3c2c';
+    if (hash(x, y, v + 80) < 0.04) col = '#6a5a44';
+    // a vine running through the bark, dark green and twisting
+    if ((v === 1 || v === 5) && y === 4 + Math.round(2 * Math.sin(x * 0.5 + v))) col = x % 5 ? VINE : VINE_LIT;
+    if (v === 2 && x >= 6 && x <= 10 && y >= 8 && y <= 11 && (x - 8) ** 2 + (y - 9.5) ** 2 <= 4) col = (x - 8) ** 2 + (y - 9.5) ** 2 <= 1 ? '#1a140c' : '#3a2e20'; // a knot hole
+    return col;
+  },
+  surface(x, d, v) {
+    // moss along the limb's top, dark vines spilling down its side by 0-5px
+    if (d === 0) return '#5aa040';
+    if (d === 1) return '#3f8a34';
+    if (d === 2) return '#2a6a26';
+    const drop = Math.floor(hash(x >> 1, v, 81) * 6);
+    if (d <= 2 + drop) return d === 2 + drop ? VINE_LIT : VINE;
+    return null;
+  },
+  edge: { outer: '#140e08', inner: '#2e2418', surfOuter: '#143a14', surfInner: '#2a6a26', style: 'round', r: 2 },
+  top(p, v, w, e) {
+    const y = TOP_Y;
+    for (let x = 2; x < 18; x++) if (hash(x, v, 82) < 0.3) p(x, y - 1, '#5aa040');
+    // the moss and a vine spill over exposed ends
+    if (w) { p(0, y, '#3f8a34', 2, 2); p(1, y + 2, VINE); }
+    if (e) { p(18, y, '#3f8a34', 2, 2); p(18, y + 2, VINE); }
+    if (v === 1) { // a vine curling up off the limb
+      for (let i = 0; i < 7; i++) p(6 + Math.round(1.5 * Math.sin(i * 0.9)), y - 1 - i, VINE);
+      leaf(p, 8, y - 5); leaf(p, 3, y - 7);
+    } else if (v === 2) { // a clump of broad leaves
+      leaf(p, 9, y - 2); leaf(p, 12, y - 3); leaf(p, 11, y - 5); p(11, y - 3, VINE, 1, 3);
+    } else if (v === 3) { // a fern
+      for (const [x, h] of [[13, 5], [14, 7], [15, 4]]) { p(x, y - h, LEAF, 1, h); p(x, y - h, LEAF_LIT); }
+      p(12, y - 5, LEAF); p(16, y - 4, LEAF);
+    }
+  },
+  bottom(p, v) {
+    // vines hanging under the limb, each with a leaf or two
+    for (let i = 0; i <= v; i++) {
+      let x = 2 + Math.floor(hash(i, v, 83) * 12);
+      const len = 4 + Math.floor(hash(v, i, 84) * 9);
+      for (let y = 0; y < len; y++) {
+        if (hash(x, y, i + 85) < 0.25) x += hash(y, x, 86) < 0.5 ? -1 : 1;
+        p(x, y, y % 4 === 3 ? VINE_LIT : VINE);
+        if (y % 5 === 3) leaf(p, x + (y % 2 ? 1 : -3), y);
+      }
+    }
+  },
+  rope(p) { // a thick hanging vine, twisted, with leaves
+    for (let y = 0; y < 16; y++) {
+      const x = 6 + Math.round(Math.sin(y * Math.PI / 4));
+      p(x, y, VINE, 4, 1); p(x + 1, y, VINE_LIT, 1, 1); p(x + ((y >> 1) % 2 ? 3 : 0), y, '#143a14');
+    }
+    leaf(p, 2, 4); leaf(p, 11, 12);
+  },
+  ladder(p) { // two vines with branch rungs lashed across
+    for (let y = 0; y < 16; y++) { p(3 + (y % 6 < 3 ? 0 : 1), y, VINE, 2, 1); p(11 + (y % 6 < 3 ? 1 : 0), y, VINE, 2, 1); }
+    p(3, 6, '#5a4a36', 11, 3); p(3, 6, '#7a6a50', 11, 1); p(4, 8, '#2e2418', 9, 1);
+    leaf(p, 0, 2); leaf(p, 13, 12);
+  },
+};
+
 /* ---------------- Tide Pools: wet slate, algae, anemones, starfish, kelp ---------------- */
 const tidePools: Tileset = {
   name: 'Tide Pools',
@@ -489,5 +559,5 @@ const harbor: Tileset = {
 
 export const NATURE: Record<string, Tileset> = {
   'Murky Swamp': swamp, 'Craggy Mountains': mountain, 'Endless Sky': sky, 'Sunny Meadows': meadow, 'Misty Riverbank': riverbank, 'Rolling Hills': hills,
-  'Tide Pools': tidePools, Harbor: harbor,
+  'Tide Pools': tidePools, Harbor: harbor, 'Canopy Climb': canopy,
 };

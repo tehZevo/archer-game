@@ -1,10 +1,8 @@
 import { ctx } from './canvas';
 import { text } from './font';
-import { archerFrameIndex, archerFrames, ARCHER_H, ARCHER_W } from './archer';
-import { hatOn } from './hatdraw';
-import { dev } from './dev';
+import { ARCHER_H } from './archer';
 import { drawLayered } from './layered';
-import { BODY_NAMES, HAIR_COLS, HAT_NAMES, OUTFITS, SKINS, STYLE_NAMES, type Look } from './look';
+import { BODY_NAMES, EYES, HAIR_COLS, HAT_NAMES, OUTFITS, SKINS, STYLE_NAMES, type Look } from './look';
 import { isBasic } from './townlooks';
 import { rowKey, shownLook, ST_H, ST_ROW, ST_ROWS_W, ST_TOP, ST_W, styleCost, stylist, stylistBox, stylistRows } from './stylist';
 
@@ -13,9 +11,10 @@ const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2';
 /** What a look row shows: the style's name, or a swatch of the colour. */
 function value(l: Look, k: keyof Look): { label: string; col?: string } {
   if (k === 'body') return { label: BODY_NAMES[l.body] };
-  if (k === 'style') return { label: STYLE_NAMES[l.style] };
+  if (k === 'style') return { label: STYLE_NAMES[l.body][l.style] };
   if (k === 'hat') return { label: HAT_NAMES[l.hat].split(' ')[0] }; // STRAW HAT -> STRAW: the row is narrow
-  const col = k === 'hair' ? HAIR_COLS[l.hair][0] : k === 'skin' ? SKINS[l.skin][0] : OUTFITS[l.outfit][0];
+  const cols = { hair: HAIR_COLS[l.hair], skin: SKINS[l.skin], eyes: EYES[l.eyes], outfit: OUTFITS[l.outfit] };
+  const col = cols[k][0];
   return { label: `${l[k] + 1}`, col };
 }
 
@@ -51,14 +50,6 @@ export function drawStylist(w: number, h: number): void {
 function drawPreview(l: Look, cx: number, feet: number): void {
   const k = 3, t = performance.now() / 1000;
   ctx.imageSmoothingEnabled = false;
-  if (dev.newSprite) {
-    const { img, left, top } = drawLayered(l, t);
-    ctx.drawImage(img, Math.round(cx + left * k), feet + top * k, img.width * k, img.height * k);
-    return;
-  }
-  const frames = archerFrames(l).idle, i = archerFrameIndex('idle', frames.length, t);
-  const px = Math.round(cx - ARCHER_W * k / 2), py = feet - ARCHER_H * k;
-  ctx.drawImage(frames[i], px, py, ARCHER_W * k, ARCHER_H * k);
-  const hat = hatOn(l, 'idle', i);
-  if (hat) ctx.drawImage(hat.img, px + hat.x * k, py + hat.y * k, hat.img.width * k, hat.img.height * k);
+  const { img, left, top } = drawLayered(l, t);
+  ctx.drawImage(img, Math.round(cx + left * k), feet + top * k, img.width * k, img.height * k);
 }

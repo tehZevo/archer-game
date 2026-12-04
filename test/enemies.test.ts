@@ -3,9 +3,9 @@ import { arena, BEE, climb, dummy, ground, release, step } from './helpers';
 import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
 import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
-import { DRAWN, hasMobArt } from '../src/mobart';
-import { areaMobs, floorMobs } from '../src/floor';
-import { PATHS } from '../src/world';
+import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
+import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
+import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
@@ -40,6 +40,49 @@ describe('enemy movement', () => {
     expect(frozen).toEqual([]);
   });
 
+  describe('a jumper (Frog)', () => {
+    function frog(): Mob {
+      arena(1);
+      spawnMob({ x: 100, y: ground().y, types: ['Frog'] } as never, MOB_TYPES.find((t) => t.n === 'Frog')!);
+      const m = game.mobs[game.mobs.length - 1];
+      m.fadeIn = 0;
+      player.x = 400; // well out of its way
+      return m;
+    }
+    /** Step until the frog is in the air (or give up after two seconds). */
+    function untilAirborne(m: Mob): void {
+      for (let i = 0; i < 120 && m.vy === 0; i++) step(1);
+    }
+
+    it('patrols in hops: it leaves the ground, then lands', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(m.vy).toBeLessThan(0);
+      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      expect(m.vy).toBe(0);
+    });
+
+    it('hops forward', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(Math.abs(m.vx)).toBeGreaterThan(0);
+    });
+
+    it('stands still between hops', () => {
+      const m = frog();
+      untilAirborne(m);
+      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      step(1);
+      expect(m.vx).toBe(0);
+    });
+
+    it('a hop is not a launch', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(m.airTime).toBe(0);
+    });
+  });
+
   it('an angry enemy does not pin itself to the edge chasing a player it can\'t reach', () => {
     arena(1);
     const m = dummy(100);
@@ -71,18 +114,36 @@ describe('enemy types', () => {
     }
   });
 
-  it('every path fields a theme in each half of its 10-level band', () => {
+  it('every area fields its family across its own five levels', () => {
     for (const p of PATHS) {
       const lvls = areaMobs(p.name).map((m) => m.lvl);
-      const mid = p.lvl[0] + 4; // the band splits 1-5 and 6-10
-      expect(lvls.some((l) => l <= mid), p.name).toBe(true);
-      expect(lvls.some((l) => l > mid), p.name).toBe(true);
+      expect(Math.min(...lvls), p.name).toBeLessThanOrEqual(p.lvl[0]);   // a mob at the area's floor
+      expect(Math.max(...lvls), p.name).toBeGreaterThanOrEqual(p.lvl[1]); // and one at or over its top
     }
   });
 
   it('every enemy has at least one area to spawn in', () => {
     const orphaned = MOB_TYPES.filter((m) => !m.areas?.length).map((m) => m.n);
     expect(orphaned).toEqual([]);
+  });
+
+  it('border floors field a neighbour\'s mob, and the rest only their own', () => {
+    const poolOf = (paths: readonly Path[]): Set<string> =>
+      new Set(paths.flatMap((q) => areaMobs(q.name)).map((m) => m.n));
+    for (const p of PATHS) {
+      const own = new Set(areaMobs(p.name).map((m) => m.n));
+      // mirror spillPaths: a no-stop seam neighbour, else the town's other paths
+      const below = poolOf(seamFrom(p) ? [seamFrom(p)!] : pathsInto(p.from[0]));
+      const above = poolOf(seamInto(p));
+      for (let f = 1; f <= p.floors; f++) {
+        const foreign = floorMobs({ path: p.id, floor: f }).filter((n) => !own.has(n));
+        const spills = (f <= SPILL_FLOORS && below.size > 0) || (f > p.floors - SPILL_FLOORS && above.size > 0);
+        expect(foreign.length, `${p.name} floor ${f}`).toBeLessThanOrEqual(1);
+        expect(foreign.every((n) => below.has(n) || above.has(n)), `${p.name} floor ${f}`).toBe(true);
+        if (spills) expect(foreign, `${p.name} floor ${f}`).toHaveLength(1);
+        else expect(foreign, `${p.name} floor ${f}`).toEqual([]);
+      }
+    }
   });
 
   describe('on a Beach floor', () => {
@@ -127,10 +188,8 @@ describe('enemy types', () => {
   it('the pair climbs the area\'s mobs as you go up', () => {
     const lvl = (floor: number): number[] => floorMobs({ path: 'shore', floor })
       .map((n) => MOB_TYPES.find((m) => m.n === n)!.lvl);
-    const [first, mid, last] = [1, 2, 3].map(lvl);
-    expect(first[0]).toBeLessThan(last[0]); // the bottom floor fields its weakest mob
-    expect(mid[0]).toBeGreaterThanOrEqual(first[0]); // and each floor is no weaker
-    expect(last[0]).toBeGreaterThanOrEqual(mid[0]);
+    const first = lvl(1), last = lvl(5); // the area's bottom and top floors
+    expect(first[0]).toBeLessThan(last[0]); // the top fields a stronger mob than the bottom
     expect(first[1]).toBeGreaterThanOrEqual(first[0]); // the pair straddles upward
   });
 });
@@ -342,5 +401,28 @@ describe('flying enemies', () => {
     m.y += 3; // sunk into the slope, as a fixed hover height leaves it
     step(1);
     expect(m.y + m.h).toBeLessThanOrEqual(surfaceYAt(ramp, m.x) + 0.5); // lifted back onto it
+  });
+});
+
+describe('the shelved Canopy Climb slimes (#714)', () => {
+  it('stay tagged to their theme while the area is off the map', () => {
+    expect(pathById('canopy')).toBe(undefined); // shelved by the straight-chain rewire (#1024)
+    expect(areaMobs('Canopy Climb').map((m) => m.n)).toEqual(['Canopy Slime', 'Vine Slime']);
+  });
+
+  it('their slimes hop', () => {
+    for (const m of areaMobs('Canopy Climb')) expect(m.jump, m.n).toBe(true);
+  });
+
+  it('a bouncing slime paints a jump frame', () => {
+    expect(paintsJump('Canopy Slime')).toBe(true);
+  });
+
+  it('a bouncing slime paints an idle', () => {
+    expect(paintsIdle('Canopy Slime')).toBe(true);
+  });
+
+  it('an oozing slime paints no jump frame', () => {
+    expect(paintsJump('Slime')).toBe(false);
   });
 });

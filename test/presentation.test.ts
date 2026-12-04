@@ -9,19 +9,21 @@ import { newTrack } from '../src/ghost';
 import { cheerPlayer, gotCheer, roster, say } from '../src/net';
 import { snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
-import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
+import { poseCycle } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
   FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, LAYER_PAD, stackRows, WALK, withEmote,
+  FEMALE_HAIRS, LAYER_H, LAYER_W, MALE_HAIRS, ROLL_OX, ROLL_OY, ROLL_SQ,
 } from '../src/layered';
-import { EMOTES, FLINCH_MS, emoteFor } from '../src/emotes';
+import { EMOTE_MS, EMOTES, emoteFor } from '../src/emotes';
 import { hurtPlayer } from '../src/boss';
 import { dev } from '../src/dev';
 import { NPC_R, wallet } from '../src/economy';
-import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, stepLook } from '../src/look';
+import { BASIC, cleanLook, DEFAULT_LOOK, EYES, LOOK_COUNTS, myLook, setMyLook, STYLE_NAMES, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
 import { npcFrame } from '../src/npcart';
+import { layerPalette } from '../src/layered';
 import { clearSave, save } from '../src/save';
 import {
   openStylist, shownLook, ST_ROWS_W, ST_TOP, styleChanged, STYLE_FEE, stylist, stylistBox, stylistRows,
@@ -176,10 +178,8 @@ describe('cheers (/cheer <player> gives them +10% EXP)', () => {
   });
 });
 
-const POSE_NAMES = Object.keys(GRIDS) as (keyof typeof GRIDS)[];
-
 // Your archer's look: the stylist that changes it, and the sprites it paints.
-describe('looks: hair style, hair colour, skin and outfit', () => {
+describe('looks: hair style, hair colour, skin, eyes and outfit', () => {
   it('a bad saved look falls back to the default, a good one is kept', () => {
     expect(cleanLook({ style: 99, hair: -1, skin: 'x' })).toEqual(DEFAULT_LOOK);
     expect(cleanLook({ style: 2, hair: 3, skin: 1, outfit: 4 }).hair).toBe(3);
@@ -188,16 +188,15 @@ describe('looks: hair style, hair colour, skin and outfit', () => {
   it('stepping a look wraps around', () => {
     expect(stepLook(DEFAULT_LOOK, 'style', -1).style).toBe(LOOK_COUNTS.style - 1);
   });
-});
 
-describe('body types', () => {
-  /** Hair pixels below the chin (row 10 down) of the standing frame. */
-  const hairDownTheBack = (body: number): number =>
-    styled(GRIDS.idle[0], 'idle', 0, body).slice(10).join('').replace(/[^hH]/g, '').length;
+  it('a fresh archer has black eyes', () => {
+    expect(EYES[DEFAULT_LOOK.eyes]).toEqual(EYES[0]);
+  });
 
-  it('the default style gives her hair down her back, and him a short cut', () => {
-    expect(hairDownTheBack(0)).toBeGreaterThan(0);
-    expect(hairDownTheBack(1)).toBe(0);
+  it('the eye colour paints the iris and its dark top', () => {
+    const pal = layerPalette({ ...DEFAULT_LOOK, eyes: 2 });
+    expect(pal.E).toBe(EYES[2][0]);
+    expect(pal.b).toBe(EYES[2][1]);
   });
 });
 
@@ -205,16 +204,24 @@ describe('town extras (each town\'s stylist offers its own, which seeing unlocks
   const extras = Object.values(TOWN_LOOKS).flat();
   const ids = extras.map((e) => `${e.k}:${e.i}`);
 
-  it('extras are real looks, each offered by one town only', () => {
-    expect(new Set(ids).size).toBe(ids.length);
+  it('extras are real looks, and a hair extra is offered by one town only', () => {
+    const hairIds = ids.filter((id) => !id.startsWith('eyes:'));
+    expect(new Set(hairIds).size).toBe(hairIds.length);
     for (const e of extras) {
       expect(e.i).toBeLessThan(LOOK_COUNTS[e.k]);
       expect(isBasic(e.k, e.i)).toBe(false);
     }
   });
 
+  it('every town offers two eye colours', () => {
+    for (const town of Object.keys(TOWN_LOOKS)) {
+      const eyes = TOWN_LOOKS[town].filter((e) => e.k === 'eyes');
+      expect(eyes.length, town).toBe(2);
+    }
+  });
+
   it('between them they cover every style and colour that isn\'t basic', () => {
-    for (const kind of ['style', 'hair'] as const) {
+    for (const kind of ['style', 'hair', 'eyes'] as const) {
       for (let i = 0; i < LOOK_COUNTS[kind]; i++) if (!isBasic(kind, i)) expect(ids).toContain(`${kind}:${i}`);
     }
   });
@@ -399,16 +406,6 @@ describe('the stylist', () => {
         expect(myLook().hat).toBe(0);
         expect(wallet.coins).toBe(HATS[1].price);
       });
-
-      it('a hat sits on the circlet in every pose with the head upright, and none while diving', () => {
-        for (const pose of POSE_NAMES) {
-          for (const [i, g] of GRIDS[pose].entries()) {
-            const at = HAT_AT[pose][i];
-            if (pose === 'dive' || pose === 'roll' || pose === 'spin') expect(at, pose).toBe(null);
-            else expect(g[at!.y].slice(at!.x, at!.x + 5), pose).toBe('ggggg');
-          }
-        }
-      });
     });
 
     describe('its own extra', () => {
@@ -492,9 +489,9 @@ describe('the archer\'s sprites', () => {
       return { ...s, FRAMES: s.FRAMES.map((_, i) => s.FRAMES[(i + n) % s.FRAMES.length]) };
     }
 
-    it('every hat for the new head fits on the stacking canvas, even on the dive\'s lifted head', () => {
+    it('every hat fits on the stacking canvas, even on the dive\'s lifted head', () => {
       const lowestHead = Math.min(...[...DIVE, ...FEMALE_DIVE].map((f) => f.head[1]));
-      for (const h of HATS) expect(lowestHead + h.big.top, h.name).toBeGreaterThanOrEqual(-LAYER_PAD);
+      for (const h of HATS) expect(lowestHead + h.top, h.name).toBeGreaterThanOrEqual(-LAYER_PAD);
     });
 
     describe('the crossbows (#686)', () => {
@@ -507,25 +504,27 @@ describe('the archer\'s sprites', () => {
       const count = (rows: string[], ch: string): number => rows.join('').split(ch).length - 1;
       /** A frame stacked on a canvas big enough for anything, crossbows and all. */
       const roomy = (f: typeof IDLE[0]): string[] => stackRows(f, 80, 80, 30, 30, true);
+      /** The letter a hand's crossbow leaves `dx` across and `dy` below its fist. */
+      const held = (f: typeof IDLE[0], hand: 0 | 1, dx: number, dy: number): string => {
+        const [x, y] = f.hands[hand];
+        return roomy(f)[30 + y + dy][30 + x + dx];
+      };
 
       it('the bare archer has no crossbow, as the sketches draw it', () => {
         expect(count(stackRows(IDLE[0], 80, 80, 30, 30), 'q')).toBe(0);
       });
 
-      it('the idle\'s back hand holds a crossbow, its prod 8px ahead of the fist', () => {
-        const [x, y] = IDLE[0].hands[0];
-        expect(roomy(IDLE[0])[30 + y - 1][30 + x + 8]).toBe('g');
+      it('the idle\'s hands hold their crossbows at 45°, the prod low and ahead', () => {
+        for (const hand of [0, 1] as const) expect(held(IDLE[0], hand, 8, 1)).toBe('g');
       });
 
-      it('the idle\'s front hand holds a crossbow, its prod 8px ahead of the fist', () => {
-        const [x, y] = IDLE[0].hands[1];
-        expect(roomy(IDLE[0])[30 + y - 1][30 + x + 8]).toBe('g');
+      it('her idle hangs the crossbow the same way', () => {
+        for (const hand of [0, 1] as const) expect(held(FEMALE_IDLE[0], hand, 8, 1)).toBe('g');
       });
 
       it('the fist covers the crossbow\'s grip', () => {
-        const [x, y] = IDLE[0].hands[1];
-        expect(roomy(IDLE[0])[30 + y][30 + x]).not.toBe('k');
-        expect(roomy(IDLE[0])[30 + y][30 + x]).not.toBe('K');
+        expect(held(IDLE[0], 1, 0, 0)).not.toBe('k');
+        expect(held(IDLE[0], 1, 0, 0)).not.toBe('K');
       });
 
       it('the climb puts the crossbows away', () => {
@@ -538,7 +537,7 @@ describe('the archer\'s sprites', () => {
 
       it('every crossbow fits on the stacking canvas', () => {
         for (const [i, f] of ALL.entries()) {
-          const onCanvas = stackRows(f, 20 + LAYER_PAD * 2, 28 + LAYER_PAD, LAYER_PAD, LAYER_PAD, true);
+          const onCanvas = stackRows(f, 20 + LAYER_PAD * 2, 28 + LAYER_PAD * 2, LAYER_PAD, LAYER_PAD, true);
           expect(count(onCanvas, 'g'), `frame ${i}`).toBe(count(roomy(f), 'g'));
         }
       });
@@ -547,6 +546,39 @@ describe('the archer\'s sprites', () => {
     it('each emote shows on the face as its sketch draws it', async () => {
       const emo = await import('../specs/rendering/player-sketches/emo.mjs');
       for (const e of EMOTES) expect(stackRows(withEmote(IDLE[0], e)), e).toEqual(emo.EMOTES[e]);
+    });
+
+    describe('her flinch (#1101), on her lashes', () => {
+      const rest = stackRows(FEMALE_IDLE[0]), hit = stackRows(withEmote(FEMALE_IDLE[0], 'flinch'));
+      /** Where a letter is in a grid of rows, as 'row,col' cells. */
+      const cellsOf = (rows: string[], ch: string): string[] => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === ch ? [`${y},${x}`] : [])));
+
+      it('keeps every pupil, glint and iris pixel she has left in its own colour', () => {
+        for (const ch of ['e', 'w', 'b']) expect(cellsOf(hit, ch), ch).toEqual(cellsOf(rest, ch));
+      });
+
+      it('lifts each lower lid a pixel, over the iris row', () => {
+        expect(cellsOf(hit, 'E')).toEqual([]);
+        expect(cellsOf(rest, 'E').length).toBe(2);
+      });
+
+      // her brows sit on frame row 10 (her head is 2px down), the near one on
+      // columns 8-9 and the far one on 12-13; the far one's raised end tucks
+      // under her bangs
+      it('raises her near brow\'s outer end a row', () => {
+        expect(rest[9][8]).toBe('s');
+        expect(hit[9][8]).toBe('H');
+      });
+
+      it('keeps both brows\' inner ends in place', () => {
+        expect(hit[10][9]).toBe('H');
+        expect(hit[10][12]).toBe('H');
+      });
+
+      it('lifts her far brow\'s outer end off the brow row', () => {
+        expect(rest[10][13]).toBe('H');
+        expect(hit[10][13]).toBe('s');
+      });
     });
 
     it('an emote leaves a pose with no face (the climb, from behind) faceless', () => {
@@ -568,6 +600,82 @@ describe('the archer\'s sprites', () => {
         const frames = drawn[pose as keyof typeof drawn];
         for (const [i, f] of frames.entries()) {
           expect(stackRows(f, sketch.W, sketch.H, sketch.OX, sketch.OY)).toEqual(sketch.FRAMES[i]);
+        }
+      }
+    });
+  });
+
+  describe('hair styles (#689)', () => {
+    const HIS = { IDLE, WALK, JUMP, FALL, SHOOT, SPIN, RUSH, DIVE, CLIMB, SIT, PRONE, ROLL: [ROLL] };
+    const HERS = {
+      FEMALE_IDLE, FEMALE_WALK, FEMALE_JUMP, FEMALE_FALL, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_RUSH, FEMALE_DIVE,
+      FEMALE_CLIMB, FEMALE_SIT, FEMALE_PRONE, FEMALE_ROLL: [FEMALE_ROLL],
+    };
+    const STYLES = [0, 1, 2];
+    /** How many hair pixels a grid of rows has. */
+    const hairPixels = (rows: string[]): number => rows.join('').replace(/[^hHi]/g, '').length;
+    /** A frame in a style on a canvas big enough for any hair. */
+    const roomy = (f: typeof IDLE[0], style: number): string[] => stackRows(f, 80, 80, 30, 30, false, style);
+    /** A cel's rows, as written (run-length) in layered.ts, and where it sits. */
+    const asSketch = (c: { x: number; y: number; rows: string[] }, dy = 0): [number, number, string[]] => [c.x, c.y + dy, c.rows];
+
+    it('each body has three styles, each with its own name', () => {
+      expect(LOOK_COUNTS.style).toBe(3);
+      expect(STYLE_NAMES[0]).toEqual(['LONG', 'PONYTAIL', 'TWIN TAILS']);
+      expect(STYLE_NAMES[1]).toEqual(['SHORT', 'SHAGGY', 'SPIKY']);
+    });
+
+    it('his hair is the sketch\'s, front and back', async () => {
+      const sketch = await import('../specs/rendering/player-sketches/hair.mjs');
+      for (const s of STYLES) {
+        expect(asSketch(MALE_HAIRS[s].front), sketch.MALE[s].name).toEqual(sketch.MALE[s].front);
+        expect(asSketch(MALE_HAIRS[s].rear), sketch.MALE[s].name).toEqual(sketch.MALE[s].rear);
+      }
+    });
+
+    it('her hair is the sketch\'s in every state (a row lower in the sketch)', async () => {
+      const sketch = await import('../specs/rendering/player-sketches/hair.mjs');
+      for (const s of STYLES) {
+        for (const k of sketch.HAIR_KEYS as (keyof typeof FEMALE_HAIRS[0])[]) {
+          expect(asSketch(FEMALE_HAIRS[s][k].back!, 1), `${sketch.FEMALE[s].name} ${k}`).toEqual(sketch.FEMALE[s][k].back);
+          expect(asSketch(FEMALE_HAIRS[s][k].front, 1), `${sketch.FEMALE[s].name} ${k}`).toEqual(sketch.FEMALE[s][k].front);
+        }
+        expect(asSketch(FEMALE_HAIRS[s].rear0.front), sketch.FEMALE[s].name).toEqual(sketch.FEMALE[s].rear);
+      }
+    });
+
+    it('his three styles look different, standing and climbing', () => {
+      expect(new Set(STYLES.map((s) => roomy(IDLE[0], s).join())).size).toBe(3);
+      expect(new Set(STYLES.map((s) => roomy(CLIMB[0], s).join())).size).toBe(3);
+    });
+
+    it('her three styles look different, standing and climbing', () => {
+      expect(new Set(STYLES.map((s) => roomy(FEMALE_IDLE[0], s).join())).size).toBe(3);
+      expect(new Set(STYLES.map((s) => roomy(FEMALE_CLIMB[0], s).join())).size).toBe(3);
+    });
+
+    it('her tails swing with her turn', () => {
+      expect(roomy(FEMALE_IDLE[0], 1)).not.toEqual(roomy(FEMALE_IDLE[1], 1));
+      expect(roomy(FEMALE_IDLE[0], 2)).not.toEqual(roomy(FEMALE_IDLE[1], 2));
+    });
+
+    it('every style fits on the stacking canvas in every pose', () => {
+      for (const [pose, frames] of Object.entries({ ...HIS, ...HERS })) {
+        if (pose.endsWith('ROLL')) continue; // the roll has its own square, below
+        for (const s of STYLES) {
+          for (const [i, f] of frames.entries()) {
+            const onCanvas = stackRows(f, LAYER_W + LAYER_PAD * 2, LAYER_H + LAYER_PAD, LAYER_PAD, LAYER_PAD, false, s);
+            expect(hairPixels(onCanvas), `${pose}[${i}] style ${s}`).toBe(hairPixels(roomy(f, s)));
+          }
+        }
+      }
+    });
+
+    it('every style fits in the roll\'s turning square', () => {
+      for (const f of [ROLL, FEMALE_ROLL]) {
+        for (const s of STYLES) {
+          const inSquare = stackRows(f, ROLL_SQ, ROLL_SQ, ROLL_OX, ROLL_OY, false, s);
+          expect(hairPixels(inSquare), `style ${s}`).toBe(hairPixels(roomy(f, s)));
         }
       }
     });
@@ -691,16 +799,22 @@ describe('achievements', () => {
   });
 });
 
-// On the new sprite, a hit makes you flinch for a moment (#687).
+// On the new sprite, a hit makes you flinch, held like any emote (#687, #1101).
 describe('the flinch', () => {
-  beforeEach(() => { arena(); dev.newSprite = true; player.invuln = 0; });
-  afterEach(() => { dev.newSprite = false; vi.restoreAllMocks(); });
+  beforeEach(() => { arena(); player.invuln = 0; });
+  afterEach(() => { vi.restoreAllMocks(); });
 
-  it('plays on your face when a hit lands, briefly', () => {
+  it('plays on your face when a hit lands', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
+    hurtPlayer(5);
+    expect(emoteFor(SELF, performance.now())).toBe('flinch');
+  });
+
+  it('holds as long as the F1-F7 emotes', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
     hurtPlayer(5);
     const now = performance.now();
-    expect(emoteFor(SELF, now)).toBe('flinch');
-    expect(emoteFor(SELF, now + FLINCH_MS + 1)).toBe(null);
+    expect(emoteFor(SELF, now + EMOTE_MS - 50)).toBe('flinch');
+    expect(emoteFor(SELF, now + EMOTE_MS + 1)).toBe(null);
   });
 });

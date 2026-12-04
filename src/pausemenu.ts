@@ -57,16 +57,24 @@ const stripLayer = (): Layer => ({
   tabs: true,
 });
 
+/** Show a job tier with no skill picked: its list is a different one, so the
+ *  row you had (and the one remembered) doesn't carry over. */
+function pickTier(tab: number): void {
+  skillScreen.tab = tab;
+  skillScreen.sel = -1;
+  delete lastRow.skills;
+}
+
 /** The skills page's job tiers, between its list and the strip. Past the
  *  first or last tier, Left/Right hand over to the page strip. */
 const tierLayer = (): Layer => ({
   count: () => visibleTabs().length,
   get: () => visibleTabs().indexOf(skillScreen.tab),
-  set: (i) => { skillScreen.tab = visibleTabs()[i]; skillScreen.sel = 0; },
+  set: (i) => pickTier(visibleTabs()[i]),
   tab: (d) => {
     const t = visibleTabs(), at = Math.max(0, t.indexOf(skillScreen.tab));
     if (at + d < 0 || at + d >= t.length) turnPage(d);
-    else { skillScreen.tab = t[at + d]; skillScreen.sel = 0; }
+    else pickTier(t[at + d]);
   },
   tabs: true,
 });
@@ -87,24 +95,30 @@ const topicLayer = (): Layer => ({
   vertical: true,
 });
 
-/** The row a page was last left on, so closing the menu and opening it again
- *  picks up where you left off. -1 is a page's "nothing picked yet", which is
- *  how every page starts. */
+/** The row a page was last left on. A page always opens with nothing picked
+ *  (so Z does nothing by accident); the first Down into its list lands back
+ *  on this row. Clearing the highlight on the way out doesn't forget it. */
 export const lastRow: Partial<Record<PausePage, number>> = {};
-const remembered = (page: PausePage): number => lastRow[page] ?? -1;
+
+/** Where Down lands in a page's list: the remembered row, kept inside a list
+ *  that may have shrunk since (a bag with items taken out). */
+const homeRow = (page: PausePage, n: number): number => clamp(lastRow[page] ?? 0, 0, Math.max(0, n - 1));
 
 /** The page's list: Up/Down pick a row. */
 function listLayer(m: PauseMenu): Layer {
   // the row lives on the menu itself and is remembered per page
   const pageRow = (count: () => number): Layer => ({
-    count, get: () => m.row, set: (i) => { m.row = lastRow[m.page] = i; },
+    count, get: () => m.row,
+    set: (i) => { m.row = i; if (i >= 0) lastRow[m.page] = i; },
+    home: () => homeRow(m.page, count()),
   });
   switch (m.page) {
     case 'stats': return pageRow(() => statRows().length);
     case 'inventory': return pageRow(() => bagRows());
     case 'skills': return {
       count: () => tabSkills(skillScreen.tab).length,
-      get: () => skillScreen.sel, set: (i) => { skillScreen.sel = lastRow.skills = i; },
+      get: () => skillScreen.sel, set: (i) => { skillScreen.sel = i; if (i >= 0) lastRow.skills = i; },
+      home: () => homeRow('skills', tabSkills(skillScreen.tab).length),
     };
     case 'settings': return {
       count: () => SETTING_ROWS.length, get: () => settingsUi.sel, set: (i) => settingsUi.sel = i,
@@ -129,28 +143,31 @@ export const stack = (m: PauseMenu): Nav => {
 /** One arrow key on the page's stack. The row moves through the layer's own
  *  setter; only the cursor's layer needs writing back. */
 export function move(m: PauseMenu, k: 'up' | 'down' | 'left' | 'right'): void {
-  const n = stack(m);
+  const n = stack(m), page = m.page;
   if (k === 'up') navUp(n);
   else if (k === 'down') navDown(n);
   else navTab(n, k === 'left' ? -1 : 1);
-  m.layer = n.layer;
+  // a page turn already put the cursor on the new page's strip: the layer
+  // index from the old page's stack means something else there
+  if (m.page === page) m.layer = n.layer;
 }
 
 /** Open the Esc menu on a page. */
 export function openPause(page: PausePage = 'stats'): void {
-  game.pause = { page, row: remembered(page) };
+  game.pause = { page, row: -1 };
   enterPage(page);
 }
 
-/** Show `page`, from its top. The cursor stays on the page strip's tab you
- *  picked (see nav.ts), so the page's list is primed at its top row. */
+/** Show `page` with nothing in its list picked. The cursor stays on the page
+ *  strip's tab you picked (see nav.ts); the first Down into the list picks
+ *  the row you last left it on (homeRow). */
 function enterPage(page: PausePage): void {
   const m = game.pause;
   if (!m) return;
   m.page = page;
-  m.row = remembered(page);
+  m.row = -1; // nothing picked until you come down into the list
   m.menu = null;
-  if (page === 'skills') resetSkillScreen(remembered(page));
+  if (page === 'skills') resetSkillScreen();
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
   if (page === 'help') resetHelp();

@@ -23,7 +23,7 @@ Sketches for the player sprite redesign (#390), starting with the male body. The
 
   | Emote | Face |
   |---|---|
-  | Flinch | Near eye squeezed shut, far eye half shut, brows pinched up, short tight mouth. It plays on every hit, so it stays mild. |
+  | Flinch | Focused, on the default face: both eyes open in their own colours, the lower lids up a pixel, the brows angled down toward the middle (outer ends up a row). It plays on every hit, so it stays mild. |
   | Smile | ^^ eyes, pink blush, an open red grin |
   | Unamused | Heavy flat brows pressed onto half-lidded eyes, a flat mouth off to one side |
   | Cry | Shut eyes, brows tipped up in the middle, tears, a frown |
@@ -58,7 +58,8 @@ Run `node render.mjs` in this folder (Node only, no dependencies). It rewrites `
 - `femroll.mjs`: hers: the same ball under her head, her long hair swept out behind; `node render.mjs femroll`.
 - `prone.mjs`: his sit (thighs level on the seat, the shins hanging off its front edge in the frame's bottom four rows, his hands in his lap; the upper body sinks a pixel on the out-breath, at 1.2fps) and prone (flat on his belly past the frame's back edge, his head propped up on his fists); `node render.mjs prone`.
 - `femprone.mjs`: hers: her skirt draped over her lap; prone, her hair falls short behind her head; `node render.mjs femprone`.
+- `hair.mjs`: the hair styles, three per body (him: Short, Shaggy, Spiky; her: Long wavy, Ponytail, Twin tails). His are a front view and a back-of-head view; hers are drawn in each state her poses use (trailing her turn, lifted on the fall and dive, tucked on the roll and prone, from behind on the climb). Her pose sketches name the state they show (`hair: 'lag0'` and so on); `node render.mjs hair` previews every style.
 - `ab.mjs`: the merged palette (and the earlier small-head version).
 - `png.mjs`: a tiny PNG writer and grid helpers. Rows are written run-length style: `'3. o 2h'` means three empty cells, an outline cell, then two hair cells.
 
-After changing `emo.mjs` (the game takes each emote's face from it), `fem.mjs`, `walk.mjs`, `femwalk.mjs`, `jump.mjs`, `femjump.mjs`, `shoot.mjs`, `femshoot.mjs`, `rush.mjs`, `femrush.mjs`, `climb.mjs`, `femclimb.mjs`, `roll.mjs`, `femroll.mjs`, `prone.mjs` or `femprone.mjs`, run `npm run cels` from the repo root: it writes their cels into `src/layered.ts` (the game doesn't read these files), and the stacking tests check the two still match.
+After changing `emo.mjs` (the game takes each emote's face from it), `hair.mjs`, `fem.mjs`, `walk.mjs`, `femwalk.mjs`, `jump.mjs`, `femjump.mjs`, `shoot.mjs`, `femshoot.mjs`, `rush.mjs`, `femrush.mjs`, `climb.mjs`, `femclimb.mjs`, `roll.mjs`, `femroll.mjs`, `prone.mjs` or `femprone.mjs`, run `npm run cels` from the repo root: it writes their cels into `src/layered.ts` (the game doesn't read these files), and the stacking tests check the two still match.

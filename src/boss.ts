@@ -10,8 +10,7 @@ import { gearDef } from './gear';
 import { feedMsg } from './feed';
 import { bubbleUp, missChance } from './combat';
 import { sfx } from './audio';
-import { dev } from './dev';
-import { FLINCH_MS, setEmote } from './emotes';
+import { setEmote } from './emotes';
 import { SELF } from './chat';
 import type { Mob, MobType, Portal, Spawn } from './types';
 
@@ -97,7 +96,7 @@ export function spawnBoss(): void {
     type, name: bossName(type), hp, hpMax: hp, spd: type.spd,
     dmg: mobDmg(type, level, BOSS.DMG),
     fly: false, col: type.col, level, exp: mobExp(level) * BOSS.EXP,
-    stun: 0, atkCd: 0, airTime: 0, aggro: true, hitFlash: 0, barT: 0, anim: 0,
+    stun: 0, atkCd: 0, airTime: 0, aggro: true, hitFlash: 0, barT: 0, anim: 0, idleT: 0,
     spawn: { x: WORLD.w / 2, y: ground.y, types: [], minX: 24, maxX: WORLD.w - 24 },
     boss: { act: 'walk', t: 0, cd: BOSS.CD, air: false, ...(level >= BOSS.SUMMON_LVL ? { summonCd: BOSS.SUMMON_CD } : {}) },
   });
@@ -171,7 +170,7 @@ export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0, def = t
   sfx.hit();
   game.dmgNums.push({ x: player.x, y: player.y - 14, v: dmg, t: 1, crit: false, vy: -12, col: '#b06cff' });
   // a wince on the new sprite's face (the old one has no face to show it on)
-  if (dev.newSprite) setEmote(SELF, 'flinch', performance.now(), FLINCH_MS);
+  setEmote(SELF, 'flinch', performance.now());
   return true;
 }
 

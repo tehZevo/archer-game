@@ -1,6 +1,6 @@
 import { drawFxFrame, drawLoop } from './drawfx';
 import { atkSpeed } from './castrules';
-import { EMOTE_ART, EMOTE_PAL, emoteFor, emotes, type Emote } from './emotes';
+import { emoteFor, type Emote } from './emotes';
 import { ELITE, FX_DUR, P } from './config';
 import { TOMB, TOMB_PAL } from './tombart';
 import { deathPose, DEATH_T, ghostRise, getPlayerDeath, tombDrop, type Corpse } from './deaths';
@@ -8,9 +8,9 @@ import { bakeDeathSheet, deathFrame, loadedDeathSheet } from './deathsheet';
 import { ctx } from './canvas';
 import { game, player } from './state';
 import { bubbleUp, HITSTUN } from './combat';
-import { BREATH, mobFrame } from './mobanim';
+import { mobFrame } from './mobanim';
 import { spawnAlpha } from './mobai';
-import { breath, lunge, mobAnim } from './sprites';
+import { lunge, mobAnim } from './sprites';
 import { gridCanvas } from './grid';
 import { localPose, roster } from './net';
 import { drawPetKind } from './petdraw';
@@ -19,10 +19,8 @@ import { DEFAULT_LOOK, myLook, type Look } from './look';
 import { dueShots, ghostFx, tintFor } from './presence';
 import { isLearned } from './progress';
 import { view, type Pose } from './ghost';
-import { ARCHER_H, ARCHER_W, archerFrameIndex, archerFrames, poseCycle } from './archer';
-import { hatOn } from './hatdraw';
+import { ARCHER_H, ARCHER_W, poseCycle } from './archer';
 import { drawLayered } from './layered';
-import { dev } from './dev';
 import { clamp, fmtNum } from './util';
 import { BOSS, windingUp } from './boss';
 import { aimedAt } from './skillfx';
@@ -147,10 +145,10 @@ export function drawMob(m: Mob): void {
   if (m.training) { drawDummy(m); return; }
   const a = mobAnim(m.type.n);
   // in hitstun it holds its hurt pose (eyes shut, recoiling); a boss shows its enemy's, grown huge
-  const f = a ? mobFrame(m, a.frames.length, a.fps) : 0;
+  const f = a && mobFrame(m, a.frames.length, a.fps, a.idle.length, !!a.jump);
   // in hitstun it holds the hurt pose for as long as the lockout lasts
-  const s = a && ((m.hurt ?? 0) > 0 && !m.dead ? a.hurt
-    : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f === BREATH ? breath(a) : a.frames[f]);
+  const s = a && f && ((m.hurt ?? 0) > 0 && !m.dead ? a.hurt
+    : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f.jump ? a.jump! : f.idle ? a.idle[f.i] : a.frames[f.i]);
   // a boss is its enemy grown huge; winding up an attack, it shakes and flashes
   const k = m.boss ? BOSS.SCALE : m.elite ? ELITE.SCALE : 1, wind = windingUp(m);
   const shake = wind ? (Math.floor(performance.now() / 50) % 2 ? 1 : -1) : 0;
@@ -206,7 +204,7 @@ export function drawMob(m: Mob): void {
 /** Draw an archer (the local player or a ghost) with feet at (x, feet), in a pose frame at cycle time t (s).
  *  `breathe` (off for the other players) cycles the idle's second frame, the
  *  one that sinks the body a pixel: a ghost standing still should stand still.
- *  The new sprite shows a playing `emote` on its face. */
+ *  A playing `emote` shows on its face. */
 export function drawArcher(look: Look, x: number, feet: number, face: number, pose: Pose, t: number, alpha = 1, since?: number, tint?: string, breathe = true, emote?: Emote | null): void {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -219,27 +217,9 @@ export function drawArcher(look: Look, x: number, feet: number, face: number, po
     return;
   }
   ctx.translate(Math.round(x), Math.round(feet));
-  if (dev.newSprite) {
-    // the new sprite: poses not drawn yet show the idle
-    const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose, since, emote ?? undefined);
-    if (pose !== 'climb') ctx.scale(face, 1); // climbing is seen from behind
-    ctx.drawImage(tint ? tinted(img, tint) : img, left, top);
-    ctx.restore();
-    return;
-  }
-  // Climbing steps hand over hand with distance climbed, not time, so it
-  // holds still while hanging on the rope.
-  const frames = archerFrames(look)[pose];
-  const i = archerFrameIndex(pose, frames.length, poseCycle(pose, feet, t, breathe), since);
-  const img = tint ? tinted(frames[i], tint) : frames[i];
+  const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose, since, emote ?? undefined);
   if (pose !== 'climb') ctx.scale(face, 1); // climbing is seen from behind
-  // every frame is centred on the middle of the body (a 24px frame sits on
-  // the feet; the dive's and prone's bigger frames sit on the middle)
-  const left = -img.width / 2, top = -ARCHER_H / 2 - img.height / 2;
-  ctx.drawImage(img, left, top);
-  // the hat, a layer of its own over the head (washed like the body when tinted)
-  const hat = hatOn(look, pose, i);
-  if (hat) ctx.drawImage(tint ? tinted(hat.img, tint) : hat.img, left + hat.x, top + hat.y);
+  ctx.drawImage(tint ? tinted(img, tint) : img, left, top);
   ctx.restore();
 }
 /** Sitting: the chair under an archer standing at (x, feet), and where her
@@ -310,26 +290,7 @@ export function drawGhosts(): void {
       tinyText(ctx, name, nx, ny, col);
     }
     drawBubble(id, g.x, g.y - 2, now);
-    drawEmote(id, g.x, g.y, g.face, now);
   }
-}
-
-/** A player's emote on the old sprite: a 9x9 face in a little bubble just
- *  above and in front of their head (`top` is the sprite's top). */
-function drawEmote(id: string, x: number, top: number, face: number, now: number): void {
-  if (dev.newSprite) return; // the new sprite wears it on its face
-  const e = emoteFor(id, now);
-  if (!e) return;
-  const art = EMOTE_ART[e], age = now - (emotes.get(id)?.at ?? now);
-  // pops in over the first 120ms
-  const pop = age < 120 ? 1 : 0;
-  const bx = Math.round(x + face * 9 - 6), by = Math.round(top - 10 + pop);
-  ctx.fillStyle = '#0d1424'; ctx.fillRect(bx - 1, by, 13, 11); ctx.fillRect(bx, by - 1, 11, 13);
-  ctx.fillStyle = '#f4f7fc'; ctx.fillRect(bx, by, 11, 11);
-  art.forEach((row, ry) => { for (let rx = 0; rx < row.length; rx++) {
-    const c = row[rx];
-    if (c !== '.') { ctx.fillStyle = EMOTE_PAL[c]; ctx.fillRect(bx + 1 + rx, by + 1 + ry, 1, 1); }
-  } });
 }
 
 /** A sender's speech bubble, its bottom (tail tip) at (x, bottom). */
@@ -390,7 +351,6 @@ export function drawPlayer(): void {
   // Aqua Barrier: the shield bubble surrounds her for as long as the passive is learned
   if (bubbleUp()) drawLoop('bubble', player.x, player.y + player.h, performance.now() / 1000, 6);
   drawBubble(SELF, player.x, player.y + player.h - ARCHER_H - 2, performance.now()); // over the sprite's head
-  drawEmote(SELF, player.x, player.y + player.h - ARCHER_H, player.face, performance.now());
 }
 
 /** A killed archer's own death: a tombstone drops out of the sky onto the

@@ -14,11 +14,13 @@ const face = (cells) => poke(EMO_BASE, cells);
 
 // brows: outline-dark, free to angle into the forehead row (7) and the lash row (9)
 const NOBROW = [[8, 7, 'sss'], [8, 12, 'ss']];
-const flinch = face([
-  [7, 9, 'H'], [8, 9, 's'], [7, 12, 'H'], [8, 12, 's'], // brows pinch up a pixel in the middle
-  [9, 8, 'ss'], [10, 8, 'oo'], [11, 8, 'ss'], // near eye squeezed shut
-  [9, 12, 'ss'], [10, 12, 'oo'], [11, 12, 'wE'], // far eye wincing half shut
-  [12, 10, 'ooo'], // tight mouth
+/** Flinch (#1101): focused, not tearful. Drawn on the default face, not the
+ *  older emote eye: both eyes stay open in their own colours, the lower lids
+ *  push up a pixel, and the brows angle down toward the middle (the outer
+ *  ends up a row, the inner ones where they were). The mouth stays. */
+const flinch = poke(BASE, [
+  [11, 8, 'oo'], [11, 12, 'oo'], // lower lids up a pixel
+  [7, 7, 'H'], [8, 7, 's'], [7, 13, 'H'], [8, 13, 's'], // outer brow ends up a row
 ]);
 const smile = face([
   [9, 7, 'sss'], [10, 7, 'sos'], [11, 7, 'oso'], // ^
