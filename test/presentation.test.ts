@@ -20,9 +20,10 @@ import { EMOTE_MS, EMOTES, emoteFor } from '../src/emotes';
 import { hurtPlayer } from '../src/boss';
 import { dev } from '../src/dev';
 import { NPC_R, wallet } from '../src/economy';
-import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, STYLE_NAMES, stepLook } from '../src/look';
+import { BASIC, cleanLook, DEFAULT_LOOK, EYES, LOOK_COUNTS, myLook, setMyLook, STYLE_NAMES, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
 import { npcFrame } from '../src/npcart';
+import { layerPalette } from '../src/layered';
 import { clearSave, save } from '../src/save';
 import {
   openStylist, shownLook, ST_ROWS_W, ST_TOP, styleChanged, STYLE_FEE, stylist, stylistBox, stylistRows,
@@ -178,7 +179,7 @@ describe('cheers (/cheer <player> gives them +10% EXP)', () => {
 });
 
 // Your archer's look: the stylist that changes it, and the sprites it paints.
-describe('looks: hair style, hair colour, skin and outfit', () => {
+describe('looks: hair style, hair colour, skin, eyes and outfit', () => {
   it('a bad saved look falls back to the default, a good one is kept', () => {
     expect(cleanLook({ style: 99, hair: -1, skin: 'x' })).toEqual(DEFAULT_LOOK);
     expect(cleanLook({ style: 2, hair: 3, skin: 1, outfit: 4 }).hair).toBe(3);
@@ -187,22 +188,40 @@ describe('looks: hair style, hair colour, skin and outfit', () => {
   it('stepping a look wraps around', () => {
     expect(stepLook(DEFAULT_LOOK, 'style', -1).style).toBe(LOOK_COUNTS.style - 1);
   });
+
+  it('a fresh archer has black eyes', () => {
+    expect(EYES[DEFAULT_LOOK.eyes]).toEqual(EYES[0]);
+  });
+
+  it('the eye colour paints the iris and its dark top', () => {
+    const pal = layerPalette({ ...DEFAULT_LOOK, eyes: 2 });
+    expect(pal.E).toBe(EYES[2][0]);
+    expect(pal.b).toBe(EYES[2][1]);
+  });
 });
 
 describe('town extras (each town\'s stylist offers its own, which seeing unlocks everywhere)', () => {
   const extras = Object.values(TOWN_LOOKS).flat();
   const ids = extras.map((e) => `${e.k}:${e.i}`);
 
-  it('extras are real looks, each offered by one town only', () => {
-    expect(new Set(ids).size).toBe(ids.length);
+  it('extras are real looks, and a hair extra is offered by one town only', () => {
+    const hairIds = ids.filter((id) => !id.startsWith('eyes:'));
+    expect(new Set(hairIds).size).toBe(hairIds.length);
     for (const e of extras) {
       expect(e.i).toBeLessThan(LOOK_COUNTS[e.k]);
       expect(isBasic(e.k, e.i)).toBe(false);
     }
   });
 
+  it('every town offers two eye colours', () => {
+    for (const town of Object.keys(TOWN_LOOKS)) {
+      const eyes = TOWN_LOOKS[town].filter((e) => e.k === 'eyes');
+      expect(eyes.length, town).toBe(2);
+    }
+  });
+
   it('between them they cover every style and colour that isn\'t basic', () => {
-    for (const kind of ['style', 'hair'] as const) {
+    for (const kind of ['style', 'hair', 'eyes'] as const) {
       for (let i = 0; i < LOOK_COUNTS[kind]; i++) if (!isBasic(kind, i)) expect(ids).toContain(`${kind}:${i}`);
     }
   });
