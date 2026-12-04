@@ -86,14 +86,14 @@ describe('enemy types', () => {
   });
 
   describe('on a Beach floor', () => {
-    const beachFloors = [2, 3];
+    const beachFloors = [2, 3, 4];
 
-    it('the floor fields a beach pair, and its platforms use only those', () => {
+    it('the floor fields its beach pair, and its platforms use only those', () => {
       for (const n of beachFloors) {
         gotoPlace(climb(n));
         const spawns = game.floor.spawns;
-        const pair = spawns[spawns.length - 1].types; // the ground's zone has both
-        expect(pair.length).toBe(2);
+        const pair = floorMobs({ path: 'shore', floor: n - 1 }); // the floor's own 2-3 types
+        expect(pair.length).toBeGreaterThanOrEqual(2);
         for (const name of pair) expect(beach).toContain(name);
         for (const zone of spawns) for (const t of zone.types) expect(pair).toContain(t);
       }
@@ -111,6 +111,17 @@ describe('enemy types', () => {
       expect(singles).toBeGreaterThan(0);
       expect(doubles).toBeGreaterThan(0);
     });
+  });
+
+  it('a floor fields 2 or 3 types, and no platform more than 2', () => {
+    for (const n of [2, 3, 4, 5, 6]) {
+      const place = climb(n);
+      const types = floorMobs({ path: place.path!, floor: place.floor! });
+      expect(types.length).toBeGreaterThanOrEqual(2);
+      expect(types.length).toBeLessThanOrEqual(3);
+      gotoPlace(place);
+      for (const zone of game.floor.spawns) expect(zone.types.length).toBeLessThanOrEqual(2);
+    }
   });
 
   it('the pair climbs the area\'s mobs as you go up', () => {

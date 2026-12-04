@@ -411,11 +411,11 @@ describe('slopes', () => {
 
 describe('floor layouts', () => {
 
-  // up the leftmost branch, to Mushroom Grotto's town
-  const pathFloors = Array.from({ length: 24 }, (_, i) => i + 1).filter((n) => !isTown(climb(n)));
+  // up the whole ladder, from Saltwick Port to Tide Pools
+  const pathFloors = Array.from({ length: 32 }, (_, i) => i + 1).filter((n) => !isTown(climb(n)));
 
 
-  it('floors 1-24 use every layout (stack, zigzag, open)', () => {
+  it("the ladder's floors use every layout (stack, zigzag, open)", () => {
     const seen = new Set<string>();
     for (const n of pathFloors) {
       gotoPlace(climb(n));
@@ -563,7 +563,7 @@ describe('spawn groups', () => {
 describe('the map', () => {
   it('enemy levels climb a path\'s range, spread over its floors', () => {
     expect(mobLevel({ path: 'shore', floor: 1 })).toBe(1);
-    expect(mobLevel({ path: 'shore', floor: 2 })).toBe(10);
+    expect(mobLevel({ path: 'shore', floor: 5 })).toBe(10);
     expect(mobLevel({ path: 'woods', floor: 1 })).toBe(11);
     expect(mobLevel({ path: 'woods', floor: 3 })).toBe(20);
     expect(mobLevel({ path: 'tidepools', floor: 5 })).toBe(60);
@@ -578,7 +578,8 @@ describe('the map', () => {
   it('every path\'s levels start above the paths leading into its town', () => {
     for (const p of PATHS) {
       expect(p.lvl[0]).toBeLessThanOrEqual(p.lvl[1]);
-      expect(p.floors).toBeGreaterThanOrEqual(1);
+      expect(p.floors, p.name).toBeGreaterThanOrEqual(3);
+      expect(p.floors, p.name).toBeLessThanOrEqual(5);
       for (const before of pathsInto(p.from)) expect(before.lvl[1]).toBeLessThan(p.lvl[0]);
     }
   });

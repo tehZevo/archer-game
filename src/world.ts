@@ -73,7 +73,7 @@ export const TOWNS: readonly Town[] = [
 // and a path's tier is its start town's depth + 1. Each path's floors run
 // through its area's own mix of the shared layouts (see LAYOUTS in floor.ts).
 export const PATHS: readonly Path[] = [
-  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 2, lvl: [1, 10], layouts: { stack: 3, open: 2 } },
+  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 5, lvl: [1, 10], layouts: { stack: 3, open: 2 } },
   { id: 'woods', name: 'Whispering Woods', from: ['driftwood'], to: ['fernwick'], floors: 3, lvl: [11, 20], layouts: { stack: 5, zigzag: 3, open: 1 } },
   { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick'], to: ['mossgate'], floors: 4, lvl: [21, 30], layouts: { stack: 3, open: 4 } },
   { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 4, lvl: [31, 40], layouts: { stack: 4, zigzag: 3, open: 1 } },

@@ -303,10 +303,10 @@ describe('places (a town, or a path and a floor)', () => {
   it('a path\'s floors are followed by the town it ends in', () => {
     expect(isTown(climb(1))).toBe(true);   // Saltwick Port
     expect(isTown(climb(2))).toBe(false);  // Sunlit Shore 1
-    expect(isTown(climb(3))).toBe(false);  // Sunlit Shore 2
-    expect(isTown(climb(4))).toBe(true);   // Driftwood Rest
-    expect(isTown(climb(5))).toBe(false);  // Whispering Woods 1
-    expect(isTown(climb(8))).toBe(true);   // Fernwick Hamlet
+    expect(isTown(climb(6))).toBe(false);  // Sunlit Shore 5
+    expect(isTown(climb(7))).toBe(true);   // Driftwood Rest
+    expect(isTown(climb(8))).toBe(false);  // Whispering Woods 1
+    expect(isTown(climb(11))).toBe(true);  // Fernwick Hamlet
   });
 
   it('a place reads as its area (no floor number) or its town', () => {
@@ -353,7 +353,7 @@ describe('places (a town, or a path and a floor)', () => {
   });
 
   it('the last floor of a path is its end (the boss floor)', () => {
-    expect(isPathEnd({ path: 'shore', floor: 2 })).toBe(true);
+    expect(isPathEnd({ path: 'shore', floor: 5 })).toBe(true);
     expect(isPathEnd({ path: 'shore', floor: 1 })).toBe(false);
     expect(isPathEnd({ path: 'woods', floor: 3 })).toBe(true);
     expect(isPathEnd({ path: 'woods', floor: 2 })).toBe(false);
@@ -362,7 +362,7 @@ describe('places (a town, or a path and a floor)', () => {
 
   it('a path leads on to its town; a town leads up its leftmost path', () => {
     expect(placeKey(nextPlace({ path: 'shore', floor: 1 }))).toBe('shore-2');
-    expect(placeKey(nextPlace({ path: 'shore', floor: 3 }))).toBe('driftwood');
+    expect(placeKey(nextPlace({ path: 'shore', floor: 5 }))).toBe('driftwood');
     expect(placeKey(nextPlace({ town: 'driftwood' }))).toBe('woods-1');
   });
 

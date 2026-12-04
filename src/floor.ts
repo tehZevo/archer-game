@@ -21,19 +21,24 @@ export function areaMobs(area: string): MobType[] {
     .slice(0, AREA_MOB_CAP);
 }
 
-/** A floor's two enemy types, in the order the area's mobs climb. Its mobs
- *  (sorted by level) give 2n-1 slots — one mob, then a pair, then the next
- *  mob — spread evenly over the path's floors, so the pairing climbs as you
- *  do. The pair straddles, which keeps the ground slab busy while the blocks
- *  above set the ramp. */
-export function floorMobs(place: { path: string; floor: number }): [string, string] {
+/** A floor's enemy types: a straddling pair, plus a third on about half of
+ *  them. The area's mobs (sorted by level) are walked as overlapping pairs —
+ *  mob 1 with 2, then 3 with 4, and so on — spread evenly over the path's
+ *  floors, so the pairing climbs as you do. The last pair starts one short of
+ *  the top of the pool so it has both of its mobs; the floor's own seed rolls
+ *  a third from the rest of the set, which is what keeps a 6-mob area from
+ *  showing the same four on every floor. */
+export function floorMobs(place: { path: string; floor: number }, rng: () => number = Math.random): string[] {
   const pool = areaMobs(areaOf(place)).slice().sort((a, b) => a.lvl - b.lvl);
   const last = pool.length - 1;
   const floors = pathById(place.path)?.floors ?? pool.length;
   // how far up the path this floor is, 0..1 (a one-floor path is the whole way)
   const up = floors > 1 ? Math.min((place.floor - 1) / (floors - 1), 1) : 1;
-  const i = Math.min(Math.floor(up * last), last);
-  return [pool[i].n, pool[Math.min(i + 1, last)].n];
+  const i = Math.min(Math.floor(up * Math.max(last - 1, 0)), last);
+  const types = [pool[i].n, pool[Math.min(i + 1, last)].n];
+  const spare = pool.filter((m) => !types.includes(m.n));
+  if (spare.length && chance(rng, 0.5)) types.push(pick(rng, spare).n);
+  return types;
 }
 
 /** Enemies in a platform's group, by its walkable tiles: 4 on the
@@ -169,14 +174,16 @@ function hangClimb(rng: () => number, c: Climb, tops: Platform[], roomy?: (t: Pl
   return top;
 }
 
-/** A platform fields one of the floor's two enemies (half the time) or both. */
-const zoneTypes = (mrng: () => number, pair: [string, string]): string[] =>
-  (mrng() < 0.5 ? [pair[mrng() < 0.5 ? 0 : 1]] : [...pair]);
+/** A platform fields one of the floor's enemies, or two of them, never more. */
+const zoneTypes = (mrng: () => number, types: readonly string[]): string[] => {
+  const pool = [...new Set(types)];
+  return pool.length < 2 || mrng() < 0.5 ? [pick(mrng, pool)] : pool.slice(0, 2);
+};
 
 /** Most platforms hold a group: 4 enemies on the shortest tops, up to 8 on
  *  the longest, spread over the on-screen flat top tiles (block i). The
  *  enemy types draw from the floor's own enemy stream, mrng. */
-function spawnGroup(rng: () => number, mrng: () => number, shape: Shape, top: Platform, i: number, pair: [string, string]): Spawn | null {
+function spawnGroup(rng: () => number, mrng: () => number, shape: Shape, top: Platform, i: number, types: readonly string[]): Spawn | null {
   if (!chance(rng, 0.85)) return null;
   const spots = shape.tiles
     .filter((t) => !t.inner && !t.slope && t.x >= 0 && t.x + TILE <= WORLD.w)
@@ -184,7 +191,7 @@ function spawnGroup(rng: () => number, mrng: () => number, shape: Shape, top: Pl
   if (!spots.length) return null;
   const xs = spots.map((s) => s.x);
   return {
-    x: Math.round(top.x + top.w / 2), y: top.y, types: zoneTypes(mrng, pair), spots,
+    x: Math.round(top.x + top.w / 2), y: top.y, types: zoneTypes(mrng, types), spots,
     cap: groupSize(spots.length), minX: Math.min(...xs), maxX: Math.max(...xs), block: i + 1,
   };
 }
@@ -196,11 +203,11 @@ export const GROUND_CAP = 7;
 export const groundSize = (): number =>
   Math.min(GROUND_CAP, groupSize(Math.floor((WORLD.w - 48) / TILE)));
 
-/** The ground slab is one zone holding up to `cap` enemies of both types. */
-function groundSpawn(ground: Platform, pair: [string, string], cap = groundSize()): Spawn {
+/** The ground slab is one zone holding up to `cap` enemies of its one or two types. */
+function groundSpawn(ground: Platform, types: readonly string[], cap = groundSize()): Spawn {
   const spots: { x: number; y: number }[] = [];
   for (let x = 48; x <= WORLD.w - 48; x += TILE) spots.push({ x, y: ground.y });
-  return { x: WORLD.w / 2, y: ground.y, types: [...pair], spots, cap, minX: 24, maxX: WORLD.w - 24 };
+  return { x: WORLD.w / 2, y: ground.y, types: [...new Set(types)].slice(0, 2), spots, cap, minX: 24, maxX: WORLD.w - 24 };
 }
 
 /** The exit portal on the summit's walkable top (`tops`, the highest block's
@@ -246,7 +253,7 @@ export function generateFloor(place: Place): Floor {
   if (isTown(place)) return trim(townFloor(place.town, rng));
   const ground = groundSlab();
   const mrng = seeded(hashStr(seedId + '-mobs'));
-  const pair = floorMobs(place);
+  const pair = floorMobs(place, mrng);
   const c: Climb = { ground, platforms: [ground], ropes: [], ladders: [] };
   const spawns: Spawn[] = [];
   const layout = pickLayout(seeded(hashStr(seedId + '-layout')), pathById(place.path)?.layouts);
