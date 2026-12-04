@@ -173,7 +173,7 @@ function plungingVolley(r: SkillRank): void {
   game.fx.push({ type: 'emberHalo', x: player.x, y: feet, t: FX_DUR.emberHalo, follow: true });
   game.fx.push({ type: 'emberFan', x: player.x, y: feet - P.EMBER_RING, t: FX_DUR.emberFan });
   emberFlares(tg, feet);
-  tg.forEach((m) => applyStatus(m, 'burn', { stacks: P.EMBER_BURN_STACKS, dur: P.EMBER_BURN_DUR, dot: P.EMBER_BURN_DOT }));
+  tg.forEach((m) => applyStatus(m, 'burn', { dur: P.EMBER_BURN_DUR, dot: P.EMBER_BURN_DOT }));
   // the rain's bolts (Twin Echoes doubles them) land together, a beat after the ring
   later(0.08, () => alive(tg).forEach((m) => damage(m, r.dmg, { noFx: true, hits: shotCount(r) })));
 }

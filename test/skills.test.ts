@@ -9,7 +9,7 @@ import { activeSkill, skillStats, shotCount } from '../src/progress';
 import { cast } from '../src/skills';
 import { game, gotoPlace, player, spawnMob } from '../src/state';
 import { surfaceYAt } from '../src/surface';
-import { stacksOf } from '../src/status';
+import { hasStatus } from '../src/status';
 
 // The kit: the four keys' skills, their upgrades, and how they chain.
 
@@ -804,7 +804,7 @@ describe('Crystal Tide (E) and Ember Rain (E in the air)', () => {
     step(8);
     tap('e');
     step(1);
-    expect(stacksOf(under, 'burn')).toBe(P.EMBER_BURN_STACKS);
+    expect(hasStatus(under, 'burn')).toBe(true);
     const burn = under.effects!.find((e) => e.kind === 'burn')!;
     expect(burn.t).toBeGreaterThan(P.EMBER_BURN_DUR - 0.1);
     expect(burn.dot).toBe(P.EMBER_BURN_DOT);

@@ -30,7 +30,7 @@ import { labelShadow, text, textWidth } from './font';
 import { tinyText, tinyWidth } from './tinyfont';
 import { dpsNow } from './dummydps';
 import { bubbleFor, SELF } from './chat';
-import { STATUS, stacksOf } from './status';
+import { hasStatus, STATUS } from './status';
 import { chair, type ChairKind } from './chairs';
 import { drawChair, sitLift } from './chairdraw';
 import type { DpsRead, Mob } from './types';
@@ -184,12 +184,12 @@ export function drawMob(m: Mob): void {
   }
 
   // a burning enemy has little flames licking up over it while it lasts
-  if (stacksOf(m, 'burn')) drawLoop('burning', m.x, m.y + m.h / 2, performance.now() / 1000, 8);
-  // status effects: a coloured pip per effect (one per stack) over its head
+  if (hasStatus(m, 'burn')) drawLoop('burning', m.x, m.y + m.h / 2, performance.now() / 1000, 8);
+  // status effects: one coloured pip per effect over its head
   if (m.effects?.length) {
-    let px = Math.round(m.x) - 1 - (m.effects.reduce((n, e) => n + e.stacks, 0) - 1) * 2;
+    let px = Math.round(m.x) - 1 - (m.effects.length - 1) * 2;
     const py = Math.round(m.y) - (m.stun > 0 ? 11 : 5);
-    for (const e of m.effects) for (let i = 0; i < e.stacks; i++) {
+    for (const e of m.effects) {
       ctx.fillStyle = '#000'; ctx.fillRect(px - 1, py - 1, 4, 4);
       ctx.fillStyle = STATUS[e.kind].col; ctx.fillRect(px, py, 2, 2);
       px += 4;
