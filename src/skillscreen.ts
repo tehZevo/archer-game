@@ -6,7 +6,7 @@ import { text } from './font';
 import { wrap } from './util';
 import { dev } from './dev';
 import { ICON, skillIcon } from './icons';
-import { branchLocked, canSpendSp, isLearned, JOBS, skillRows, spendSkill, taken, upgradesOf } from './progress';
+import { branchLocked, canSpendSp, isLearned, JOBS, skillCd, skillRows, spendSkill, taken, upgradesOf } from './progress';
 import type { PauseMenu, SkillKey } from './types';
 
 /* ============================================================
@@ -98,7 +98,7 @@ export function statLines(k: SkillKey, cols = 99): string[] {
   if (s.passive) return [];
   const lines = [`MP ${s.mp}`];
   if (s.dmg) lines.push(`DMG ${s.dmg}%${s.hits && s.hits > 1 ? ` X${s.hits}` : ''}${s.targets ? ` / ${s.targets} FOES` : ''}`);
-  if (s.cd) lines.push(`CD ${s.cd}S`);
+  if (s.cd) lines.push(`CD ${skillCd(k)}S`);
   // each line is wrapped to the panel width so the trailing "FOES" never spills
   return lines.flatMap((l) => wrap(l, cols));
 }

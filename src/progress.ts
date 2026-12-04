@@ -1,5 +1,5 @@
 import type { JobDef, SkillDef, SkillKey, SkillRank, StatKey } from './types';
-import { SKILLS, P } from './config';
+import { OVERDRAW_SKILLS, SKILLS, P } from './config';
 import { baseWatt } from './gear';
 import { player } from './state';
 import { dev } from './dev';
@@ -168,7 +168,7 @@ export function skillStats(key: SkillKey): SkillRank {
   const s = activeSkill(key);
   return {
     mp: s.mp,
-    dmg: s.dmg / 100,
+    dmg: (s.dmg / 100) * (overdrawn(s.id) ? 1 + passiveBonus('overdraw') : 1),
     // The skill's own shots. Twin Echoes is a separate multiplier (see shots()):
     // keeping the two apart is what lets the shadow's arrows ride the same
     // damage-number stack as the base volley instead of colliding with it.
@@ -188,6 +188,15 @@ export function passiveBonus(key: SkillKey): number {
 }
 
 export const isLearned = (key: SkillKey): boolean => player.ranks[activeSkill(key).id];
+
+/** Is this skill one Overdraw is driving (it's on the list and you've learned it)? */
+export const overdrawn = (key: SkillKey): boolean => OVERDRAW_SKILLS.includes(key) && passiveBonus('overdraw') > 0;
+
+/** A skill's cooldown as you cast it: its own, plus Overdraw's penalty. */
+export const skillCd = (key: SkillKey): number => SKILLS[key].cd + (overdrawn(key) ? P.OVERDRAW_CD : 0);
+
+/** Seconds to recharge one Electric Blitz charge (Overdraw slows it too). */
+export const blitzChargeT = (): number => P.BLITZ_CHARGE_T + (overdrawn('electric-blitz') ? P.OVERDRAW_CD : 0);
 
 /** The most Fervor stacks you can hold: the base cap, raised by Eye of the Storm. */
 export const fervorMax = (): number => P.FERVOR_MAX + passiveBonus('eye-of-the-storm');

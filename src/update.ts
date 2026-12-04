@@ -13,7 +13,7 @@ import { cast } from './skills';
 import { updateRush } from './rush';
 import { updateRapid } from './rapid';
 import { AIR_FORM, aimDir, rushHolding } from './castrules';
-import { activeSkill } from './progress';
+import { activeSkill, blitzChargeT } from './progress';
 import { sfx } from './audio';
 import { decayBoost, waveRate } from './boost';
 import { talk, updateEconomy } from './economy';
@@ -79,11 +79,12 @@ function tickPlayer(dt: number): void {
     player.mp = Math.min(player.mpMax, player.mp + player.mpMax * P.REGEN_FRAC);
     if (player.combatT <= 0) player.hp = Math.min(player.hpMax, player.hp + player.hpMax * P.REGEN_FRAC);
   }
-  // Electric Blitz banks its charges: one refills every 4s, and a linked
-  // skill (see skills.ts) shaves time off the charge currently filling.
-  if (player.blitz.charges < P.BLITZ_MAX && (player.blitz.t += dt) >= P.BLITZ_CHARGE_T) {
+  // Electric Blitz banks its charges: one refills every 4s (6s with
+  // Overdraw), and a linked skill (see skills.ts) shaves time off the charge
+  // currently filling.
+  if (player.blitz.charges < P.BLITZ_MAX && (player.blitz.t += dt) >= blitzChargeT()) {
     player.blitz.charges++;
-    player.blitz.t = player.blitz.charges >= P.BLITZ_MAX ? 0 : player.blitz.t - P.BLITZ_CHARGE_T;
+    player.blitz.t = player.blitz.charges >= P.BLITZ_MAX ? 0 : player.blitz.t - blitzChargeT();
     player.readyT['rush-toss'] = READY_FLASH; // a charge is back: the Q icon flashes
   }
   for (const k of Object.keys(player.cd)) {

@@ -2,7 +2,7 @@ import { LINKED_SKILLS, P, SKILLS } from './config';
 import { game, player, USE_FLASH } from './state';
 import { airborneInBox } from './combat';
 import { surfaceBetween, surfaceYAt } from './physics';
-import { activeSkill, isLearned, skillStats } from './progress';
+import { activeSkill, isLearned, skillCd, skillStats } from './progress';
 import type { SkillKey, SkillRank } from './types';
 import { chainsZ, linkable, linkHeld, startLinks } from './links';
 import { AIR_FORM, AIR_MIN_H, aimDir, aimsAfresh, FREEZE_CAST, castTime, cdSlot, delayTime, rushHolding } from './castrules';
@@ -138,7 +138,7 @@ function pay(key: SkillKey, kind: SkillKey, airborne: boolean, r: SkillRank, lin
   }
   player.usedT[slot] = USE_FLASH; // the bar flashes the key you just pressed
   player.mp -= r.mp;
-  player.cd[slot] = player.cdMax[slot] = SKILLS[kind].cd;
+  player.cd[slot] = player.cdMax[slot] = skillCd(kind);
   player.casting.key = kind; // the use time belongs to this skill (see castrules)
   // A rush's cast is its slide plus the toss that ends it (see castTime), so
   // the move commits the player for both and the recovery starts after the toss.

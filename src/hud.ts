@@ -22,7 +22,7 @@ import { drawMenu } from './menudraw';
 import { drawMinimap } from './minimapdraw';
 import { boost, waveRate } from './boost';
 import { ICON, shadeIcon, skillIcon, statusIcon } from './icons';
-import { activeSkill, expBar, fervorMax, isLearned } from './progress';
+import { activeSkill, blitzChargeT, expBar, fervorMax, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
 import { bubbleUp } from './combat';
@@ -125,7 +125,7 @@ function skillSlot(k: SkillKey, cs: string, x: number, y: number): void {
   let frac = Math.min(1, (player.cd[cs] || 0) / (player.cdMax[cs] || 1));
   // Electric Blitz banks charges rather than cooling down: with none left,
   // the recharge shows like a cooldown
-  if (s.id === 'electric-blitz' && player.blitz.charges <= 0) frac = 1 - player.blitz.t / P.BLITZ_CHARGE_T;
+  if (s.id === 'electric-blitz' && player.blitz.charges <= 0) frac = 1 - player.blitz.t / blitzChargeT();
   // Trefoil Tempest without the Fervor to spend shows dimmed
   const usable = !(s.id === 'trefoil-tempest' && player.fervor < P.TEMPEST_FERVOR);
   ctx.globalAlpha = usable ? 1 : 0.4;
@@ -142,7 +142,7 @@ function skillSlot(k: SkillKey, cs: string, x: number, y: number): void {
     }
     if (player.blitz.charges < P.BLITZ_MAX) {
       ctx.fillStyle = '#6fd3ff';
-      ctx.fillRect(x + 1, y + ICON - 1, Math.round((ICON - 2) * player.blitz.t / P.BLITZ_CHARGE_T), 1);
+      ctx.fillRect(x + 1, y + ICON - 1, Math.round((ICON - 2) * player.blitz.t / blitzChargeT()), 1);
     }
   }
   // the flash that plays as the cooldown runs out, so you know you can press it

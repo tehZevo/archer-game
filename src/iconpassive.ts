@@ -106,4 +106,17 @@ export const PASSIVE_GLYPHS: Partial<Record<SkillKey, string[]>> = {
     '.II.....I.',
     '...IIIII..',
   ],
+  // Overdraw: a bow bent past its limit, the arrow pulled all the way back
+  'overdraw': [
+    '...WW.....',
+    '..L..W....',
+    '.L....W...',
+    'L......W..',
+    'oxxxxxxwRR',
+    'L......W..',
+    '.L....W...',
+    '..L..W....',
+    '...WW.....',
+    '..........',
+  ],
 };

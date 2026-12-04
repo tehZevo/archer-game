@@ -63,6 +63,11 @@ When an issue is picked up, link the PR to it (`Fixes #<n>` / `Closes #<n>` in t
 - Menus and windows drive on four keys — Up/Down, Left/Right, Z, Esc (see `specs/input/spec.md`). Add a fifth only with the human's approval.
 - Types are declared in `src/types.ts` and imported with `import type`.
 
+## Skills
+
+- Every skill is a single purchase: there are no ranks.
+- Every skill costs 1 SP.
+
 ## Code style
 
 - Prefer clean, concise, DRY code: factor out repetition into small, well-named helpers instead of copy-pasting.

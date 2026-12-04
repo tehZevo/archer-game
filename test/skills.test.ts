@@ -929,6 +929,37 @@ describe('Trefoil Tempest (R)', () => {
   });
 });
 
+describe('Overdraw (passive)', () => {
+  it('Rush Toss hits 20% harder', () => {
+    learn(30);
+    const plain = skillStats('rush-toss').dmg;
+    player.ranks['overdraw'] = true;
+    expect(skillStats('rush-toss').dmg).toBeCloseTo(plain * 1.2, 9);
+  });
+
+  it('leaves Double Shot\'s damage alone', () => {
+    learn(30, 'double-shot');
+    const plain = skillStats('double-shot').dmg;
+    player.ranks['overdraw'] = true;
+    expect(skillStats('double-shot').dmg).toBe(plain);
+  });
+
+  it('Rush Toss cools down 2s slower', () => {
+    learn(30, 'overdraw');
+    dummy(130);
+    cast('rush-toss');
+    expect(player.cd['rush-toss']).toBe(SKILLS['rush-toss'].cd + 2);
+  });
+
+  it('an Electric Blitz charge takes 2s longer to refill', () => {
+    learn(60, 'electric-blitz', 'overdraw');
+    player.blitz.charges = 0;
+    player.blitz.t = 0;
+    step(Math.ceil(P.BLITZ_CHARGE_T / P.STEP) + 1); // the plain recharge time
+    expect(player.blitz.charges).toBe(0);
+  });
+});
+
 describe('Haste (passive)', () => {
   afterEach(() => { player.ranks['haste'] = false; });
 
