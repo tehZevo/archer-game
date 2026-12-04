@@ -27,6 +27,7 @@ export const TOWN_LOOKS: Record<string, Extra[]> = {
   'Sporehollow Camp': [hair(3), ...eyes(VIOLET, RED)],    // lavender
   'Glimmerdeep Town': [hair(12), ...eyes(BLUE, VIOLET)],  // violet
   'Gearholm City': [hair(15), ...eyes(HAZEL, AMBER)],     // slate
+  'Treetop Rest': [...eyes(GREEN, HAZEL)],                // every hair colour is spoken for: leaf-green eyes
   'Reedmouth Village': [hair(4), ...eyes(HAZEL, GREEN)],  // mint
   'Tidewatch Outpost': [hair(2), ...eyes(BLUE, BROWN)],   // navy
   'Wrackhaven Cove': [hair(17), ...eyes(GREEN, BLUE)],    // copper

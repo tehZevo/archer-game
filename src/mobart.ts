@@ -38,6 +38,10 @@ export const IDLE_PLANS: readonly PlanKind[] = ['quad', 'bug', 'hopper', 'biped'
 /** The jump frame's index (rising and falling alike), and the plans that paint one. */
 export const JUMP = IDLE + IDLE_FRAMES;
 export const JUMP_PLANS: readonly PlanKind[] = ['hopper'];
+/** Does this enemy's sheet carry idle frames, and a jump frame? Its plan
+ *  decides, or a bouncing blob (it hops like a hopper). */
+export const paintsIdle = (name: string): boolean => IDLE_PLANS.includes(MOB_ART[name].plan.kind) || !!MOB_ART[name].plan.feat.bounce;
+export const paintsJump = (name: string): boolean => JUMP_PLANS.includes(MOB_ART[name].plan.kind) || !!MOB_ART[name].plan.feat.bounce;
 /** Which beat of the idle frame f0 is (0-3), or -1 if it isn't an idle frame. */
 const idleBeat = (f0: number): number => (f0 >= IDLE ? f0 - IDLE : -1);
 
@@ -183,8 +187,10 @@ const flier = (feat: { beak?: boolean; stripes?: boolean; antennae?: boolean; ge
   p(cx - 1, h - 2, OUT, 3, 1); // tail or stinger
 });
 
-/** A round floating or oozing body. Features: tentacles, drips, sparkle, hood. */
-const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; hood?: boolean; spots?: boolean }): Plan => plan('blob', feat, (p, f0, L) => {
+/** A round floating or oozing body. Features: tentacles, drips, sparkle, hood;
+ *  bounce makes it a see-through slime that hops (see bouncer). */
+const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; hood?: boolean; spots?: boolean; bounce?: boolean; leaf?: boolean; vine?: boolean }): Plan => plan('blob', feat, (p, f0, L) => {
+  if (feat.bounce) { bouncer(p, f0, L, feat); return; }
   // hurt: eyes screwed shut, mouth open (the body keeps its natural height)
   // drips and tentacles at half the rate of the sparkle
   const hurt = f0 === HURT, f = hurt ? 1 : f0 >> 1, tw = hurt ? 1 : f0;
@@ -200,6 +206,33 @@ const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; ho
   if (feat.drip) { p(2, h - 2, L.d, w - 4, 2); }
   if (feat.sparkle) { const s = tw % 2; p(w - 2 - s, 0, L.a); p(1 + s, bh - 2, L.a); }
 });
+
+/** A bouncing slime (#714): a see-through jelly (its body and core colours
+ *  carry alpha) that squashes and stretches as it hops. Its body fills the
+ *  cell's width at rest with two rows of headroom; squashed it drops two more,
+ *  stretched (in the air) it is narrower and reaches the top.
+ *  Walk: squash, rest, stretch, rest. Idle: a slow wobble, blinking on beat 2.
+ *  Hurt: squashed flat, eyes shut, mouth open. Features: a leaf caught inside
+ *  it, or a vine wound round it. */
+function bouncer(p: MobPaint, f0: number, L: Look, feat: Feats): void {
+  const hurt = f0 === HURT, idle = idleBeat(f0), { w, h } = L;
+  const shape = hurt ? 'squash' : f0 === JUMP ? 'stretch' : idle >= 0 ? (idle % 2 ? 'sag' : 'rest')
+    : (['squash', 'rest', 'stretch', 'rest'] as const)[f0];
+  const top = { rest: 2, sag: 3, squash: 4, stretch: 0 }[shape], inset = shape === 'stretch' ? 2 : 0;
+  const bw = w - inset * 2, bh = h - top;
+  oval(p, inset, top, bw, bh, L.c);
+  oval(p, inset + 3, top + Math.floor(bh / 2), bw - 6, Math.ceil(bh / 2) - 1, L.d, L.d); // the denser core, settled low
+  if (feat.leaf) { p(inset + 4, h - 4, L.a, 3, 1); p(inset + 5, h - 5, L.a); } // a leaf caught inside
+  if (feat.vine) { // a vine wound round it, a leaf sprouting from the top
+    for (let x = 1; x < bw - 1; x++) p(inset + x, top + 2 + Math.floor((x * (bh - 4)) / bw), L.a);
+    p(inset + bw - 5, top, L.a, 2, 1); p(inset + bw - 4, top + 1, L.a);
+  }
+  p(inset + 2, top + 2, L.l, 2, 1); p(inset + 2, top + 3, L.l); // a shine
+  const ey = top + Math.floor(bh / 2) - 2, ex = inset + bw - 6;
+  if (idle >= 0) { lookEye(p, ex, ey, L, idle === 2, 2); lookEye(p, ex - 4, ey, L, idle === 2, 2); }
+  else { eye(p, ex, ey, L, hurt, 2); eye(p, ex - 4, ey, L, hurt, 2); }
+  if (hurt) p(ex - 2, ey + 3, OUT, 2, 2);
+}
 
 /** Upright on two legs. Features: cap (mushroom), helm, key (wind-up), crystal, rocky, glow. */
 const biped = (feat: { cap?: boolean; helm?: boolean; key?: boolean; crystal?: boolean; rocky?: boolean; arms?: boolean }): Plan => plan('biped', feat, (p, f0, L) => {
@@ -319,6 +352,9 @@ export const MOB_ART: Record<string, { look: Look; plan: Plan }> = {
   'Poison Frog': { look: L(16, 11, '#3a6ae0', '#1a2a6a', '#f0e040', '#101010', '#f0e040'), plan: hopper({ mouth: true }) },
   Ram: { look: L(22, 18, '#8a8478', '#4a4438', '#c8c0b0', '#101010', '#e8d8a0'), plan: quad({ horns: true }) },
   'Ember Crawler': { look: L(18, 12, '#8a2a1a', '#4a140a', '#ff8a3a', '#ffe070', '#ffb040'), plan: bug({ spikes: true }) },
+  // Canopy Climb (#714): see-through slimes, bouncing
+  'Canopy Slime': { look: L(16, 14, '#6ae08ab0', '#2e9a54c0', '#f0fff4', '#0a2010', '#3a8a2a'), plan: blob({ bounce: true, leaf: true }) },
+  'Vine Slime': { look: L(18, 15, '#3aa868b8', '#1a6a3ac8', '#d8ffe0', '#06180a', '#1e4a14'), plan: blob({ bounce: true, vine: true }) },
   'Bog Slime': { look: L(18, 14, '#7a5a8a', '#4a3a5a', '#c8a8d8', '#1a1020', '#a8c060'), plan: blob({ drip: true, spots: true }) },
   Toadstool: { look: L(20, 22, '#d83a3a', '#6a4a4a', '#f0e4d0', '#1a1010', '#ffffff'), plan: biped({ cap: true }) },
   'Quartz Golem': { look: L(18, 24, '#e8dce8', '#a898b0', '#ffffff', '#ff70b0', '#ffb0d8'), plan: biped({ crystal: true, arms: true }) },

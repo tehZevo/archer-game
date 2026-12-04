@@ -168,6 +168,20 @@ export const BACKDROPS: Record<string, Backdrop> = {
     far: CLOUDS('#ffffff22', 6, 6, 3),
     mid: NONE,
   },
+  'Canopy Climb': { // inside the crown of a tower-tall tree: its trunk, its limbs, vines hanging everywhere
+    far: (p) => {
+      p(96, 0, '#1a120ca0', 64, LAYER); p(100, 0, '#2a1e14a0', 6, LAYER); // the great trunk
+      scatter(5, 90, (x, y, r) => { const s = x < 128 ? -1 : 1; for (let i = 0; i < 40 + r * 40; i++) p(128 + s * (32 + i), y - i * 0.4, '#1a120ca0', 1, 6 - Math.floor(i / 16)); }); // its limbs, tapering
+      scatter(6, 91, (x, y, r) => blob(p, x, y, 16 + Math.round(r * 10), '#0e2a1880')); // leaf masses
+    },
+    mid: (p) => scatter(9, 92, (x, y, r) => { // vines hanging down, swagged leaves along them
+      const len = 60 + Math.round(r * 120);
+      const sway = (i: number): number => x + Math.round(3 * Math.sin(i * 0.06 + r * 6));
+      for (let i = 0; i < len; i++) p(sway(i), y + i, '#06160ad8', 3, 1);
+      for (let i = 10; i < len; i += 12) { const l = i % 24 ? 3 : -5; p(sway(i) + l, y + i, '#0a2410d8', 5, 3); p(sway(i) + l + 1, y + i, '#14361ad8', 3, 1); }
+    }),
+    particles: { kind: 'leaves', cols: ['#3f8a34', '#6ab84a', '#2a6a26'], n: 12 },
+  },
   'Whispering Woods': {
     far: (p) => scatter(7, 6, (x, _y, r, i) => trunk(p, x, 3 + Math.round(r * 3), '#0e2a1c80', i + 10)),
     mid: (p) => scatter(4, 7, (x, y, r, i) => { trunk(p, x, 6 + Math.round(r * 4), '#0a2216a0', i + 20); blob(p, x + 4, y, 14, '#123a24a0'); }),

@@ -118,6 +118,11 @@ export const PROPS: Record<string, Prop[]> = {
     palm,
     (p) => { p(6, B - 6, '#e8c98a', 12, 6); p(8, B - 10, '#e8c98a', 8, 4); p(10, B - 13, '#e8c98a', 4, 3); p(11, B - 15, '#e8643c', 1, 3); p(12, B - 15, '#ff9f6b', 2, 1); p(9, B - 4, '#bf9353', 2, 2); }, // a sandcastle
   ],
+  'Canopy Climb': [
+    (p) => { for (let i = 0; i < 9; i++) p(10 + Math.round(2 * Math.sin(i * 0.8)), B - 1 - i * 2, '#1e4a1e', 3, 2); for (const [x, y] of [[13, B - 6], [6, B - 11], [14, B - 15]]) { p(x, y, '#3f8a34', 4, 2); p(x, y, '#6ab84a', 3, 1); } }, // a vine reaching up
+    (p) => { p(6, B - 5, '#5a4a36', 13, 5); p(6, B - 5, '#7a6a50', 13, 1); for (const [x, w] of [[4, 6], [12, 7]]) { p(x, B - 9, '#d8b070', w, 2); p(x + 1, B - 10, '#f0d090', w - 2, 1); } }, // bracket fungus on a stub
+    (p) => { disc(p, 12, B - 4, 7, '#6a5034'); p(5, B - 5, '#8a6a44', 15, 2); p(8, B - 7, '#c8d8e8', 2, 2); p(11, B - 7, '#a8d0e8', 2, 2); p(14, B - 7, '#c8d8e8', 2, 2); }, // a nest of eggs
+  ],
   'Whispering Woods': [
     (p) => { disc(p, 12, B - 6, 7, '#2e6a2e'); disc(p, 9, B - 8, 4, '#3f8a3a'); disc(p, 15, B - 5, 4, '#245a26'); p(14, B - 9, '#e8643c'); p(8, B - 5, '#e8643c'); }, // a berry bush
     (p) => { p(8, B - 8, '#6a4a2a', 9, 8); p(8, B - 8, '#8a6a44', 9, 2); p(10, B - 7, '#a88a60', 5, 1); shroom(p, 18, 3, 2, '#e8dcc8', '#c8503a', '#fff'); }, // a stump

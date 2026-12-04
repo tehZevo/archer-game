@@ -308,6 +308,9 @@ export const MOB_TYPES: MobType[] = [
   // Whispering Woods (the crawlers, Lv.16-20)
   { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Whispering Woods'], drops: ['Rock Shard'] },
   { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Whispering Woods'], drops: ['Ember Shard'] },
+  // Canopy Climb (the bouncing slimes, Lv.11-20; #714)
+  { n: 'Canopy Slime', lvl: 11, hp: 115, ...mobSize('Canopy Slime'), spd: 70, dmg: 3.4, col: '#6ae08a', areas: ['Canopy Climb'], drops: ['Canopy Gel'], jump: true },
+  { n: 'Vine Slime', lvl: 17, hp: 150, ...mobSize('Vine Slime'), spd: 60, dmg: 4.5, col: '#3aa868', areas: ['Canopy Climb'], drops: ['Vine Tendril'], jump: true },
   // Misty Riverbank (the frogs and otter, Lv.21-25)
   { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drops: ['Frog Leg'], jump: true },
   { n: 'Otter', lvl: 23, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drops: ['Otter Pelt'] },
