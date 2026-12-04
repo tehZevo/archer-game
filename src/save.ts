@@ -235,5 +235,4 @@ export function startRun(): void {
   const b = runBonus();
   wallet.coins += b.coins;
   wallet.hp = Math.min(CARRY_MAX, wallet.hp + b.potions);
-  player.sp += b.sp;
 }
