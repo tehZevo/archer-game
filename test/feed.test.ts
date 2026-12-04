@@ -6,8 +6,9 @@ import { killMob } from '../src/combat';
 import { COIN_LIFE, drops, pickUp } from '../src/economy';
 import { gearDrops, takeGear, type GearDrop } from '../src/gear';
 import { loadCheer } from '../src/cheer';
-import { logMsg, player } from '../src/state';
+import { gotoPlace, player } from '../src/state';
 import { chat } from '../src/chat';
+import { pathById } from '../src/world';
 
 /* The bottom-left feed: the game's one-line notes to you, drawn on the
    canvas in place of the old DOM log. Five lines tall, newest at the
@@ -38,10 +39,13 @@ describe('the message feed', () => {
     expect(feedLines(line.at + FEED_LIFE_MS + 1)).toHaveLength(0);
   });
 
-  it('keeps what you earn, and nothing the world tells you', () => {
-    logMsg('The way up is sealed. Defeat <b>Garden Snail</b> first.');
-    expect(chat.log.at(-1)).toMatchObject({ text: 'The way up is sealed. Defeat Garden Snail first.', name: '' });
-    expect(feed).toHaveLength(0);
+  it('puts world notices in the feed, not the chat log', () => {
+    pathById('tidepools')!.icy = true;
+    const chatLines = chat.log.length;
+    gotoPlace({ path: 'tidepools', floor: 1 });
+    expect(feed.at(-1)!.text).toBe('The ground here is icy: mind your footing.');
+    expect(chat.log).toHaveLength(chatLines);
+    delete pathById('tidepools')!.icy;
   });
 
   it('reports what a kill pays out, the gold you scoop up, and what you bag', () => {
