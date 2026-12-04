@@ -307,10 +307,11 @@ import { AREA_MOB_CAP, seeded, cleanEmote, clearEmotes, EMOTE_MS, EMOTES, emoteF
   const towns = TOWNS.map((t) => t.name);
   check('every town\'s stylist has an extra', towns.every((t) => TOWN_LOOKS[t]?.length), towns.filter((t) => !TOWN_LOOKS[t]?.length).join(', '));
   const extras = Object.values(TOWN_LOOKS).flat().map((e) => `${e.k}:${e.i}`);
-  check('extras are real, not basic, and each offered by one town', new Set(extras).size === extras.length
+  const hairExtras = extras.filter((x) => !x.startsWith('eyes:'));
+  check('extras are real, not basic, and each hair extra offered by one town', new Set(hairExtras).size === hairExtras.length
     && Object.values(TOWN_LOOKS).flat().every((e) => e.i < LOOK_COUNTS[e.k] && !isBasic(e.k, e.i)));
   void 0;
-  const allExtras = (['style', 'hair'] as const).flatMap((k) => Array.from({ length: LOOK_COUNTS[k] }, (_, i) => `${k}:${i}`).filter((x) => !isBasic(x.split(':')[0] as 'style', +x.split(':')[1])));
+  const allExtras = (['style', 'hair', 'eyes'] as const).flatMap((k) => Array.from({ length: LOOK_COUNTS[k] }, (_, i) => `${k}:${i}`).filter((x) => !isBasic(x.split(':')[0] as 'style', +x.split(':')[1])));
   check('every extra style and colour can be found in some town', allExtras.every((x) => extras.includes(x)), allExtras.filter((x) => !extras.includes(x)).join(', '));
   // the menu's LOOK row opens the stylist; keys go to it until it closes
   const mem = new Map<string, string>();

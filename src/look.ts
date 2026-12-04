@@ -1,7 +1,7 @@
 /* ============================================================
    LOOK
    How your archer looks: a body type, hair style, hair colour, skin
-   tone, outfit and hat, each a plain index into the lists below.
+   tone, eye colour, outfit and hat, each a plain index into the lists below.
    Hats (hatart.ts) are bought from a town stylist, never at creation. The first
    BASIC styles and colours are open to everyone; the rest are each
    offered by one town's stylist (see townlooks.ts). It's kept on this
@@ -11,7 +11,7 @@
 
 import { HATS } from './hatart';
 
-export interface Look { body: number; style: number; hair: number; skin: number; outfit: number; hat: number }
+export interface Look { body: number; style: number; hair: number; skin: number; eyes: number; outfit: number; hat: number }
 
 export const BODY_NAMES = ['FEMALE', 'MALE'] as const;
 
@@ -59,6 +59,19 @@ export const SKINS: readonly [string, string, string][] = [
   ['#6e4a32', '#4e3222', '#2e1c12'],
 ];
 
+/** Eye colours: [iris, the iris's dark top]. Black is everyone's; the rest
+ *  are offered by town stylists (townlooks.ts), two per town. */
+export const EYES: readonly [string, string][] = [
+  ['#3a3a46', '#1a1a22'], // black
+  ['#8b5a2b', '#4a2c18'], // brown
+  ['#3f8fd8', '#24497e'], // blue
+  ['#4aa86a', '#1f5a34'], // green
+  ['#a8863c', '#5a4520'], // hazel
+  ['#7a4cb0', '#3a2060'], // violet
+  ['#c03a34', '#6a1418'], // red
+  ['#d08a20', '#6a3c08'], // amber
+];
+
 /** Outfits: tunic, tunic shadow, cape, cape shadow. */
 export const OUTFITS: readonly [string, string, string, string][] = [
   ['#2fbfa4', '#1f8c78', '#2b5f8a', '#1d4466'], // teal and blue
@@ -76,17 +89,17 @@ export const STYLE_NAMES = [['LONG', 'PONYTAIL', 'TWIN TAILS'], ['SHORT', 'SHAGG
 
 /** How many styles and hair colours everyone has; the rest come from town
  *  stylists (the third style, either body's, is one town unlock). */
-export const BASIC: Partial<Record<keyof Look, number>> = { style: 2, hair: 7 };
+export const BASIC: Partial<Record<keyof Look, number>> = { style: 2, hair: 7, eyes: 1 };
 
 /** Hat names, by look.hat (0: none). */
 export const HAT_NAMES = ['NONE', ...HATS.map((h) => h.name)];
 
-export const LOOK_KEYS = ['style', 'hair', 'skin', 'outfit', 'hat'] as const;
+export const LOOK_KEYS = ['style', 'hair', 'skin', 'eyes', 'outfit', 'hat'] as const;
 export const LOOK_COUNTS: Record<keyof Look, number> = {
-  body: BODY_NAMES.length, style: STYLE_NAMES[0].length, hair: HAIR_COLS.length, skin: SKINS.length, outfit: OUTFITS.length, hat: HAT_NAMES.length,
+  body: BODY_NAMES.length, style: STYLE_NAMES[0].length, hair: HAIR_COLS.length, skin: SKINS.length, eyes: EYES.length, outfit: OUTFITS.length, hat: HAT_NAMES.length,
 };
 
-export const DEFAULT_LOOK: Look = { body: 0, style: 0, hair: 0, skin: 0, outfit: 0, hat: 0 };
+export const DEFAULT_LOOK: Look = { body: 0, style: 0, hair: 0, skin: 0, eyes: 0, outfit: 0, hat: 0 };
 
 /** A look with every field a whole number in range (bad or missing → 0). */
 export function cleanLook(v: unknown): Look {
@@ -112,7 +125,7 @@ export function stepLook(l: Look, k: keyof Look, d: number, offered?: (k: keyof 
 }
 
 /** A short key for caching baked frames. */
-export const lookKey = (l: Look): string => `${l.body}.${l.style}.${l.hair}.${l.skin}.${l.outfit}.${l.hat}`;
+export const lookKey = (l: Look): string => `${l.body}.${l.style}.${l.hair}.${l.skin}.${l.eyes}.${l.outfit}.${l.hat}`;
 
 /** Palette overrides for a look (the archer's palette letters). */
 export function lookPalette(l: Look): Record<string, string> {

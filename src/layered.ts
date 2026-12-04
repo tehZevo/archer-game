@@ -1,5 +1,5 @@
 import { gridCanvas, hexRgb, newGrid } from './grid';
-import { HAIR_COLS, lookKey, OUTFITS, SKINS, type Look } from './look';
+import { EYES, HAIR_COLS, lookKey, OUTFITS, SKINS, type Look } from './look';
 import { HATS } from './hatart';
 import { art } from './artsheets';
 import { archerFrameIndex } from './archer';
@@ -57,7 +57,7 @@ const cel = (x: number, y: number, rows: string[]): Cel => ({ x, y, rows: rows.m
    Fixed letters keep their colour; the rest follow the look (layerPalette). */
 const FIXED: Record<string, string> = {
   o: '#1b2235', // outline
-  e: '#000000', b: '#24497e', E: '#3f8fd8', w: '#ffffff', // pupil, the iris's dark top, iris, glint
+  e: '#000000', w: '#ffffff', // pupil, glint (the iris E and its dark top b follow the look)
   m: '#6a3a2a', // mouth
   v: '#e0d2aa', V: '#bba882', X: '#6e6048', // shirt, shadow, outline
   p: '#6a5040', P: '#4e3a2e', Y: '#2e2219', // trousers and bracers, shadow, outline
@@ -76,12 +76,12 @@ function mix(a: string, b: string, k: number): string {
 }
 
 /** A look's colours. Hair: h, shadow H, highlight i. Skin: s, shadow S, the
- *  arms' outline D. The outfit's tunic colours the mantle (c, C, outline Q)
+ *  arms' outline D. Eyes: iris E, its dark top b. The outfit's tunic colours the mantle (c, C, outline Q)
  *  and its cape colours the scarf (r, R, outline Z). */
 export function layerPalette(l: Look): Record<string, string> {
-  const [h, H] = HAIR_COLS[l.hair], [s, S, D] = SKINS[l.skin], [t, T, c, C] = OUTFITS[l.outfit];
+  const [h, H] = HAIR_COLS[l.hair], [s, S, D] = SKINS[l.skin], [E, b] = EYES[l.eyes], [t, T, c, C] = OUTFITS[l.outfit];
   return {
-    ...FIXED, h, H, i: mix(h, '#ffffff', 0.35), s, S, D,
+    ...FIXED, h, H, i: mix(h, '#ffffff', 0.35), s, S, D, E, b,
     c: t, C: T, Q: mix(T, '#000000', 0.45), r: c, R: C, Z: mix(C, '#000000', 0.45),
   };
 }
