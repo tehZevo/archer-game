@@ -457,6 +457,26 @@ describe('floor layouts', () => {
     expect(bad).toEqual([]);
   });
 
+  it('climbs top off a tile with a flat tile beside it, when the top has a pair', () => {
+    const bad: string[] = [];
+    for (const n of pathFloors) {
+      gotoPlace(climb(n));
+      const f = game.floor;
+      for (const c of [...f.ropes, ...f.ladders]) {
+        const top = f.platforms.find((t) => t.block && t.y === c.y1 && c.x >= t.x && c.x < t.x + TILE);
+        expect(top, `floor ${n} climb at x=${c.x}`).toBeTruthy();
+        // the block's on-screen flat summit row (what the generator picks from),
+        // not just the tile the climb hangs from
+        const row = f.platforms.filter((t) => t.block === top!.block && t.y === top!.y && !t.slope
+          && t.x >= 0 && t.x + TILE <= WORLD.w);
+        const hasNeighbour = row.some((t) => t !== top && Math.abs(t.x - top!.x) === TILE);
+        const anyPair = row.some((a) => row.some((b) => b !== a && Math.abs(a.x - b.x) === TILE));
+        if (anyPair && !hasNeighbour) bad.push(`floor ${n}: block ${top!.block} top at x=${top!.x}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('no portal stands over a rope or ladder', () => {
     const bad: string[] = [];
     for (const n of pathFloors) {
