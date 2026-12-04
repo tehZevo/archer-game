@@ -35,28 +35,28 @@ export function drawBackground(ts: Tileset, cam: { x: number; y: number }): void
 /** A portal frame recoloured by a canvas filter, baked once per filter and
  *  frame (a live ctx.filter is slow, often a CPU fallback). */
 const portalTints = new Map<string, HTMLCanvasElement>();
-function portalSprite(filter: string, f: number): HTMLCanvasElement {
-  const s = art(`portal/${f}`);
+function portalSprite(key: string, filter: string): HTMLCanvasElement {
+  const s = art(key);
   if (filter === 'none') return s;
-  const key = `${filter}|${f}`;
-  let c = portalTints.get(key);
+  const tintKey = `${filter}|${key}`;
+  let c = portalTints.get(tintKey);
   if (!c) {
     c = document.createElement('canvas'); c.width = s.width; c.height = s.height;
     const g = c.getContext('2d')!;
     g.filter = filter;
     g.drawImage(s, 0, 0);
-    portalTints.set(key, c);
+    portalTints.set(tintKey, c);
   }
   return c;
 }
 
-/** The portal's spinning frame, tinted for a way down and for a sealed one. */
+/** The portal's spinning frame in its look: the ways up rise, the town warp
+ *  spins blue, a way down spins red, and a sealed way up (boss still up) is dark. */
 function portalFrame(p: Portal): { s: HTMLCanvasElement; tinted: HTMLCanvasElement } {
   const f = Math.floor((performance.now() / 1000) * PORTAL_FPS) % PORTAL_FRAMES;
-  const s = art(`portal/${f}`);
-  // a way down glows a different colour; a sealed one (boss still up) is dark
+  const key = p.down || p.warp ? `portal/${f}` : `portal-up/${f}`;
   const filter = !portalOpen(p) ? 'grayscale(1) brightness(0.55)' : p.down ? 'hue-rotate(150deg)' : 'none';
-  return { s, tinted: portalSprite(filter, f) };
+  return { s: art(key), tinted: portalSprite(key, filter) };
 }
 
 export function drawPortal(p: Portal): void {
