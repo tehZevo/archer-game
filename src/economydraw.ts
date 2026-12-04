@@ -8,7 +8,7 @@ import { CARRY_T, carrying, gearDrops } from './gear';
 import { ICON, iconFrame, shadeIcon } from './icons';
 import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { miniRect } from './minimap';
-import { itemLabel, lootColour, strongestPotion, type FloorItem, type PotionKind } from './inventory';
+import { lootColour, strongestPotion, type FloorItem, type PotionKind } from './inventory';
 import { drops, FLY_T, flying, npcNear, potionSweep, RESPEC_PRICE, SAGE_ITEMS, shop, shopRows, stockCount, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
@@ -65,17 +65,12 @@ function crate(x: number, y: number, item: FloorItem): void {
   ctx.fillStyle = '#00000060'; ctx.fillRect(x - 2, y - 5, 5, 5);
 }
 
-/** Loot lying on the floor: a small crate-coloured tile with its name above
- *  it, fading out the way a coin pile does, and floating on the same slow bob. */
+/** Loot lying on the floor: a small crate-coloured tile, its look saying what
+ *  it is, fading out the way a coin pile does and floating on the same bob. */
 export function drawGearDrops(): void {
   for (const d of gearDrops) {
     ctx.globalAlpha = fadeAlpha(d.t);
-    const x = Math.round(d.x), y = Math.round(d.y) + (d.landed ? bob(d.x) : 0);
-    crate(x, y, d.item);
-    const label = itemLabel(d.item);
-    labelShadow(ctx);
-    text(ctx, label, x - textWidth(label) / 2, y - 18, 1, lootColour(d.item), 'left');
-    labelShadow(ctx, false);
+    crate(Math.round(d.x), Math.round(d.y) + (d.landed ? bob(d.x) : 0), d.item);
   }
   ctx.globalAlpha = 1;
   // A piece just taken rides the air to whoever took it: the pet fetches its
