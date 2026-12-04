@@ -462,7 +462,9 @@ describe('the Esc menu\'s page strip', () => {
     expect(game.pause!.row).toBe(1); // and each press moves one row down
     game.pause = null;
     openPause();
-    expect(game.pause!.row).toBe(1); // a later visit lands where you left it
+    expect(game.pause!.row).toBe(-1); // a later visit opens with nothing picked
+    tap('down');
+    expect(game.pause!.row).toBe(1); // and the first Down lands where you left it
   });
 
   it('a remembered bag row is kept inside a bag that has since shrunk (#1104)', () => {
@@ -488,7 +490,7 @@ describe('the Esc menu\'s page strip', () => {
     expect(game.pause!.layer).toBe(2); // the strip, above the tiers (1) and the list (0)
   });
 
-  it('the skills page keeps its skill, and its tier, between visits', () => {
+  it('the skills page opens with no skill picked, and Down returns to the one you left', () => {
     arena(10);
     player.job = JOBS[1];
     openPause('skills');
@@ -497,9 +499,60 @@ describe('the Esc menu\'s page strip', () => {
     expect(game.pause!.layer).toBe(1); // the tier row, above the skill list
     tap('down');
     expect(skillScreen.sel).toBe(0); // and the next Down lands on the first skill
+    tap('down');
+    expect(skillScreen.sel).toBe(1);
     game.pause = null;
     openPause('skills');
-    expect(skillScreen.sel).toBe(0); // a later visit keeps it
+    expect(skillScreen.sel).toBe(-1); // a later visit opens with nothing picked
+    tap('down');
+    tap('down');
+    expect(skillScreen.sel).toBe(1); // down into the list, back on the skill you left
+  });
+
+  it('changing the job tier leaves no skill picked', () => {
+    arena(10);
+    player.job = JOBS[1];
+    openPause('skills');
+    tap('down');
+    tap('down');
+    expect(skillScreen.sel).toBe(0); // in the first tier's list
+    tap('right'); // the arrows move the tier above the list
+    expect(skillScreen.tab).toBe(1);
+    expect(skillScreen.sel).toBe(-1);
+    tap('down');
+    expect(skillScreen.sel).toBe(0); // the new tier's list starts at its top
+    skillScreen.tab = 0; // leave the first tier for the tests after
+  });
+
+  it('the stats page opens with no stat picked, even after you picked one (#1036)', () => {
+    arena(30);
+    openPause();
+    tap('down');
+    tap('down');
+    expect(game.pause!.row).toBe(1);
+    tap('right'); // page away from inside the list...
+    tap('left'); // ...and back
+    expect(game.pause!.page).toBe('stats');
+    expect(game.pause!.row).toBe(-1); // nothing picked on the way back in
+    tap('down');
+    expect(game.pause!.row).toBe(1); // the first Down returns to the stat you left
+  });
+
+  it('the bag opens with no item picked', () => {
+    arena(30);
+    clearInventory();
+    addTrophy('Blue Shell');
+    addTrophy('Rabbit Foot');
+    openPause('inventory');
+    tap('down');
+    tap('down');
+    expect(game.pause!.row).toBe(1);
+    tap('left'); // page away from inside the list...
+    tap('right'); // ...and back
+    expect(game.pause!.page).toBe('inventory');
+    expect(game.pause!.row).toBe(-1); // nothing picked on the way back in
+    tap('down');
+    expect(game.pause!.row).toBe(1); // the first Down returns to the item you left
   });
 
   it('on SKILLS, one Down descends from the strip to the tier row', () => {

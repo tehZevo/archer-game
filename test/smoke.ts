@@ -153,11 +153,10 @@ check('Right from the Esc menu\'s stats page pages to SKILLS, on the first tier'
 tap('down'); tap('right'); // paging leaves the cursor on the strip: down to the tiers, over to your job's
 check('Right moves to the next tier', skillScreen.tab === 1, `tab ${skillScreen.tab}`);
 // Rising Arrows is the airborne follow-up to Rush Toss, so the rush is bought first.
-tap('z'); // Q: Rush Toss
+tap('down'); tap('z'); // nothing is picked on a new tier: down into the list, Q: Rush Toss
 check('the skills screen spends SP to learn Rush Toss', isLearned('rush-toss') && player.sp === 1);
 const wRow = tabSkills(1).indexOf('rising-arrows');
-tap('down'); // the Right above left the cursor on the tier row: down to the list first
-for (let i = 0; i < wRow; i++) tap('down');
+for (let i = 0; i < wRow; i++) tap('down'); // from Rush Toss, the first row
 tap('z');
 check('the skills screen spends SP to learn Rising Arrows', isLearned('rising-arrows') && player.sp === 0);
 tap('left'); tap('left'); tap('left'); // down the tiers, then back over the BAG page
