@@ -29,7 +29,7 @@ export const BOSS = {
   /** size multiple of the enemy it's based on */
   SCALE: 2,
   /** HP, damage and EXP multiples */
-  HP: 10, DMG: 3, EXP: 12,
+  HP: 10, DMG: 2, EXP: 12,
   /** coin piles it drops */
   COINS: 8,
   /** seconds between attacks, and the wind-up before each */
@@ -86,7 +86,7 @@ export function spawnBoss(): void {
   const w = type.w * BOSS.SCALE, h = type.h * BOSS.SCALE;
   const level = type.lvl; // the boss is this mob, so it is this mob's level
   // A boss scales on the same exponential curves as its base mob (see state.ts),
-  // just multiplied up: 10× HP and 3× damage.
+  // just multiplied up: 10× HP and 2× damage.
   const hp = mobHp(type, level, BOSS.HP);
   game.mobs.push({
     x: WORLD.w * 0.75, y: ground.y - h, w, h,
