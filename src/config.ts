@@ -68,6 +68,7 @@ export const P = {
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts
   RUSH_HIT: 1,        // the slide hits each enemy once as it scoops them up, for the skill's advertised damage (the toss adds its own hit on top)
   // Electric Blitz: Q's charged upgrade. A rush you can bank up to 2 of.
+  OVERDRAW_CD: 2,      // s Overdraw adds to its skills' cooldowns (Blitz: its charge time)
   BLITZ_CHARGE_T: 4,   // s to recharge one charge, its only cooldown: one charge refills at a time (a linked skill cuts 1s off)
   BLITZ_MAX: 2,        // charges banked at full
   FERVOR_MAX: 20,      // Fervor stacks at full (one per link); Eye of the Storm adds its bonus
@@ -196,6 +197,11 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         requires: 'fervor',
         cd: 0, mp: 0, dmg: 0,
         desc: 'Links that hit a burning enemy build 2 Fervor instead of 1' },
+  // Trades a looser rotation for bigger numbers on the launcher and its
+  // follow-ups (OVERDRAW_SKILLS): more damage, longer cooldowns (#762).
+  'overdraw': { id: 'overdraw', name: 'Overdraw', job: 3, passive: true,
+        cd: 0, mp: 0, dmg: 0, bonus: 0.2,
+        desc: 'Rush Toss, Electric Blitz, Talon Dive, Crystal Tide and Cyclone Sweep hit 20% harder, but cool down 2s slower' },
   'bolt-flurry': { id: 'bolt-flurry', key: 'z', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'trefoil-tempest'], upgrades: 'double-shot', name: 'Bolt Flurry', job: 4,
        cd: 0, use: 0.2, delay: 0.4, mp: 120, dmg: 220, hits: 4, targets: 6,
        desc: 'Multi-arrow burst that stuns' },
@@ -242,6 +248,9 @@ export const slotOf = (k: SkillKey): string => SKILLS[k].key ?? '';
 export const SKILL_BAR: { label: string; skill: SkillKey }[] = SKILL_ORDER
   .filter((k) => SKILLS[k].bar)
   .map((k) => ({ label: slotOf(k), skill: k }));
+
+/** The skills Overdraw drives harder and cools down slower. */
+export const OVERDRAW_SKILLS: SkillKey[] = ['rush-toss', 'electric-blitz', 'talon-dive', 'crystal-tide', 'cyclone-sweep'];
 
 /** Skills that only work as a link (off Rush Toss and the other launchers). */
 export const LINKED_SKILLS: SkillKey[] = ['rising-arrows', 'skyward-assault'];

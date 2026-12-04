@@ -656,7 +656,7 @@ describe('skills screen', () => {
 
   it('the Windrunner tab lists its actives first, then its passives', () => {
     // the 4th job's seven skills are on their own tab, not here
-    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling']);
+    expect(tabSkills(2)).toEqual(['talon-dive', 'ember-rain', 'skyward-assault', 'twin-echoes', 'aqua-barrier', 'kindling', 'overdraw']);
   });
 
   it('Z on a learnable skill spends the SP and learns it; Esc closes the screen', () => {
