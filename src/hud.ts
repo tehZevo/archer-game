@@ -21,7 +21,7 @@ import { menu } from './menu';
 import { drawMenu } from './menudraw';
 import { drawMinimap } from './minimapdraw';
 import { boost, waveRate } from './boost';
-import { ICON, shadeIcon, skillIcon } from './icons';
+import { ICON, shadeIcon, skillIcon, statusIcon } from './icons';
 import { activeSkill, expBar, isLearned } from './progress';
 import { dev, DEV_ROWS, devStops } from './dev';
 import { bossAlive } from './boss';
@@ -33,7 +33,7 @@ import { chat, logLines, wrap as wrapChat } from './chat';
 import { feedAlpha, feedLines } from './feed';
 import { STATUS } from './status';
 import { modLine } from './floormods';
-import { text, textWidth } from './font';
+import { text } from './font';
 import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { clamp, fmtNum } from './util';
 import type { SkillKey } from './types';
@@ -274,26 +274,17 @@ function fervorBuff(x: number, y: number): number {
 const BUFF_GAP = 3;
 
 /** The buffs row, top left under the info lines: Fervor while you carry
- *  stacks, and the Aqua Barrier while it's up. Each icon shows only while it's active. */
+ *  stacks, the Aqua Barrier while it's up, then each status effect on you.
+ *  Each icon shows only while it's active; a status darkens from the top as
+ *  it runs out, like a cooldown filling up. */
 function drawBuffs(x: number, y: number): void {
   if (player.fervor > 0) x = fervorBuff(x, y);
   if (bubbleUp()) { ctx.drawImage(skillIcon('aqua-barrier'), x, y); x += ICON + BUFF_GAP; }
-}
-
-/** Status effects on you, over the HP bar: a coloured pip and "POISON 4s"
- *  each. Returns the y the chat log sits at. */
-function drawStatusEffects(pad: number, y: number): number {
-  if (!player.effects.length) return y;
-  const ey = y - 10;
-  let ex = pad;
   for (const e of player.effects) {
-    const st = STATUS[e.kind];
-    ctx.fillStyle = st.col; ctx.fillRect(ex, ey + 2, 3, 3);
-    const label = `${st.label} ${Math.ceil(e.t)}s`;
-    text(ctx, label, ex + 5, ey + 1, 1, st.col, 'left');
-    ex += 5 + textWidth(label) + 7;
+    ctx.drawImage(statusIcon(e.kind), x, y);
+    shadeIcon(ctx, x, y, 1 - e.t / STATUS[e.kind].dur);
+    x += ICON + BUFF_GAP;
   }
-  return ey;
 }
 
 /** The full-screen panel open over the HUD (if any), else the transient banner. */
@@ -331,8 +322,7 @@ function drawHUDItems(): void {
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
   drawPotions(); // ...and the two potion slots to its left
-  const ey = drawStatusEffects(pad, drawBottomBars());
-  drawChatLog(Math.min(ey, drawFeed()));
+  drawChatLog(Math.min(drawBottomBars(), drawFeed()));
   if (dev.open || game.pause || shop.open || trainer.open || petShop.open || chairShop.open || stylist.open || board.open || confirmUi.open || warpUi.open) hudShadow(false); // full-screen panels have their own backdrops
   drawOverlays(w, h);
 }

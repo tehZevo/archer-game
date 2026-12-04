@@ -1,7 +1,8 @@
-import type { SkillKey } from './types';
+import type { SkillKey, StatusKind } from './types';
 import { PAL } from './iconpal';
 import { ACTIVE_GLYPHS } from './iconactive';
 import { PASSIVE_GLYPHS } from './iconpassive';
+import { STATUS_GLYPHS } from './iconstatus';
 
 /* ============================================================
    SKILL ICONS
@@ -72,4 +73,10 @@ let baked: Record<SkillKey, HTMLCanvasElement> | null = null;
 export function skillIcon(k: SkillKey): HTMLCanvasElement {
   baked ??= Object.fromEntries(ICON_KEYS.map((key) => [key, bake(GLYPHS[key])])) as Record<SkillKey, HTMLCanvasElement>;
   return baked[k];
+}
+
+const statusBaked: Partial<Record<StatusKind, HTMLCanvasElement>> = {};
+/** A status effect's icon, on the skills' frame (baked on first use). */
+export function statusIcon(k: StatusKind): HTMLCanvasElement {
+  return (statusBaked[k] ??= bake(STATUS_GLYPHS[k]));
 }

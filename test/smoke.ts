@@ -23,6 +23,7 @@ import { nextPlace, placeKey, START } from '../src/world';
 import { setKey } from '../src/input';
 import { tick } from '../src/loop';
 import { GLYPH, ICON_GLYPHS } from '../src/icons';
+import { STATUS_GLYPHS } from '../src/iconstatus';
 import { SKILLS } from '../src/config';
 import { advanceJob, canAdvance, skillStats, spendSp, expToNext, isLearned, rootOf, skillRows } from '../src/progress';
 import { skillScreen, tabSkills, visibleTabs } from '../src/skillscreen';
@@ -214,8 +215,9 @@ check('town portal leads on to the next area', placeKey(game.floor.place) === 's
   const keys = Object.keys(SKILLS) as (keyof typeof ICON_GLYPHS)[];
   check('every skill has an icon', keys.every((k) => ICON_GLYPHS[k]));
   check(`icon glyphs are ${GLYPH}x${GLYPH}`, Object.values(ICON_GLYPHS).every((g) => g.length === GLYPH && g.every((r) => r.length === GLYPH)));
-  const flat = Object.values(ICON_GLYPHS).map((g) => g.join(''));
+  const flat = [...Object.values(ICON_GLYPHS), ...Object.values(STATUS_GLYPHS)].map((g) => g.join(''));
   check('icons are all distinct', new Set(flat).size === flat.length);
+  check(`status glyphs are ${GLYPH}x${GLYPH}`, Object.values(STATUS_GLYPHS).every((g) => g.length === GLYPH && g.every((r) => r.length === GLYPH)));
 }
 
 // baked effect sheets match their generators (re-run `npm run bake` after changing an effect)
