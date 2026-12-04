@@ -147,20 +147,12 @@ describe('the skill tree', () => {
   });
 });
 
-describe('a save from before the skill slugs', () => {
+describe('a save from before the twelve areas', () => {
   /** A v4 save, its ranks keyed by the old ids. */
   const oldSave = (): ReturnType<typeof snapshot> => ({ ...snapshot(), v: 4, ranks: { z: true, 'ground-q': true, eb: true } });
 
-  it('keeps the Z base, now Quick Shot (was z)', () => {
-    expect(migrate(oldSave()).ranks['quick-shot']).toBe(true);
-  });
-
-  it('keeps Rush Toss (was ground-q)', () => {
-    expect(migrate(oldSave()).ranks['rush-toss']).toBe(true);
-  });
-
-  it('keeps Electric Blitz (was eb)', () => {
-    expect(migrate(oldSave()).ranks['electric-blitz']).toBe(true);
+  it('starts over: the map it was made on is gone', () => {
+    expect(migrate(oldSave())).toEqual({ v: 10, level: 1, exp: 0, ap: 0, sp: 0, stats: {}, ranks: {}, town: 'saltwick' });
   });
 });
 
@@ -466,8 +458,8 @@ describe('saving and loading', () => {
 
   it('you resume in the latest town: the town itself, or the start of the path you were on', () => {
     expect(lastTown({ town: 'mossgate' })).toBe('mossgate');
-    expect(lastTown({ path: 'woods', floor: 3 })).toBe('driftwood');
-    expect(lastTown({ path: 'shore', floor: 2 })).toBe('saltwick');
+    expect(lastTown({ path: 'woods', floor: 3 })).toBe('saltwick');
+    expect(lastTown({ path: 'tidepools', floor: 2 })).toBe('glimmerdeep');
   });
 
   it('a save made on a path resumes in the town the path starts from', () => {
@@ -475,7 +467,7 @@ describe('saving and loading', () => {
     gotoPlace({ path: 'woods', floor: 3 });
     save();
     gotoPlace(START);
-    expect(samePlace(load(), { town: 'driftwood' })).toBe(true);
+    expect(samePlace(load(), { town: 'saltwick' })).toBe(true);
   });
 
   it('a save in a town gone from the map resumes at the start', () => {
@@ -484,15 +476,15 @@ describe('saving and loading', () => {
     expect(samePlace(load(), START)).toBe(true);
   });
 
-  it('a save from the old 5-level map resumes at Saltwick, keeping its progress', () => {
+  it('a save from the old map starts over at Saltwick', () => {
     arena(35);
     gotoPlace({ town: 'glimmerdeep' });
     save();
-    const saved = JSON.stringify({ ...snapshot(), v: 8 }); // the same save, written before the paths merged into 10-level runs
-    arena(1);
+    const saved = JSON.stringify({ ...snapshot(), v: 8 }); // the same save, written before the twelve areas replaced the six paths
     localStorage.setItem('archer-game:save', saved);
+    expect(player.level).toBe(35); // what the old save carried
     expect(samePlace(load(), START)).toBe(true);
-    expect(player.level).toBe(35); // the wipe is the place only
+    expect(player.level).toBe(1); // the wipe resets progress, not just the place
   });
 
   it('loading works out your derived stats again', () => {
@@ -509,21 +501,21 @@ describe('saving and loading', () => {
     expect(apply('junk')).toBe(null);
   });
 
-  it('an older save is upgraded and keeps its progress', () => {
-    const old = { v: 2, level: 50, exp: 10, ap: 3, sp: 2, stats: { dex: 9 }, ranks: { Z: 1 }, town: 'mossgate' };
-    expect(apply(old)).not.toBe(null);
+  it('a current save is kept as it is', () => {
+    const cur = { v: 10, level: 50, exp: 10, ap: 3, sp: 2, stats: { dex: 9 }, ranks: { 'quick-shot': true }, town: 'mossgate' };
+    expect(apply(cur)).not.toBe(null);
     expect(player.level).toBe(50);
     expect(player.ap).toBe(3);
-    expect(player.ranks['double-shot']).toBe(true);
+    expect(player.ranks['quick-shot']).toBe(true);
   });
 
   it('out-of-range values are clamped', () => {
-    apply({ v: 4, level: 1e9, exp: -5, ap: 'x', sp: 3, stats: { dex: -2 }, ranks: { Z: 99, RA: 1, EB: 1 }, town: 0 });
+    apply({ v: 10, level: 1e9, exp: -5, ap: 'x', sp: 3, stats: { dex: -2 }, ranks: { 'quick-shot': 99, 'electric-blitz': 1 }, town: 0 });
     expect(player.level).toBe(100);
     expect(player.exp).toBe(0);
     expect(player.ap).toBe(0);
     expect(player.stats.dex).toBe(0);
-    expect(player.ranks['double-shot']).toBe(true);
+    expect(player.ranks['quick-shot']).toBe(true);
     expect(player.ranks['electric-blitz']).toBeTruthy();
   });
 

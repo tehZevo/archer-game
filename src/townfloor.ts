@@ -148,9 +148,11 @@ export function townFloor(town: string, rng: Rng): Floor {
   const ground = groundSlab(), G = ground.y, T = TILE;
   const plan = townPlanFor(town);
   const P = (x: number, y: number, to: Place, label: string): Portal => ({ x, y, w: 40, h: 56, to, label });
-  // ways up along the ground, one per path out of town (see doorX), each
-  // labelled with where it leads and the level of the enemies on the first floor
-  const ups = pathsFrom(town).map((p, i) => {
+  // ways up along the ground, one per area that starts here (see doorX), each
+  // labelled with where it leads and the level of the enemies on the first floor.
+  // An area entered at a no-stop seam (`next`) is reached by climbing through the
+  // area below it, not by a door of its own, so it gets no way up here.
+  const ups = pathsFrom(town).filter((p) => !p.next).map((p, i) => {
     const to: Place = { path: p.id, floor: 1 };
     return { ...P(doorX(i), G, to, placeName(to)), lvl: p.lvl[0] };
   });
@@ -190,10 +192,12 @@ export function townFloor(town: string, rng: Rng): Floor {
 
   // The plan's decks, climbs, NPCs and decor, and where its way down sits.
   const downAt = buildPlan(plan, { G, T, level, at, ladder, rope, npc, deco });
-  // a way down to the start of every path that ends here, side by side (the
-  // start town is the bottom of the world: none)
-  const down = pathsInto(town).map((p, i) => {
-    const to: Place = { town: p.from[0] };
+  // a way down to the town below, once per distinct town: the two areas of a gap
+  // both climb down to the same start town, so a second way down would be a
+  // duplicate door (the start town is the bottom of the world: none)
+  const downTowns = [...new Set(pathsInto(town).map((p) => p.from[0]))];
+  const down = downTowns.map((id, i) => {
+    const to: Place = { town: id };
     return { ...P(downAt.x + i * 44, downAt.y, to, placeName(to)), down: true };
   });
   if (down.length) deco('sign', downAt.x - 30, downAt.y);
