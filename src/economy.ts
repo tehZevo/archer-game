@@ -96,19 +96,19 @@ export const potionPrice = (kind: PotionKind, tier: PotionTier): number =>
   PRICES[tier] * (kind === 'mp' ? MP_MULT : 1);
 
 /** The tiers a town's shop stocks, by the level of the mobs above it: each
- *  town sells the one tier made for its band (see #993's table). That tier is
- *  also what mobs on the way up there drop. */
+ *  town sells the tier made for its band plus one beside it, so there's a
+ *  cheaper top-up and a pricier fill-up to choose between (#1031). The first
+ *  listed tier is also what mobs on the way up there drop. */
 const POTION_STOCK: Array<{ upTo: number, tiers: PotionTier[] }> = [
-  { upTo: 10, tiers: ['small'] },
-  { upTo: 30, tiers: ['medium'] },
-  { upTo: 60, tiers: ['large'] },
-  { upTo: 80, tiers: ['huge'] },
-  { upTo: MAX_LEVEL, tiers: ['huge'] },
+  { upTo: 10, tiers: ['small', 'medium'] },
+  { upTo: 30, tiers: ['medium', 'small'] },
+  { upTo: 60, tiers: ['large', 'medium'] },
+  { upTo: MAX_LEVEL, tiers: ['huge', 'large'] },
 ];
 
 /** The tiers the town at `lvl` sells. */
 export const potionStock = (lvl: number): PotionTier[] =>
-  POTION_STOCK.find((s) => lvl <= s.upTo)?.tiers ?? ['huge'];
+  POTION_STOCK.find((s) => lvl <= s.upTo)?.tiers ?? ['huge', 'large'];
 
 /** Mob loot (the misc a kill leaves behind) sells for this many times the coin
  *  pile a mob of its own level drops, so it is a second source of gold
