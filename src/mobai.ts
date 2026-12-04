@@ -130,20 +130,25 @@ function hoverFloor(m: Mob): number {
   return s ? surfaceYAt(s, m.x) : WORLD.h;
 }
 
-/** Gravity and a swept landing that follows slopes up/down by STICK px. A
- *  mob only ever lands on its own platform (it passes through any other), so
- *  a launch can't knock it onto a different one. A boss is big enough to
- *  stride across the whole floor, so it lands on whatever is under it
- *  (except, slamming down at you, anything above where you stand). */
+/** The platforms a mob can stand on. A mob only ever lands on its own
+ *  platform (it passes through any other), so a launch can't knock it onto a
+ *  different one. A boss is big enough to stride across the whole floor, so it
+ *  stands on whatever is under it (except, slamming down at you, anything
+ *  above where you stand). */
+export function standsOn(m: Mob): (p: Platform) => boolean {
+  const drop = m.boss?.dropTo;
+  return (p) => m.boss
+    ? drop === undefined || surfaceYAt(p, m.x) >= drop - 4
+    : p.block === m.spawn?.block;
+}
+
+/** Gravity and a swept landing that follows slopes up/down by STICK px, onto
+ *  the platforms the mob stands on (standsOn). */
 function fall(m: Mob, dt: number): void {
   const old = m.vy;
   const prevFeet = m.y + m.h;
   m.vy = Math.min(m.vy + P.GRAVITY * dt, P.TERMINAL);
   m.y += (old + m.vy) * 0.5 * dt;
-  const drop = m.boss?.dropTo;
-  const home = (p: Platform): boolean => m.boss
-    ? drop === undefined || surfaceYAt(p, m.x) >= drop - 4
-    : p.block === m.spawn?.block;
-  const s = m.vy < 0 ? null : surfaceBetween(m.x, m.w, prevFeet - STICK, m.y + m.h + STICK, null, home);
+  const s = m.vy < 0 ? null : surfaceBetween(m.x, m.w, prevFeet - STICK, m.y + m.h + STICK, null, standsOn(m));
   if (s) { m.y = surfaceYAt(s, m.x) - m.h; m.vy = 0; m.airTime = 0; }
 }
