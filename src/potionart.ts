@@ -81,10 +81,13 @@ const LIQUID: Record<PotionLiquid, Record<string, string>> = {
   mp: { l: '#3f74d8', L: '#22418a' },
 };
 
-/** A potion's icon as pixels: its tier's shape, filled with its kind's liquid. */
-export function potionGrid(kind: PotionLiquid, tier: PotionTier): Grid {
-  const rows = SHAPES[tier], pal = { ...BASE, ...LIQUID[kind] };
-  const g = newGrid(POTION_TILE, POTION_TILE), pad = (POTION_TILE - rows[0].length) / 2;
+/** A potion's icon as pixels: its tier's shape, filled with its kind's liquid,
+ *  centred in the 12x12 tile - or the bare 10x10 vial when `bare` (loot on the
+ *  floor, #1065). */
+export function potionGrid(kind: PotionLiquid, tier: PotionTier, bare = false): Grid {
+  const rows = SHAPES[tier], pal = { ...BASE, ...LIQUID[kind] }, size = rows[0].length;
+  const g = newGrid(bare ? size : POTION_TILE, bare ? size : POTION_TILE);
+  const pad = bare ? 0 : (POTION_TILE - size) / 2;
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) fillRect(g, x + pad, y + pad, 1, 1, pal[ch]); }));
   return g;
 }

@@ -8,7 +8,7 @@ import { CARRY_T, carrying, gearDrops } from './gear';
 import { ICON, iconFrame, shadeIcon } from './icons';
 import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { miniRect } from './minimap';
-import { itemTile } from './itemicons';
+import { floorTile } from './itemicons';
 import { strongestPotion, type FloorItem, type PotionKind } from './inventory';
 import { drops, FLY_T, flying, npcNear, potionSweep, RESPEC_PRICE, SAGE_ITEMS, shop, shopRows, stockCount, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
@@ -62,10 +62,10 @@ function pile(px: number, py: number, v: number): void {
   }
 }
 
-/** The tile a piece of loot is drawn as: the same icon the bag's row and the
- *  HUD's potion slot wear, with nothing behind it. */
+/** The tile a piece of loot is drawn as: the item's own glyph, unframed, with
+ *  nothing behind it. */
 function crate(x: number, y: number, item: FloorItem): void {
-  ctx.drawImage(itemTile(item), x - 6, y - 9);
+  ctx.drawImage(floorTile(item), x - 5, y - 8);
 }
 
 /** Loot lying on the floor: the item's own icon, fading out the way a coin pile

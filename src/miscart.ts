@@ -36,16 +36,20 @@ const PAL: Record<string, string> = {
   R: '#a83a1e',
 };
 
-/** The misc bag's icon as pixels: the shared frame, the bag on top. */
-export function miscGrid(): Grid {
-  const g = newGrid(MISC_TILE, MISC_TILE);
-  // the frame: a 1px border with its corners cut, a white tile inside
-  for (let r = 0; r < MISC_TILE; r++) {
-    const corner = r === 0 || r === MISC_TILE - 1 ? 1 : 0;
-    fillRect(g, corner, r, MISC_TILE - 2 * corner, 1, '#000');
+/** The misc bag's icon as pixels: the shared frame and the bag on top, or the
+ *  bare 10x10 pouch when `bare` (loot on the floor, #1065). */
+export function miscGrid(bare = false): Grid {
+  const size = bare ? BAG[0].length : MISC_TILE;
+  const g = newGrid(size, size);
+  if (!bare) {
+    // the frame: a 1px border with its corners cut, a white tile inside
+    for (let r = 0; r < MISC_TILE; r++) {
+      const corner = r === 0 || r === MISC_TILE - 1 ? 1 : 0;
+      fillRect(g, corner, r, MISC_TILE - 2 * corner, 1, '#000');
+    }
+    fillRect(g, 1, 1, MISC_TILE - 2, MISC_TILE - 2, '#fff');
   }
-  fillRect(g, 1, 1, MISC_TILE - 2, MISC_TILE - 2, '#fff');
-  const pad = (MISC_TILE - BAG[0].length) / 2;
+  const pad = bare ? 0 : (MISC_TILE - BAG[0].length) / 2;
   BAG.forEach((row, y) => [...row].forEach((ch, x) => { if (PAL[ch]) fillRect(g, x + pad, y + pad, 1, 1, PAL[ch]); }));
   return g;
 }
