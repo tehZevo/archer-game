@@ -20,7 +20,8 @@ import * as prone from '../specs/rendering/player-sketches/prone.mjs';
 import * as femprone from '../specs/rendering/player-sketches/femprone.mjs';
 import * as roll from '../specs/rendering/player-sketches/roll.mjs';
 import * as femroll from '../specs/rendering/player-sketches/femroll.mjs';
-import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
+import { BACK_ARM, BASE, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
+import * as emo from '../specs/rendering/player-sketches/emo.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
 const rle = (row) => row.match(/(.)\1*/g).map((r) => (r.length > 1 ? r.length + r[0] : r)).join(' ');
@@ -113,6 +114,20 @@ const BLOCKS = {
     const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
     const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands,\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
     return ['const FEMALE_SIT_FRAMES = [', ...femprone.SIT.map(frame), '];', 'const FEMALE_PRONE_FRAMES = [', frame(femprone.PRONE), '];'];
+  },
+  emotes() {
+    // The game's head is bare skin under the face (a FACES cel): the idle's
+    // brows, eyes and mouth (rows 8-13, columns 7-13) turned to skin.
+    const bare = BASE.map((r, y) => (y >= 8 && y <= 13 ? r.slice(0, 7) + 's'.repeat(7) + r.slice(14) : r));
+    /** An emote's face: what it changes on the bare head, cut to its bounds. */
+    const face = (g) => {
+      const at = g.flatMap((r, y) => [...r].flatMap((ch, x) => (ch !== bare[y][x] ? [[x, y]] : [])));
+      const xs = at.map(([x]) => x), ys = at.map(([, y]) => y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const rows = g.slice(y0, y1 + 1).map((r, i) => [...r.slice(x0, x1 + 1)].map((ch, j) => (ch !== bare[y0 + i][x0 + j] ? ch : '.')).join(''));
+      return cel([x0, y0, rows]);
+    };
+    return ['const EMOTE_FACES = {', ...Object.entries(emo.EMOTES).map(([k, g]) => `  ${k}: ${face(g)},`), '};'];
   },
 };
 

@@ -13,8 +13,11 @@ import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
-  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, stackRows, WALK,
+  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, stackRows, WALK, withEmote,
 } from '../src/layered';
+import { EMOTES, FLINCH_MS, emoteFor } from '../src/emotes';
+import { hurtPlayer } from '../src/boss';
+import { dev } from '../src/dev';
 import { NPC_R, wallet } from '../src/economy';
 import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
@@ -489,6 +492,15 @@ describe('the archer\'s sprites', () => {
       return { ...s, FRAMES: s.FRAMES.map((_, i) => s.FRAMES[(i + n) % s.FRAMES.length]) };
     }
 
+    it('each emote shows on the face as its sketch draws it', async () => {
+      const emo = await import('../specs/rendering/player-sketches/emo.mjs');
+      for (const e of EMOTES) expect(stackRows(withEmote(IDLE[0], e)), e).toEqual(emo.EMOTES[e]);
+    });
+
+    it('an emote leaves a pose with no face (the climb, from behind) faceless', () => {
+      expect(withEmote(CLIMB[0], 'smile')).toBe(CLIMB[0]);
+    });
+
     it('the two bodies share the sketch frames their pose is built from', async () => {
       const drawn = {
         'the male idle': IDLE, 'the male walk': WALK, 'the male jump': JUMP, 'the male fall': FALL,
@@ -624,5 +636,19 @@ describe('achievements', () => {
     it('the main menu has an AWARDS row', () => {
       expect(items()).toContain('awards');
     });
+  });
+});
+
+// On the new sprite, a hit makes you flinch for a moment (#687).
+describe('the flinch', () => {
+  beforeEach(() => { arena(); dev.newSprite = true; player.invuln = 0; });
+  afterEach(() => { dev.newSprite = false; vi.restoreAllMocks(); });
+
+  it('plays on your face when a hit lands, briefly', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
+    hurtPlayer(5);
+    const now = performance.now();
+    expect(emoteFor(SELF, now)).toBe('flinch');
+    expect(emoteFor(SELF, now + FLINCH_MS + 1)).toBe(null);
   });
 });

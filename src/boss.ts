@@ -10,6 +10,9 @@ import { gearDef } from './gear';
 import { feedMsg } from './feed';
 import { bubbleUp, missChance } from './combat';
 import { sfx } from './audio';
+import { dev } from './dev';
+import { FLINCH_MS, setEmote } from './emotes';
+import { SELF } from './chat';
 import type { Mob, MobType, Portal, Spawn } from './types';
 
 /* ============================================================
@@ -167,6 +170,8 @@ export function hurtPlayer(dmg: number, fromX?: number, attackerLvl = 0, def = t
   player.invulnQuiet = false; // a real hit flashes
   sfx.hit();
   game.dmgNums.push({ x: player.x, y: player.y - 14, v: dmg, t: 1, crit: false, vy: -12, col: '#b06cff' });
+  // a wince on the new sprite's face (the old one has no face to show it on)
+  if (dev.newSprite) setEmote(SELF, 'flinch', performance.now(), FLINCH_MS);
   return true;
 }
 
