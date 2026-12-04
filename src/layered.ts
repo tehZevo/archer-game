@@ -108,7 +108,7 @@ const HEAD = cel(1, 1, [
  *  face while one plays (#687). From emo.mjs. */
 // cels:emotes (written by `npm run cels` from emo.mjs: edit the sketch, not these)
 const EMOTE_FACES = {
-  flinch: cel(7, 7, ['2. H 2. H .', '2H 4. H', '7.', '. 2o 2. 2o', '5. w E', '3. 3o .']),
+  flinch: cel(7, 7, ['H 5. H', '. 2H 2. H .', '. e w 2. e w', '. b e 2. b e', '. 2o 2. 2o', '7.', '3. 2m 2.']),
   smile: cel(6, 8, ['. 3H 2. 2H .', '9.', '2. o 4. o .', 'u o . o 2. o . u', '3. 4o 2.', '3. o 2M o 2.', '4. 2o 3.']),
   unamused: cel(7, 9, ['3o 2. 3o', '. 2o 2. 2o .', '. 2E 2. 2E .', '3. S 2o 2.']),
   cry: cel(7, 7, ['2. o 2. o 2.', '2o 4. 2o', '8.', '. 2o 2. 2o .', '. t 4. t .', '. t . 2o 3.', '2. o 2. o 2.']),
@@ -129,6 +129,9 @@ const FACES = {
   // runs out past the corners
   lashes: cel(6, 8, ['o . 2H 2. 2H . o', '. o e w 2. e w o .', '2. b e 2. b e 2.', '2. E o 2. E o 2.', '10.', '4. 2m 4.']),
   lashesBlink: cel(6, 8, ['2. 2H 2. 2H 2.', '10.', '. 3o 2. 3o .', '10.', '10.', '4. 2m 4.']),
+  // her flinch (#1101), by his rules on her lashes: eyes open in their own
+  // colours, the lower lids up a pixel, each brow's outer end up a row
+  lashesFlinch: cel(6, 7, ['2. H 4. H 2.', 'o 2. H 2. H 2. o', '. o e w 2. e w o .', '2. b e 2. b e 2.', '2. 2o 2. 2o 2.', '10.', '4. 2m 4.']),
 };
 
 /** Which drawing of her hair a frame shows: trailing a frame behind her
@@ -698,8 +701,9 @@ function rollFrames(look: Look, emote?: Emote): HTMLCanvasElement[] {
 }
 
 /** A frame with an emote playing: its face in place of the pose's (a pose
- *  seen from behind, with no face, shows none). */
-export const withEmote = (f: LayerFrame, emote?: Emote): LayerFrame => (emote && f.face ? { ...f, face: emote } : f);
+ *  seen from behind, with no face, shows none). Her flinch is her own, on her lashes. */
+export const withEmote = (f: LayerFrame, emote?: Emote): LayerFrame =>
+  (emote && f.face ? { ...f, face: emote === 'flinch' && f.face.startsWith('lashes') ? 'lashesFlinch' : emote } : f);
 
 /** A pose's frame at cycle time t stacked into one image, hat and all (on a
  *  canvas reused every call, so draw it before stacking another), with the
