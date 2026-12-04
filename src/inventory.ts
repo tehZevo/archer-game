@@ -70,11 +70,19 @@ function stackFor(kind: PotionKind, tier: PotionTier): PotionStack | null {
   return stack;
 }
 
+/** Drop a stack that has run dry, so the bag never shows an empty entry. */
+const prune = (stack: PotionStack): void => {
+  if (stack.count <= 0) inventory.splice(inventory.indexOf(stack), 1);
+};
+
 /** Set the stack to `n` potions, opening a slot for the tier if you carry
  *  none of it yet. Used by the shop and by a loaded save. */
 export function setPotions(kind: PotionKind, n: number, tier: PotionTier = 'small'): void {
   const stack = stackFor(kind, tier);
-  if (stack) stack.count = Math.max(0, Math.min(CARRY_MAX, Math.round(n)));
+  if (stack) {
+    stack.count = Math.max(0, Math.min(CARRY_MAX, Math.round(n)));
+    prune(stack);
+  }
 }
 
 /** Add `n` potions of one tier to its stack, opening a slot if needed. */
@@ -85,11 +93,12 @@ export function addPotion(kind: PotionKind, n = 1, tier: PotionTier = 'small'): 
   return true;
 }
 
-/** Drink one potion off a stack. The stack stays in the grid at zero. */
+/** Drink one potion off a stack. The last swig takes the slot with it. */
 export function takePotion(kind: PotionKind, tier: PotionTier): boolean {
   const stack = stackOf(kind, tier);
   if (!stack || stack.count <= 0) return false;
   stack.count--;
+  prune(stack);
   return true;
 }
 
