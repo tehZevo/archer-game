@@ -6,7 +6,7 @@ import { drops } from '../src/economy';
 import { DRAWN, hasMobArt } from '../src/mobart';
 import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
 import { PATHS, pathsFrom, pathsInto, type Path } from '../src/world';
-import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
+import { ANIM_RATE, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
 import { update } from '../src/update';

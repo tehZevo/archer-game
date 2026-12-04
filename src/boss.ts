@@ -96,7 +96,7 @@ export function spawnBoss(): void {
     type, name: bossName(type), hp, hpMax: hp, spd: type.spd,
     dmg: mobDmg(type, level, BOSS.DMG),
     fly: false, col: type.col, level, exp: mobExp(level) * BOSS.EXP,
-    stun: 0, atkCd: 0, airTime: 0, aggro: true, hitFlash: 0, barT: 0, anim: 0,
+    stun: 0, atkCd: 0, airTime: 0, aggro: true, hitFlash: 0, barT: 0, anim: 0, idleT: 0,
     spawn: { x: WORLD.w / 2, y: ground.y, types: [], minX: 24, maxX: WORLD.w - 24 },
     boss: { act: 'walk', t: 0, cd: BOSS.CD, air: false, ...(level >= BOSS.SUMMON_LVL ? { summonCd: BOSS.SUMMON_CD } : {}) },
   });

@@ -14,11 +14,11 @@ import { packStrip } from '../src/grid';
 import { decodePng } from '../scripts/png';
 import { bakeDeathSheet } from '../src/deathsheet';
 import { deathOf } from '../src/deaths';
-import { breath, lunge, mobAnim, MOB_GEN, recoil } from '../src/sprites';
+import { lunge, mobAnim, MOB_GEN, recoil } from '../src/sprites';
 import { slug } from '../scripts/slug';
 import { game, player, gainExp, gotoPlace, spawnMob } from '../src/state';
 import { ground } from './helpers';
-import { nextPlace, placeKey, START } from '../src/world';
+import { nextPlace, PATHS, placeKey, START } from '../src/world';
 import { setKey } from '../src/input';
 import { tick } from '../src/loop';
 import { GLYPH, ICON_GLYPHS } from '../src/icons';
@@ -230,9 +230,9 @@ check('town portal leads on to the next area', placeKey(game.floor.place) === 's
   check('every effect has a generator', Object.keys(BAKED_FX).every((n) => FX_GEN[n]));
   const staleMobs = Object.entries(BAKED_MOBS).filter(([name, s]) => {
     const a = MOB_GEN[name]?.();
-    if (!a || a.hurt.w !== s.w || a.hurt.h !== s.h || a.frames.length !== s.frames || a.fps !== s.fps) return true;
+    if (!a || a.hurt.w !== s.w || a.hurt.h !== s.h || a.frames.length !== s.frames || a.fps !== s.fps || a.idle.length !== (s.idle ?? 0)) return true;
     const png = decodePng(readFileSync(`assets/mobs/${slug(name)}.png`));
-    return Buffer.compare(Buffer.from(png.px), Buffer.from(packStrip([...a.frames, a.hurt].map((f) => f.g)).px)) !== 0;
+    return Buffer.compare(Buffer.from(png.px), Buffer.from(packStrip([...a.frames, a.hurt, ...a.idle].map((f) => f.g)).px)) !== 0;
   }).map(([n]) => n);
   check(`every baked enemy sheet matches its painter${staleMobs.length ? ' (stale: ' + staleMobs.join(', ') + ')' : ''}`, staleMobs.length === 0);
   const staleDeaths = Object.entries(BAKED_DEATHS).filter(([name, s]) => {
@@ -272,10 +272,9 @@ check('town portal leads on to the next area', placeKey(game.floor.place) === 's
   });
   check(`every scenery PNG matches its painter${staleArt.length ? ' (stale: ' + staleArt.slice(0, 5).join(', ') + ')' : ''}`, staleArt.length === 0);
   check('every base enemy is baked', Object.keys(MOB_GEN).every((n) => BAKED_MOBS[n]));
-  check('every enemy breathes: a standing frame sunk a pixel, same size', Object.keys(MOB_GEN).every((n) => {
-    const a = mobAnim(n)!, b = breath(a);
-    return b.w === a.frames[0].w && b.h === a.frames[0].h && b.g.px.join() !== a.frames[0].g.px.join();
-  }));
+  const liveWalkers = PATHS.flatMap((p) => MOB_TYPES.filter((t) => !t.fly && t.areas?.includes(p.name))).map((t) => t.n);
+  const noIdle = liveWalkers.filter((n) => mobAnim(n)?.idle.length !== 4);
+  check(`every walker on the map has a 4-frame idle${noIdle.length ? ' (missing: ' + noIdle.join(', ') + ')' : ''}`, noIdle.length === 0);
   check('every enemy recoils when hurt: the hurt pose thrown back, same size', Object.keys(MOB_GEN).every((n) => {
     const a = mobAnim(n)!, r = recoil(a);
     return r.w === a.hurt.w && r.h === a.hurt.h && r.g.px.join() !== a.hurt.g.px.join();

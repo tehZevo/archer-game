@@ -3,7 +3,7 @@ import { dpsTick } from './dummydps';
 import { game, mobBounds, player } from './state';
 import { STICK, surfaceBetween, surfaceYAt } from './physics';
 import { killMob } from './combat';
-import { ANIM_RATE } from './mobanim';
+import { ANIM_RATE, idling } from './mobanim';
 import { bossMove, hurtPlayer } from './boss';
 import { INFLICT, maybeInflict, mobStatus, slowFactor, updateStatus } from './status';
 import { clamp } from './util';
@@ -43,7 +43,9 @@ export function updateMobs(dt: number): void {
       if (m.dying <= 0) killMob(m);
       continue;
     }
-    m.anim += dt * ANIM_RATE;
+    // a walker standing still idles: its walk clock holds the stride it stopped on
+    if (idling(m)) m.idleT += dt;
+    else { m.anim += dt * ANIM_RATE; m.idleT = 0; }
     if (m.boss) { m.stun = 0; m.airTime = 0; } // bosses shrug off stuns and launches
     if (m.stun > 0) { m.stun -= dt; m.vx *= 0.8; }
     else if (m.airTime > 0) m.vx *= 0.9; // airborne: it stays up until it lands
