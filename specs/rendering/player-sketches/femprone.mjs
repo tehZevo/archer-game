@@ -3,7 +3,8 @@
 // rest and sinks with her on the out-breath. Prone, her body is his (the
 // mantle over her back) and her hair falls short behind her head onto it.
 import { poke, sink } from './png.mjs';
-import { BACK_ARM, body, FRONT_ARM, HAIR_BACK, HAIR_FRONT, hairPair, HEAD_DY, HEAD_F, LASHES, PAL } from './fem.mjs';
+import { BACK_ARM, body, FRONT_ARM, HEAD_DY, HEAD_F, LASHES, PAL } from './fem.mjs';
+import { FEMALE } from './hair.mjs';
 import { swingArm } from './walk.mjs';
 import { PRONE as HIS_PRONE, stackWide, W, H, OX, OY } from './prone.mjs';
 export { PAL, W, H, OX, OY };
@@ -27,16 +28,16 @@ export const SIT = [0, 1].map((dy) => ({
   body: sitBody(dy === 1), head: [0, dy],
   back: down(swingArm(BACK_ARM, SIT_SWING), dy), front: down(swingArm(FRONT_ARM, SIT_SWING), dy),
   hands: [[13 + SIT_SWING, 23 + dy], [6 + SIT_SWING, 23 + dy]],
-  hair: { back: HAIR_BACK[0], front: HAIR_FRONT[0] },
+  hair: 'lag0',
 }));
 
 /* ---- prone ---- her head where his is (hers sit 2px under his: HEAD_DY + 1) */
-export const PRONE = { ...HIS_PRONE, head: [HIS_PRONE.head[0], HIS_PRONE.head[1] - 2], hair: hairPair({ bottom: 15, flare: 5 }, { lockTo: 14 }) };
+export const PRONE = { ...HIS_PRONE, head: [HIS_PRONE.head[0], HIS_PRONE.head[1] - 2], hair: 'tuck' };
 
 const withHead = ([x, y, rows], [dx, dy]) => [x + dx, y + HEAD_DY + dy, rows];
-const draw = ({ body: b, back, front, head, hair }) => stackWide([
+const draw = ({ body: b, back, front, head, hair: key }) => { const hair = FEMALE[0][key]; return stackWide([
   withHead(hair.back, head), back, b, withHead([0, 0, poke(HEAD_F, LASHES)], head), withHead(hair.front, head), front,
-]);
+]); };
 export const FRAMES = [...SIT, PRONE].map(draw);
 export const MS = [833, 833, 1000];
 export const NAME = 'Sit, prone (female)';

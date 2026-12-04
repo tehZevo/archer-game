@@ -46,6 +46,8 @@ export const HAIR_COLS: readonly [string, string][] = [
   ['#ffc0a0', '#d89878'], // peach
   ['#4a2a6a', '#2e1a44'], // void
   ['#b0aca8', '#7a7672'], // ash
+  ['#8a8a3a', '#5e5e24'], // olive
+  ['#8a3a6a', '#5e2448'], // plum
 ];
 
 /** Skin tones: [skin, shadow, outline] (the new sprite outlines its arms in skin, see layered.ts). */
@@ -68,18 +70,20 @@ export const OUTFITS: readonly [string, string, string, string][] = [
   ['#f0c040', '#b88a20', '#7a2a8a', '#561c62'], // gold and purple (an achievement unlocks it)
 ];
 
-/** Hair styles (layered.ts draws one per body until #689); CROP onward are cut for the male build, but anyone can wear them. */
-export const STYLE_NAMES = ['SWEPT', 'SHORT', 'LONG', 'CROP', 'SPIKY', 'SLICKED', 'BUN', 'PONYTAIL'] as const;
+/** Hair styles, one list per body (by look.body: hers, then his): look.style
+ *  picks from its own body's three (layered.ts draws them). */
+export const STYLE_NAMES = [['LONG', 'PONYTAIL', 'TWIN TAILS'], ['SHORT', 'SHAGGY', 'SPIKY']] as const;
 
-/** How many styles and hair colours everyone has; the rest come from town stylists. */
-export const BASIC: Partial<Record<keyof Look, number>> = { style: 4, hair: 7 };
+/** How many styles and hair colours everyone has; the rest come from town
+ *  stylists (the third style, either body's, is one town unlock). */
+export const BASIC: Partial<Record<keyof Look, number>> = { style: 2, hair: 7 };
 
 /** Hat names, by look.hat (0: none). */
 export const HAT_NAMES = ['NONE', ...HATS.map((h) => h.name)];
 
 export const LOOK_KEYS = ['style', 'hair', 'skin', 'outfit', 'hat'] as const;
 export const LOOK_COUNTS: Record<keyof Look, number> = {
-  body: BODY_NAMES.length, style: STYLE_NAMES.length, hair: HAIR_COLS.length, skin: SKINS.length, outfit: OUTFITS.length, hat: HAT_NAMES.length,
+  body: BODY_NAMES.length, style: STYLE_NAMES[0].length, hair: HAIR_COLS.length, skin: SKINS.length, outfit: OUTFITS.length, hat: HAT_NAMES.length,
 };
 
 export const DEFAULT_LOOK: Look = { body: 0, style: 0, hair: 0, skin: 0, outfit: 0, hat: 0 };

@@ -14,12 +14,13 @@ import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
   FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, LAYER_PAD, stackRows, WALK, withEmote,
+  FEMALE_HAIRS, LAYER_H, LAYER_W, MALE_HAIRS, ROLL_OX, ROLL_OY, ROLL_SQ,
 } from '../src/layered';
 import { EMOTES, FLINCH_MS, emoteFor } from '../src/emotes';
 import { hurtPlayer } from '../src/boss';
 import { dev } from '../src/dev';
 import { NPC_R, wallet } from '../src/economy';
-import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, stepLook } from '../src/look';
+import { BASIC, cleanLook, DEFAULT_LOOK, LOOK_COUNTS, myLook, setMyLook, STYLE_NAMES, stepLook } from '../src/look';
 import { disabled, initMenu, items, lookLocked, menu, menuKey } from '../src/menu';
 import { npcFrame } from '../src/npcart';
 import { clearSave, save } from '../src/save';
@@ -243,10 +244,13 @@ describe('the stylist', () => {
       expect(menu.open).toBe(true);
     });
 
-    it('arrows step the picked row: the body, then the hair colour', () => {
+    it('arrows step the picked row: the body, then the hair style, then the colour', () => {
       openFromMenu();
       menuKey('right');
       expect(myLook().body).toBe(1);
+      menuKey('down');
+      menuKey('right');
+      expect(myLook().style).toBe(1);
       menuKey('down');
       menuKey('left');
       expect(myLook().hair).toBe(BASIC.hair! - 1);
@@ -259,10 +263,10 @@ describe('the stylist', () => {
       const box = stylistBox(320, 180);
       const rowY = (i: number): number => box.y + ST_TOP + i * 14 + 3;
       const skin = myLook().skin;
-      stylistTap(box.x + ST_ROWS_W - 10, rowY(2), 320, 180);
+      stylistTap(box.x + ST_ROWS_W - 10, rowY(3), 320, 180);
       expect(myLook().skin).toBe((skin + 1) % LOOK_COUNTS.skin);
-      expect(stylist.sel).toBe(2);
-      stylistTap(box.x + 10, rowY(2), 320, 180);
+      expect(stylist.sel).toBe(3);
+      stylistTap(box.x + 10, rowY(3), 320, 180);
       expect(myLook().skin).toBe(skin);
       stylistTap(2, 2, 320, 180);
       expect(stylist.open).toBe(false);
@@ -313,7 +317,7 @@ describe('the stylist', () => {
       expect(stylist.town).toBe(town());
       const extra = TOWN_LOOKS[town()][0];
       expect(isUnlocked(extra.k, extra.i)).toBe(true);
-      expect(stylistRows()[0]).toBe('HAIR COLOUR');
+      expect(stylistRows()[0]).toBe('HAIR');
       expect(stylistRows()).not.toContain('BODY');
     });
 
@@ -321,14 +325,14 @@ describe('the stylist', () => {
       setMyLook({ ...DEFAULT_LOOK, body: 1 });
       visitStylist();
       tap('right');
-      expect(shownLook().hair).toBe(1);
-      expect(myLook().hair).toBe(0);
+      expect(shownLook().style).toBe(1);
+      expect(myLook().style).toBe(0);
       expect(styleChanged()).toBe(true);
       wallet.coins = STYLE_FEE + 5;
       stylist.sel = stylistRows().indexOf('DONE');
       tap('z');
       expect(stylist.open).toBe(false);
-      expect(myLook().hair).toBe(1);
+      expect(myLook().style).toBe(1);
       expect(myLook().body).toBe(1); // unchanged
       expect(wallet.coins).toBe(5);
     });
@@ -391,7 +395,7 @@ describe('the stylist', () => {
         const extra = TOWN_LOOKS[town()][0];
         setMyLook({ ...DEFAULT_LOOK, [extra.k]: extra.i - 1 });
         openStylist(town());
-        stylist.sel = STYLIST_ROWS.indexOf('HAIR COLOUR'); // no style row until #689
+        stylist.sel = STYLIST_ROWS.indexOf(extra.k === 'style' ? 'HAIR' : 'HAIR COLOUR');
         tap('right');
         return extra;
       }
@@ -542,6 +546,82 @@ describe('the archer\'s sprites', () => {
         const frames = drawn[pose as keyof typeof drawn];
         for (const [i, f] of frames.entries()) {
           expect(stackRows(f, sketch.W, sketch.H, sketch.OX, sketch.OY)).toEqual(sketch.FRAMES[i]);
+        }
+      }
+    });
+  });
+
+  describe('hair styles (#689)', () => {
+    const HIS = { IDLE, WALK, JUMP, FALL, SHOOT, SPIN, RUSH, DIVE, CLIMB, SIT, PRONE, ROLL: [ROLL] };
+    const HERS = {
+      FEMALE_IDLE, FEMALE_WALK, FEMALE_JUMP, FEMALE_FALL, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_RUSH, FEMALE_DIVE,
+      FEMALE_CLIMB, FEMALE_SIT, FEMALE_PRONE, FEMALE_ROLL: [FEMALE_ROLL],
+    };
+    const STYLES = [0, 1, 2];
+    /** How many hair pixels a grid of rows has. */
+    const hairPixels = (rows: string[]): number => rows.join('').replace(/[^hHi]/g, '').length;
+    /** A frame in a style on a canvas big enough for any hair. */
+    const roomy = (f: typeof IDLE[0], style: number): string[] => stackRows(f, 80, 80, 30, 30, false, style);
+    /** A cel's rows, as written (run-length) in layered.ts, and where it sits. */
+    const asSketch = (c: { x: number; y: number; rows: string[] }, dy = 0): [number, number, string[]] => [c.x, c.y + dy, c.rows];
+
+    it('each body has three styles, each with its own name', () => {
+      expect(LOOK_COUNTS.style).toBe(3);
+      expect(STYLE_NAMES[0]).toEqual(['LONG', 'PONYTAIL', 'TWIN TAILS']);
+      expect(STYLE_NAMES[1]).toEqual(['SHORT', 'SHAGGY', 'SPIKY']);
+    });
+
+    it('his hair is the sketch\'s, front and back', async () => {
+      const sketch = await import('../specs/rendering/player-sketches/hair.mjs');
+      for (const s of STYLES) {
+        expect(asSketch(MALE_HAIRS[s].front), sketch.MALE[s].name).toEqual(sketch.MALE[s].front);
+        expect(asSketch(MALE_HAIRS[s].rear), sketch.MALE[s].name).toEqual(sketch.MALE[s].rear);
+      }
+    });
+
+    it('her hair is the sketch\'s in every state (a row lower in the sketch)', async () => {
+      const sketch = await import('../specs/rendering/player-sketches/hair.mjs');
+      for (const s of STYLES) {
+        for (const k of sketch.HAIR_KEYS as (keyof typeof FEMALE_HAIRS[0])[]) {
+          expect(asSketch(FEMALE_HAIRS[s][k].back!, 1), `${sketch.FEMALE[s].name} ${k}`).toEqual(sketch.FEMALE[s][k].back);
+          expect(asSketch(FEMALE_HAIRS[s][k].front, 1), `${sketch.FEMALE[s].name} ${k}`).toEqual(sketch.FEMALE[s][k].front);
+        }
+        expect(asSketch(FEMALE_HAIRS[s].rear0.front), sketch.FEMALE[s].name).toEqual(sketch.FEMALE[s].rear);
+      }
+    });
+
+    it('his three styles look different, standing and climbing', () => {
+      expect(new Set(STYLES.map((s) => roomy(IDLE[0], s).join())).size).toBe(3);
+      expect(new Set(STYLES.map((s) => roomy(CLIMB[0], s).join())).size).toBe(3);
+    });
+
+    it('her three styles look different, standing and climbing', () => {
+      expect(new Set(STYLES.map((s) => roomy(FEMALE_IDLE[0], s).join())).size).toBe(3);
+      expect(new Set(STYLES.map((s) => roomy(FEMALE_CLIMB[0], s).join())).size).toBe(3);
+    });
+
+    it('her tails swing with her turn', () => {
+      expect(roomy(FEMALE_IDLE[0], 1)).not.toEqual(roomy(FEMALE_IDLE[1], 1));
+      expect(roomy(FEMALE_IDLE[0], 2)).not.toEqual(roomy(FEMALE_IDLE[1], 2));
+    });
+
+    it('every style fits on the stacking canvas in every pose', () => {
+      for (const [pose, frames] of Object.entries({ ...HIS, ...HERS })) {
+        if (pose.endsWith('ROLL')) continue; // the roll has its own square, below
+        for (const s of STYLES) {
+          for (const [i, f] of frames.entries()) {
+            const onCanvas = stackRows(f, LAYER_W + LAYER_PAD * 2, LAYER_H + LAYER_PAD, LAYER_PAD, LAYER_PAD, false, s);
+            expect(hairPixels(onCanvas), `${pose}[${i}] style ${s}`).toBe(hairPixels(roomy(f, s)));
+          }
+        }
+      }
+    });
+
+    it('every style fits in the roll\'s turning square', () => {
+      for (const f of [ROLL, FEMALE_ROLL]) {
+        for (const s of STYLES) {
+          const inSquare = stackRows(f, ROLL_SQ, ROLL_SQ, ROLL_OX, ROLL_OY, false, s);
+          expect(hairPixels(inSquare), `style ${s}`).toBe(hairPixels(roomy(f, s)));
         }
       }
     });

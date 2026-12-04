@@ -21,15 +21,13 @@ import { HATS } from './hatart';
 /** What a town stylist charges to keep a changed look. */
 export const STYLE_FEE = 1000;
 
-/** The rows in town (the body is fixed); creating a character adds BODY on top.
- *  No hair style row for now: the new sprite draws one style per body until
- *  the rest are drawn (#689), so picking one would change nothing. */
-export const STYLIST_ROWS = ['HAIR COLOUR', 'SKIN', 'OUTFIT', 'HAT', 'DONE'] as const;
-export const CREATE_ROWS = ['BODY', 'HAIR COLOUR', 'SKIN', 'OUTFIT', 'DONE'] as const;
+/** The rows in town (the body is fixed); creating a character adds BODY on top. */
+export const STYLIST_ROWS = ['HAIR', 'HAIR COLOUR', 'SKIN', 'OUTFIT', 'HAT', 'DONE'] as const;
+export const CREATE_ROWS = ['BODY', 'HAIR', 'HAIR COLOUR', 'SKIN', 'OUTFIT', 'DONE'] as const;
 /** The look field each row changes, in town and when creating (no hats there:
  *  those come from a stylist). */
-const TOWN_KEYS = ['hair', 'skin', 'outfit', 'hat'] as const;
-const CREATE_KEYS = ['body', 'hair', 'skin', 'outfit'] as const;
+const TOWN_KEYS = ['style', 'hair', 'skin', 'outfit', 'hat'] as const;
+const CREATE_KEYS = ['body', 'style', 'hair', 'skin', 'outfit'] as const;
 
 /** `town`: whose stylist this is (null: creating a character from the menu);
  *  `draft`: the look being tried on in town; `note`: a line under the title

@@ -11,7 +11,7 @@ const GOLD = '#ffd166', HI = '#eaf2ff', DIM = '#8ea3c2';
 /** What a look row shows: the style's name, or a swatch of the colour. */
 function value(l: Look, k: keyof Look): { label: string; col?: string } {
   if (k === 'body') return { label: BODY_NAMES[l.body] };
-  if (k === 'style') return { label: STYLE_NAMES[l.style] };
+  if (k === 'style') return { label: STYLE_NAMES[l.body][l.style] };
   if (k === 'hat') return { label: HAT_NAMES[l.hat].split(' ')[0] }; // STRAW HAT -> STRAW: the row is narrow
   const col = k === 'hair' ? HAIR_COLS[l.hair][0] : k === 'skin' ? SKINS[l.skin][0] : OUTFITS[l.outfit][0];
   return { label: `${l[k] + 1}`, col };

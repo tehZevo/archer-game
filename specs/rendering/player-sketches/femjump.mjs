@@ -3,7 +3,8 @@
 // shorter and flared out behind her, the two frames waving it, and her skirt
 // and scarf tail flare up too. Her legs show only below the skirt.
 import { poke, rle } from './png.mjs';
-import { BACK_ARM, body, FRONT_ARM, HAIR_BACK, HAIR_FRONT, hairPair, HEAD_DY, HEAD_F, LASHES, lower, OX, PAL, stack, W, H } from './fem.mjs';
+import { BACK_ARM, body, FRONT_ARM, HEAD_DY, HEAD_F, LASHES, lower, OX, PAL, stack, W, H } from './fem.mjs';
+import { FEMALE } from './hair.mjs';
 import { swingArm } from './walk.mjs';
 export { PAL, OX, W, H };
 export { OY } from './fem.mjs';
@@ -42,17 +43,12 @@ function poseBody(legs, { flap, skirt } = {}) {
   const top = flap ? 14 : 17;
   return [0, top, [...g.slice(top, 24), ...legs]];
 }
-// The fall's hair: shorter and flared out, the two frames waving it.
-const LIFTED = [
-  hairPair({ bottom: 15, flare: 5 }, { lockTo: 15 }),
-  hairPair({ bottom: 16, flare: 6 }, { lockTo: 16 }),
-];
-export const JUMP = [{ body: poseBody(LEGS.jump), swing: 2, hair: { back: HAIR_BACK[0], front: HAIR_FRONT[0] } }];
-export const FALL = [0, 1].map((i) => ({ body: poseBody(LEGS.fall, { flap: FLAPS[i], skirt: SKIRTS[i] }), swing: 1, hair: LIFTED[i] }));
+export const JUMP = [{ body: poseBody(LEGS.jump), swing: 2, hair: 'lag0' }];
+export const FALL = [0, 1].map((i) => ({ body: poseBody(LEGS.fall, { flap: FLAPS[i], skirt: SKIRTS[i] }), swing: 1, hair: `lift${i}` })); // the fall's hair: lifted, shorter and flared out, the two frames waving it
 
-const draw = ({ body: b, swing, hair }) => stack([
+const draw = ({ body: b, swing, hair: key }) => { const hair = FEMALE[0][key]; return stack([
   lower(hair.back), swingArm(BACK_ARM, -swing), b, [0, HEAD_DY, poke(HEAD_F, LASHES)], lower(hair.front), swingArm(FRONT_ARM, swing),
-]);
+]); };
 export const FRAMES = [...JUMP, ...FALL].map(draw);
 export const MS = [600, 143, 143]; // as his
 export const NAME = 'Jump, fall (female)';

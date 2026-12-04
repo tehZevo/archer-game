@@ -46,8 +46,8 @@ export function stack(layers) {
   }));
   return out.map((r) => r.join(''));
 }
-const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const sw = (r, amp = 1, k = 0.55) => Math.round(amp * Math.sin(r * k));
+export const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+export const sw = (r, amp = 1, k = 0.55) => Math.round(amp * Math.sin(r * k));
 // Two strands on the crown, sweeping down towards her front with the bangs.
 const CROWN_STRANDS = new Set(['3,5', '4,6', '5,7', '6,7', '7,8', '2,10', '3,11', '4,12', '5,12', '6,13', '7,14']);
 
@@ -56,7 +56,7 @@ const CROWN_STRANDS = new Set(['3,5', '4,6', '5,7', '6,7', '7,8', '2,10', '3,11'
  *  her body), a dark 'H' edge where it meets her face,
  *  a shine arcing over the crown, and a few wavy strands. */
 const cellsOf = (mask) => new Set(Object.entries(mask).flatMap(([r, sp]) => sp.flatMap(([a, b]) => span(a, b).map((c) => `${r},${c}`))));
-function hairCel(mask, other) {
+export function hairCel(mask, other) {
   const on = cellsOf(mask), solid = cellsOf(other);
   const fig = (r, c) => (HEAD_F[r]?.[c] ?? '.') !== '.' || (BODY0[r + HEAD_DY]?.[c] ?? '.') !== '.';
   const cells = [...on].map((k) => k.split(',').map(Number));
@@ -86,7 +86,7 @@ function backMask({ bottom = 22, flare = 4 } = {}) {
 }
 // Crown puffed a row above the head, bangs swept towards her front, and a
 // wavy lock falling over her front shoulder.
-function frontMask({ lockTo = 18 } = {}) {
+export function frontMask({ lockTo = 18 } = {}) {
   const m = { 0: [[4, 12]], 1: [[2, 14]], 2: [[1, 15]], 3: [[0, 16]], 4: [[-1, 16]], 5: [[-1, 17]], 6: [[-1, 17]] };
   const bangs = { 7: 8, 8: 7, 9: 7, 10: 7, 11: 8, 12: 8, 13: 8, 14: 9, 15: 8, 16: 11, 17: 11 }; // last hair row per col
   for (const r of [7, 8, 9, 10, 11]) m[r] = [[-1, 6], ...Object.entries(bangs).filter(([, b]) => b >= r).map(([c]) => [+c, +c])];
@@ -99,7 +99,7 @@ function frontMask({ lockTo = 18 } = {}) {
 }
 // The hair swings a frame behind her body: rows from her jaw down shift by
 // the previous frame's turn (half as far through the neck).
-function swing(mask, dx) {
+export function swing(mask, dx) {
   const out = {};
   for (const [r, spans] of Object.entries(mask)) {
     const d = r >= 15 ? dx : r >= 13 ? Math.trunc(dx / 2) : 0;
