@@ -3,7 +3,7 @@
 // scripts/bake.ts), and turned into canvases when first drawn.
 
 import { loadGroup, loadImage } from './loading';
-import { FRAMES, HURT, MOB_ART, mobSize, paintMob } from './mobart';
+import { FRAMES, HURT, IDLE, IDLE_FRAMES, IDLE_PLANS, MOB_ART, mobSize, paintMob } from './mobart';
 import { VARIANT_ART } from './variantart';
 import { canvasGrid, fillRect, gridCanvas, newGrid, type Grid } from './grid';
 import { BAKED_MOBS } from './baked';
@@ -67,6 +67,10 @@ const snailRows = (f: number): string[] => {
 };
 const SNAIL_PAL = { o: '#14304a', S: '#3f86c4', s: '#7fcaf8', d: '#24568a', B: '#5fb8f0', b: '#3a8ccc', w: '#a8dcfa', k: '#0d1424', m: '#24568a' };
 const snailSprite = (f: number): Sprite => grid(snailRows(f), SNAIL_PAL);
+/** Idle, its foot still: the stalks draw in, stand up, then lean back to look round. */
+const snailIdle = (i: number): Sprite => grid(marked(snailRows(0), [
+  [], [[13, 0, '.'], [15, 0, '.'], [13, 1, 'k'], [15, 1, 'k']], [], [[13, 0, '.'], [15, 0, '.'], [12, 0, 'k'], [14, 0, 'k']],
+][i] as [number, number, string][]), SNAIL_PAL);
 /** Hurt: the stalks snap down into the head and the eyes screw shut. */
 const snailHurt = (): Sprite => grid(marked(snailRows(0), [
   [13, 0, '.'], [15, 0, '.'], [13, 1, '.'], [15, 1, '.'], [13, 2, '.'], [15, 2, '.'],
@@ -145,10 +149,12 @@ function hogHurt(): Sprite {
   return s;
 }
 
-/** An enemy's walk/flap cycle, how fast it plays, and its hurt pose. */
-export interface MobAnim { frames: Sprite[]; fps: number; hurt: Sprite }
-const anim = (draw: (f: number) => Sprite, n: number, fps: number, hurt: () => Sprite): MobAnim =>
-  ({ frames: Array.from({ length: n }, (_, f) => draw(f)), fps, hurt: hurt() });
+/** An enemy's walk/flap cycle, how fast it plays, its hurt pose, and its
+ *  idle loop (IDLE_FPS) for standing still: empty if it has none yet, so
+ *  it holds the stride it stopped on. */
+export interface MobAnim { frames: Sprite[]; fps: number; hurt: Sprite; idle: Sprite[] }
+const anim = (draw: (f: number) => Sprite, n: number, fps: number, hurt: () => Sprite, idle?: (i: number) => Sprite): MobAnim =>
+  ({ frames: Array.from({ length: n }, (_, f) => draw(f)), fps, hurt: hurt(), idle: idle ? Array.from({ length: IDLE_FRAMES }, (_, i) => idle(i)) : [] });
 /** Cel shading over a mob frame: inside the outline, the pixel just over the
  *  lower outline darkens and the one just under the upper outline lightens,
  *  so every body reads round. (Done on load.) */
@@ -170,26 +176,10 @@ export function shade(src: Sprite): Sprite {
 const shadedAnims = new WeakMap<MobAnim, MobAnim>();
 const shaded = (a: MobAnim): MobAnim => {
   let s = shadedAnims.get(a);
-  if (!s) shadedAnims.set(a, (s = { frames: a.frames.map(shade), fps: a.fps, hurt: shade(a.hurt) }));
+  if (!s) shadedAnims.set(a, (s = { frames: a.frames.map(shade), fps: a.fps, hurt: shade(a.hurt), idle: a.idle.map(shade) }));
   return s;
 };
 
-/** A standing enemy's out-breath: frame 0 with its upper half sunk a pixel
- *  onto the lower (made once per animation, so baked sheets get it too). */
-const breaths = new WeakMap<MobAnim, Sprite>();
-export function breath(a: MobAnim): Sprite {
-  let s = breaths.get(a);
-  if (s) return s;
-  const g = a.frames[0].g, w = g.w, out = newGrid(w, g.h);
-  out.px.set(g.px);
-  let top = 0;
-  while (top < g.h && !Array.from({ length: w }, (_, x) => g.px[(top * w + x) * 4 + 3]).some(Boolean)) top++;
-  const mid = top + Math.floor((g.h - top) / 2);
-  for (let y = mid; y > top; y--) out.px.copyWithin(y * w * 4, (y - 1) * w * 4, y * w * 4);
-  out.px.fill(0, top * w * 4, (top + 1) * w * 4);
-  breaths.set(a, (s = new Sprite(w, g.h, out)));
-  return s;
-}
 /** A frame with its upper half leant a pixel: back (dx -1, away from the
  *  facing) or forward (dx 1). */
 function lean(src: Sprite, dx: 1 | -1): Sprite {
@@ -248,6 +238,16 @@ const crabRows = (f: number): string[] => { const c = f === 1 || f === 2, l = f 
 ]; };
 const CRAB_PAL = { o: '#3a1208', R: '#e8643c', r: '#ff9a6a', D: '#b8401f', w: '#ffffff', k: '#0d1424' };
 const crabSprite = (f: number): Sprite => grid(crabRows(f), CRAB_PAL);
+/** The rows of `a` with columns x0..x1 of its top `n` rows taken from `b`. */
+const patched = (a: string[], b: string[], x0: number, x1: number, n: number): string[] =>
+  a.map((r, y) => (y < n ? r.slice(0, x0) + b[y].slice(x0, x1 + 1) + r.slice(x1 + 1) : r));
+/** Idle, legs still: the back claw opens, it blinks, then the front claw opens. */
+const crabIdle = (i: number): Sprite => {
+  const shut = crabRows(0), open = crabRows(1);
+  const rows = i === 1 ? patched(shut, open, 0, 5, 2) : i === 3 ? patched(shut, open, 12, 17, 2)
+    : i === 2 ? marked(shut, [[8, 3, 'o'], [8, 4, 'o']]) : shut;
+  return grid(rows, CRAB_PAL);
+};
 /** Hurt: claws thrown up, eye stalks squeezed to dark dashes, mouth open. */
 const crabHurt = (): Sprite => grid(marked(crabRows(1), [[8, 3, 'o'], [9, 3, 'o'], [8, 4, 'k'], [9, 4, 'k'], [9, 6, 'k'], [10, 6, 'k']]), CRAB_PAL);
 
@@ -271,6 +271,10 @@ const hermitRows = (f: number): string[] => marked([
 ].map((r) => r.padEnd(19, '.')), f === 3 ? [[16, 6, 'o']] : []);
 const HERMIT_PAL = { o: '#2a1a10', S: '#e8b48a', s: '#f4d8bc', R: '#d9563a', r: '#ff8a64', D: '#a8402a', w: '#ffffff', k: '#0d1424' };
 const hermitSprite = (f: number): Sprite => grid(hermitRows(f), HERMIT_PAL);
+/** Idle, legs still: it blinks, then ducks its eye stalk toward the shell and back. */
+const hermitIdle = (i: number): Sprite => grid(marked(hermitRows(0), [
+  [], [[16, 6, 'o']], [], [[16, 6, '.'], [17, 6, '.']],
+][i] as [number, number, string][]), HERMIT_PAL);
 /** Hurt: it ducks back toward its shell, eye squeezed shut. */
 const hermitHurt = (): Sprite => grid(marked(hermitRows(0), [[16, 6, '.'], [17, 6, '.'], [16, 7, 'o'], [17, 7, 'o'], [17, 8, 'k']]), HERMIT_PAL);
 
@@ -325,27 +329,28 @@ const gullHurt = (): Sprite => grid(marked(gullRows(0), [[11, 4, 'k'], [12, 4, '
 const artMob = (name: string, fps: number): MobAnim => {
   const { w, h } = mobSize(name);
   const bake = (f: number): Sprite => { const s = make(w, h); paintMob(name, f, (x, y, col, gw = 1, gh = 1) => px(s, x, y, col, gw, gh)); return s; };
-  return anim(bake, FRAMES, fps, () => bake(HURT));
+  return anim(bake, FRAMES, fps, () => bake(HURT), IDLE_PLANS.includes(MOB_ART[name].plan.kind) ? (i) => bake(IDLE + i) : undefined);
 };
 
 /* ---------------- enemy sheets ----------------
    Enemies ship as PNG sheets (assets/mobs/<name>.png): the walk/flap
-   frames then the hurt pose, in one strip, facing right. They are baked
+   frames, the hurt pose, then the idle frames (if any), in one strip,
+   facing right. They are baked
    from the painters above (npm run bake), which stay as the source and as
    the fallback until a sheet has loaded. The hand-drawn enemies' variants
    (Red Snail, Blue Crab...) are drawn as their own creatures (variantart.ts). */
 
 /** Every base enemy's painter: its frames in order, how fast they play, and its hurt pose. */
 export const MOB_GEN: Record<string, () => MobAnim> = {
-  'Garden Snail': () => anim(snailSprite, 4, 6, snailHurt),
+  'Garden Snail': () => anim(snailSprite, 4, 6, snailHurt, snailIdle),
   'Boar': () => anim(pigSprite, 4, 9, pigHurt),
   'Wisp': () => anim(wispSprite, 4, 8, wispHurt),
   'Iron Hog': () => anim(hogSprite, 4, 7, hogHurt),
-  'Enemy Crab': () => anim(crabSprite, 4, 7, crabHurt),
-  'Hermit Crab': () => anim(hermitSprite, 4, 5, hermitHurt),
+  'Enemy Crab': () => anim(crabSprite, 4, 7, crabHurt, crabIdle),
+  'Hermit Crab': () => anim(hermitSprite, 4, 5, hermitHurt, hermitIdle),
   'Gull': () => anim(gullSprite, 4, 10, gullHurt),
   ...Object.fromEntries(Object.entries(VARIANT_ART).map(([n, v]) =>
-    [n, () => anim((f) => grid(v.rows(f), v.pal), 4, v.fps, () => grid(v.hurt(), v.pal))])),
+    [n, () => anim((f) => grid(v.rows(f), v.pal), 4, v.fps, () => grid(v.hurt(), v.pal), v.idle && ((i) => grid(v.idle!(i), v.pal)))])),
   ...Object.fromEntries(Object.keys(MOB_ART).map((n) => [n, () => artMob(n, MOB_ART[n].look.w > 17 ? 12 : 14)])),
 };
 
@@ -357,7 +362,8 @@ export function loadMobSheets(): void {
   if (typeof Image === 'undefined') return;
   loadGroup('enemies', Object.entries(BAKED_MOBS).map(([name, s]) => loadImage(s.src).then((img) => {
     const cut = (f: number): Sprite => new Sprite(s.w, s.h, canvasGrid(img, s.w, s.h, f * s.w));
-    loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => cut(f)), fps: s.fps, hurt: cut(s.frames) });
+    const idle = Array.from({ length: s.idle ?? 0 }, (_, i) => cut(s.frames + 1 + i));
+    loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => cut(f)), fps: s.fps, hurt: cut(s.frames), idle });
   })));
 }
 

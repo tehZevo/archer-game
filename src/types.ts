@@ -235,7 +235,10 @@ export interface Mob {
   dead?: boolean;
   /** Seconds left to show the HP bar; set on each hit, so undamaged enemies show none. */
   barT: number;
+  /** The walk/flap clock (ANIM_RATE units a second); a walker's stops while it stands. */
   anim: number;
+  /** Seconds it has stood still (its idle's clock); 0 while it moves. */
+  idleT: number;
   spawn: Spawn;
   /** A rare, tougher spawn (see ELITE in config.ts): bigger, gold-outlined, worth more. */
   elite?: boolean;

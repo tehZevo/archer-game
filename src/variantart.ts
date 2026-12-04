@@ -14,6 +14,8 @@ export interface VariantArt {
   pal: Record<string, string>;
   rows: (f: number) => string[];
   hurt: () => string[];
+  /** its 4-beat idle for standing still (none: it holds the stride it stopped on) */
+  idle?: (i: number) => string[];
 }
 
 /** Rows with some cells changed: [col, row, char] (out-of-range cells are skipped). */
@@ -65,6 +67,10 @@ const RED_SNAIL: VariantArt = {
   rows: snailRows,
   // the stalks snap down into the head and the eyes screw shut
   hurt: () => mark(snailRows(0), [[12, 0, '.'], [15, 0, '.'], [12, 1, '.'], [15, 1, '.'], [12, 2, '.'], [14, 2, '.'], [13, 4, 'k'], [14, 4, 'k'], [15, 6, 'k'], [15, 7, 'k']]),
+  // its foot still, the stalks draw in, stand up, then lean back to look round
+  idle: (i) => mark(snailRows(0), [
+    [], [[12, 0, '.'], [15, 0, '.'], [12, 1, 'k'], [15, 1, 'k']], [], [[12, 0, '.'], [15, 0, '.'], [11, 0, 'k'], [14, 0, 'k']],
+  ][i] as [number, number, string][]),
 };
 
 /* ---------------- Green Snail ----------------
@@ -98,6 +104,8 @@ const GREEN_SNAIL: VariantArt = {
   rows: coneRows,
   // the stalk ducks down and the eye screws shut
   hurt: () => mark(coneRows(0), [[10, 3, '.'], [10, 4, '.'], [10, 5, 'o'], [10, 6, 'k'], [9, 6, 'k'], [10, 7, 'k']]),
+  // its foot still, the eye peeks: the stalk ducks a pixel for two beats, then pops back up
+  idle: (i) => mark(coneRows(0), i === 1 || i === 2 ? [[10, 3, '.'], [10, 4, 'k']] : []),
 };
 
 /* ---------------- Blue Crab ----------------
@@ -127,6 +135,14 @@ const BLUE_CRAB: VariantArt = {
   rows: crabRows,
   // the crusher flung up, eyes squeezed into dashes
   hurt: () => mark(crabRows(1), [[6, 2, '.'], [9, 2, '.'], [6, 3, 'o'], [9, 3, 'o'], [7, 3, 'o'], [10, 3, 'o'], [8, 6, 'o'], [9, 6, 'o']]),
+  // legs still: the crusher opens, it blinks, then it lifts the little claw
+  idle: (i) => {
+    const shut = crabRows(0), open = crabRows(1);
+    if (i === 1) return shut.map((r, y) => (y < 5 ? r.slice(0, 12) + open[y].slice(12) : r));
+    if (i === 2) return mark(shut, [[6, 2, 'o'], [9, 2, 'o'], [6, 3, 'o'], [9, 3, 'o']]);
+    if (i === 3) return mark(shut, [[0, 3, 'o'], [1, 3, 'R'], [2, 3, 'c'], [3, 3, 'o'], [0, 4, '.'], [1, 4, 'o'], [2, 4, 'o'], [3, 4, '.']]);
+    return shut;
+  },
 };
 
 /* ---------------- Wild Boar ----------------

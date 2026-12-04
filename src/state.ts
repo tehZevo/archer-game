@@ -162,7 +162,7 @@ export function spawnMob(s: Spawn, type: MobType, elite = false, instant = false
     dmg: Math.round(dmgMax * (0.5 + Math.random() * 0.5)), // ...and hits you far harder per level
     fly: !!type.fly, col: type.col,
     level, exp: mobExp(level) * e.EXP,
-    stun: 0, atkCd: 0, airTime: 0, aggro: false, hitFlash: 0, barT: 0, anim: Math.random() * 6,
+    stun: 0, atkCd: 0, airTime: 0, aggro: false, hitFlash: 0, barT: 0, anim: Math.random() * 6, idleT: 0,
     ...(instant ? {} : { fadeIn: P.SPAWN_FADE }),
     spawn: s,
     ...(elite ? { elite: true } : {}),
@@ -231,7 +231,7 @@ function spawnDummy(): void {
   game.mobs.push({
     x: d.x, y: d.y - h, w, h, vx: 0, vy: 0, home: d.x, range: 0, dir: -1,
     type: DUMMY_TYPE, name: DUMMY_TYPE.n, hp, hpMax: hp, spd: 0, dmg: 0, fly: false, col: DUMMY_TYPE.col,
-    level: 1, exp: 0, stun: 0, atkCd: 0, airTime: 0, aggro: false, hitFlash: 0, barT: 0, anim: 0,
+    level: 1, exp: 0, stun: 0, atkCd: 0, airTime: 0, aggro: false, hitFlash: 0, barT: 0, anim: 0, idleT: 0,
     fadeIn: P.SPAWN_FADE,
     spawn: { x: d.x, y: d.y, types: [] }, training: true,
   });

@@ -4,7 +4,8 @@
    (quadruped, bug, hopper, flier, blob, biped, bloom) with their own
    colours and features. Four frames each (FRAMES): a stride or a wing beat, plus
    a hurt frame (HURT) for hitstun: eyes squeezed shut, mouth open, body
-   recoiling, like a MapleStory mob's hit1.
+   recoiling, like a MapleStory mob's hit1. The walkers' plans also paint
+   a 4-beat idle (IDLE on) for standing still: a look round, a blink.
    Facing right (drawMob mirrors them), feet on the bottom row, inside
    a w x h box that is also the enemy's hitbox (config.ts uses mobSize).
    Painters only record rectangles, so they run headless in tests;
@@ -30,6 +31,12 @@ const plan = (kind: PlanKind, feat: Feats, paint: (p: MobPaint, f: number, L: Lo
 export const OUT = '#141018';
 /** Frames in each painted enemy's cycle, and the frame index of the hurt pose (shown during hitstun). */
 export const FRAMES = 4, HURT = FRAMES;
+/** The first idle frame's index, and how many idle frames a plan paints. */
+export const IDLE = HURT + 1, IDLE_FRAMES = 4;
+/** The body plans that paint an idle (the walkers'; fliers and floaters keep moving). */
+export const IDLE_PLANS: readonly PlanKind[] = ['quad', 'bug', 'hopper', 'biped'];
+/** Which beat of the idle frame f0 is (0-3), or -1 if it isn't an idle frame. */
+const idleBeat = (f0: number): number => (f0 >= IDLE ? f0 - IDLE : -1);
 
 /** An eye: open (sz x sz of the eye colour), or squeezed shut into a dark dash when hurt. */
 export function eye(p: MobPaint, x: number, y: number, L: Look, hurt: boolean, sz = 1): void {
@@ -37,6 +44,14 @@ export function eye(p: MobPaint, x: number, y: number, L: Look, hurt: boolean, s
   p(x - (sz > 1 ? 0 : 1), y + sz - 1, OUT, Math.max(2, sz), 1);
   p(x + Math.max(1, sz) - 1, y + sz - 2, OUT); // the outer corner pinched up
 }
+
+/** An eye closed for a blink: a 1px eye shows its lid, a bigger one a dark line along its bottom. */
+export function blink(p: MobPaint, x: number, y: number, L: Look, sz = 1): void {
+  if (sz > 1) p(x, y + sz - 1, OUT, sz, 1); else p(x, y, L.d);
+}
+/** An eye, open, or (shut) mid-blink. */
+const lookEye = (p: MobPaint, x: number, y: number, L: Look, shut: boolean, sz = 1): void =>
+  shut ? blink(p, x, y, L, sz) : eye(p, x, y, L, false, sz);
 
 /** A filled oval with a 1px outline. */
 export function oval(p: MobPaint, x0: number, y0: number, w: number, h: number, fill: string, out = OUT): void {
@@ -57,37 +72,41 @@ export function box(p: MobPaint, x: number, y: number, w: number, h: number, fil
 /* ---------------- body plans ---------------- */
 /** Four legs, a long body and a head up front. Features: horns, ears, tail, mane. */
 const quad = (feat: { horns?: boolean; ears?: boolean; tail?: boolean; snout?: boolean }): Plan => plan('quad', feat, (p, f0, L) => {
-  // a 4-step gait: one diagonal pair forward, passing (body up), the other pair, passing
-  const hurt = f0 === HURT, f = hurt ? 0 : f0 % 2;
+  // a 4-step gait: one diagonal pair forward, passing (body up), the other pair, passing.
+  // Idle, square on all four feet: it lowers its head to sniff, blinks, looks up and flicks its tail.
+  const hurt = f0 === HURT, idle = idleBeat(f0), f = hurt || idle >= 0 ? 0 : f0 % 2;
   const { w, h } = L, legH = 4, by = Math.round(h * 0.38), bh = h - legH - by + 1, up = f;
   for (const [i, lx] of [3, 6, w - 10, w - 7].entries()) {
     // diagonal pairs step together; hurt, the legs brace apart (back legs back, front legs forward)
-    const s = hurt ? (i < 2 ? -1 : 1) : f ? 0 : (i % 2 === 0) === (f0 === 0) ? 0 : 1;
+    const s = hurt ? (i < 2 ? -1 : 1) : idle >= 0 || f ? 0 : (i % 2 === 0) === (f0 === 0) ? 0 : 1;
     box(p, lx + s, h - legH - 1, 3, legH + 1, L.d);
     p(lx + s + 1, h - 2, OUT); // a hoof
   }
   oval(p, 1, by - up, w - 6, bh, L.c);
   p(4, by + bh - 3 - up, L.l, w - 12, 1);
   // hurt: the head jerks back and up
-  const hx = w - 8 - (hurt ? 1 : 0), hy = Math.max(4, by - 4) - up - (hurt ? 1 : 0);
+  const sniff = idle === 1 || idle === 2 ? 1 : 0;
+  const hx = w - 8 - (hurt ? 1 : 0), hy = Math.max(4, by - 4) - up - (hurt ? 1 : 0) + sniff;
   box(p, hx, hy, 7, 6, L.c);
   if (feat.snout) { box(p, hx + 5, hy + 2, 3, 3, L.l); p(hx + 6, hy + 3, L.d); } // with a nostril
-  eye(p, hx + 4, hy + 2, L, hurt);
+  if (idle >= 0) lookEye(p, hx + 4, hy + 2, L, idle === 2); else eye(p, hx + 4, hy + 2, L, hurt);
   if (hurt) p(hx + 5, hy + 4, OUT, 2, 1); // a yelp
   if (feat.horns) { p(hx + 1, hy - 2, L.a, 2, 2); p(hx, hy - 3, L.a, 1, 1); p(hx + 4, hy - 2, L.a, 1, 2); }
   if (feat.ears) { p(hx + 1, hy - 3, OUT, 2, 3); p(hx + 4, hy - 3, OUT, 2, 3); p(hx + 1, hy - 2, L.a, 1, 2); p(hx + 4, hy - 2, L.a, 1, 2); }
-  if (feat.tail) { p(0, by - 1 - up + (f0 === 1 ? 1 : 0), L.a, 2, 3); } // wagging
+  if (feat.tail) { p(0, by - 1 - up + (f0 === 1 || idle === 3 ? 1 : 0), L.a, 2, 3); } // wagging
 });
 
 /** Low and wide on many legs: a shell or carapace with a shine. */
 const bug = (feat: { spikes?: boolean }): Plan => plan('bug', feat, (p, f0, L) => {
-  // the legs scuttle every frame; the head bobs on every other
-  const hurt = f0 === HURT, f = hurt ? 0 : f0 % 2, nod = !hurt && f0 >= 2 ? 1 : 0, { w, h } = L;
+  // the legs scuttle every frame; the head bobs on every other.
+  // Idle, its legs still: it dips its head, blinks, then taps a front foot.
+  const hurt = f0 === HURT, idle = idleBeat(f0), f = hurt || idle >= 0 ? 0 : f0 % 2, { w, h } = L;
+  const nod = idle >= 0 ? (idle === 1 || idle === 2 ? 1 : 0) : !hurt && f0 >= 2 ? 1 : 0;
   // hurt: the legs splay out flat and the head rears up a pixel
   for (let i = 0; i < 3; i++) {
-    const lx = 3 + i * Math.floor((w - 8) / 2) + (hurt ? i - 1 : (i + f) % 2);
+    const lx = 3 + i * Math.floor((w - 8) / 2) + (hurt ? i - 1 : (i + f) % 2), tap = idle === 3 && i === 2 ? 1 : 0;
     if (hurt) { p(lx, h - 2, OUT, 1, 2); p(lx + (i < 1 ? -1 : 1), h - 1, OUT, 1, 1); }
-    else { p(lx, h - 3, OUT, 1, 3); p(lx + 1, h - 1, OUT, 1, 1); }
+    else { p(lx, h - 3 - tap, OUT, 1, 3); p(lx + 1, h - 1 - tap, OUT, 1, 1); }
   }
   oval(p, 0, 1, w - 3, h - 3, L.c);
   p(3, 3, L.l, Math.max(2, Math.floor(w / 3)), 1);
@@ -97,24 +116,29 @@ const bug = (feat: { spikes?: boolean }): Plan => plan('bug', feat, (p, f0, L) =
   for (let x = 3; x < w - 7; x += 3) p(x, h - 6, L.l);
   const ry = h - 8 - (hurt ? 1 : 0) + nod;
   box(p, w - 5, ry, 5, 5, L.d);
-  eye(p, w - 2, ry + 1, L, hurt);
+  if (idle >= 0) lookEye(p, w - 2, ry + 1, L, idle === 2); else eye(p, w - 2, ry + 1, L, hurt);
   if (hurt) p(w - 3, ry + 3, OUT, 2, 1);
   if (feat.spikes) for (let x = 3; x < w - 5; x += 3) p(x, 0, L.a, 1, 2);
 });
 
 /** Squat, crouched; on the second frame it's mid-hop. Features: long ears, wide mouth. */
 const hopper = (feat: { ears?: boolean; mouth?: boolean }): Plan => plan('hopper', feat, (p, f0, L) => {
-  // crouch, take-off, mid-hop (feet kicked back), landing
-  const hurt = f0 === HURT, f = hurt ? 0 : f0 === 2 ? 1 : 0;
-  const { w, h } = L, lift = hurt ? 0 : [0, 1, 2, 1][f0], top = feat.ears ? 7 : 2;
+  // crouch, take-off, mid-hop (feet kicked back), landing.
+  // Idle, crouched: its belly (a frog's throat) puffs out and it blinks; its near ear twitches.
+  const hurt = f0 === HURT, idle = idleBeat(f0), f = hurt || idle >= 0 ? 0 : f0 === 2 ? 1 : 0;
+  const { w, h } = L, lift = hurt || idle >= 0 ? 0 : [0, 1, 2, 1][f0], top = feat.ears ? 7 : 2;
+  const puff = idle === 1 || idle === 2 ? 1 : 0, twitch = idle === 3 ? 1 : 0;
   if (feat.ears) {
     // hurt: the ears fold back flat
     if (hurt) { box(p, w - 11, top - 3, 6, 3, L.c); box(p, w - 10, top - 5, 6, 3, L.c); p(w - 10, top - 2, L.a, 4, 1); }
-    else { box(p, w - 8, top - 5 - lift, 3, 6, L.c); box(p, w - 5, top - 5 - lift, 3, 6, L.c); p(w - 7, top - 4 - lift, L.a, 1, 3); p(w - 4, top - 4 - lift, L.a, 1, 3); }
+    else {
+      box(p, w - 8, top - 5 - lift, 3, 6, L.c); box(p, w - 5, top - 5 - lift + twitch, 3, 6 - twitch, L.c);
+      p(w - 7, top - 4 - lift, L.a, 1, 3); p(w - 4, top - 4 - lift + twitch, L.a, 1, 3 - twitch);
+    }
   }
   oval(p, 1, top - lift, w - 2, h - top - 2, L.c);
-  oval(p, 3, h - 7 - lift, w - 8, 4, L.l, L.c);
-  eye(p, w - 5, top + 2 - lift, L, hurt, 2);
+  oval(p, 3 - puff, h - 7 - lift - puff, w - 8 + puff * 2, 4 + puff, L.l, L.c);
+  if (idle >= 0) lookEye(p, w - 5, top + 2, L, idle === 2, 2); else eye(p, w - 5, top + 2 - lift, L, hurt, 2);
   p(w - 7, top + 4 - lift, L.a, 2, 1); // a cheek
   if (hurt) box(p, w - 6, top + 5, 4, 3, '#5a1a2a'); // mouth wide open
   else if (feat.mouth) p(w - 6, top + 5 - lift, OUT, 5, 1);
@@ -171,15 +195,19 @@ const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; ho
 /** Upright on two legs. Features: cap (mushroom), helm, key (wind-up), crystal, rocky, glow. */
 const biped = (feat: { cap?: boolean; helm?: boolean; key?: boolean; crystal?: boolean; rocky?: boolean; arms?: boolean }): Plan => plan('biped', feat, (p, f0, L) => {
   // hurt: legs braced apart, head knocked back, arms flung up. Walking:
-  // together, one stride, together, the other stride
-  const hurt = f0 === HURT, f = hurt ? 0 : [0, 1, 0, -1][f0];
-  const { w, h } = L, legH = 4, tx = Math.floor(w * 0.2), tw = w - tx * 2, ty = Math.floor(h * 0.35);
+  // together, one stride, together, the other stride. Idle, feet together:
+  // it glances back, blinks, then sinks a pixel on the out-breath.
+  const hurt = f0 === HURT, idle = idleBeat(f0), f = hurt || idle >= 0 ? 0 : [0, 1, 0, -1][f0];
+  const glance = idle === 1 ? -1 : 0, shut = idle === 2, sink = idle === 3 ? 1 : 0;
+  const { w, h } = L, legH = 4, tx = Math.floor(w * 0.2), tw = w - tx * 2, ty = Math.floor(h * 0.35) + sink;
   const spread = hurt ? 1 : 0;
   box(p, tx + 1 + f - spread, h - legH - 1, 3, legH + 1, L.d); box(p, tx + tw - 4 - f + spread, h - legH - 1, 3, legH + 1, L.d);
   if (feat.cap) {
     box(p, tx + 1, ty, tw - 2, h - legH - ty, L.l);
-    oval(p, 0, hurt ? 1 : 0, w, ty + 3 - (hurt ? 1 : 0), L.c); p(3, 2, L.a, 2, 2); p(w - 7, 1 + spread, L.a, 2, 2); p(Math.floor(w / 2), 3, L.a, 2, 1);
-    eye(p, tx + tw - 5, ty + 3, L, hurt); eye(p, tx + 3, ty + 3, L, hurt);
+    const cy = (hurt ? 1 : 0) + sink;
+    oval(p, 0, cy, w, ty + 3 - cy, L.c); p(3, 2 + sink, L.a, 2, 2); p(w - 7, 1 + spread + sink, L.a, 2, 2); p(Math.floor(w / 2), 3 + sink, L.a, 2, 1);
+    if (idle >= 0) { lookEye(p, tx + tw - 5 + glance, ty + 3, L, shut); lookEye(p, tx + 3 + glance, ty + 3, L, shut); }
+    else { eye(p, tx + tw - 5, ty + 3, L, hurt); eye(p, tx + 3, ty + 3, L, hurt); }
     if (hurt) p(tx + Math.floor(tw / 2) - 1, ty + 5, OUT, 2, 2);
     return;
   }
@@ -193,7 +221,8 @@ const biped = (feat: { cap?: boolean; helm?: boolean; key?: boolean; crystal?: b
   const hw = Math.min(tw, 8), hx = tx + Math.floor((tw - hw) / 2) + 1 - spread;
   box(p, hx, ty - 6, hw, 7, feat.helm ? L.d : L.c);
   if (hurt) { eye(p, hx + hw - 3, ty - 4, L, true, 2); p(hx + hw - 3, ty - 1, OUT, 2, 1); }
-  else p(hx + hw - 3, ty - 4, L.e, 2, feat.helm ? 1 : 2);
+  else if (shut) p(hx + hw - 3, ty - 4 + (feat.helm ? 0 : 1), OUT, 2, 1);
+  else p(hx + hw - 3 + glance, ty - 4, L.e, 2, feat.helm ? 1 : 2);
   if (feat.helm) p(hx + 1, ty - 7, L.a, hw - 2, 1);
   if (feat.key) { p(tx - 2, ty + 3, L.a, 2, 1); box(p, tx - 4, ty + 1 + f, 3, 5, L.a); }
   if (feat.crystal) { p(hx + 1, ty - 8, L.a, 2, 2); p(hx + hw - 3, ty - 8, L.a, 2, 2); p(tx + tw - 3, ty + 2, L.a, 2, 3); }
