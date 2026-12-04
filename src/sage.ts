@@ -13,7 +13,7 @@ import { bannerMsg, game, logMsg, player } from './state';
 /** Talk to the Sage: offer the next job if you're ready, else say when to come back. */
 export function visitSage(): void {
   const n = nextJob();
-  if (!n) { bannerMsg('THE SAGE', 'I HAVE TAUGHT YOU ALL I KNOW'); return; }
+  if (!n) return; // the top of the ladder: the Sage simply offers nothing
   if (player.level < n.level) { bannerMsg('THE SAGE', `RETURN TO ME AT LV.${n.level}`); return; }
   const gain = n.hpmp - player.job.hpmp;
   openConfirm(`${n.title.toUpperCase()}: ${n.name.toUpperCase()}?`, () => {

@@ -647,6 +647,25 @@ describe('jobs and the Sage', () => {
     expect(confirmUi.yes).toBe(true);
   });
 
+  it('saying yes closes the dialog and the upgrade banner shows at once', () => {
+    archerAt(10);
+    visitSage();
+    expect(confirmUi.title).toBe('2ND JOB: FLEETFOOT?');
+    tap('double-shot'); // Z takes the YES that is already picked
+    expect(confirmUi.open).toBe(false); // the dialog is gone...
+    expect(game.banner?.text).toBe('FLEETFOOT'); // ...and the banner is up on the same frame
+    expect(game.banner?.sub).toBe('+100 HP/MP - NEW SKILLS (K)');
+  });
+
+  it('at the top of the ladder the Sage offers nothing, with no caption', () => {
+    archerAt(60);
+    advanceJob();
+    advanceJob();
+    visitSage();
+    expect(confirmUi.open).toBe(false);
+    expect(player.job.job).toBe(3);
+  });
+
   it('taking the 2nd job unlocks its skills and adds 100 HP and MP', () => {
     archerAt(10);
     player.ranks['nimble'] = false;
