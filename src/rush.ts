@@ -7,6 +7,7 @@ import { sfx } from './audio';
 import { skillStats, shotCount } from './progress';
 import { alive, fxUnder, setPose } from './skillfx';
 import { atkSpeed, castTime, tossTime, useTime } from './castrules';
+import { standsOn } from './mobai';
 
 /** The pending Rush Toss strike: armed by the rush, it tosses the carried
  *  enemies once the chain ends (see holdCarry and chainToss). */
@@ -170,10 +171,11 @@ function push(face: number): void {
   for (const { m, off } of player.rush.carry) {
     const [lo, hi] = mobBounds(m);
     m.x = Math.max(lo, Math.min(hi, player.x + face * off)); m.vx = 0;
-    // keep the pushed enemy standing on its own platform's surface at its new
-    // x (a slope can rise or drop more than a frame's landing reach)
+    // keep the pushed enemy standing on the surface at its new x (a slope can
+    // rise or drop more than a frame's landing reach); a boss stands on any
+    // platform, so it climbs a block's ramp rather than sinking into it
     const feet = m.y + m.h;
-    const s = surfaceBetween(m.x, m.w, feet - 24, feet + 24, null, (p) => p.block === m.spawn?.block);
+    const s = surfaceBetween(m.x, m.w, feet - 24, feet + 24, null, standsOn(m));
     if (s && m.airTime <= 0) { m.y = surfaceYAt(s, m.x) - m.h; m.vy = 0; }
   }
 }

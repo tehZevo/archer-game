@@ -8,6 +8,7 @@ import { game, gotoPlace, mobHp, player } from '../src/state';
 import type { Mob, Platform } from '../src/types';
 import { isPathEnd, samePlace, START, areaOf } from '../src/world';
 import { apply, snapshot } from '../src/save';
+import { surfaceYAt } from '../src/surface';
 
 /** How many floors up the first area's last floor (its boss floor) is. */
 function firstBossFloor(): number {
@@ -287,5 +288,42 @@ describe('a boss turning round', () => {
     expect(boss.vx).toBe(0);
     step(4); // past CHASE_TURN
     expect(boss.dir).toBe(-1);
+  });
+});
+
+describe('a boss carried by a rush', () => {
+  it('rides up a ramp on its surface, rather than sinking into it', () => {
+    arena(20);
+    // a ramp's low end, with a flat tile of the same block at its foot
+    const tiles = game.floor.platforms;
+    const footOf = (r: Platform): Platform | undefined => tiles.find((q) =>
+      !q.slope && !q.inner && q.block === r.block
+      && (r.dir === 1 ? q.x + q.w === r.x : q.x === r.x + r.w)
+      && Math.abs(surfaceYAt(q, q.x + q.w / 2) - surfaceYAt(r, r.dir === 1 ? r.x : r.x + r.w)) < 1);
+    const ramp = tiles.find((p) => p.slope && p.part === 0 && footOf(p))!;
+    const dir = ramp.dir!;
+    const foot = surfaceYAt(footOf(ramp)!, ramp.x);
+    /** The top of the ramp's block under x. */
+    const blockTop = (x: number): number => Math.min(...tiles
+      .filter((q) => q.block === ramp.block && !q.inner && q.x <= x && x < q.x + q.w)
+      .map((q) => surfaceYAt(q, x)));
+    // you at the foot, facing up the ramp; the boss just ahead of you
+    player.x = dir === 1 ? ramp.x - 6 : ramp.x + ramp.w + 6;
+    player.y = foot - player.h;
+    player.face = dir;
+    const boss = dummy(player.x + dir * 30);
+    boss.boss = { act: 'walk', t: 0, cd: 99, air: false };
+    boss.spawn = { x: boss.x, y: foot, types: [], minX: 24, maxX: WORLD.w - 24 };
+    boss.w *= BOSS.SCALE;
+    boss.h *= BOSS.SCALE;
+    boss.y = foot - boss.h;
+    boss.range = WORLD.w;
+    tap('q');
+    let sunk = 0;
+    while (player.rush.t > 0) {
+      step(1);
+      sunk = Math.max(sunk, boss.y + boss.h - blockTop(boss.x));
+    }
+    expect(sunk).toBeLessThan(1);
   });
 });
