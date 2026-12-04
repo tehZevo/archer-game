@@ -35,11 +35,11 @@ function learn(key: SkillKey): void {
   skillScreen.learnedAt = performance.now();
 }
 
-/** Show the skills from the top of the tier you're on (it's opened as a page
- *  of the Esc menu, see pausemenu.ts). The tier itself is yours to pick and
- *  stays put between openings. */
-export const resetSkillScreen = (): void => {
-  skillScreen.sel = 0;
+/** Show the skills of the tier you're on (it's opened as a page of the Esc
+ *  menu, see pausemenu.ts). The tier is yours to pick and stays put between
+ *  openings; the selected skill is the one you last had, -1 for none. */
+export const resetSkillScreen = (sel = -1): void => {
+  skillScreen.sel = sel;
 };
 
 /** The tabs you can see (indexes into JOBS): your job's tier and the ones before it (all in dev mode). */
@@ -80,7 +80,7 @@ export function skillScreenKey(k: 'up' | 'down' | 'left' | 'right' | 'enter'): v
   if (k === 'left' || k === 'right') {
     const tabs = visibleTabs(), at = Math.max(0, tabs.indexOf(skillScreen.tab));
     skillScreen.tab = tabs[(at + (k === 'left' ? tabs.length - 1 : 1)) % tabs.length];
-    skillScreen.sel = 0;
+    skillScreen.sel = -1;
   }
   if (k === 'up' && n) skillScreen.sel = (skillScreen.sel + n - 1) % n;
   if (k === 'down' && n) skillScreen.sel = (skillScreen.sel + 1) % n;

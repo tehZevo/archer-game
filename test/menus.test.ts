@@ -17,7 +17,7 @@ import {
 } from '../src/settings';
 import { keysUi } from '../src/keys';
 import { skillScreen, skillStatus, statLines, tabLabel, tabSkills } from '../src/skillscreen';
-import { bagRows, itemDelta, itemNumber, listTop, move, openPause, rowItem, stack, VISIBLE } from '../src/pausemenu';
+import { bagRows, itemDelta, itemNumber, lastRow, listTop, move, openPause, rowItem, stack, VISIBLE } from '../src/pausemenu';
 import { equip, gearFor, wear, weaponWatt } from '../src/gear';
 import { addPotion, addTrophy, clearInventory } from '../src/inventory';
 import { helpUi, isList, linkable, TOPICS } from '../src/linkhelp';
@@ -431,14 +431,17 @@ describe('Esc menu key repeat', () => {
 
 // The page strip along the top keeps the cursor you left it with (#989).
 describe('the Esc menu\'s page strip', () => {
-  afterEach(() => { game.pause = null; });
+  const forget = () => Object.keys(lastRow).forEach((k) => delete lastRow[k as PausePage]);
+  beforeEach(forget);
+  afterEach(() => { game.pause = null; forget(); });
 
-  it('the cursor starts on the tab, with the page\'s list primed at its top', () => {
+  it('the cursor starts on the tab, with no stat picked', () => {
     arena(30);
     openPause();
     expect(game.pause!.layer).toBe(1); // the strip, above the page's list
     expect(game.pause!.page).toBe('stats');
-    expect(game.pause!.row).toBe(0);
+    expect(game.pause!.row).toBe(-1); // nothing is highlighted, so Z spends nothing
+    expect(player.ap).toBe(player.ap); // and the first point is still unspent
   });
 
   it('Left/Right page from the tab and the cursor stays on it', () => {
@@ -447,7 +450,33 @@ describe('the Esc menu\'s page strip', () => {
     tap('right');
     expect(game.pause!.page).toBe('inventory');
     expect(game.pause!.layer).toBe(1);
-    expect(game.pause!.row).toBe(0); // the BAG opens on its first slot
+    expect(game.pause!.row).toBe(-1); // the BAG opens with no slot picked
+  });
+
+  it('the page you left keeps the row you left it on', () => {
+    arena(30);
+    openPause();
+    tap('down');
+    expect(game.pause!.row).toBe(0); // the first Down lands on DEX
+    tap('down');
+    expect(game.pause!.row).toBe(1); // and each press moves one row down
+    game.pause = null;
+    openPause();
+    expect(game.pause!.row).toBe(1); // a later visit lands where you left it
+  });
+
+  it('the skills page keeps its skill, and its tier, between visits', () => {
+    arena(10);
+    player.job = JOBS[1];
+    openPause('skills');
+    expect(skillScreen.sel).toBe(-1); // nothing picked when it opens
+    tap('down');
+    expect(game.pause!.layer).toBe(1); // the tier row, above the skill list
+    tap('down');
+    expect(skillScreen.sel).toBe(0); // and the next Down lands on the first skill
+    game.pause = null;
+    openPause('skills');
+    expect(skillScreen.sel).toBe(0); // a later visit keeps it
   });
 
   it('on SKILLS, one Down descends from the strip to the tier row', () => {
@@ -888,7 +917,7 @@ describe('the bag list', () => {
     expect(rowItem(0)!.gear.name).toBe('Short Bow');
     expect(rowItem(1)!.count).toBe(3);
     expect(rowItem(2)!.trophy).toBe('Blue Shell');
-    expect(game.pause!.row).toBe(0); // and it opens on the first one
+    expect(game.pause!.row).toBe(-1); // and it opens with no slot picked
   });
 
   it('scrolls one row at a time, once the cursor passes the middle', () => {
