@@ -1,6 +1,9 @@
 import { GLYPH, ICON, iconFrame } from './icons';
 import { PAL } from './iconpal';
 import { art } from './artsheets';
+import { fillRect, gridCanvas, newGrid, type Grid } from './grid';
+import { miscGrid } from './miscart';
+import { potionGrid } from './potionart';
 import type { GearKind } from './gear';
 import type { Item } from './inventory';
 
@@ -71,4 +74,29 @@ export function itemTile(item: Item): CanvasImageSource {
   if (item.what === 'potion') return art(`potion/${item.potion}/${item.tier}`);
   if (item.what === 'trophy') return art('misc/bag');
   return gearTile(item.gear.kind);
+}
+
+/** The 10x10 glyph a gear slot wears, its frame stripped off. */
+const glyphGrid = (rows: string[], pal: Record<string, string>): Grid => {
+  const g = newGrid(GLYPH, GLYPH);
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) fillRect(g, x, y, 1, 1, pal[ch]); }));
+  return g;
+};
+
+const floorBaked = new Map<string, HTMLCanvasElement>();
+
+/** The icon loot wears on the floor (#1065): the item's own glyph, 10x10,
+ *  with none of the 12x12 frame the bag and the HUD's potion slot draw it on. */
+export function floorTile(item: Item): CanvasImageSource {
+  const key = item.what === 'potion' ? `potion/${item.potion}/${item.tier}`
+    : item.what === 'trophy' ? 'misc/bag' : `gear/${item.gear.kind}`;
+  let c = floorBaked.get(key);
+  if (!c) {
+    const g = item.what === 'potion' ? potionGrid(item.potion, item.tier, true)
+      : item.what === 'trophy' ? miscGrid(true)
+      : glyphGrid(ITEM_GLYPHS[item.gear.kind], PAL);
+    c = gridCanvas(g);
+    floorBaked.set(key, c);
+  }
+  return c;
 }
