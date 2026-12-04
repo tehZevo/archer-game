@@ -16,6 +16,8 @@ import * as rush from '../specs/rendering/player-sketches/rush.mjs';
 import * as femrush from '../specs/rendering/player-sketches/femrush.mjs';
 import * as climb from '../specs/rendering/player-sketches/climb.mjs';
 import * as femclimb from '../specs/rendering/player-sketches/femclimb.mjs';
+import * as prone from '../specs/rendering/player-sketches/prone.mjs';
+import * as femprone from '../specs/rendering/player-sketches/femprone.mjs';
 import * as roll from '../specs/rendering/player-sketches/roll.mjs';
 import * as femroll from '../specs/rendering/player-sketches/femroll.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
@@ -102,6 +104,15 @@ const BLOCKS = {
     const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
     const { head: h, hair } = femroll.ROLL;
     return [`const FEMALE_ROLL_HEAD = { head: [${h}] as [number, number],\n  hairBack: ${head(hair.back)},\n  hair: ${head(hair.front)} };`];
+  },
+  prone() {
+    const frame = ({ body, back, front, head, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${head}] as [number, number], hands: ${JSON.stringify(hands)} as Hands },`;
+    return ['const SIT_FRAMES = [', ...prone.SIT.map(frame), '];', 'const PRONE_FRAMES = [', frame(prone.PRONE), '];'];
+  },
+  femprone() {
+    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
+    const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands,\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
+    return ['const FEMALE_SIT_FRAMES = [', ...femprone.SIT.map(frame), '];', 'const FEMALE_PRONE_FRAMES = [', frame(femprone.PRONE), '];'];
   },
 };
 
