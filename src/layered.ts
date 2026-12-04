@@ -2,6 +2,7 @@ import { gridCanvas, hexRgb, newGrid } from './grid';
 import { HAIR_COLS, lookKey, OUTFITS, SKINS, type Look } from './look';
 import { CIRCLET, HATS } from './hatart';
 import { art } from './artsheets';
+import { archerFrameIndex } from './archer';
 
 /* ============================================================
    LAYERED PLAYER SPRITE (#390, behind the dev toggle for now)
@@ -14,8 +15,7 @@ import { art } from './artsheets';
    the weapons to come.
    Long hair also has a back layer, behind everything; hair may reach past
    the 20x28 frame, into the stacking canvas's padding.
-   Only the idles and walks exist so far: every other pose shows the
-   idle until it's drawn. The art comes from specs/rendering/player-sketches
+   Poses not drawn yet show the idle. The art comes from specs/rendering/player-sketches
    (big.mjs for him, fem.mjs for her).
    ============================================================ */
 
@@ -24,13 +24,16 @@ export const LAYER_W = 20, LAYER_H = 28;
 /** A piece of one layer: letter rows ('.' is clear) with their top-left. */
 interface Cel { x: number; y: number; rows: string[] }
 
+/** A frame's back and front hand points. */
+type Hands = [[number, number], [number, number]];
+
 /** One frame of a pose. The body and arms are in frame pixels; `head` moves
  *  the head, face and hair (drawn in head pixels: the idle's head sits at 0,0). */
 interface LayerFrame {
   back: Cel; body: Cel; front: Cel;
   head: [number, number];
   /** the back and front hands, in frame pixels */
-  hands: [[number, number], [number, number]];
+  hands: Hands;
   face: keyof typeof FACES;
   /** her own hair, front and back (his is HAIR) */
   hair?: Cel; hairBack?: Cel;
@@ -305,9 +308,57 @@ const femAirFrame = ({ body, back, front, swing, hair, hairBack }: { body: Cel; 
 export const FEMALE_JUMP: LayerFrame[] = FEMALE_JUMP_FRAMES.map(femAirFrame);
 export const FEMALE_FALL: LayerFrame[] = FEMALE_FALL_FRAMES.map(femAirFrame);
 
-/** A look's frame for a pose at cycle time t (s). Poses not drawn yet show
- *  the idle. */
-export function layerFrame(l: Look, pose: string, t: number): LayerFrame {
+/* ---------------- shot and spin ----------------
+   Both arms come up toward the target (the hands empty for now, their
+   points kept for the two crossbows): the draw raises them, the release
+   kicks them up and back a pixel in the recoil, the follow-through holds
+   them out as the scarf tail settles. The spin (either side of Cyclone
+   Sweep's whirl) tucks the knees up. From shoot.mjs and femshoot.mjs. */
+// cels:shoot (written by `npm run cels` from shoot.mjs: edit the sketch, not these)
+const SHOOT_FRAMES = [
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 7r 2R Z Q 3.', '. Z R Q 5c C 2v r R C c Q 3.', '. Z r 3. X 5v R X 6.', '2. Z 3. Y 4n y n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 3p Y 6.', '5. Y p P p Y p P p Y 6.', '5. F 3f F 3f F 6.', '5. F 4f F 4f F 4.', '5. 5F . 5F 4.']),
+    back: cel(13, 18, ['3Y 2D .', '3p 2s D', '3P S s D', '3Y 2S D', '3. 2D .']), front: cel(4, 20, ['. 2D 3Y 2D .', 'D 2s 3p 2s D', 'D 2S 3P S s D', '. 2D 3Y 2S D', '6. 2D .']), hands: [[17,20],[11,22]] as Hands },
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 7r 2R Z Q 3.', '. Z R Q 5c C 2v r R C c Q 3.', 'Z R 4. X 5v R X 6.', 'Z 5. Y 4n y n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 3p Y 6.', '5. Y p P p Y p P p Y 6.', '5. F 3f F 3f F 6.', '5. F 4f F 4f F 4.', '5. 5F . 5F 4.']),
+    back: cel(12, 15, ['D 3Y 2D .', 's 3p 2s D', 'S 3P S s D', 'D 3Y 2S D', '4. 2D .']), front: cel(3, 17, ['. 3D 3Y 2D .', 'D 3s 3p 2s D', 'D 3S 3P S s D', '. 3D 3Y 2S D', '7. 2D .']), hands: [[17,17],[11,19]] as Hands },
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 7r 2R Z Q 3.', '. Z R Q 5c C 2v r R C c Q 3.', 'Z R 4. X 5v R X 6.', 'Z 5. Y 4n y n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 3p Y 3p Y 6.', '5. Y p P p Y p P p Y 6.', '5. F 3f F 3f F 6.', '5. F 4f F 4f F 4.', '5. 5F . 5F 4.']),
+    back: cel(13, 16, ['D 3Y 2D .', 's 3p 2s D', 'S 3P S s D', 'D 3Y 2S D', '4. 2D .']), front: cel(4, 18, ['. 3D 3Y 2D .', 'D 3s 3p 2s D', 'D 3S 3P S s D', '. 3D 3Y 2S D', '7. 2D .']), hands: [[18,18],[12,20]] as Hands },
+];
+const SPIN_FRAMES = [
+  { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 7r 2R Z Q 3.', '. Z R Q 5c C 2v r R C c Q 3.', 'Z R 4. X 5v R X 6.', 'Z 5. Y 4n y n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 6.', '5. Y 8p Y 5.', '5. Y p 6P p Y 5.', '6. 6Y F 2f F 4.', '11. F 4f F 3.', '11. 5F 4.']),
+    back: cel(13, 16, ['D 3Y 2D .', 's 3p 2s D', 'S 3P S s D', 'D 3Y 2S D', '4. 2D .']), front: cel(4, 18, ['. 3D 3Y 2D .', 'D 3s 3p 2s D', 'D 3S 3P S s D', '. 3D 3Y 2S D', '7. 2D .']), hands: [[18,18],[12,20]] as Hands },
+];
+// end cels
+// cels:femshoot (written by `npm run cels` from femshoot.mjs: edit the sketch, not these)
+const FEMALE_SHOOT_FRAMES = [
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '. Z r 4. X 3v R X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+    back: cel(12, 20, ['3Y 2D .', '3p 2s D', '3P S s D', '3Y 2S D', '3. 2D .']), front: cel(5, 22, ['. 2D 3Y 2D .', 'D 2s 3p 2s D', 'D 2S 3P S s D', '. 2D 3Y 2S D', '6. 2D .']), hands: [[16,22],[12,24]] as Hands, lag: 0 as const },
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '2. Z R 3. X 3v R X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+    back: cel(11, 17, ['D 3Y 2D .', 's 3p 2s D', 'S 3P S s D', 'D 3Y 2S D', '4. 2D .']), front: cel(4, 19, ['. 3D 3Y 2D .', 'D 3s 3p 2s D', 'D 3S 3P S s D', '. 3D 3Y 2S D', '7. 2D .']), hands: [[16,19],[12,21]] as Hands, lag: 1 as const },
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '2. Z R 3. X 3v R X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 2p Y 2p Y 7.', '6. Y p P Y P p Y 7.', '6. F 3f F 3f F 5.', '6. 4F . 4F 5.']),
+    back: cel(12, 18, ['D 3Y 2D .', 's 3p 2s D', 'S 3P S s D', 'D 3Y 2S D', '4. 2D .']), front: cel(5, 20, ['. 3D 3Y 2D .', 'D 3s 3p 2s D', 'D 3S 3P S s D', '. 3D 3Y 2S D', '7. 2D .']), hands: [[17,20],[13,22]] as Hands, lag: 0 as const },
+];
+const FEMALE_SPIN_FRAMES = [
+  { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 5r 2R Z Q 4.', '2. Z R Q 4c C v r R C Q 4.', '2. Z R 3. X 3v R X 7.', '7. Y 2n y n Y 7.', '5. X 8V X 5.', '4. 12X 4.', '6. Y 6p Y 6.', '6. 6Y F 2f F 4.', '11. F 4f F 3.', '11. 5F 4.']),
+    back: cel(12, 18, ['D 3Y 2D .', 's 3p 2s D', 'S 3P S s D', 'D 3Y 2S D', '4. 2D .']), front: cel(5, 20, ['. 3D 3Y 2D .', 'D 3s 3p 2s D', 'D 3S 3P S s D', '. 3D 3Y 2S D', '7. 2D .']), hands: [[17,20],[13,22]] as Hands, lag: 0 as const },
+];
+// end cels
+const shotFrame = ({ body, back, front, hands }: { body: Cel; back: Cel; front: Cel; hands: Hands }): LayerFrame => ({
+  body, back, front, hands, head: [0, 0], face: 'neutral',
+});
+const femShotFrame = ({ body, back, front, hands, lag }: { body: Cel; back: Cel; front: Cel; hands: Hands; lag: -1 | 0 | 1 }): LayerFrame => ({
+  body, back, front, hands, head: [0, 2], face: 'lashes', hair: FEMALE_HAIR[lag], hairBack: FEMALE_HAIR_BACK[lag],
+});
+export const SHOOT: LayerFrame[] = SHOOT_FRAMES.map(shotFrame);
+export const SPIN: LayerFrame[] = SPIN_FRAMES.map(shotFrame);
+export const FEMALE_SHOOT: LayerFrame[] = FEMALE_SHOOT_FRAMES.map(femShotFrame);
+export const FEMALE_SPIN: LayerFrame[] = FEMALE_SPIN_FRAMES.map(femShotFrame);
+
+/** A look's frame for a pose at cycle time t (s); a shot picks its frame by
+ *  `since`, the time since it began, as the old sprite's (archerFrameIndex).
+ *  Poses not drawn yet show the idle. */
+export function layerFrame(l: Look, pose: string, t: number, since?: number): LayerFrame {
+  if (pose === 'shoot') { const s = l.body === 0 ? FEMALE_SHOOT : SHOOT; return s[archerFrameIndex('shoot', s.length, t, since)]; }
+  if (pose === 'spin') return (l.body === 0 ? FEMALE_SPIN : SPIN)[0];
   if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
   if (pose === 'jump') return (l.body === 0 ? FEMALE_JUMP : JUMP)[0];
   if (pose === 'fall') { const f = l.body === 0 ? FEMALE_FALL : FALL; return f[Math.floor(t * FALL_FPS) % f.length]; }
@@ -375,11 +426,11 @@ let stackCv: HTMLCanvasElement | null = null;
  *  canvas reused every call, so draw it before stacking another). Stacking
  *  first lets a tint or fade wash the whole archer as one. `left` and `top`
  *  place the image from the archer's feet, facing right. */
-export function drawLayered(look: Look, t: number, pose = 'idle'): { img: HTMLCanvasElement; left: number; top: number } {
+export function drawLayered(look: Look, t: number, pose = 'idle', since?: number): { img: HTMLCanvasElement; left: number; top: number } {
   if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD; }
   const x = stackCv.getContext('2d') as CanvasRenderingContext2D;
   x.clearRect(0, 0, stackCv.width, stackCv.height);
-  const f = layerFrame(look, pose, t), { under, over } = frameCels(f);
+  const f = layerFrame(look, pose, t, since), { under, over } = frameCels(f);
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), PAD + c.x + dx, PAD + c.y + dy);
   under.forEach(put);
   if (look.hat) {

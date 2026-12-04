@@ -220,7 +220,7 @@ export function drawArcher(look: Look, x: number, feet: number, face: number, po
   ctx.translate(Math.round(x), Math.round(feet));
   if (dev.newSprite) {
     // the new sprite: poses not drawn yet show the idle
-    const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose);
+    const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose, since);
     ctx.scale(face, 1);
     ctx.drawImage(tint ? tinted(img, tint) : img, left, top);
     ctx.restore();
