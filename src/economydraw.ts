@@ -179,7 +179,7 @@ export function drawPotions(): void {
   for (const kind of ['hp', 'mp'] as PotionKind[]) {
     const r = potionSlot(kind), stack = strongestPotion(kind);
     iconFrame(ctx, r.x, r.y);
-    ctx.drawImage(art(`potion/${kind}/${stack?.tier ?? 'small'}`), r.x, r.y);
+    ctx.drawImage(art(`potion/${kind}/${stack?.tier ?? 'tiny'}`), r.x, r.y);
     shadeIcon(ctx, r.x, r.y, potionSweep(kind));
     // the count of the tier shown, below the icon so it clears the bottle
     // entirely. The plate is sized to the digits, so a lone 3 and a 99 both sit

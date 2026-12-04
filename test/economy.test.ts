@@ -91,13 +91,13 @@ describe('potions', () => {
   });
 
   it('A drinks the biggest HP potion you carry, and it restores that tier flat', () => {
-    addPotion('hp', 1, 'small');
+    addPotion('hp', 1, 'tiny');
     addPotion('hp', 1, 'large');
     player.hp = 10;
     tap('a');
     expect(player.hp).toBe(player.hpMax); // a Large tops a Lv.5 bar to the top
     expect(potionCount('hp', 'large')).toBe(0); // the Large went first
-    expect(potionCount('hp', 'small')).toBe(1); // the Small is left for a top-up
+    expect(potionCount('hp', 'tiny')).toBe(1); // the Tiny is left for a top-up
   });
 
   it('have a short cooldown', () => {
@@ -194,29 +194,30 @@ describe('the potion slots', () => {
   });
 });
 
-/* The four tiers, each sized to the job band it is made for (#993). */
+/* The five tiers, each sized to the job band it is made for (#993, #992). */
 describe('the potion tiers', () => {
   it('heal about 40% of the bar in the middle of their band', () => {
-    expect(POTION_HEAL).toEqual({ small: 50, medium: 100, large: 400, huge: 1000 });
+    expect(POTION_HEAL).toEqual({ tiny: 50, small: 100, medium: 400, large: 1000, huge: 4000 });
   });
 
   it('cost half their heal, an MP potion double the same size of HP', () => {
-    expect(potionPrice('hp', 'small')).toBe(25);
-    expect(potionPrice('mp', 'small')).toBe(50);
+    expect(potionPrice('hp', 'tiny')).toBe(25);
+    expect(potionPrice('mp', 'tiny')).toBe(50);
     expect(potionPrice('hp', 'huge')).toBe(POTION_HEAL.huge / 2);
     expect(potionPrice('mp', 'huge')).toBe(POTION_HEAL.huge);
   });
 
-  it('the shop stocks one tier per band, the four bands covering the ladder', () => {
-    expect(potionStock(1)).toEqual(['small', 'medium']);
-    expect(potionStock(10)).toEqual(['small', 'medium']);
-    expect(potionStock(11)).toEqual(['medium', 'small']);
-    expect(potionStock(30)).toEqual(['medium', 'small']);
-    expect(potionStock(31)).toEqual(['large', 'medium']);
-    expect(potionStock(60)).toEqual(['large', 'medium']);
-    expect(potionStock(61)).toEqual(['huge', 'large']);
-    expect(potionStock(80)).toEqual(['huge', 'large']);
-    expect(potionStock(MAX_LEVEL)).toEqual(['huge', 'large']); // the fifth tier is #992
+  it('the shop stocks one tier per band, the five bands covering the ladder', () => {
+    expect(potionStock(1)).toEqual(['tiny', 'small']);
+    expect(potionStock(10)).toEqual(['tiny', 'small']);
+    expect(potionStock(11)).toEqual(['small', 'tiny']);
+    expect(potionStock(30)).toEqual(['small', 'tiny']);
+    expect(potionStock(31)).toEqual(['medium', 'small']);
+    expect(potionStock(60)).toEqual(['medium', 'small']);
+    expect(potionStock(61)).toEqual(['large', 'medium']);
+    expect(potionStock(80)).toEqual(['large', 'medium']);
+    expect(potionStock(81)).toEqual(['huge', 'large']);
+    expect(potionStock(MAX_LEVEL)).toEqual(['huge', 'large']);
   });
 });
 
@@ -246,7 +247,7 @@ describe('the shop', () => {
   });
 
   it('Up beside the shopkeeper opens the shop, and Z buys a potion', () => {
-    wallet.coins = PRICES.small + 5;
+    wallet.coins = PRICES.tiny + 5;
     standAt(keeper());
     tap('up');
     expect(shop.open).toBe(true);
@@ -298,12 +299,12 @@ describe('the shop', () => {
   });
 
   it('a town stocks the potion tier made for its level, plus the one below', () => {
-    gotoPlace({ town: 'gearholm' }); // the 51-60 band: Large, with Medium beneath it
+    gotoPlace({ town: 'gearholm' }); // the 51-60 band: Medium, with Small beneath it
     const names = shopStock().map((r) => r.name);
-    expect(names).toContain('LARGE HP POTION');
-    expect(names).toContain('LARGE MP POTION');
     expect(names).toContain('MEDIUM HP POTION');
-    expect(names).not.toContain('SMALL HP POTION');
+    expect(names).toContain('MEDIUM MP POTION');
+    expect(names).toContain('SMALL HP POTION');
+    expect(names).not.toContain('TINY HP POTION');
   });
 
   it('the sell list is your bag, priced on the item, not the shop\'s stock', () => {
@@ -316,8 +317,8 @@ describe('the shop', () => {
     tap('right');
     expect(shop.selling).toBe(true);
     // the stack and the bow, in the grid's order, each at half its own value
-    expect(sellList().map((r) => r.name)).toEqual(['SMALL HP POTION', bow.name]);
-    expect(sellList().map((r) => r.price)).toEqual([Math.round(PRICES.small / 2), gearPrice(20, 'weapon') / 2]);
+    expect(sellList().map((r) => r.name)).toEqual(['TINY HP POTION', bow.name]);
+    expect(sellList().map((r) => r.price)).toEqual([Math.round(PRICES.tiny / 2), gearPrice(20, 'weapon') / 2]);
   });
 
   it('X sells one of the highlighted thing; a stack peels one at a time', () => {
@@ -328,7 +329,7 @@ describe('the shop', () => {
     tap('right');
     wallet.coins = 0;
     tap('x');
-    expect(wallet.coins).toBe(Math.round(potionPrice('mp', 'small') / 2));
+    expect(wallet.coins).toBe(Math.round(potionPrice('mp', 'tiny') / 2));
     expect(wallet.mp).toBe(2);
     expect(inventory).toHaveLength(1); // the stack stays in the grid
   });
@@ -341,7 +342,7 @@ describe('the shop', () => {
     tap('right');
     wallet.coins = 0;
     tap('x');
-    expect(wallet.coins).toBe(Math.round(potionPrice('hp', 'small') / 2));
+    expect(wallet.coins).toBe(Math.round(potionPrice('hp', 'tiny') / 2));
     expect(wallet.hp).toBe(0);
     expect(inventory).toHaveLength(0);
   });
@@ -518,7 +519,7 @@ describe('the inventory', () => {
     addPotion('hp', 5);
     expect(inventory).toEqual([
       { what: 'gear', gear: gearFor('weapon', 10) },
-      { what: 'potion', potion: 'hp', tier: 'small', count: 5 },
+      { what: 'potion', potion: 'hp', tier: 'tiny', count: 5 },
     ]);
     expect(wallet.hp).toBe(5); // the wallet reads the grid's stack
     addPotion('hp', 2);

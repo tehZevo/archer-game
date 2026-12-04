@@ -167,7 +167,7 @@ export function dropGear(m: Mob): void {
     if (pick(GEAR_POOL[kind], t.gear)) drop({ what: 'gear', gear: gearFor(kind, player.level) });
   const p = pick(POTION_POOL, t.potion);
   // the tier a mob leaves is the one made for its floor, so a Blue Crab drops
-  // a Small and an Ice Yeti a Huge (see #726)
+  // a Tiny and an Ice Yeti a Huge (see #726)
   if (p) drop({ what: 'potion', potion: p.potion, tier: potionStock(m.level)[0], count: p.count ?? 1 });
 }
 
