@@ -148,7 +148,7 @@ function findTarget(c: PetCustoms): Target | null {
 /** Grabbed: coins fly to you, just like picking them up; gear goes on or into
  *  the bag, the tile coming back through the air with the pet. */
 function grab(t: Target): void {
-  if (t.kind === 'gear') { takeGear(t.d, true); return; }
+  if (t.kind === 'gear') { if (takeGear(t.d, true)) sfx.coin(); return; }
   const c = t.c;
   drops.splice(drops.indexOf(c), 1);
   wallet.coins += c.v;

@@ -7,7 +7,7 @@ import { killMob } from '../src/combat';
 import {
   buy, COIN_LIFE, coinBase, coinValue, drops, FLY_T, flying, gearPrice, NPC_R, POTION_HEAL, potionPrice, potionStock, PRICES,
   RESPEC_PRICE, SAGE_ITEMS, sellList, shop, shopStock, POTION_CD, potionTap, potionSweep, START_POTIONS, trainer, wallet } from '../src/economy';
-import { clearGear, equip, gear, gearFor } from '../src/gear';
+import { clearGear, equip, gear, gearDrops, gearFor } from '../src/gear';
 import { addPotion, addTrophy, clearInventory, itemLabel, potionCount, SLOTS, inventory } from '../src/inventory';
 import { FADE_CYCLE, FADE_T, fadeAlpha, potionSlot, potionSlotCount, walletLine } from '../src/economydraw';
 import { miniRect } from '../src/minimap';
@@ -524,6 +524,24 @@ describe('the inventory', () => {
     addPotion('hp', 2);
     expect(inventory).toHaveLength(2); // the stack grows, it doesn't add a slot
     expect(wallet.hp).toBe(7);
+  });
+
+  /** A piece of gear lying at your feet. */
+  const atFoot = (lvl: number) => ({ item: { what: 'gear', gear: gearFor('weapon', lvl) }, x: player.x, y: player.y + player.h, vy: 0, landed: true, t: COIN_LIFE });
+
+  it('a pickup chirps once for the key press, and a piece that does not fit is silent', () => {
+    const chirp = vi.spyOn(sfx, 'coin').mockImplementation(() => {});
+    step(1); // a new floor clears the drops on its first frame
+    gearDrops.push(atFoot(1), atFoot(2)); // two pieces under you
+    tap('pick-up');
+    expect(inventory.length).toBe(2); // both went into the bag
+    expect(chirp).toHaveBeenCalledTimes(1); // one chirp for the sweep, not two
+
+    gearDrops.push(atFoot(3));
+    for (let i = 0; i < SLOTS; i++) equip(gearFor('weapon', 5)); // the grid is full
+    tap('pick-up');
+    expect(gearDrops.length).toBe(1); // it stays lying there
+    expect(chirp).toHaveBeenCalledTimes(1); // and the bag staying full is silent
   });
 
   it('the 31st piece is the one that does not fit', () => {

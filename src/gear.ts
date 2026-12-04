@@ -4,6 +4,7 @@ import { COIN_LIFE, fallDrop, potionStock } from './economy';
 import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
 import { game, player } from './state';
 import { FEED_ITEM, feedMsg } from './feed';
+import { sfx } from './audio';
 import { pressed } from './input';
 import type { Floor, LootRates, Mob } from './types';
 
@@ -175,6 +176,7 @@ export function updateGear(dt: number): void {
   if (onFloor !== game.floor) { gearDrops.length = 0; carrying.length = 0; onFloor = game.floor; }
   for (let i = carrying.length - 1; i >= 0; i--) if ((carrying[i].t += dt) >= CARRY_T) carrying.splice(i, 1);
   const picking = pressed('pick-up'); // gear is picked up with X, not on contact
+  let took = false;
   for (let i = gearDrops.length - 1; i >= 0; i--) {
     const d = gearDrops[i];
     d.t -= dt;
@@ -183,8 +185,10 @@ export function updateGear(dt: number): void {
     if (!picking) continue;
     if (Math.abs(d.x - player.x) > 14) continue;
     if (Math.abs(d.y - (player.y + player.h)) > 16) continue;
-    takeGear(d);
+    if (takeGear(d)) took = true;
   }
+  // the whole sweep is one chirp, the way a pile of coins sounds once
+  if (took) sfx.coin();
 }
 
 /** Take a piece off the floor into the grid. False (and it stays lying there)
