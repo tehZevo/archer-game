@@ -145,10 +145,10 @@ export function drawMob(m: Mob): void {
   if (m.training) { drawDummy(m); return; }
   const a = mobAnim(m.type.n);
   // in hitstun it holds its hurt pose (eyes shut, recoiling); a boss shows its enemy's, grown huge
-  const f = a && mobFrame(m, a.frames.length, a.fps, a.idle.length);
+  const f = a && mobFrame(m, a.frames.length, a.fps, a.idle.length, !!a.jump);
   // in hitstun it holds the hurt pose for as long as the lockout lasts
   const s = a && f && ((m.hurt ?? 0) > 0 && !m.dead ? a.hurt
-    : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f.idle ? a.idle[f.i] : a.frames[f.i]);
+    : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f.jump ? a.jump! : f.idle ? a.idle[f.i] : a.frames[f.i]);
   // a boss is its enemy grown huge; winding up an attack, it shakes and flashes
   const k = m.boss ? BOSS.SCALE : m.elite ? ELITE.SCALE : 1, wind = windingUp(m);
   const shake = wind ? (Math.floor(performance.now() / 50) % 2 ? 1 : -1) : 0;

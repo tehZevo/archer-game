@@ -3,7 +3,7 @@
 // scripts/bake.ts), and turned into canvases when first drawn.
 
 import { loadGroup, loadImage } from './loading';
-import { FRAMES, HURT, IDLE, IDLE_FRAMES, IDLE_PLANS, MOB_ART, mobSize, paintMob } from './mobart';
+import { FRAMES, HURT, IDLE, IDLE_FRAMES, IDLE_PLANS, JUMP, JUMP_PLANS, MOB_ART, mobSize, paintMob } from './mobart';
 import { VARIANT_ART } from './variantart';
 import { canvasGrid, fillRect, gridCanvas, newGrid, type Grid } from './grid';
 import { BAKED_MOBS } from './baked';
@@ -149,12 +149,15 @@ function hogHurt(): Sprite {
   return s;
 }
 
-/** An enemy's walk/flap cycle, how fast it plays, its hurt pose, and its
- *  idle loop (IDLE_FPS) for standing still: empty if it has none yet, so
- *  it holds the stride it stopped on. */
-export interface MobAnim { frames: Sprite[]; fps: number; hurt: Sprite; idle: Sprite[] }
-const anim = (draw: (f: number) => Sprite, n: number, fps: number, hurt: () => Sprite, idle?: (i: number) => Sprite): MobAnim =>
-  ({ frames: Array.from({ length: n }, (_, f) => draw(f)), fps, hurt: hurt(), idle: idle ? Array.from({ length: IDLE_FRAMES }, (_, i) => idle(i)) : [] });
+/** An enemy's walk/flap cycle, how fast it plays, its hurt pose, its
+ *  idle loop (IDLE_FPS) for standing still (empty if it has none yet, so
+ *  it holds the stride it stopped on), and, for a jumper, the one frame it
+ *  shows in the air, rising or falling. */
+export interface MobAnim { frames: Sprite[]; fps: number; hurt: Sprite; idle: Sprite[]; jump?: Sprite }
+const anim = (draw: (f: number) => Sprite, n: number, fps: number, hurt: () => Sprite, idle?: (i: number) => Sprite, jump?: () => Sprite): MobAnim => ({
+  frames: Array.from({ length: n }, (_, f) => draw(f)), fps, hurt: hurt(),
+  idle: idle ? Array.from({ length: IDLE_FRAMES }, (_, i) => idle(i)) : [], ...(jump ? { jump: jump() } : {}),
+});
 /** Cel shading over a mob frame: inside the outline, the pixel just over the
  *  lower outline darkens and the one just under the upper outline lightens,
  *  so every body reads round. (Done on load.) */
@@ -176,7 +179,7 @@ export function shade(src: Sprite): Sprite {
 const shadedAnims = new WeakMap<MobAnim, MobAnim>();
 const shaded = (a: MobAnim): MobAnim => {
   let s = shadedAnims.get(a);
-  if (!s) shadedAnims.set(a, (s = { frames: a.frames.map(shade), fps: a.fps, hurt: shade(a.hurt), idle: a.idle.map(shade) }));
+  if (!s) shadedAnims.set(a, (s = { frames: a.frames.map(shade), fps: a.fps, hurt: shade(a.hurt), idle: a.idle.map(shade), ...(a.jump ? { jump: shade(a.jump) } : {}) }));
   return s;
 };
 
@@ -329,13 +332,14 @@ const gullHurt = (): Sprite => grid(marked(gullRows(0), [[11, 4, 'k'], [12, 4, '
 const artMob = (name: string, fps: number): MobAnim => {
   const { w, h } = mobSize(name);
   const bake = (f: number): Sprite => { const s = make(w, h); paintMob(name, f, (x, y, col, gw = 1, gh = 1) => px(s, x, y, col, gw, gh)); return s; };
-  return anim(bake, FRAMES, fps, () => bake(HURT), IDLE_PLANS.includes(MOB_ART[name].plan.kind) ? (i) => bake(IDLE + i) : undefined);
+  return anim(bake, FRAMES, fps, () => bake(HURT), IDLE_PLANS.includes(MOB_ART[name].plan.kind) ? (i) => bake(IDLE + i) : undefined,
+    JUMP_PLANS.includes(MOB_ART[name].plan.kind) ? () => bake(JUMP) : undefined);
 };
 
 /* ---------------- enemy sheets ----------------
    Enemies ship as PNG sheets (assets/mobs/<name>.png): the walk/flap
-   frames, the hurt pose, then the idle frames (if any), in one strip,
-   facing right. They are baked
+   frames, the hurt pose, then the idle frames and the jump frame (if any),
+   in one strip, facing right. They are baked
    from the painters above (npm run bake), which stay as the source and as
    the fallback until a sheet has loaded. The hand-drawn enemies' variants
    (Red Snail, Blue Crab...) are drawn as their own creatures (variantart.ts). */
@@ -363,7 +367,8 @@ export function loadMobSheets(): void {
   loadGroup('enemies', Object.entries(BAKED_MOBS).map(([name, s]) => loadImage(s.src).then((img) => {
     const cut = (f: number): Sprite => new Sprite(s.w, s.h, canvasGrid(img, s.w, s.h, f * s.w));
     const idle = Array.from({ length: s.idle ?? 0 }, (_, i) => cut(s.frames + 1 + i));
-    loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => cut(f)), fps: s.fps, hurt: cut(s.frames), idle });
+    const jump = s.jump ? { jump: cut(s.frames + 1 + idle.length) } : {};
+    loaded.set(name, { frames: Array.from({ length: s.frames }, (_, f) => cut(f)), fps: s.fps, hurt: cut(s.frames), idle, ...jump });
   })));
 }
 

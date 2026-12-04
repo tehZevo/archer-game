@@ -152,6 +152,8 @@ export interface MobType {
   dmg: number;
   col: string;
   fly?: boolean;
+  /** A jumper: it patrols in hops, standing in its idle between them (see mobai.ts). */
+  jump?: boolean;
   /** The element this kind's touch inflicts on you (see status.ts). Roughly a
    *  third of the roster has one; the rest hit for plain damage. */
   status?: StatusKind;
@@ -215,6 +217,8 @@ export interface Mob {
   atkCd: number;
   /** >0 while launched by Rush Toss; grants the airborne damage bonus. */
   airTime: number;
+  /** A jumper's countdown (s) to its next hop. */
+  hopT?: number;
   /** Set once the player attacks it; only then does it chase the player. */
   aggro: boolean;
   hitFlash: number;

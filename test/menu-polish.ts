@@ -195,14 +195,16 @@ import { AREA_MOB_CAP, seeded, cleanEmote, clearEmotes, EMOTE_MS, EMOTES, emoteF
 
 {
   // enemy animations: walkers step only while moving and idle standing still; fliers always flap; stun freezes
-  const walk = { anim: 0, idleT: 0, fly: false, vx: 60, stun: 0 }, frames = new Set<number>();
+  const walk = { anim: 0, idleT: 0, fly: false, vx: 60, vy: 0, airTime: 0, stun: 0 }, frames = new Set<number>();
   for (let i = 0; i < 24; i++) { walk.anim = i * ANIM_RATE / 24; frames.add(mobFrame(walk, 4, 8).i); }
   check('a walking enemy cycles through all its frames', frames.size === 4, [...frames].join(','));
   const stood = { ...walk, vx: 0, anim: ANIM_RATE * 0.25, idleT: 0.3 };
   check('a standing enemy plays its idle', JSON.stringify(mobFrame(stood, 4, 8, 4)) === JSON.stringify({ idle: true, i: 1 }));
   check('a standing enemy with no idle holds the stride it stopped on', JSON.stringify(mobFrame(stood, 4, 8)) === JSON.stringify({ idle: false, i: 2 }));
   check('a stunned enemy holds frame 0', mobFrame({ ...walk, stun: 1, anim: 3.3 }, 4, 8, 4).i === 0);
-  check('a hovering flier keeps flapping', mobFrame({ anim: ANIM_RATE * 0.25, idleT: 1, fly: true, vx: 0, stun: 0 }, 2, 4, 4).i === 1);
+  check('a hovering flier keeps flapping', mobFrame({ anim: ANIM_RATE * 0.25, idleT: 1, fly: true, vx: 0, vy: 0, airTime: 0, stun: 0 }, 2, 4, 4).i === 1);
+  check('a jumper in the air shows its jump frame', mobFrame({ ...walk, vy: -50 }, 4, 8, 4, true).jump === true);
+  check('a launched jumper shows its jump frame too', mobFrame({ ...walk, airTime: Infinity }, 4, 8, 4, true).jump === true);
 }
 
 {

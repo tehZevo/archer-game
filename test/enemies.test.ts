@@ -40,6 +40,49 @@ describe('enemy movement', () => {
     expect(frozen).toEqual([]);
   });
 
+  describe('a jumper (Frog)', () => {
+    function frog(): Mob {
+      arena(1);
+      spawnMob({ x: 100, y: ground().y, types: ['Frog'] } as never, MOB_TYPES.find((t) => t.n === 'Frog')!);
+      const m = game.mobs[game.mobs.length - 1];
+      m.fadeIn = 0;
+      player.x = 400; // well out of its way
+      return m;
+    }
+    /** Step until the frog is in the air (or give up after two seconds). */
+    function untilAirborne(m: Mob): void {
+      for (let i = 0; i < 120 && m.vy === 0; i++) step(1);
+    }
+
+    it('patrols in hops: it leaves the ground, then lands', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(m.vy).toBeLessThan(0);
+      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      expect(m.vy).toBe(0);
+    });
+
+    it('hops forward', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(Math.abs(m.vx)).toBeGreaterThan(0);
+    });
+
+    it('stands still between hops', () => {
+      const m = frog();
+      untilAirborne(m);
+      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      step(1);
+      expect(m.vx).toBe(0);
+    });
+
+    it('a hop is not a launch', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(m.airTime).toBe(0);
+    });
+  });
+
   it('an angry enemy does not pin itself to the edge chasing a player it can\'t reach', () => {
     arena(1);
     const m = dummy(100);

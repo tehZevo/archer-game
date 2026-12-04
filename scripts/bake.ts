@@ -41,14 +41,14 @@ for (const name of Object.keys(FX_GEN)) {
   fx[name] = sheet(`fx/${name}.png`, packStrip(s.frames), { w: s.w, h: s.h, frames: s.frames.length, x: s.ox, y: s.oy });
 }
 
-/* ---- enemies: every base enemy in MOB_GEN (frames, the hurt pose, then its idle),
+/* ---- enemies: every base enemy in MOB_GEN (frames, the hurt pose, its idle, then its jump),
    and every enemy's death strip (variants included: each dies in its own colours) ---- */
 const mobs: Record<string, Entry> = {}, deaths: Record<string, Entry> = {};
 for (const name of Object.keys(MOB_GEN)) {
   const a = MOB_GEN[name]();
-  const strip = packStrip([...a.frames, a.hurt, ...a.idle].map((s) => s.g));
+  const strip = packStrip([...a.frames, a.hurt, ...a.idle, ...(a.jump ? [a.jump] : [])].map((s) => s.g));
   mobs[name] = sheet(`mobs/${slug(name)}.png`, strip, {
-    w: a.hurt.w, h: a.hurt.h, frames: a.frames.length, x: 0, y: 0, fps: a.fps, ...(a.idle.length ? { idle: a.idle.length } : {}),
+    w: a.hurt.w, h: a.hurt.h, frames: a.frames.length, x: 0, y: 0, fps: a.fps, ...(a.idle.length ? { idle: a.idle.length } : {}), ...(a.jump ? { jump: 1 } : {}),
   });
 }
 for (const t of MOB_TYPES) {

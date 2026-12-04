@@ -230,9 +230,9 @@ check('town portal leads on to the next area', placeKey(game.floor.place) === 's
   check('every effect has a generator', Object.keys(BAKED_FX).every((n) => FX_GEN[n]));
   const staleMobs = Object.entries(BAKED_MOBS).filter(([name, s]) => {
     const a = MOB_GEN[name]?.();
-    if (!a || a.hurt.w !== s.w || a.hurt.h !== s.h || a.frames.length !== s.frames || a.fps !== s.fps || a.idle.length !== (s.idle ?? 0)) return true;
+    if (!a || a.hurt.w !== s.w || a.hurt.h !== s.h || a.frames.length !== s.frames || a.fps !== s.fps || a.idle.length !== (s.idle ?? 0) || !!a.jump !== !!s.jump) return true;
     const png = decodePng(readFileSync(`assets/mobs/${slug(name)}.png`));
-    return Buffer.compare(Buffer.from(png.px), Buffer.from(packStrip([...a.frames, a.hurt, ...a.idle].map((f) => f.g)).px)) !== 0;
+    return Buffer.compare(Buffer.from(png.px), Buffer.from(packStrip([...a.frames, a.hurt, ...a.idle, ...(a.jump ? [a.jump] : [])].map((f) => f.g)).px)) !== 0;
   }).map(([n]) => n);
   check(`every baked enemy sheet matches its painter${staleMobs.length ? ' (stale: ' + staleMobs.join(', ') + ')' : ''}`, staleMobs.length === 0);
   const staleDeaths = Object.entries(BAKED_DEATHS).filter(([name, s]) => {
@@ -274,6 +274,8 @@ check('town portal leads on to the next area', placeKey(game.floor.place) === 's
   check('every base enemy is baked', Object.keys(MOB_GEN).every((n) => BAKED_MOBS[n]));
   const liveWalkers = PATHS.flatMap((p) => MOB_TYPES.filter((t) => !t.fly && t.areas?.includes(p.name))).map((t) => t.n);
   const noIdle = liveWalkers.filter((n) => mobAnim(n)?.idle.length !== 4);
+  const noJump = MOB_TYPES.filter((t) => t.jump && !mobAnim(t.n)?.jump).map((t) => t.n);
+  check(`every jumper has a jump frame${noJump.length ? ' (missing: ' + noJump.join(', ') + ')' : ''}`, noJump.length === 0);
   check(`every walker on the map has a 4-frame idle${noIdle.length ? ' (missing: ' + noIdle.join(', ') + ')' : ''}`, noIdle.length === 0);
   check('every enemy recoils when hurt: the hurt pose thrown back, same size', Object.keys(MOB_GEN).every((n) => {
     const a = mobAnim(n)!, r = recoil(a);

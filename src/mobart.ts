@@ -35,6 +35,9 @@ export const FRAMES = 4, HURT = FRAMES;
 export const IDLE = HURT + 1, IDLE_FRAMES = 4;
 /** The body plans that paint an idle (the walkers'; fliers and floaters keep moving). */
 export const IDLE_PLANS: readonly PlanKind[] = ['quad', 'bug', 'hopper', 'biped'];
+/** The jump frame's index (rising and falling alike), and the plans that paint one. */
+export const JUMP = IDLE + IDLE_FRAMES;
+export const JUMP_PLANS: readonly PlanKind[] = ['hopper'];
 /** Which beat of the idle frame f0 is (0-3), or -1 if it isn't an idle frame. */
 const idleBeat = (f0: number): number => (f0 >= IDLE ? f0 - IDLE : -1);
 
@@ -125,13 +128,18 @@ const bug = (feat: { spikes?: boolean }): Plan => plan('bug', feat, (p, f0, L) =
 const hopper = (feat: { ears?: boolean; mouth?: boolean }): Plan => plan('hopper', feat, (p, f0, L) => {
   // crouch, take-off, mid-hop (feet kicked back), landing.
   // Idle, crouched: its belly (a frog's throat) puffs out and it blinks; its near ear twitches.
-  const hurt = f0 === HURT, idle = idleBeat(f0), f = hurt || idle >= 0 ? 0 : f0 === 2 ? 1 : 0;
-  const { w, h } = L, lift = hurt || idle >= 0 ? 0 : [0, 1, 2, 1][f0], top = feat.ears ? 7 : 2;
+  // Its jump frame (rising and falling alike) is the mid-hop, ears swept back.
+  const hurt = f0 === HURT, idle = idleBeat(f0), air = f0 === JUMP;
+  const f = air || f0 === 2 ? 1 : 0;
+  const { w, h } = L, lift = air ? 2 : hurt || idle >= 0 ? 0 : [0, 1, 2, 1][f0], top = feat.ears ? 7 : 2;
   const puff = idle === 1 || idle === 2 ? 1 : 0, twitch = idle === 3 ? 1 : 0;
   if (feat.ears) {
     // hurt: the ears fold back flat
     if (hurt) { box(p, w - 11, top - 3, 6, 3, L.c); box(p, w - 10, top - 5, 6, 3, L.c); p(w - 10, top - 2, L.a, 4, 1); }
-    else {
+    else if (air) { // leant back a pixel, the far one shorter
+      box(p, w - 9, top - 5 - lift, 3, 6, L.c); box(p, w - 6, top - 4 - lift, 3, 5, L.c);
+      p(w - 8, top - 4 - lift, L.a, 1, 3); p(w - 5, top - 3 - lift, L.a, 1, 2);
+    } else {
       box(p, w - 8, top - 5 - lift, 3, 6, L.c); box(p, w - 5, top - 5 - lift + twitch, 3, 6 - twitch, L.c);
       p(w - 7, top - 4 - lift, L.a, 1, 3); p(w - 4, top - 4 - lift + twitch, L.a, 1, 3 - twitch);
     }
@@ -144,6 +152,7 @@ const hopper = (feat: { ears?: boolean; mouth?: boolean }): Plan => plan('hopper
   else if (feat.mouth) p(w - 6, top + 5 - lift, OUT, 5, 1);
   // feet: tucked, or kicked out behind mid-hop (hurt: both braced forward)
   if (hurt) { box(p, 3, h - 3, 5, 3, L.d); box(p, w - 7, h - 3, 5, 3, L.d); }
+  else if (air) { box(p, 0, h - 5, 5, 3, L.d); box(p, w - 7, h - 5, 4, 3, L.d); } // hind feet trailing, front feet tucked
   else if (f) { box(p, 0, h - 3, 5, 3, L.d); box(p, w - 6, h - 2, 4, 2, L.d); }
   else { box(p, 2, h - 3, 6, 3, L.d); box(p, w - 8, h - 3, 5, 3, L.d); }
 });
