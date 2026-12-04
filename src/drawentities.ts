@@ -31,7 +31,7 @@ import { tinyText, tinyWidth } from './tinyfont';
 import { dpsNow } from './dummydps';
 import { bubbleFor, SELF } from './chat';
 import { hasStatus, STATUS } from './status';
-import { chair, type ChairKind } from './chairs';
+import { BENCH_SEAT, benchAt, chair, type ChairKind } from './chairs';
 import { drawChair, sitLift } from './chairdraw';
 import type { DpsRead, Mob } from './types';
 
@@ -242,9 +242,11 @@ export function drawArcher(look: Look, x: number, feet: number, face: number, po
   ctx.restore();
 }
 /** Sitting: the chair under an archer standing at (x, feet), and where her
- *  feet are drawn, lifted onto its seat. Any other pose: just her feet. */
+ *  feet are drawn, lifted onto its seat. On a town bench she sits on the
+ *  bench instead (no chair). Any other pose: just her feet. */
 function seated(pose: Pose, kind: ChairKind, x: number, feet: number, face: number): number {
   if (pose !== 'sit') return feet;
+  if (benchAt(x, feet)) return feet - (BENCH_SEAT - 4);
   drawChair(kind, x, feet, face);
   return feet - sitLift(kind);
 }

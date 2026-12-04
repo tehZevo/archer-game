@@ -14,6 +14,8 @@ import { drops, FLY_T, flying, npcNear, potionSweep, RESPEC_PRICE, SAGE_ITEMS, s
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
 import { art } from './artsheets';
+import { benchHere, chair } from './chairs';
+import { DECOR_SIZE } from './towndecor';
 import { npcFrame, sageFor } from './npcart';
 import { lastTown, townLevel } from './world';
 
@@ -89,6 +91,12 @@ export function drawGearDrops(): void {
 export function drawNpcs(): void {
   const near = npcNear();
   for (const n of game.floor.npcs ?? []) drawNpc(n, n === near);
+  // a town bench you're standing at offers a seat
+  const bench = chair.sitting ? undefined : benchHere();
+  if (bench) {
+    labelShadow(ctx);
+    text(ctx, 'F: SIT', Math.round(bench.x), Math.round(bench.y - DECOR_SIZE.bench.h - 8), 1, GOLD, 'center');
+  }
 }
 
 /** Town NPCs (see npcart.ts): idling, and waving at you when you can talk

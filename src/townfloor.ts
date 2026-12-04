@@ -30,7 +30,8 @@ export const townPlanFor = (town: string): TownPlan =>
  * Every town has at least two decks just over the ground with its people
  * spread across them, at heights a tile apart. Every level has two or three
  * tiles of headroom under the next one up. Houses,
- * lamps, benches and the like (decor) are drawn behind; they never collide.
+ * lamps, benches and the like (decor) are drawn behind; they never collide
+ * (benches can be sat on: see benchAt in chairs.ts).
  */
 /** The pieces a town plan is built from: the ground height `G`, tile size `T`,
  *  and the helpers that place a level, climb, NPC and decoration. */
@@ -94,7 +95,7 @@ function buildPlan(plan: TownPlan, k: TownKit): { x: number; y: number } {
     deco('lamp', at(17) + 4, bridge.top); deco('lamp', at(23) - 4, bridge.top);
     npc('chairs', at(22), G);
     deco('well', at(19) + T / 2, G); deco('house', at(10) + 4, left.top); deco('house', at(30) - 4, right.top, true);
-    deco('flowers', at(16) - 2, G); deco('flowers', at(26) + 2, G);
+    deco('flowers', at(16) - 2, G); deco('flowers', at(26) + 2, G); deco('bench', at(6), G);
     return { x: at(19) + T / 2, y: bridge.top };
   }
   // terraces stepping up to the right: a low one on the left, a high one over

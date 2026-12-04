@@ -5,7 +5,7 @@ import { wallet } from './economy';
 import { heldDir } from './move';
 import { sfx } from './audio';
 import { CHAIR_LIST, type ChairKind } from './chairart';
-import type { Floor } from './types';
+import type { Decor, Floor } from './types';
 
 /* ============================================================
    CHAIRS
@@ -17,7 +17,8 @@ import type { Floor } from './types';
    second. You can't sit while in combat (see player.combatT), and
    F again, moving, jumping, attacking or taking damage stands you
    up. Other players see the chair and the pose (see net.ts). Saved
-   with your coins.
+   with your coins. Some towns have benches: anyone can sit on one,
+   chair or not, by pressing F next to it (same regen as a chair).
    ============================================================ */
 
 export { CHAIR_LIST, type ChairKind };
@@ -38,16 +39,31 @@ export const chair = { owned: [] as ChairKind[], kind: null as ChairKind | null,
 let seatedHp = 0;
 let seatedOn: Floor | null = null;
 
-/** Whether you could sit down right now: a chair to sit on, standing still on
- *  the ground, not mid-skill, and out of combat. */
+/** A bench's seat height (px above the ground; see paintBench), and how
+ *  far either side of its middle you can sit down on it from. */
+export const BENCH_SEAT = 8, BENCH_REACH = 10;
+
+/** The town bench standing at (x, feet), if any. */
+export function benchAt(x: number, feet: number): Decor | undefined {
+  return (game.floor.decor ?? []).find((d) => d.kind === 'bench' && Math.abs(d.x - x) <= BENCH_REACH && Math.abs(d.y - feet) < 1);
+}
+
+/** The bench you're standing at, if any. */
+export const benchHere = (): Decor | undefined => benchAt(player.x, player.y + player.h);
+
+/** Whether you could sit down right now: a chair (or a bench here) to sit on,
+ *  standing still on the ground, not mid-skill, and out of combat. */
 export function canSit(): boolean {
-  return !!chair.kind && player.hp > 0 && player.onGround && !player.climb && !player.cast
+  return (!!chair.kind || !!benchHere()) && player.hp > 0 && player.onGround && !player.climb && !player.cast
     && player.casting.useT <= 0 && player.combatT <= 0 && heldDir() === 0;
 }
 
-/** Sit down on your chair (if you can). */
+/** Sit down (if you can): on the bench you're at, else on your chair. A bench
+ *  sits you in its middle. */
 export function sit(): boolean {
   if (!canSit()) return false;
+  const bench = benchHere();
+  if (bench) player.x = bench.x;
   chair.sitting = true;
   player.vx = 0;
   seatedHp = player.hp;
