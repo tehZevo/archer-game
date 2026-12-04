@@ -78,7 +78,7 @@ export const PATHS: readonly Path[] = [
   { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick'], to: ['mossgate'], floors: 4, lvl: [21, 30], layouts: { stack: 3, open: 4 } },
   { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 4, lvl: [31, 40], layouts: { stack: 4, zigzag: 3, open: 1 } },
   { id: 'dreamwood', name: 'Dreamwood', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [41, 50], layouts: { stack: 4, zigzag: 2, open: 2 } },
-  { id: 'tidepools', name: 'Tide Pools', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [51, 60], layouts: { stack: 2, open: 5 }, icy: true },
+  { id: 'tidepools', name: 'Tide Pools', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [51, 60], layouts: { stack: 2, open: 5 } },
 ];
 
 const TOWN_BY_ID = new Map(TOWNS.map((t) => [t.id, t]));
@@ -151,7 +151,8 @@ export function cleanPlace(v: unknown): Place | null {
 /** The area a place is in ("Whispering Woods"): its tileset, enemies and status effects. */
 export const areaOf = (p: Place): string => (isTown(p) ? townArea(p.town) : pathById(p.path)?.name ?? 'Harbor');
 
-/** Cold areas have icy ground on every floor (see floormods.ts); towns never do. */
+/** Cold areas have icy ground on every floor (see floormods.ts); towns never do.
+ *  No live area is cold yet: flag a path `icy` when a cold one (Frozen Summit) joins the map. */
 export const isIcy = (p: Place): boolean => !isTown(p) && !!pathById(p.path)?.icy;
 
 /** What players call a place: "Whispering Woods 3", or the town's name. */

@@ -650,7 +650,10 @@ describe('floor size', () => {
 });
 
 describe('icy ground (a property of the cold areas)', () => {
+  // no live area is cold today, so these checks flag Tide Pools icy for their duration
+  beforeEach(() => { pathById('tidepools')!.icy = true; });
   afterEach(() => {
+    delete pathById('tidepools')!.icy;
     game.floor.mods = undefined;
     drops.length = 0;
     game.mobs = [];
@@ -670,6 +673,11 @@ describe('icy ground (a property of the cold areas)', () => {
     step(30);
     return player.x - x;
   }
+
+  it('no live area is icy yet', () => {
+    delete pathById('tidepools')!.icy;
+    expect(PATHS.some((p) => p.icy)).toBe(false);
+  });
 
   it('the cold areas are icy on every floor, the rest are not', () => {
     for (const path of ['tidepools']) {
