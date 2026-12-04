@@ -333,6 +333,19 @@ describe('the shop', () => {
     expect(inventory).toHaveLength(1); // the stack stays in the grid
   });
 
+  it('selling the last one off a stack takes the slot with it', () => {
+    clearGear();
+    addPotion('hp', 1);
+    standAt(keeper());
+    tap('up');
+    tap('right');
+    wallet.coins = 0;
+    tap('x');
+    expect(wallet.coins).toBe(Math.round(potionPrice('hp', 'small') / 2));
+    expect(wallet.hp).toBe(0);
+    expect(inventory).toHaveLength(0);
+  });
+
   it('mob loot sells as misc, at 2.5x the flat coin value its own mob drops', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     clearGear();

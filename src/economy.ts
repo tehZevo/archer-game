@@ -11,7 +11,7 @@ import { openPetShop } from './pets';
 import { openChairShop } from './chairs';
 import { visitSage } from './sage';
 import { equip, gearFor, weaponWatt, armorDef } from './gear';
-import { addPotion, clearInventory, inventory, potionCount, setPotions, strongestPotion } from './inventory';
+import { addPotion, clearInventory, inventory, potionCount, prune, setPotions, strongestPotion } from './inventory';
 import { FEED_GAIN, feedMsg } from './feed';
 import type { GearItem, GearKind } from './gear';
 import type { PotionKind, Sellable } from './inventory';
@@ -400,6 +400,7 @@ export function sell(row: ShopRow): boolean {
   if (slot.what === 'potion') {
     if (slot.count <= 0) return false;
     slot.count--;
+    prune(slot); // the last one sold takes the slot with it
   } else inventory.splice(row.slot!, 1);
   wallet.coins += row.price;
   sfx.coin();
