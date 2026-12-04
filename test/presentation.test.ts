@@ -485,25 +485,27 @@ describe('the archer\'s sprites', () => {
       const count = (rows: string[], ch: string): number => rows.join('').split(ch).length - 1;
       /** A frame stacked on a canvas big enough for anything, crossbows and all. */
       const roomy = (f: typeof IDLE[0]): string[] => stackRows(f, 80, 80, 30, 30, true);
+      /** The letter a hand's crossbow leaves `dx` across and `dy` below its fist. */
+      const held = (f: typeof IDLE[0], hand: 0 | 1, dx: number, dy: number): string => {
+        const [x, y] = f.hands[hand];
+        return roomy(f)[30 + y + dy][30 + x + dx];
+      };
 
       it('the bare archer has no crossbow, as the sketches draw it', () => {
         expect(count(stackRows(IDLE[0], 80, 80, 30, 30), 'q')).toBe(0);
       });
 
-      it('the idle\'s back hand holds a crossbow, its prod 8px ahead of the fist', () => {
-        const [x, y] = IDLE[0].hands[0];
-        expect(roomy(IDLE[0])[30 + y - 1][30 + x + 8]).toBe('g');
+      it('the idle\'s hands hold their crossbows at 45°, the prod low and ahead', () => {
+        for (const hand of [0, 1] as const) expect(held(IDLE[0], hand, 8, 1)).toBe('g');
       });
 
-      it('the idle\'s front hand holds a crossbow, its prod 8px ahead of the fist', () => {
-        const [x, y] = IDLE[0].hands[1];
-        expect(roomy(IDLE[0])[30 + y - 1][30 + x + 8]).toBe('g');
+      it('her idle hangs the crossbow the same way', () => {
+        for (const hand of [0, 1] as const) expect(held(FEMALE_IDLE[0], hand, 8, 1)).toBe('g');
       });
 
       it('the fist covers the crossbow\'s grip', () => {
-        const [x, y] = IDLE[0].hands[1];
-        expect(roomy(IDLE[0])[30 + y][30 + x]).not.toBe('k');
-        expect(roomy(IDLE[0])[30 + y][30 + x]).not.toBe('K');
+        expect(held(IDLE[0], 1, 0, 0)).not.toBe('k');
+        expect(held(IDLE[0], 1, 0, 0)).not.toBe('K');
       });
 
       it('the climb puts the crossbows away', () => {
@@ -516,7 +518,7 @@ describe('the archer\'s sprites', () => {
 
       it('every crossbow fits on the stacking canvas', () => {
         for (const [i, f] of ALL.entries()) {
-          const onCanvas = stackRows(f, 20 + LAYER_PAD * 2, 28 + LAYER_PAD, LAYER_PAD, LAYER_PAD, true);
+          const onCanvas = stackRows(f, 20 + LAYER_PAD * 2, 28 + LAYER_PAD * 2, LAYER_PAD, LAYER_PAD, true);
           expect(count(onCanvas, 'g'), `frame ${i}`).toBe(count(roomy(f), 'g'));
         }
       });

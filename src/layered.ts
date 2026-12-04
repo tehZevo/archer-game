@@ -44,6 +44,8 @@ interface LayerFrame {
   rear?: boolean;
   /** the crossbows put away (the climb and the roll need both hands) */
   stowed?: boolean;
+  /** how the crossbow is held: the idle hangs it at 45°, the rest hold it level */
+  xbow?: XbowAngle;
 }
 
 /** Rows written run-length style: '3. o 2h' is three clear cells, an outline, two hair. */
@@ -263,11 +265,11 @@ const femArms = (turn: -1 | 0 | 1): { back: Cel; front: Cel } => ({
 });
 /** A frame of hers: the body turned `turn`, the hair lagging at `lag` (the turn before). */
 const femFrame = (body: Cel, turn: -1 | 0 | 1, lag: -1 | 0 | 1, face: LayerFrame['face'] = 'lashes'): LayerFrame => ({
-  body, ...femArms(turn), head: [0, 2], face, hands: [[13 - turn, 23], [6 + turn, 23]], hair: `lag${lag}`,
+  body, ...femArms(turn), head: [0, 2], face, hands: [[13 - turn, 23], [6 + turn, 23]], hair: `lag${lag}`, xbow: 'd45',
 });
 
 const idleFrame = (body: Cel, turn: -1 | 0 | 1, face: LayerFrame['face'] = 'neutral'): LayerFrame => ({
-  body, ...ARMS[turn], head: [0, 0], face, hands: [[14 - turn, 21], [5 + turn, 21]],
+  body, ...ARMS[turn], head: [0, 0], face, hands: [[14 - turn, 21], [5 + turn, 21]], xbow: 'd45',
 });
 
 /** The male idle, starting centred so a still archer (frame 0) stands square. */
@@ -589,10 +591,42 @@ const XBOW = cel(0, 0, [
   '9. 2z 3.',
 ]);
 const XBOW_GRIP: [number, number] = [4, 5];
-/** A crossbow held at a hand point. */
-const xbowAt = ([x, y]: [number, number]): [Cel, number, number] => [XBOW, x - XBOW_GRIP[0], y - XBOW_GRIP[1]];
+
+/** The same weapon held at 45° (the idle): the stock drops from the fist, so
+ *  the prod hangs low and forward, past the feet. Gripped where the fist is,
+ *  a row up from the stock's near edge. Drawn in player-sketches/xbow.mjs. */
+const XBOW_45 = cel(0, 0, [
+  '. q 11.',
+  'q k q 10.',
+  'q K k q 9.',
+  '. q K k q 8.',
+  '2. q K k q 5. z .',
+  '3. q K k q 2. x z g z',
+  '4. q K k q 2x z g z',
+  '5. q K k x z 2g z',
+  '6. x K k q g z .',
+  '5. 2x q K g z 2.',
+  '5. 2z 2g K q 2.',
+  '4. z 3g z q 3.',
+  '5. 3z 5.',
+]);
+const XBOW_45_GRIP: [number, number] = [3, 4];
+
+export type XbowAngle = 'level' | 'd45';
+/** The sprite and grip point for a frame's crossbow angle. */
+const XBOW_AT: Record<XbowAngle, { sheet: Cel; grip: [number, number] }> = {
+  level: { sheet: XBOW, grip: XBOW_GRIP },
+  d45: { sheet: XBOW_45, grip: XBOW_45_GRIP },
+};
+
+/** A crossbow held at a hand point, in the angle the frame asks for. */
+const xbowAt = ([x, y]: [number, number], angle: XbowAngle = 'level'): [Cel, number, number] => {
+  const { sheet, grip } = XBOW_AT[angle];
+  return [sheet, x - grip[0], y - grip[1]];
+};
 /** A frame's crossbow in one hand (0 back, 1 front), if it holds them and they aren't stowed. */
-const xbowIn = (f: LayerFrame, hand: 0 | 1, bows: boolean): [Cel, number, number][] => (bows && !f.stowed ? [xbowAt(f.hands[hand])] : []);
+const xbowIn = (f: LayerFrame, hand: 0 | 1, bows: boolean): [Cel, number, number][] =>
+  (bows && !f.stowed ? [xbowAt(f.hands[hand], f.xbow)] : []);
 
 /** A frame's hair in a style: hers in the frame's state, his front or back view. */
 const hairOf = (f: LayerFrame, style: number): { back?: Cel; front: Cel } =>
@@ -652,7 +686,8 @@ function celCanvas(c: Cel, look: Look): HTMLCanvasElement {
 
 /** Room around the frame on the stacking canvas, for a hat above the head
  *  (the tallest rise 5px over the head, and the dive lifts the head 3px) and
- *  hair out past the frame (her ponytail lifted on the dive, up to 10px behind). */
+ *  hair out past the frame (her ponytail lifted on the dive, up to 10px behind).
+ *  The bottom room is for the idle's crossbow, hung at 45° below the feet. */
 export const LAYER_PAD = 10;
 const PAD = LAYER_PAD;
 let stackCv: HTMLCanvasElement | null = null;
@@ -715,7 +750,7 @@ export function drawLayered(look: Look, t: number, pose = 'idle', since?: number
     const frames = rollFrames(look, emote);
     return { img: frames[archerFrameIndex('roll', frames.length, t)], left: -LAYER_W / 2 - ROLL_OX, top: -LAYER_H - ROLL_OY };
   }
-  if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD; }
+  if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD * 2; }
   const x = stackCv.getContext('2d') as CanvasRenderingContext2D;
   x.clearRect(0, 0, stackCv.width, stackCv.height);
   stackOnto(x, look, withEmote(layerFrame(look, pose, t, since), emote), PAD, PAD);
