@@ -74,22 +74,23 @@ export const TOWNS: readonly Town[] = [
   { id: 'gearholm', name: 'Gearholm City' },
 ];
 
-// The straight 1-60: twelve five-level areas, one mob family each, climbed from
-// one stop to the next. The six internal seams (levels 5, 15, 25, 35, 45, 55)
-// have no stop: an area's last floor leads into the next area's first (`next`),
-// and the seven stops are the only arrivals. A town's ways up are its paths in
-// this order, left to right, and a path's tier is its start town's depth + 1.
-// Each path's floors run through its area's own mix of the shared layouts (see
-// LAYOUTS in floor.ts).
+// The straight 1-60: twelve areas of two to five floors each (the shortest at
+// the bottom of the map), one mob family apiece, climbed from one stop to the
+// next. The six internal seams (levels 5, 15, 25, 35, 45, 55) have no stop: an
+// area's last floor leads into the next area's first (`next`), and the seven
+// stops are the only arrivals. A town's ways up are its paths in this order,
+// left to right, and a path's tier is its start town's depth + 1. Each path's
+// floors run through its area's own mix of the shared layouts (see LAYOUTS in
+// floor.ts).
 export const PATHS: readonly Path[] = [
-  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 5, lvl: [1, 5], layouts: { stack: 3, open: 2 } },
-  { id: 'woods', name: 'Whispering Woods', from: ['saltwick'], to: ['driftwood'], floors: 5, lvl: [6, 10], layouts: { stack: 5, zigzag: 3, open: 1 }, next: 'shore' },
-  { id: 'meadows', name: 'Sunny Meadows', from: ['driftwood'], to: ['fernwick'], floors: 5, lvl: [11, 15], layouts: { stack: 3, open: 4 } },
-  { id: 'caves', name: 'Echoing Caves', from: ['driftwood'], to: ['fernwick'], floors: 5, lvl: [16, 20], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'meadows' },
-  { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick'], to: ['mossgate'], floors: 5, lvl: [21, 25], layouts: { stack: 3, open: 4 } },
-  { id: 'crags', name: 'Craggy Mountains', from: ['fernwick'], to: ['mossgate'], floors: 5, lvl: [26, 30], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'riverbank' },
-  { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 5, lvl: [31, 35], layouts: { stack: 4, zigzag: 3, open: 1 } },
-  { id: 'ruins', name: 'Sunken Ruins', from: ['mossgate'], to: ['sporehollow'], floors: 5, lvl: [36, 40], layouts: { stack: 3, open: 4 }, next: 'grotto' },
+  { id: 'shore', name: 'Sunlit Shore', from: ['saltwick'], to: ['driftwood'], floors: 2, lvl: [1, 5], layouts: { stack: 3, open: 2 } },
+  { id: 'woods', name: 'Whispering Woods', from: ['saltwick'], to: ['driftwood'], floors: 2, lvl: [6, 10], layouts: { stack: 5, zigzag: 3, open: 1 }, next: 'shore' },
+  { id: 'meadows', name: 'Sunny Meadows', from: ['driftwood'], to: ['fernwick'], floors: 2, lvl: [11, 15], layouts: { stack: 3, open: 4 } },
+  { id: 'caves', name: 'Echoing Caves', from: ['driftwood'], to: ['fernwick'], floors: 3, lvl: [16, 20], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'meadows' },
+  { id: 'riverbank', name: 'Misty Riverbank', from: ['fernwick'], to: ['mossgate'], floors: 3, lvl: [21, 25], layouts: { stack: 3, open: 4 } },
+  { id: 'crags', name: 'Craggy Mountains', from: ['fernwick'], to: ['mossgate'], floors: 4, lvl: [26, 30], layouts: { stack: 4, zigzag: 3, open: 1 }, next: 'riverbank' },
+  { id: 'grotto', name: 'Mushroom Grotto', from: ['mossgate'], to: ['sporehollow'], floors: 4, lvl: [31, 35], layouts: { stack: 4, zigzag: 3, open: 1 } },
+  { id: 'ruins', name: 'Sunken Ruins', from: ['mossgate'], to: ['sporehollow'], floors: 4, lvl: [36, 40], layouts: { stack: 3, open: 4 }, next: 'grotto' },
   { id: 'dreamwood', name: 'Dreamwood', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [41, 45], layouts: { stack: 4, zigzag: 2, open: 2 } },
   { id: 'caverns', name: 'Crystal Caverns', from: ['sporehollow'], to: ['glimmerdeep'], floors: 5, lvl: [46, 50], layouts: { stack: 3, open: 4 }, next: 'dreamwood' },
   { id: 'tidepools', name: 'Tide Pools', from: ['glimmerdeep'], to: ['gearholm'], floors: 5, lvl: [51, 55], layouts: { stack: 2, open: 5 } },
@@ -159,14 +160,16 @@ export const placeKey = (p: Place): string => (isTown(p) ? p.town : `${p.path}-$
 
 export const samePlace = (a: Place, b: Place): boolean => placeKey(a) === placeKey(b);
 
-/** Read a place back from untrusted data (a save, a dev command): null if it isn't one. */
+/** Read a place back from untrusted data (a save, a dev command): a floor past
+ *  the path's length clamps to its last (areas can shorten under a save); null
+ *  if it isn't one. */
 export function cleanPlace(v: unknown): Place | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   if (typeof o.town === 'string') return isTownId(o.town) ? { town: o.town } : null;
   const path = typeof o.path === 'string' ? pathById(o.path) : undefined;
   const floor = Number(o.floor);
-  return path && Number.isInteger(floor) && floor >= 1 && floor <= path.floors ? { path: path.id, floor } : null;
+  return path && Number.isInteger(floor) && floor >= 1 ? { path: path.id, floor: Math.min(floor, path.floors) } : null;
 }
 
 /** The area a place is in ("Whispering Woods"): its tileset, enemies and status effects. */

@@ -28,8 +28,9 @@ export function areaMobs(area: string): MobType[] {
  *  the top of the pool so it has both of its mobs; the floor's own seed rolls
  *  a third from the rest of the set, which is what keeps a 6-mob area from
  *  showing the same four on every floor. On a border floor — one of the
- *  path's first or last `SPILL_FLOORS` — the last type is a neighbour's, so
- *  areas lead into each other (see spillPaths). */
+ *  path's first or last `SPILL_FLOORS`, in an area of at least
+ *  `SPILL_MIN_FLOORS` floors — the last type is a neighbour's, so areas lead
+ *  into each other (see spillPaths). */
 export function floorMobs(place: { path: string; floor: number }, rng: () => number = Math.random): string[] {
   const pool = areaMobs(areaOf(place)).slice().sort((a, b) => a.lvl - b.lvl);
   const last = pool.length - 1;
@@ -56,6 +57,11 @@ export function floorMobs(place: { path: string; floor: number }, rng: () => num
 /** How many floors at each end of a path field a neighbour's mob. */
 export const SPILL_FLOORS = 1;
 
+/** Stopgap: areas shorter than this field no neighbour's mob at all — at two or
+ *  three floors the border spill would cover most or all of the area, and it
+ *  reads as a hand-off instead of a place. Revisit once the pacing settles. */
+export const SPILL_MIN_FLOORS = 4;
+
 /** The neighbour mobs a border floor spills from, read from the graph so
  *  rerouting the map needs no spillover edits. Below: the path a no-stop seam
  *  leads into (`seamFrom`), or the paths leading into its start town. Above:
@@ -65,7 +71,7 @@ export const SPILL_FLOORS = 1;
  *  the neighbour mob nearest the floor's own strongest: a woods mob on a shore
  *  floor is shore strength. */
 function spillPaths(path: Path | undefined, floor: number, floors: number): MobType[] {
-  if (!path) return [];
+  if (!path || floors < SPILL_MIN_FLOORS) return [];
   const below = seamFrom(path) ? [seamFrom(path)!] : pathsInto(path.from[0]);
   const above = seamInto(path);
   const sides = [

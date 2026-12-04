@@ -380,7 +380,7 @@ describe('damage growth (attack is the weapon watt × DEX)', () => {
 
   it('a higher-floor enemy hits for 50-100% of its own level\'s damage', () => {
     arena(1);
-    gotoPlace({ path: 'woods', floor: 3 });
+    gotoPlace({ path: 'woods', floor: 2 });
     const growth = (LV_100_DMG / LV_1_DMG) ** ((SNAIL.lvl - 1) / LEVEL_SPAN);
     const max = LV_1_DMG * growth * (SNAIL.dmg / 3);
     const dmg = enemyDamage();

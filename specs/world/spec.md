@@ -7,7 +7,7 @@ Growing the graph past a tree is on the table: two or more areas running into th
 A **path** is a run of combat floors climbed one way, from its start town up to its end town. Each path declares its own:
 
 - **name** — the area name ("Whispering Woods"), which supplies the tileset, the enemies and the area's status effect
-- **floors** — how many, from 3 to 9, so areas differ in length
+- **floors** — how many, from 2 to 9, so areas differ in length
 - **level band** — the enemy level on its first and last floor, spread evenly between
 - **layout mix** — the weights for the shared floor layouts (stack, zigzag, open); a layout left out never rolls
 
