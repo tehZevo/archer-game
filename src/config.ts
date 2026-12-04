@@ -70,7 +70,7 @@ export const P = {
   // Electric Blitz: Q's charged upgrade. A rush you can bank up to 2 of.
   BLITZ_CHARGE_T: 4,   // s to recharge one charge, its only cooldown: one charge refills at a time (a linked skill cuts 1s off)
   BLITZ_MAX: 2,        // charges banked at full
-  FERVOR_MAX: 30,      // Fervor stacks at full (one per link)
+  FERVOR_MAX: 20,      // Fervor stacks at full (one per link); Eye of the Storm adds its bonus
   FERVOR_CRIT: 0.05,   // crit chance each Fervor stack adds (past 100% it becomes crit damage)
   FERVOR_T: 10,        // s without a link before every stack is lost
   TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends
@@ -165,7 +165,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
         desc: 'Up + Jump rushes up ropes and ladders' },
   'fervor': { id: 'fervor', name: 'Fervor', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
-        desc: 'Each link builds a Fervor stack (up to 30): 5% crit chance each. They fade 10s after your last link' },
+        desc: 'Each link builds a Fervor stack (up to 20): 5% crit chance each. They fade 10s after your last link' },
   // A movement passive: faster and higher jumps.
   'nimble': { id: 'nimble', name: 'Nimble', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
@@ -211,6 +211,11 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'trefoil-tempest': { id: 'trefoil-tempest', key: 'r', linksInto: ['rush-toss', 'electric-blitz', 'talon-dive', 'ember-rain', 'double-shot', 'bolt-flurry', 'feather-step', 'crystal-tide', 'cyclone-sweep', 'trefoil-tempest'], keyed: true, bar: true, name: 'Trefoil Tempest', job: 4,
        cd: 0, use: 0.6, mp: 400, dmg: 300, hits: 6, targets: 12,
        desc: 'Spends 10 Fervor: a storm sweeps up and around you, striking every enemy it passes' },
+  // Raises the Fervor cap: the last stacks past 100% crit sit behind it (#705).
+  'eye-of-the-storm': { id: 'eye-of-the-storm', name: 'Eye of the Storm', job: 4, passive: true,
+        requires: 'fervor',
+        cd: 0, mp: 0, dmg: 0, bonus: 10,
+        desc: 'Raises the Fervor cap from 20 to 30' },
   // Fired by holding Z: after a Double Shot / Bolt Flurry, keep Z held to stream
   // arrows into the closest enemy ahead (see rapid.ts). mp is per shot.
   'gale-stream': { id: 'gale-stream', key: 'z', name: 'Gale Stream', job: 4,

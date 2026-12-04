@@ -10,7 +10,7 @@ import { dropCoins } from './economy';
 import { game, gainExp, gotoPlace, later, player } from './state';
 import { FEED_GAIN, feedMsg } from './feed';
 import { lastTown } from './world';
-import { isLearned, passiveBonus } from './progress';
+import { fervorMax, isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
 import { questKill } from './quests';
@@ -87,7 +87,7 @@ function landFervor(target: Mob): void {
   const p = game.player;
   if (!p.fervorPending) return;
   p.fervorPending = false;
-  p.fervor = Math.min(P.FERVOR_MAX, p.fervor + fervorGain(target));
+  p.fervor = Math.min(fervorMax(), p.fervor + fervorGain(target));
   p.fervorT = P.FERVOR_T;
 }
 

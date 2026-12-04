@@ -1,5 +1,6 @@
 import { ctx } from './canvas';
 import { P, SKILLS } from './config';
+import { fervorMax } from './progress';
 import type { SkillKey } from './types';
 import { game } from './state';
 import { keyName } from './input';
@@ -34,11 +35,11 @@ export const linkable = (): SkillKey[] =>
 
 /** How linking works, a paragraph per rule (see startLinks / pay in skills.ts
  *  and landFervor in combat.ts). */
-export const HELP_LINES = [
+export const helpLines = (): string[] => [
   "A link is a skill cast during another, and it skips that cast's recovery.",
   'Each cast links once.',
   'A link takes 1s off Crystal Tide, Rising Arrows and Rush Toss, and charges Blitz. Feather Step does not.',
-  `With Fervor, a linked hit adds a stack (max ${P.FERVOR_MAX}). Stacks drop after ${P.FERVOR_T}s without a link.`,
+  `With Fervor, a linked hit adds a stack (max ${fervorMax()}). Stacks drop after ${P.FERVOR_T}s without a link.`,
 ];
 
 /** How potions work. The keys name themselves, so a rebinding reads right. */
@@ -50,7 +51,7 @@ export const potionLines = (): string[] => [
 ];
 
 /** The lines the showing topic explains; the skill list draws its own. */
-export const topicLines = (): string[] => TOPICS[helpUi.tab] === 'POTIONS' ? potionLines() : HELP_LINES;
+export const topicLines = (): string[] => TOPICS[helpUi.tab] === 'POTIONS' ? potionLines() : helpLines();
 
 /** Z moves to the next topic; Up/Down scroll the list when there is one. */
 export function helpKey(k: 'up' | 'down' | 'enter'): void {

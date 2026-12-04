@@ -70,8 +70,9 @@ const KILLS_100 = arg('--kills-last', KILLS_LAST);
 const CASTS_FIRST = arg('--casts-first', 3), CASTS_LAST = arg('--casts-last', 10);
 const mobHp = (t: MobType, level: number): number => HP_1 * (HP_100 / HP_1) ** levelCurve(level) * (t.hp / 100);
 const killsToLevel = (l: number): number => KILLS_FIRST * (KILLS_100 / KILLS_FIRST) ** ((l - 1) / (MAX_LEVEL - 2));
-// Fervor is a 2nd-job passive; rampIn decides how much of it a level has (below)
-const FERVOR = process.argv.includes('--no-fervor') ? 0 : P.FERVOR_MAX;
+// Fervor is a 2nd-job passive and Eye of the Storm a 4th-job one that raises its
+// cap; rampIn decides how much of each a level has (below)
+const NO_FERVOR = process.argv.includes('--no-fervor');
 /** Hours of layouts to average the floor budget over. The layout is seeded by
  *  the UTC hour, so a spread of recent hours covers the mix a player sees. */
 const BUDGET_HOURS = 12;
@@ -171,7 +172,8 @@ function rowAt(level: number): Row {
   // Each passive ramps in across its job's span (see rampIn), so a level gets
   // the fraction of the stack count / volley / cast speed it will have by the
   // time the next job opens, not the whole of it on the day the last one did.
-  const fervor = FERVOR * rampIn('fervor', level);
+  const fervor = NO_FERVOR ? 0 : P.FERVOR_MAX * rampIn('fervor', level)
+    + (job >= SKILLS['eye-of-the-storm'].job ? (SKILLS['eye-of-the-storm'].bonus ?? 0) * rampIn('eye-of-the-storm', level) : 0);
   const twin = job >= SKILLS['twin-echoes'].job;
   // Twin Echoes fires the volley twice at 0.6x each, so 1.2x a cast: the ramp
   // runs that from 1x on the day it opens to 1.2x at the next job.
@@ -224,7 +226,7 @@ const pad = (s: string | number, n: number): string => String(s).padStart(n);
 const budgetNote = process.argv.includes('--floor-cap')
   ? `--floor-cap override; layouts average ${MEASURED_BUDGET.toFixed(1)}`
   : `mean over ${BUDGET_HOURS} hours of layouts`;
-console.log(`Fervor: ${FERVOR} stacks, ramped in over Lv.${JOBS[1].level} -> ${JOBS[2].level}. Floor budget ${FLOOR_BUDGET.toFixed(1)} (${budgetNote}); kills capped at ${SUPPLY.toFixed(1)}/s.`);
+console.log(`Fervor: ${NO_FERVOR ? 0 : P.FERVOR_MAX} stacks, ramped in over Lv.${JOBS[1].level} -> ${JOBS[2].level}, +${SKILLS['eye-of-the-storm'].bonus} from Eye of the Storm at Lv.${JOBS[3].level}. Floor budget ${FLOOR_BUDGET.toFixed(1)} (${budgetNote}); kills capped at ${SUPPLY.toFixed(1)}/s.`);
 console.log(`Enemy HP curve: Lv.1 ${HP_1} x Lv.100 ${HP_100.toLocaleString()}.\n`);
 console.log(`${pad('LV', 4)}  ${pad('Z skill', 12)} ${pad('dmg/hit', 9)} ${pad('enemy HP', 12)} ${pad('hits', 5)} ${pad('casts', 6)} ${pad('s/kill', 7)} ${pad('min/level', 10)} ${pad('your HP', 8)} ${pad('armour', 7)} ${pad('to die', 7)}  ${pad('total h', 6)}`);
 let total = 0;
