@@ -9,7 +9,7 @@ import { ICON, iconFrame, shadeIcon } from './icons';
 import { TINY_H, tinyText, tinyWidth } from './tinyfont';
 import { miniRect } from './minimap';
 import { itemTile } from './itemicons';
-import { lootColour, strongestPotion, type FloorItem, type PotionKind } from './inventory';
+import { strongestPotion, type FloorItem, type PotionKind } from './inventory';
 import { drops, FLY_T, flying, npcNear, potionSweep, RESPEC_PRICE, SAGE_ITEMS, shop, shopRows, stockCount, trainer, wallet } from './economy';
 import { board, boardRows, isDone, QUEST_MAX, quests } from './quests';
 import type { Npc } from './types';
@@ -62,17 +62,14 @@ function pile(px: number, py: number, v: number): void {
   }
 }
 
-/** The tile a piece of loot is drawn as. A trophy wears the shared drawstring
- *  pouch it wears in the bag; gear and potions are a crate coloured by kind. */
+/** The tile a piece of loot is drawn as: the same icon the bag's row and the
+ *  HUD's potion slot wear, with nothing behind it. */
 function crate(x: number, y: number, item: FloorItem): void {
-  if (item.what === 'trophy') { ctx.drawImage(itemTile(item), x - 6, y - 9); return; }
-  ctx.fillStyle = '#00000080'; ctx.fillRect(x - 5, y - 8, 11, 11);
-  ctx.fillStyle = lootColour(item); ctx.fillRect(x - 4, y - 7, 9, 9);
-  ctx.fillStyle = '#00000060'; ctx.fillRect(x - 2, y - 5, 5, 5);
+  ctx.drawImage(itemTile(item), x - 6, y - 9);
 }
 
-/** Loot lying on the floor: a small crate-coloured tile, its look saying what
- *  it is, fading out the way a coin pile does and floating on the same bob. */
+/** Loot lying on the floor: the item's own icon, fading out the way a coin pile
+ *  does and floating on the same bob. */
 export function drawGearDrops(): void {
   for (const d of gearDrops) {
     ctx.globalAlpha = fadeAlpha(d.t);
