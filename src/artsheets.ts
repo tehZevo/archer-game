@@ -55,7 +55,6 @@ export const ART_GEN: Record<string, () => Grid> = {
   ...Object.fromEntries(CHAIR_LIST.map((k) => [`chair/${k}`, () => chairGrid(k)])),
   ...Object.fromEntries((['hp', 'mp'] as const).flatMap((k) => POTION_TIERS.map((t) => [`potion/${k}/${t}`, () => potionGrid(k, t)]))),
   ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}`, () => hatGrid(i + 1)])),
-  ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}/big`, () => hatGrid(i + 1, true)])),
   ...Object.fromEntries(PET_LIST.flatMap((k) =>
     Array.from({ length: PET_FRAMES }, (_, f) => [`pet/${k}/${f}`, () => petGrid(k, f)]))),
   ...Object.fromEntries(Object.entries(PROPS).flatMap(([area, ps]) =>

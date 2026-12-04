@@ -7,8 +7,6 @@ import { bakeDeathSheet } from '../src/deathsheet';
 import { newGrid, packStrip, type Grid } from '../src/grid';
 import { TILESETS } from '../src/tileset';
 import { ART_GEN } from '../src/artsheets';
-import { archerShape, sheetRows } from '../src/archer';
-import { LOOK_COUNTS } from '../src/look';
 import { ATLAS_COLS, CELLS, pieces } from '../src/tilebake';
 import { encodePng } from './png';
 import { slug } from './slug';
@@ -21,7 +19,6 @@ import { slug } from './slug';
      enemy deaths (deathsheet.ts)   -> assets/mobs/death/<slug>.png
      tilesets (tilebake.ts)         -> assets/tiles/<slug>-<w>x<h>.png
      scenery (artsheets.ts)         -> assets/art/<slug>.png
-     the archer (archer.ts)         -> assets/archer/<style>-<body>.png
    Re-run after changing any of that art; the smoke test fails on a sheet
    that no longer matches its generator. */
 
@@ -35,7 +32,7 @@ function sheet(file: string, g: Grid, e: Omit<Entry, 'file'>): Entry {
   return { file, ...e };
 }
 
-for (const dir of ['fx', 'mobs/death', 'tiles', 'art', 'archer']) mkdirSync(`assets/${dir}`, { recursive: true });
+for (const dir of ['fx', 'mobs/death', 'tiles', 'art']) mkdirSync(`assets/${dir}`, { recursive: true });
 
 /* ---- skill effects: every generator in FX_GEN ---- */
 const fx: Record<string, Entry> = {};
@@ -85,20 +82,7 @@ for (const key of Object.keys(ART_GEN)) {
   art[key] = sheet(`art/${slug(key)}.png`, g, { w: g.w, h: g.h, frames: 1, x: 0, y: 0 });
 }
 
-/* ---- the archer: one sheet per hair style x body type, a row per pose ---- */
-// every sheet has the same rows (the poses' frame sizes and counts don't vary by look)
-const archer = { sheets: {} as Record<string, Entry>, rows: sheetRows(archerShape(0, 0)) };
-for (let style = 0; style < LOOK_COUNTS.style; style++) for (let body = 0; body < LOOK_COUNTS.body; body++) {
-  const shape = archerShape(style, body), r = sheetRows(shape);
-  const W = Math.max(...Object.values(r).map((x) => x.w * x.n)), H = Object.values(r).reduce((a, x) => a + x.h, 0);
-  const g = newGrid(W, H);
-  for (const [p, row] of Object.entries(r)) shape[p as keyof typeof shape].forEach((f, i) => {
-    for (let y = 0; y < f.h; y++) g.px.set(f.px.subarray(y * f.w * 4, (y + 1) * f.w * 4), ((row.y + y) * W + i * row.w) * 4);
-  });
-  archer.sheets[`${style}-${body}`] = sheet(`archer/${style}-${body}.png`, g, { w: W, h: H, frames: 1, x: 0, y: 0 });
-}
-
-writeFileSync('assets/sprites.json', indexJson({ fx, mobs, deaths, art, tiles, archer }));
+writeFileSync('assets/sprites.json', indexJson({ fx, mobs, deaths, art, tiles }));
 
 /** The index as JSON, one entry per line under each kind (diffs stay readable). */
 function indexJson(kinds: Record<string, Record<string, unknown>>): string {

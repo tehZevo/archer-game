@@ -1,8 +1,6 @@
 import { ctx } from './canvas';
 import { text } from './font';
-import { archerFrameIndex, archerFrames, ARCHER_H, ARCHER_W } from './archer';
-import { hatOn } from './hatdraw';
-import { dev } from './dev';
+import { ARCHER_H } from './archer';
 import { drawLayered } from './layered';
 import { BODY_NAMES, HAIR_COLS, HAT_NAMES, OUTFITS, SKINS, STYLE_NAMES, type Look } from './look';
 import { isBasic } from './townlooks';
@@ -51,14 +49,6 @@ export function drawStylist(w: number, h: number): void {
 function drawPreview(l: Look, cx: number, feet: number): void {
   const k = 3, t = performance.now() / 1000;
   ctx.imageSmoothingEnabled = false;
-  if (dev.newSprite) {
-    const { img, left, top } = drawLayered(l, t);
-    ctx.drawImage(img, Math.round(cx + left * k), feet + top * k, img.width * k, img.height * k);
-    return;
-  }
-  const frames = archerFrames(l).idle, i = archerFrameIndex('idle', frames.length, t);
-  const px = Math.round(cx - ARCHER_W * k / 2), py = feet - ARCHER_H * k;
-  ctx.drawImage(frames[i], px, py, ARCHER_W * k, ARCHER_H * k);
-  const hat = hatOn(l, 'idle', i);
-  if (hat) ctx.drawImage(hat.img, px + hat.x * k, py + hat.y * k, hat.img.width * k, hat.img.height * k);
+  const { img, left, top } = drawLayered(l, t);
+  ctx.drawImage(img, Math.round(cx + left * k), feet + top * k, img.width * k, img.height * k);
 }

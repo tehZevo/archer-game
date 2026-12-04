@@ -9,7 +9,7 @@ import { newTrack } from '../src/ghost';
 import { cheerPlayer, gotCheer, roster, say } from '../src/net';
 import { snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
-import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
+import { poseCycle } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
@@ -176,8 +176,6 @@ describe('cheers (/cheer <player> gives them +10% EXP)', () => {
   });
 });
 
-const POSE_NAMES = Object.keys(GRIDS) as (keyof typeof GRIDS)[];
-
 // Your archer's look: the stylist that changes it, and the sprites it paints.
 describe('looks: hair style, hair colour, skin and outfit', () => {
   it('a bad saved look falls back to the default, a good one is kept', () => {
@@ -187,17 +185,6 @@ describe('looks: hair style, hair colour, skin and outfit', () => {
 
   it('stepping a look wraps around', () => {
     expect(stepLook(DEFAULT_LOOK, 'style', -1).style).toBe(LOOK_COUNTS.style - 1);
-  });
-});
-
-describe('body types', () => {
-  /** Hair pixels below the chin (row 10 down) of the standing frame. */
-  const hairDownTheBack = (body: number): number =>
-    styled(GRIDS.idle[0], 'idle', 0, body).slice(10).join('').replace(/[^hH]/g, '').length;
-
-  it('the default style gives her hair down her back, and him a short cut', () => {
-    expect(hairDownTheBack(0)).toBeGreaterThan(0);
-    expect(hairDownTheBack(1)).toBe(0);
   });
 });
 
@@ -256,13 +243,10 @@ describe('the stylist', () => {
       expect(menu.open).toBe(true);
     });
 
-    it('arrows step the picked row: the body, then the hair style, then the colour', () => {
+    it('arrows step the picked row: the body, then the hair colour', () => {
       openFromMenu();
       menuKey('right');
       expect(myLook().body).toBe(1);
-      menuKey('down');
-      menuKey('right');
-      expect(myLook().style).toBe(1);
       menuKey('down');
       menuKey('left');
       expect(myLook().hair).toBe(BASIC.hair! - 1);
@@ -275,10 +259,10 @@ describe('the stylist', () => {
       const box = stylistBox(320, 180);
       const rowY = (i: number): number => box.y + ST_TOP + i * 14 + 3;
       const skin = myLook().skin;
-      stylistTap(box.x + ST_ROWS_W - 10, rowY(3), 320, 180);
+      stylistTap(box.x + ST_ROWS_W - 10, rowY(2), 320, 180);
       expect(myLook().skin).toBe((skin + 1) % LOOK_COUNTS.skin);
-      expect(stylist.sel).toBe(3);
-      stylistTap(box.x + 10, rowY(3), 320, 180);
+      expect(stylist.sel).toBe(2);
+      stylistTap(box.x + 10, rowY(2), 320, 180);
       expect(myLook().skin).toBe(skin);
       stylistTap(2, 2, 320, 180);
       expect(stylist.open).toBe(false);
@@ -329,7 +313,7 @@ describe('the stylist', () => {
       expect(stylist.town).toBe(town());
       const extra = TOWN_LOOKS[town()][0];
       expect(isUnlocked(extra.k, extra.i)).toBe(true);
-      expect(stylistRows()[0]).toBe('HAIR');
+      expect(stylistRows()[0]).toBe('HAIR COLOUR');
       expect(stylistRows()).not.toContain('BODY');
     });
 
@@ -337,14 +321,14 @@ describe('the stylist', () => {
       setMyLook({ ...DEFAULT_LOOK, body: 1 });
       visitStylist();
       tap('right');
-      expect(shownLook().style).toBe(1);
-      expect(myLook().style).toBe(0);
+      expect(shownLook().hair).toBe(1);
+      expect(myLook().hair).toBe(0);
       expect(styleChanged()).toBe(true);
       wallet.coins = STYLE_FEE + 5;
       stylist.sel = stylistRows().indexOf('DONE');
       tap('z');
       expect(stylist.open).toBe(false);
-      expect(myLook().style).toBe(1);
+      expect(myLook().hair).toBe(1);
       expect(myLook().body).toBe(1); // unchanged
       expect(wallet.coins).toBe(5);
     });
@@ -399,16 +383,6 @@ describe('the stylist', () => {
         expect(myLook().hat).toBe(0);
         expect(wallet.coins).toBe(HATS[1].price);
       });
-
-      it('a hat sits on the circlet in every pose with the head upright, and none while diving', () => {
-        for (const pose of POSE_NAMES) {
-          for (const [i, g] of GRIDS[pose].entries()) {
-            const at = HAT_AT[pose][i];
-            if (pose === 'dive' || pose === 'roll' || pose === 'spin') expect(at, pose).toBe(null);
-            else expect(g[at!.y].slice(at!.x, at!.x + 5), pose).toBe('ggggg');
-          }
-        }
-      });
     });
 
     describe('its own extra', () => {
@@ -417,7 +391,7 @@ describe('the stylist', () => {
         const extra = TOWN_LOOKS[town()][0];
         setMyLook({ ...DEFAULT_LOOK, [extra.k]: extra.i - 1 });
         openStylist(town());
-        stylist.sel = STYLIST_ROWS.indexOf(extra.k === 'style' ? 'HAIR' : 'HAIR COLOUR');
+        stylist.sel = STYLIST_ROWS.indexOf('HAIR COLOUR'); // no style row until #689
         tap('right');
         return extra;
       }
@@ -492,9 +466,9 @@ describe('the archer\'s sprites', () => {
       return { ...s, FRAMES: s.FRAMES.map((_, i) => s.FRAMES[(i + n) % s.FRAMES.length]) };
     }
 
-    it('every hat for the new head fits on the stacking canvas, even on the dive\'s lifted head', () => {
+    it('every hat fits on the stacking canvas, even on the dive\'s lifted head', () => {
       const lowestHead = Math.min(...[...DIVE, ...FEMALE_DIVE].map((f) => f.head[1]));
-      for (const h of HATS) expect(lowestHead + h.big.top, h.name).toBeGreaterThanOrEqual(-LAYER_PAD);
+      for (const h of HATS) expect(lowestHead + h.top, h.name).toBeGreaterThanOrEqual(-LAYER_PAD);
     });
 
     describe('the crossbows (#686)', () => {
@@ -693,8 +667,8 @@ describe('achievements', () => {
 
 // On the new sprite, a hit makes you flinch for a moment (#687).
 describe('the flinch', () => {
-  beforeEach(() => { arena(); dev.newSprite = true; player.invuln = 0; });
-  afterEach(() => { dev.newSprite = false; vi.restoreAllMocks(); });
+  beforeEach(() => { arena(); player.invuln = 0; });
+  afterEach(() => { vi.restoreAllMocks(); });
 
   it('plays on your face when a hit lands, briefly', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
