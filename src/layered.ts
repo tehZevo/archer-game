@@ -1,6 +1,6 @@
 import { gridCanvas, hexRgb, newGrid } from './grid';
 import { HAIR_COLS, lookKey, OUTFITS, SKINS, type Look } from './look';
-import { CIRCLET, HATS } from './hatart';
+import { HATS } from './hatart';
 import { art } from './artsheets';
 import { archerFrameIndex } from './archer';
 import type { Emote } from './emotes';
@@ -139,9 +139,6 @@ const HAIR = cel(2, 2, [
   '14.',
   'h 13.',
 ]);
-
-/** Where a hat's circlet point sits on the head, in head pixels. */
-const HEAD_CIRCLET = { x: 7, y: 3 };
 
 /* ---------------- male idle (frame pixels) ----------------
    The body is turned a little toward his front (our right): the arm on
@@ -599,7 +596,7 @@ function celCanvas(c: Cel, look: Look): HTMLCanvasElement {
 }
 
 /** Room around the frame on the stacking canvas, for a hat above the head
- *  (the tallest, the wizard hat, rises 8px over the circlet) and long hair
+ *  (the tallest rise 5px over the head, and the dive lifts the head 3px) and long hair
  *  behind her (up to 7px). */
 export const LAYER_PAD = 8;
 const PAD = LAYER_PAD;
@@ -611,8 +608,8 @@ function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: n
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), ox + c.x + dx, oy + c.y + dy);
   under.forEach(put);
   if (look.hat && !f.rear) {
-    const h = HATS[look.hat - 1];
-    x.drawImage(art(`hat/${look.hat}`), ox + f.head[0] + HEAD_CIRCLET.x - CIRCLET.x + h.left, oy + f.head[1] + HEAD_CIRCLET.y - CIRCLET.y + h.top);
+    const { big } = HATS[look.hat - 1];
+    x.drawImage(art(`hat/${look.hat}/big`), ox + f.head[0] + big.left, oy + f.head[1] + big.top);
   }
   over.forEach(put);
 }

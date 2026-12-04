@@ -13,7 +13,7 @@ import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
-  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, stackRows, WALK, withEmote,
+  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, LAYER_PAD, stackRows, WALK, withEmote,
 } from '../src/layered';
 import { EMOTES, FLINCH_MS, emoteFor } from '../src/emotes';
 import { hurtPlayer } from '../src/boss';
@@ -491,6 +491,11 @@ describe('the archer\'s sprites', () => {
     function shift(s: { FRAMES: string[][] }, n: number): { FRAMES: string[][] } {
       return { ...s, FRAMES: s.FRAMES.map((_, i) => s.FRAMES[(i + n) % s.FRAMES.length]) };
     }
+
+    it('every hat for the new head fits on the stacking canvas, even on the dive\'s lifted head', () => {
+      const lowestHead = Math.min(...[...DIVE, ...FEMALE_DIVE].map((f) => f.head[1]));
+      for (const h of HATS) expect(lowestHead + h.big.top, h.name).toBeGreaterThanOrEqual(-LAYER_PAD);
+    });
 
     it('each emote shows on the face as its sketch draws it', async () => {
       const emo = await import('../specs/rendering/player-sketches/emo.mjs');
