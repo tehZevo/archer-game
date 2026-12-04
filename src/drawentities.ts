@@ -221,7 +221,7 @@ export function drawArcher(look: Look, x: number, feet: number, face: number, po
   if (dev.newSprite) {
     // the new sprite: poses not drawn yet show the idle
     const { img, left, top } = drawLayered(look, poseCycle(pose, feet, t, breathe), pose, since);
-    ctx.scale(face, 1);
+    if (pose !== 'climb') ctx.scale(face, 1); // climbing is seen from behind
     ctx.drawImage(tint ? tinted(img, tint) : img, left, top);
     ctx.restore();
     return;

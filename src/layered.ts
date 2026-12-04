@@ -34,9 +34,12 @@ interface LayerFrame {
   head: [number, number];
   /** the back and front hands, in frame pixels */
   hands: Hands;
-  face: keyof typeof FACES;
+  /** none when seen from behind */
+  face: keyof typeof FACES | null;
   /** her own hair, front and back (his is HAIR) */
   hair?: Cel; hairBack?: Cel;
+  /** seen from behind (the climb): the back of the head, its hair, no face or hat */
+  rear?: boolean;
 }
 
 /** Rows written run-length style: '3. o 2h' is three clear cells, an outline, two hair. */
@@ -408,6 +411,41 @@ export const FEMALE_RUSH: LayerFrame[] = FEMALE_RUSH_FRAMES.map(femMovedFrame);
 export const FEMALE_DIVE: LayerFrame[] = FEMALE_DIVE_FRAMES.map(femMovedFrame);
 export const RUSH_FPS = 8, DIVE_FPS = 10; // as today's
 
+/* ---------------- climb ----------------
+   Ropes and ladders, seen from behind: the back of the head and its hair, no
+   face, no hat (hats get back views later, #691). One arm reaches high, its
+   hand by the ear, the other pulls down by the jaw, and the legs step up
+   opposite; the second step is the first mirrored, as today's sprite. Her
+   long hair falls down her back over the body, both arms in front of it. A
+   step every 8px climbed (poseCycle), so it holds still while hanging.
+   From climb.mjs and femclimb.mjs. */
+// cels:climb (written by `npm run cels` from climb.mjs: edit the sketch, not these)
+const HEAD_REAR = cel(0, 0, ['20.', '6. 6o 8.', '4. 2o 6s 2o 6.', '3. o 10s o 5.', '2. o 12s o 4.', '. o 14s o 3.', '. o 14s o 3.', '. o 14s o 3.', '. o 14s o 3.', 'o S 14s S o 2.', 'o S 14s S o 2.', '. o 14s o 3.', '2. o 12s o 4.', '3. o S 8s S o 5.', '4. o 2S 4s 2S o 6.']);
+const HAIR_REAR = cel(0, 0, ['20.', '20.', '6. 6h 8.', '4. 3h 3i 4h 6.', '3. 2h 3i 7h 5.', '2. 2h 2i 10h 4.', '2. 2h i 11h 4.', '2. 14h 4.', '2. 14h 4.', '2. 14h 4.', '2. 2h H 8h H 2h 4.', '2. h H 10h H h 4.', '3. H h H 6h H h H 5.', '5. H . H 2. H . H 7.', '20.']);
+const CLIMB_FRAMES = [
+  { body: cel(0, 15, ['3. Z R 8r R Z 5.', '2. Q 3c C 3c r Z 3c Q 4.', '. Q 4c C 3c r R Z 3c Q 3.', '. Q 3c C 4c r R Z 2c C Q 3.', '. 9Q Z r Z 4Q 3.', '5. Y 5n Z Y 7.', '5. X 6V X 7.', '5. 8X 7.', '4. Y 3p 2Y 3p Y 6.', '4. Y p P p 2Y p P p Y 6.', '4. F 3f F Y p P p Y 6.', '4. 6F 3f F 6.', '9. 5F 6.']),
+    back: cel(15, 11, ['. 2D .', 'D 2s D', 'D s S D', 'Y 2p Y', 'Y P p Y', 'Q 2c Q']), front: cel(-1, 7, ['. 2D .', 'D 2s D', 'D S s D', 'Y 2p Y', 'Y p P Y', 'D 2s D', 'D s S D', 'Q 2c Q', 'Q c C Q']), hands: [[16,12],[0,8]] as Hands },
+  { body: cel(-2, 15, ['5. Z R 8r R Z 3.', '4. Q 3c Z r 3c C 3c Q 2.', '3. Q 3c Z R r 3c C 4c Q .', '3. Q C 2c Z R r 4c C 3c Q .', '3. 4Q Z r Z 9Q .', '7. Y Z 5n Y 5.', '7. X 6V X 5.', '7. 8X 5.', '6. Y 3p 2Y 3p Y 4.', '6. Y p P p 2Y p P p Y 4.', '6. Y p P p Y F 3f F 4.', '6. F 3f 6F 4.', '6. 5F 9.']),
+    back: cel(-1, 11, ['. 2D .', 'D 2s D', 'D S s D', 'Y 2p Y', 'Y p P Y', 'Q 2c Q']), front: cel(15, 7, ['. 2D .', 'D 2s D', 'D s S D', 'Y 2p Y', 'Y P p Y', 'D 2s D', 'D S s D', 'Q 2c Q', 'Q C c Q']), hands: [[1,12],[17,8]] as Hands },
+];
+// end cels
+// cels:femclimb (written by `npm run cels` from femclimb.mjs: edit the sketch, not these)
+const FEMALE_CLIMB_FRAMES = [
+  { body: cel(0, 17, ['4. Z R 6r R Z 6.', '3. Q 10c Q 5.', '2. Q 2c C 6c C 2c Q 4.', '2. 14Q 4.', '5. Y 6n Y 7.', '4. X 8V X 6.', '3. 12X 5.', '5. Y 2p 2Y 2p Y 7.', '5. F 2f F Y p P Y 7.', '5. 5F 2f F 7.', '9. 4F 7.']),
+    back: cel(0, 0, ['.']), front: cel(-1, 9, ['. 2D 17.', 'D 2s D 16.', 'D S s D 16.', 'Y 2p Y 16.', 'Y p P Y 13. 2D .', 'D 2s D 12. D 2s D', 'D s S D 12. D s S D', 'Q 2c Q 12. Y 2p Y', 'Q c C Q 12. Y P p Y', '16. Q 2c Q']), hands: [[16,14],[0,10]] as Hands,
+    hair: cel(0, 0, ['5. 8o 5.', '3. 2o h 4i 3h 2o 3.', '2. o h 3i 8h o 2.', '. o h i 12h o .', 'o 16h o', 'o 16h o', 'o h H 3h H 3h H 3h H 2h o', 'o H 3h H 3h H 3h H 3h o', 'o H 3h H 3h H 3h H 3h o', 'o H 3h H 3h H 3h H 3h o', 'o H 3h H 3h H 3h H 3h o', 'o h H 3h H 3h H 3h H 2h o', 'o h H 3h H 3h H 3h H 2h o', 'o 2h H 3h H 3h H 3h H h o', 'o 2h H 3h H 3h H 3h H h o', 'o 2h H o 2h H o 2h H o 2h H 2o', '. o h o . o h o . o h o . o h o . o', '2. o 3. o 3. o 3. o 3.']) },
+  { body: cel(-2, 17, ['6. Z R 6r R Z 4.', '5. Q 10c Q 3.', '4. Q 2c C 6c C 2c Q 2.', '4. 14Q 2.', '7. Y 6n Y 5.', '6. X 8V X 4.', '5. 12X 3.', '7. Y 2p 2Y 2p Y 5.', '7. Y P p Y F 2f F 5.', '7. F 2f 5F 5.', '7. 4F 9.']),
+    back: cel(0, 0, ['.']), front: cel(-1, 9, ['17. 2D .', '16. D 2s D', '16. D s S D', '16. Y 2p Y', '. 2D 13. Y P p Y', 'D 2s D 12. D 2s D', 'D S s D 12. D S s D', 'Y 2p Y 12. Q 2c Q', 'Y p P Y 12. Q C c Q', 'Q 2c Q 16.']), hands: [[1,14],[17,10]] as Hands,
+    hair: cel(0, 0, ['5. 8o 5.', '3. 2o 3h 4i h 2o 3.', '2. o 8h 3i h o 2.', '. o 12h i h o .', 'o 16h o', 'o 16h o', 'o 2h H 3h H 3h H 3h H h o', 'o 3h H 3h H 3h H 3h H o', 'o 3h H 3h H 3h H 3h H o', 'o 3h H 3h H 3h H 3h H o', 'o 3h H 3h H 3h H 3h H o', 'o 2h H 3h H 3h H 3h H h o', 'o 2h H 3h H 3h H 3h H h o', 'o h H 3h H 3h H 3h H 2h o', 'o h H 3h H 3h H 3h H 2h o', '2o H 2h o H 2h o H 2h o H 2h o', 'o . o h o . o h o . o h o . o h o .', '3. o 3. o 3. o 3. o 2.']) },
+];
+// end cels
+interface Rear { body: Cel; back: Cel; front: Cel; hands: Hands; hair?: Cel }
+const rearFrame = ({ body, back, front, hands, hair }: Rear): LayerFrame => ({
+  body, back, front, hands, head: [0, 0], face: null, hair: hair ?? HAIR_REAR, rear: true,
+});
+export const CLIMB: LayerFrame[] = CLIMB_FRAMES.map(rearFrame);
+export const FEMALE_CLIMB: LayerFrame[] = FEMALE_CLIMB_FRAMES.map((f) => ({ ...rearFrame(f), head: [0, 2] }));
+
 /** A look's frame for a pose at cycle time t (s); a shot picks its frame by
  *  `since`, the time since it began, as the old sprite's (archerFrameIndex).
  *  Poses not drawn yet show the idle. */
@@ -416,6 +454,7 @@ export function layerFrame(l: Look, pose: string, t: number, since?: number): La
   if (pose === 'rush') { const r = l.body === 0 ? FEMALE_RUSH : RUSH; return r[Math.floor(t * RUSH_FPS) % r.length]; }
   if (pose === 'dive') { const d = l.body === 0 ? FEMALE_DIVE : DIVE; return d[Math.floor(t * DIVE_FPS) % d.length]; }
   if (pose === 'spin') return (l.body === 0 ? FEMALE_SPIN : SPIN)[0];
+  if (pose === 'climb') { const c = l.body === 0 ? FEMALE_CLIMB : CLIMB; return c[archerFrameIndex('climb', c.length, t)]; }
   if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
   if (pose === 'jump') return (l.body === 0 ? FEMALE_JUMP : JUMP)[0];
   if (pose === 'fall') { const f = l.body === 0 ? FEMALE_FALL : FALL; return f[Math.floor(t * FALL_FPS) % f.length]; }
@@ -430,7 +469,8 @@ export function frameCels(f: LayerFrame): { under: [Cel, number, number][]; over
   return {
     under: [
       ...(f.hairBack ? [[f.hairBack, hx, hy] as [Cel, number, number]] : []),
-      [f.back, 0, 0], [f.body, 0, 0], [HEAD, hx, hy], [FACES[f.face], hx, hy], [f.hair ?? HAIR, hx, hy],
+      [f.back, 0, 0], [f.body, 0, 0], [f.rear ? HEAD_REAR : HEAD, hx, hy],
+      ...(f.face ? [[FACES[f.face], hx, hy] as [Cel, number, number]] : []), [f.hair ?? HAIR, hx, hy],
     ],
     over: [[f.front, 0, 0]],
   };
@@ -490,7 +530,7 @@ export function drawLayered(look: Look, t: number, pose = 'idle', since?: number
   const f = layerFrame(look, pose, t, since), { under, over } = frameCels(f);
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), PAD + c.x + dx, PAD + c.y + dy);
   under.forEach(put);
-  if (look.hat) {
+  if (look.hat && !f.rear) {
     const h = HATS[look.hat - 1];
     x.drawImage(art(`hat/${look.hat}`), PAD + f.head[0] + HEAD_CIRCLET.x - CIRCLET.x + h.left, PAD + f.head[1] + HEAD_CIRCLET.y - CIRCLET.y + h.top);
   }

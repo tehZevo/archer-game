@@ -14,6 +14,8 @@ import * as shoot from '../specs/rendering/player-sketches/shoot.mjs';
 import * as femshoot from '../specs/rendering/player-sketches/femshoot.mjs';
 import * as rush from '../specs/rendering/player-sketches/rush.mjs';
 import * as femrush from '../specs/rendering/player-sketches/femrush.mjs';
+import * as climb from '../specs/rendering/player-sketches/climb.mjs';
+import * as femclimb from '../specs/rendering/player-sketches/femclimb.mjs';
 import { BACK_ARM, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
@@ -78,6 +80,17 @@ const BLOCKS = {
     const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
     const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands,\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
     return ['const FEMALE_RUSH_FRAMES = [', ...femrush.RUSH.map(frame), '];', 'const FEMALE_DIVE_FRAMES = [', ...femrush.DIVE.map(frame), '];'];
+  },
+  climb() {
+    const frame = ({ body, back, front, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands },`;
+    return [
+      `const HEAD_REAR = ${cel(climb.HEAD_REAR)};`, `const HAIR_REAR = ${cel(climb.HAIR_REAR)};`,
+      'const CLIMB_FRAMES = [', ...climb.CLIMB.map(frame), '];',
+    ];
+  },
+  femclimb() {
+    const frame = ({ body, back, front, hands, hair }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands,\n    hair: ${cel(hair)} },`;
+    return ['const FEMALE_CLIMB_FRAMES = [', ...femclimb.CLIMB.map(frame), '];'];
   },
 };
 

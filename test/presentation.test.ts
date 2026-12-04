@@ -12,7 +12,7 @@ import { game, gotoPlace, player } from '../src/state';
 import { archerFrame, GRIDS, HAT_AT, poseCycle, styled } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
-  DIVE, FALL, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
+  CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
   RUSH, SHOOT, SPIN, stackRows, WALK,
 } from '../src/layered';
 import { NPC_R, wallet } from '../src/economy';
@@ -478,6 +478,8 @@ describe('the archer\'s sprites', () => {
       ['the male dive', async () => shift(await import('../specs/rendering/player-sketches/rush.mjs'), 2)],
       ['the female rush', async () => import('../specs/rendering/player-sketches/femrush.mjs')],
       ['the female dive', async () => shift(await import('../specs/rendering/player-sketches/femrush.mjs'), 2)],
+      ['the male climb', async () => import('../specs/rendering/player-sketches/climb.mjs')],
+      ['the female climb', async () => import('../specs/rendering/player-sketches/femclimb.mjs')],
     ];
 
     /** The sketch's frames from `n` on (her idle is drawn turned left). */
@@ -491,7 +493,7 @@ describe('the archer\'s sprites', () => {
         'the female idle': FEMALE_IDLE, 'the female walk': FEMALE_WALK, 'the female jump': FEMALE_JUMP,
         'the female fall': FEMALE_FALL, 'the male shot': SHOOT, 'the male spin': SPIN,
         'the female shot': FEMALE_SHOOT, 'the female spin': FEMALE_SPIN, 'the male rush': RUSH, 'the male dive': DIVE,
-        'the female rush': FEMALE_RUSH, 'the female dive': FEMALE_DIVE,
+        'the female rush': FEMALE_RUSH, 'the female dive': FEMALE_DIVE, 'the male climb': CLIMB, 'the female climb': FEMALE_CLIMB,
       };
       for (const [pose, load] of POSES) {
         const sketch = await load();
