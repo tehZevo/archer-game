@@ -250,16 +250,17 @@ export function airborneInBox(cx: number, cy: number, w: number, h: number): Mob
   return hitbox(cx, cy, w, h).filter(airborne);
 }
 
-/** Arrows fly straight out horizontally from the bow and stop at the
- *  target's x (the hit effect plays there); with no target they fly ~1/4s. */
+/** Arrows fly straight out horizontally from the bow and stop at `tx`: the
+ *  target's x (the hit effect plays there), or the end of the skill's reach
+ *  on a whiff, so the arrow never flies past what the cast could hit. */
 export function spawnArrow(
-  x: number, y: number, tx: number, hasTarget = true, onHit?: () => void,
+  x: number, y: number, tx: number, onHit?: () => void,
   opts: { speed?: number; sprite?: 'arrow' | 'flurry'; dir?: number; delay?: number } = {},
 ): void {
   const dx = tx - x, V = opts.speed ?? P.ARROW_V, dir = opts.dir ?? Math.sign(dx || 1);
   game.shots.push({
     x, y, vx: dir * V, vy: 0, sprite: opts.sprite, onHit, delay: opts.delay,
-    t: hasTarget ? Math.max(Math.abs(dx) / V, 0.04) : 350 / V, // at least a frame on screen
+    t: Math.max(Math.abs(dx) / V, 0.04), // at least a frame on screen
   });
   game.fx.push({ type: 'muzzle', x, y, t: 0.18, face: Math.sign(dx) || 1 });
 }

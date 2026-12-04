@@ -37,18 +37,20 @@ function twinShot(r: SkillRank): void {
     sfx.shoot();
     const mx = player.x + face * 8, my = player.y + 13;
     game.fx.push({ type: 'muzzle', x: mx, y: my, t: 0.18, face });
+    // a whiff flies to the far end of the aim box (the muzzle is 8px out)
+    const reach = P.SHOT_REACH - 8;
     const live = alive(tg);
     // other players see the shot reach the first target (or whiff across the range)
     const near = live[0];
     const shots = shotCount(r);
-    netShot(mx, my, face, near ? Math.abs(near.x - mx) : 96, shots);
+    netShot(mx, my, face, near ? Math.abs(near.x - mx) : reach, shots);
     // The volley fires one arrow per target (a lone arrow across the range on
     // a whiff), each flying out at ARROW_V and landing its own arrows when it
     // arrives, their numbers rising one per NUM_GAP. A Double Shot's four
     // bolts reach their four targets at four times, nearest first.
     const ends: (Mob | undefined)[] = live.length ? live : [undefined];
     for (const m of ends)
-      spawnArrow(mx, my, m ? m.x : mx + face * 96, !!m,
+      spawnArrow(mx, my, m ? m.x : mx + face * reach,
         m ? () => damage(m, r.dmg, { hits: shots }) : undefined, { speed: P.ARROW_V });
   });
 }
@@ -68,7 +70,7 @@ function galeShot(r: SkillRank): void {
   // the bolt flies out at ARROW_V and lands its arrows (Twin Echoes doubles
   // them, their numbers rising one per NUM_GAP) when it arrives, not on the
   // frame it is fired; a shot at nothing flies the same length
-  spawnArrow(mx, my, m ? m.x : mx + face * len, !!m,
+  spawnArrow(mx, my, m ? m.x : mx + face * len,
     m ? () => damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' }) : undefined, { speed: P.ARROW_V });
 }
 
@@ -310,7 +312,7 @@ function shellBarrage(r: SkillRank): void {
       ? (): void => alive(tg).forEach((t) => damage(t, r.dmg, { stun: true, fx: 'stunHit', hits: shotCount(r) }))
       : undefined;
     // the echo trails the first volley (half a volley behind), a little lower so both show
-    spawnArrow(x0, y0 + v * 4, aim, tg.length > 0, onHit,
+    spawnArrow(x0, y0 + v * 4, aim, onHit,
       { speed: P.BOLT_V, sprite: 'flurry', dir: player.face, delay: (v * r.hits * NUM_GAP) / 2 });
   }
 }
