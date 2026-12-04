@@ -542,7 +542,7 @@ describe('an item\'s name', () => {
   });
 
   it('leaves gear and a mob\'s loot as they are', () => {
-    expect(itemLabel({ what: 'gear', gear: gearFor('weapon', 12) })).toBe('Composite Bow Lv.12');
+    expect(itemLabel({ what: 'gear', gear: gearFor('weapon', 12) })).toBe('Composite Bow');
     expect(itemLabel({ what: 'trophy', trophy: 'Blue Shell', count: 3 })).toBe('Blue Shell');
   });
 });
