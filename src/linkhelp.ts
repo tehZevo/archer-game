@@ -1,5 +1,5 @@
 import { ctx } from './canvas';
-import { SKILLS } from './config';
+import { P, SKILLS } from './config';
 import type { SkillKey } from './types';
 import { game } from './state';
 import { keyName } from './input';
@@ -35,19 +35,18 @@ export const linkable = (): SkillKey[] =>
 /** How linking works, a paragraph per rule (see startLinks / pay in skills.ts
  *  and landFervor in combat.ts). */
 export const HELP_LINES = [
-  'A LINK is the next skill you fire off the cast you are in.',
-  'It fires as the cast reaches its recovery and skips it, so a combo beats two solo casts.',
-  'One link per cast: the next starts a fresh chain.',
-  'A link shaves 1s off Crystal Tide, Rising Arrows and Rush Toss, and charges Electric Blitz.',
-  'A linked hit that lands banks a Fervor stack, once you learn it.',
+  "A link is a skill cast during another, and it skips that cast's recovery.",
+  'Each cast links once.',
+  'A link takes 1s off Crystal Tide, Rising Arrows and Rush Toss, and charges Blitz. Feather Step does not.',
+  `With Fervor, a linked hit adds a stack (max ${P.FERVOR_MAX}). Stacks drop after ${P.FERVOR_T}s without a link.`,
 ];
 
 /** How potions work. The keys name themselves, so a rebinding reads right. */
 export const potionLines = (): string[] => [
-  'POTIONS ARE BOUGHT AT THE SHOP and carried in your bag. The HUD counts what you have.',
-  `${keyName('hp-potion')} DRAINS AN HP POTION, ${keyName('bolt-flurry')} AN MP POTION.`,
-  'ONE SWIG RESTORES 40% OF YOUR MAXIMUM, on top of what is left.',
-  'YOU CANNOT DRINK PAST FULL, and there is a short pause between swigs.',
+  'Buy potions at the shop. The HUD shows how many you carry.',
+  `${keyName('hp-potion')} drinks an HP potion, ${keyName('bolt-flurry')} an MP potion: the biggest you have.`,
+  'Each tier heals a set amount.',
+  'You cannot drink at full, and there is a short wait between potions.',
 ];
 
 /** The lines the showing topic explains; the skill list draws its own. */
