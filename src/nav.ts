@@ -46,11 +46,15 @@ export function navUp(n: Nav): void {
   else if (n.layer + 1 < n.layers.length) n.layer++;
 }
 
-/** Down: move down the list, or descend once at its bottom. */
+/** Down: move down the list, or descend once at its bottom. Descending into a
+ *  list that has nothing picked yet lands on its first row. */
 export function navDown(n: Nav): void {
   const l = cur(n);
-  if (rows(l) && l.get() + 1 < l.count()) l.set(l.get() + 1);
-  else if (n.layer > 0) n.layer--;
+  if (rows(l) && l.get() + 1 < l.count()) { l.set(l.get() + 1); return; }
+  if (n.layer <= 0) return;
+  n.layer--;
+  const below = cur(n);
+  if (rows(below) && below.get() < 0) below.set(0);
 }
 
 /** Left/Right: move along the cursor's layer, or the nearest tab row above it

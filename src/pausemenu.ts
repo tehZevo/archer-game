@@ -87,12 +87,25 @@ const topicLayer = (): Layer => ({
   vertical: true,
 });
 
+/** The row a page was last left on, so closing the menu and opening it again
+ *  picks up where you left off. -1 is a page's "nothing picked yet", which is
+ *  how every page starts. */
+export const lastRow: Partial<Record<PausePage, number>> = {};
+const remembered = (page: PausePage): number => lastRow[page] ?? -1;
+
 /** The page's list: Up/Down pick a row. */
 function listLayer(m: PauseMenu): Layer {
+  // the row lives on the menu itself and is remembered per page
+  const pageRow = (count: () => number): Layer => ({
+    count, get: () => m.row, set: (i) => { m.row = lastRow[m.page] = i; },
+  });
   switch (m.page) {
-    case 'stats': return { count: () => statRows().length, get: () => m.row, set: (i) => m.row = i };
-    case 'inventory': return { count: () => bagRows(), get: () => m.row, set: (i) => m.row = i };
-    case 'skills': return { count: () => tabSkills(skillScreen.tab).length, get: () => skillScreen.sel, set: (i) => skillScreen.sel = i };
+    case 'stats': return pageRow(() => statRows().length);
+    case 'inventory': return pageRow(() => bagRows());
+    case 'skills': return {
+      count: () => tabSkills(skillScreen.tab).length,
+      get: () => skillScreen.sel, set: (i) => { skillScreen.sel = lastRow.skills = i; },
+    };
     case 'settings': return {
       count: () => SETTING_ROWS.length, get: () => settingsUi.sel, set: (i) => settingsUi.sel = i,
       // a row with a value steps it; one without lets Left/Right turn the page
@@ -125,7 +138,7 @@ export function move(m: PauseMenu, k: 'up' | 'down' | 'left' | 'right'): void {
 
 /** Open the Esc menu on a page. */
 export function openPause(page: PausePage = 'stats'): void {
-  game.pause = { page, row: 0 };
+  game.pause = { page, row: remembered(page) };
   enterPage(page);
 }
 
@@ -135,9 +148,9 @@ function enterPage(page: PausePage): void {
   const m = game.pause;
   if (!m) return;
   m.page = page;
-  m.row = 0;
+  m.row = remembered(page);
   m.menu = null;
-  if (page === 'skills') resetSkillScreen();
+  if (page === 'skills') resetSkillScreen(remembered(page));
   if (page === 'settings') { settingsUi.sel = 0; closeKeys(); }
   if (page === 'awards') achUi.sel = 0;
   if (page === 'help') resetHelp();
