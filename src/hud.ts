@@ -280,7 +280,7 @@ function drawBuffs(x: number, y: number): void {
   if (bubbleUp()) { ctx.drawImage(skillIcon('aqua-barrier'), x, y); x += ICON + BUFF_GAP; }
 }
 
-/** Status effects on you, over the HP bar: a coloured pip and "POISON x2 4s"
+/** Status effects on you, over the HP bar: a coloured pip and "POISON 4s"
  *  each. Returns the y the chat log sits at. */
 function drawStatusEffects(pad: number, y: number): number {
   if (!player.effects.length) return y;
@@ -289,7 +289,7 @@ function drawStatusEffects(pad: number, y: number): number {
   for (const e of player.effects) {
     const st = STATUS[e.kind];
     ctx.fillStyle = st.col; ctx.fillRect(ex, ey + 2, 3, 3);
-    const label = `${st.label}${e.stacks > 1 ? ` x${e.stacks}` : ''} ${Math.ceil(e.t)}s`;
+    const label = `${st.label} ${Math.ceil(e.t)}s`;
     text(ctx, label, ex + 5, ey + 1, 1, st.col, 'left');
     ex += 5 + textWidth(label) + 7;
   }

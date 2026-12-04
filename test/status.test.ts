@@ -4,7 +4,7 @@ import { damage } from '../src/combat';
 import { MOB_TYPES, P } from '../src/config';
 import { setKey } from '../src/input';
 import { game, gotoPlace, player } from '../src/state';
-import { applyStatus, CHILL_SLOW, DOT, MAX_STACKS, mobStatus, slowFactor, STATUS, updateStatus } from '../src/status';
+import { applyStatus, CHILL_SLOW, DOT, hasStatus, mobStatus, slowFactor, STATUS, updateStatus } from '../src/status';
 
 const type = (n: string) => MOB_TYPES.find((m) => m.n === n)!;
 
@@ -21,17 +21,17 @@ describe('status effects', () => {
   });
 
   describe('poison', () => {
-    it('a second dose adds a stack', () => {
+    it('is one effect, and a second dose only refreshes it', () => {
       applyStatus(player, 'poison');
       applyStatus(player, 'poison');
       expect(player.effects.length).toBe(1);
-      expect(player.effects[0].stacks).toBe(2);
+      expect(player.effects[0].t).toBe(STATUS.poison.dur); // the full 10s again
     });
 
-    it('ticks each second, harder for each stack', () => {
-      for (let i = 0; i < MAX_STACKS; i++) applyStatus(player, 'poison');
+    it('ticks each second', () => {
+      applyStatus(player, 'poison');
       updateStatus(player, 1.01);
-      expect(1000 - player.hp).toBe(Math.round(1000 * DOT.poison.player * MAX_STACKS));
+      expect(1000 - player.hp).toBe(Math.round(1000 * DOT.poison.player));
     });
 
     it('a dose with its own rate ticks at that rate on an enemy', () => {

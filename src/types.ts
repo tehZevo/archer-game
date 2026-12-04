@@ -8,11 +8,10 @@ export type SkillKey = 'quick-shot' | 'double-shot' | 'feather-step' | 'acrobati
 export type StatusKind = 'poison' | 'burn' | 'chill';
 export interface Status {
   kind: StatusKind;
-  stacks: number;
-  /** Seconds left (each new stack restarts it). */
+  /** Seconds left (a fresh dose restarts it). */
   t: number;
-  /** Damage per second per stack on an enemy, as a fraction of your attack,
-   *  when it isn't the kind's usual rate (Ember Rain's burn). */
+  /** Damage per second on an enemy, as a fraction of your attack, when it
+   *  isn't the kind's usual rate (Ember Rain's burn). */
   dot?: number;
   /** Seconds to the next damage tick. */
   tick: number;

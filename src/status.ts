@@ -11,25 +11,24 @@ import type { Mob, MobType, Status, StatusKind } from './types';
    same Beast in two areas does the same thing in both. Your
    attacks do not inflict it.
    - poison: damage every second, a long while
-   - burn: heavier damage every second, briefly
+   - burn: heavier damage every second
    - chill: slows movement
-   Effects stack: each new dose adds a stack (up to MAX_STACKS) and
-   restarts the timer; damage and slow grow with the stacks. Poison
-   and burn never take you below 1 HP. Your effects show as icons
-   with timers over the HP bar; an enemy's as coloured pips.
+   An effect is a single instance: a fresh dose refreshes its timer
+   rather than making it bite harder. Poison and burn never take you
+   below 1 HP. Your effects show as icons with timers over the HP
+   bar; an enemy's as a coloured pip.
    ============================================================ */
 
 export const STATUS: Record<StatusKind, { dur: number; col: string; label: string }> = {
-  poison: { dur: 5, col: '#7ad04a', label: 'POISON' },
-  burn:   { dur: 3, col: '#ff8a3a', label: 'BURN' },
+  poison: { dur: 10, col: '#7ad04a', label: 'POISON' },
+  burn:   { dur: 10, col: '#ff8a3a', label: 'BURN' },
   chill:  { dur: 3, col: '#8fd8ff', label: 'CHILL' },
 };
-export const MAX_STACKS = 3;
-/** Chance a mob's touch inflicts the area's element on you. */
+/** Chance a mob's touch inflicts its element on you. */
 export const INFLICT = { mob: 0.35 };
-/** Damage per second per stack: of your attack (on enemies), of your max HP (on you). */
+/** Damage per second: of your attack (on enemies), of your max HP (on you). */
 export const DOT = { poison: { mob: 0.25, player: 0.02 }, burn: { mob: 0.5, player: 0.04 } };
-/** Movement left per chill stack (multiplied). */
+/** Movement left under a chill (multiplied). */
 export const CHILL_SLOW = 0.8;
 
 /** The element a mob's touch carries, its kind's own (see MOB_TYPES). Mobs
@@ -38,21 +37,20 @@ export const mobStatus = (t: MobType): StatusKind | undefined => t.status;
 
 type Bearer = { effects?: Status[] };
 
-/** A dose that isn't the kind's usual one (Ember Rain's burn): its stacks,
- *  how long it lasts, and its damage rate (see Status.dot). */
-export interface Dose { stacks?: number; dur?: number; dot?: number }
+/** A dose that isn't the kind's usual one (Ember Rain's burn): how long it
+ *  lasts and its damage rate (see Status.dot). */
+export interface Dose { dur?: number; dot?: number }
 
-/** Add a stack of an effect (or start it), restarting its timer. A longer
- *  dose already running keeps its time, and a custom rate sticks. */
+/** Start an effect, or refresh the one already running. A longer dose keeps
+ *  its time, and a custom rate sticks. */
 export function applyStatus(b: Bearer, kind: StatusKind, dose: Dose = {}): void {
   const list = (b.effects ??= []);
-  const add = dose.stacks ?? 1, dur = dose.dur ?? STATUS[kind].dur;
+  const dur = dose.dur ?? STATUS[kind].dur;
   const s = list.find((e) => e.kind === kind);
   if (s) {
-    s.stacks = Math.min(MAX_STACKS, s.stacks + add);
     s.t = Math.max(s.t, dur);
     if (dose.dot !== undefined) s.dot = dose.dot;
-  } else list.push({ kind, stacks: Math.min(MAX_STACKS, add), t: dur, tick: 1, dot: dose.dot });
+  } else list.push({ kind, t: dur, tick: 1, dot: dose.dot });
 }
 
 /** Roll the mob's element onto whoever it just hit. A mob with no element
@@ -61,10 +59,11 @@ export function maybeInflict(b: Bearer, chance: number, kind: StatusKind | undef
   if (kind && Math.random() < chance) applyStatus(b, kind);
 }
 
-export const stacksOf = (b: Bearer, kind: StatusKind): number => b.effects?.find((e) => e.kind === kind)?.stacks ?? 0;
+/** Is this effect running on them right now? */
+export const hasStatus = (b: Bearer, kind: StatusKind): boolean => !!b.effects?.some((e) => e.kind === kind);
 
 /** Movement multiplier from chill (1 = unslowed). */
-export const slowFactor = (b: Bearer): number => CHILL_SLOW ** stacksOf(b, 'chill');
+export const slowFactor = (b: Bearer): number => (hasStatus(b, 'chill') ? CHILL_SLOW : 1);
 
 const DOT_COL: Partial<Record<StatusKind, string>> = { poison: '#9be86b', burn: '#ffae6b' };
 
@@ -79,13 +78,13 @@ export function updateStatus(b: Bearer, dt: number, mob?: Mob): void {
       const rate = DOT[s.kind];
       if (mob) {
         // dev 1 damage mode (/): the tick collapses to a single point, like a hit
-        const d = dev.oneDamage ? 1 : Math.max(1, Math.round(player.war * (s.dot ?? rate.mob) * s.stacks));
+        const d = dev.oneDamage ? 1 : Math.max(1, Math.round(player.war * (s.dot ?? rate.mob)));
         mob.hp -= d; mob.barT = Math.max(mob.barT, 1);
         if (mob.training) dpsHit(mob, d);
         if (!dev.oneDamage) game.dmgNums.push({ x: mob.x, y: mob.y - 8, v: d, t: 0.8, crit: false, vy: -12, col: DOT_COL[s.kind]! });
         if (mob.hp <= 0) { killMob(mob); return; }
       } else {
-        const d = Math.min(Math.max(0, player.hp - 1), Math.max(1, Math.round(player.hpMax * rate.player * s.stacks)));
+        const d = Math.min(Math.max(0, player.hp - 1), Math.max(1, Math.round(player.hpMax * rate.player)));
         if (d > 0) {
           player.hp -= d;
           game.dmgNums.push({ x: player.x, y: player.y - 14, v: d, t: 0.8, crit: false, vy: -12, col: DOT_COL[s.kind]! });

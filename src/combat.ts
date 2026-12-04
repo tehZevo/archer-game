@@ -14,7 +14,7 @@ import { isLearned, passiveBonus } from './progress';
 import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
 import { questKill } from './quests';
-import { clearStatus, stacksOf } from './status';
+import { clearStatus, hasStatus } from './status';
 import type { DamageOpts, DmgNum, Mob } from './types';
 import { closeLinks } from './links';
 import { carried } from './mobai';
@@ -79,7 +79,7 @@ export const MISS_IFRAMES = 0.35;
 /** Fervor a link builds on first contact with `target`: 2 on a burning
  *  enemy with Kindling learned, else 1. */
 const fervorGain = (target: Mob): number =>
-  isLearned('kindling') && stacksOf(target, 'burn') > 0 ? 2 : 1;
+  isLearned('kindling') && hasStatus(target, 'burn') ? 2 : 1;
 
 /** A link's first contact with an enemy (hit or miss) adds its Fervor stacks
  *  and restarts the fade timer. */
