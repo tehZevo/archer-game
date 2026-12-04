@@ -4,8 +4,8 @@ import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
 import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
 import { DRAWN, hasMobArt } from '../src/mobart';
-import { areaMobs, floorMobs } from '../src/floor';
-import { PATHS } from '../src/world';
+import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
+import { PATHS, pathsFrom, pathsInto, type Path } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
@@ -83,6 +83,24 @@ describe('enemy types', () => {
   it('every enemy has at least one area to spawn in', () => {
     const orphaned = MOB_TYPES.filter((m) => !m.areas?.length).map((m) => m.n);
     expect(orphaned).toEqual([]);
+  });
+
+  it('border floors field a neighbour\'s mob, and the rest only their own', () => {
+    const poolOf = (paths: readonly Path[]): Set<string> =>
+      new Set(paths.flatMap((q) => areaMobs(q.name)).map((m) => m.n));
+    for (const p of PATHS) {
+      const own = new Set(areaMobs(p.name).map((m) => m.n));
+      const below = poolOf(pathsInto(p.from[0]));
+      const above = poolOf(pathsFrom(p.to[0]));
+      for (let f = 1; f <= p.floors; f++) {
+        const foreign = floorMobs({ path: p.id, floor: f }).filter((n) => !own.has(n));
+        const spills = (f <= SPILL_FLOORS && below.size > 0) || (f > p.floors - SPILL_FLOORS && above.size > 0);
+        expect(foreign.length, `${p.name} floor ${f}`).toBeLessThanOrEqual(1);
+        expect(foreign.every((n) => below.has(n) || above.has(n)), `${p.name} floor ${f}`).toBe(true);
+        if (spills) expect(foreign, `${p.name} floor ${f}`).toHaveLength(1);
+        else expect(foreign, `${p.name} floor ${f}`).toEqual([]);
+      }
+    }
   });
 
   describe('on a Beach floor', () => {

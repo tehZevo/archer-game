@@ -1,6 +1,6 @@
 import { AREA_MOB_CAP, MOB_TYPES, WORLD, TILE } from './config';
 import { net, roomId } from './net';
-import { areaOf, isTown, lastTown, mobLevel, nextPlace, pathById, placeKey, placeName, placeWithFloor, type LayoutMix, type Place } from './world';
+import { areaOf, isTown, lastTown, mobLevel, nextPlace, pathById, pathsFrom, pathsInto, placeKey, placeName, placeWithFloor, type LayoutMix, type Path, type Place } from './world';
 import { chance, hashStr, intIn, pick, range, seeded } from './rng';
 import { surfaceYAt } from './surface';
 import { rollMods } from './floormods';
@@ -27,18 +27,50 @@ export function areaMobs(area: string): MobType[] {
  *  floors, so the pairing climbs as you do. The last pair starts one short of
  *  the top of the pool so it has both of its mobs; the floor's own seed rolls
  *  a third from the rest of the set, which is what keeps a 6-mob area from
- *  showing the same four on every floor. */
+ *  showing the same four on every floor. On a border floor — one of the
+ *  path's first or last `SPILL_FLOORS` — the last type is a neighbour's, so
+ *  areas lead into each other (see spillPaths). */
 export function floorMobs(place: { path: string; floor: number }, rng: () => number = Math.random): string[] {
   const pool = areaMobs(areaOf(place)).slice().sort((a, b) => a.lvl - b.lvl);
   const last = pool.length - 1;
-  const floors = pathById(place.path)?.floors ?? pool.length;
+  const path = pathById(place.path);
+  const floors = path?.floors ?? pool.length;
   // how far up the path this floor is, 0..1 (a one-floor path is the whole way)
   const up = floors > 1 ? Math.min((place.floor - 1) / (floors - 1), 1) : 1;
   const i = Math.min(Math.floor(up * Math.max(last - 1, 0)), last);
   const types = [pool[i].n, pool[Math.min(i + 1, last)].n];
   const spare = pool.filter((m) => !types.includes(m.n));
   if (spare.length && chance(rng, 0.5)) types.push(pick(rng, spare).n);
+  // A border floor's last type is a neighbour's, so areas lead into each other
+  // instead of ending at a hard border; the rest of the floor is its own, and
+  // it still reads as itself.
+  const spill = spillPaths(path, place.floor, floors).filter((m) => !types.includes(m.n));
+  if (spill.length) {
+    const own = pool.find((m) => m.n === types[types.length - 1])!;
+    const near = spill.reduce((a, b) => (Math.abs(b.lvl - own.lvl) < Math.abs(a.lvl - own.lvl) ? b : a));
+    types[types.length - 1] = near.n;
+  }
   return types;
+}
+
+/** How many floors at each end of a path field a neighbour's mob. */
+export const SPILL_FLOORS = 2;
+
+/** The neighbour mobs a border floor spills from: the paths leading into its
+ *  start town (below) and out of its end town (above), read from the graph, so
+ *  rerouting the map needs no spillover edits. A side with no path — the first
+ *  path, a dead end — spills from nothing. Mobs keep their row's level, so the
+ *  spill fields the neighbour mob nearest the floor's own strongest: a woods
+ *  mob on a shore floor is shore strength. */
+function spillPaths(path: Path | undefined, floor: number, floors: number): MobType[] {
+  if (!path) return [];
+  const sides = [
+    ...(floor <= SPILL_FLOORS ? pathsInto(path.from[0]) : []),
+    ...(floor > floors - SPILL_FLOORS ? pathsFrom(path.to[0]) : []),
+  ];
+  const seen = new Map<string, MobType>();
+  for (const q of sides) for (const m of areaMobs(q.name)) seen.set(m.n, m);
+  return [...seen.values()];
 }
 
 /** Enemies in a platform's group, by its walkable tiles: 4 on the
