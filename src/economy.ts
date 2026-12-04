@@ -37,7 +37,7 @@ import type { Floor, JobDef, Mob, Npc, SkillKey } from './types';
 
 /** What you carry (saved). Coins live here; the potions are a stack in the
  *  inventory grid, read and written through these accessors. You start with a
- *  small kit of potions. */export const START_POTIONS = 3;
+ *  small kit of potions. */export const START_POTIONS = 5;
 export const wallet = {
   coins: 0,
   get hp(): number { return potionCount('hp'); },

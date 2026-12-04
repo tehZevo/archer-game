@@ -571,7 +571,7 @@ describe('achievements', () => {
   describe('rewards', () => {
     it('run bonuses add up the unlocked rewards, and a new run starts with them', () => {
       bump('bosses', 1); // GIANT SLAYER: 100 coins
-      expect(runBonus()).toEqual({ coins: 100, potions: 0, sp: 0 });
+      expect(runBonus()).toEqual({ coins: 100, potions: 0 });
       bump('kills', 500); // HUNTER: 5 potions
       const coins = wallet.coins, hp = wallet.hp, sp = player.sp;
       startRun();
