@@ -126,9 +126,9 @@ const mobForMisc = (name: string): MobType | undefined =>
 export const miscValue = (name: string): number =>
   Math.round(MISC_MULT * coinBase(mobForMisc(name)?.lvl ?? 1));
 
-/** Coins a defeated enemy drops: an exponential 30 at Lv.1 to 2000 at Lv.100
+/** Coins a defeated enemy drops: an exponential 30 at Lv.1 to 1000 at Lv.100
  *  (the same curve as enemy HP), each pile 80–100% of that. */
-export const COIN_1 = 30, COIN_100 = 2000;
+export const COIN_1 = 30, COIN_100 = 1000;
 /** The flat value of a mob's level, before the 80%-100% roll its pile gets. */
 export const coinBase = (level: number): number => COIN_1 * (COIN_100 / COIN_1) ** levelCurve(level);
 export const coinValue = (level: number, r = Math.random()): number =>

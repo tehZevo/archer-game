@@ -52,7 +52,7 @@ describe('coins', () => {
   it('are worth more from higher-level enemies', () => {
     expect(coinValue(1, 0)).toBe(24);            // 30 × the 80% low
     expect(coinValue(1, 0.999)).toBe(30);       // ...up to 30 × 100%
-    expect(coinValue(100, 0.999)).toBe(2000);   // and 2000 at the top
+    expect(coinValue(100, 0.999)).toBe(1000);   // and 1000 at the top
   });
 
   it('a defeated enemy drops a pile, which falls and lands on the platform', () => {
