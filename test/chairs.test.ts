@@ -4,7 +4,9 @@ import { P } from '../src/config';
 import { setKey } from '../src/input';
 import { wallet } from '../src/economy';
 import { hurtPlayer } from '../src/boss';
-import { buyChair, chair, CHAIR_KINDS, clearChair } from '../src/chairs';
+import { benchAt, buyChair, chair, CHAIR_KINDS, clearChair } from '../src/chairs';
+import { hasChairs } from '../src/townfloor';
+import type { Decor } from '../src/types';
 import { localPose } from '../src/net';
 import { apply, snapshot } from '../src/save';
 import { game, gotoPlace, player } from '../src/state';
@@ -132,5 +134,67 @@ describe('sitting', () => {
     hurtPlayer(5);
     step(1);
     expect(chair.sitting).toBe(false);
+  });
+});
+
+describe('town benches', () => {
+  /** Go to the start town and stand at its bench, owning no chair. */
+  function atBench(): Decor {
+    gotoPlace({ town: TOWNS[0].id });
+    const bench = game.floor.decor!.find((d) => d.kind === 'bench')!;
+    player.x = bench.x + 6;
+    player.y = bench.y - player.h;
+    player.vx = 0;
+    player.vy = 0;
+    player.combatT = 0;
+    step(1);
+    return bench;
+  }
+
+  it('every town without a chair merchant has a bench', () => {
+    const benchless = TOWNS.filter((t) => {
+      gotoPlace({ town: t.id });
+      return !hasChairs(t.id) && !(game.floor.decor ?? []).some((d) => d.kind === 'bench');
+    });
+    expect(benchless).toEqual([]);
+  });
+
+  it('F at a bench sits you down without a chair', () => {
+    atBench();
+    tap('f');
+    expect(chair.sitting).toBe(true);
+  });
+
+  it('sitting on a bench puts you in its middle', () => {
+    const bench = atBench();
+    tap('f');
+    expect(player.x).toBe(bench.x);
+  });
+
+  it('you can\'t sit away from a bench without a chair', () => {
+    const bench = atBench();
+    player.x = bench.x + 40;
+    step(1);
+    tap('f');
+    expect(chair.sitting).toBe(false);
+  });
+
+  it('a bench restores 5% of max HP every second, like a chair', () => {
+    atBench();
+    player.hp = Math.round(player.hpMax / 2);
+    const hp = player.hp;
+    tap('f');
+    wait(1);
+    expect(player.hp).toBeCloseTo(hp + player.hpMax * 0.05, 0);
+  });
+
+  it('a bench is found from its middle', () => {
+    const bench = atBench();
+    expect(benchAt(bench.x, bench.y)).toBe(bench);
+  });
+
+  it('no bench is found off the ground it stands on', () => {
+    const bench = atBench();
+    expect(benchAt(bench.x, bench.y - 20)).toBe(undefined);
   });
 });

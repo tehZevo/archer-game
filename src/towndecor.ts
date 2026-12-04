@@ -17,7 +17,7 @@ import type { DecorKind } from './types';
 export type DecorPaint = (x: number, y: number, col: string, w?: number, h?: number) => void;
 
 export const DECOR_SIZE: Record<DecorKind, { w: number; h: number }> = {
-  house: { w: 56, h: 46 }, tower: { w: 30, h: 64 }, lamp: { w: 14, h: 30 }, bench: { w: 20, h: 9 },
+  house: { w: 56, h: 46 }, tower: { w: 30, h: 64 }, lamp: { w: 14, h: 30 }, bench: { w: 22, h: 14 },
   crate: { w: 12, h: 12 }, barrel: { w: 10, h: 12 }, flowers: { w: 16, h: 9 }, well: { w: 24, h: 28 },
   sign: { w: 14, h: 18 }, awning: { w: 28, h: 30 }, fence: { w: 32, h: 10 },
 };
@@ -102,9 +102,13 @@ const paintLamp: Decor = (p, _c, f) => {
   halo.forEach(([hx, hy], i) => { if ((i + f) % 3 === 0) p(x + hx, top + hy, GLASS, 1, 1); });
 };
 
+/** A park bench you can sit on: a slatted back on two posts, a plank seat
+ *  whose top edge is BENCH_SEAT (8px) above the ground, and two legs. */
 const paintBench: Decor = (p) => {
-  p(0, 0, WOOD_DK, 20, 2); p(0, 4, WOOD, 20, 2); p(0, 6, WOOD_DK, 20, 1);
-  p(2, 2, OUT, 2, 7); p(16, 2, OUT, 2, 7);
+  p(1, 0, OUT, 20, 6); p(2, 1, WOOD, 18, 1); p(2, 3, WOOD, 18, 1); // the back: two rails
+  p(2, 2, WOOD_DK, 18, 1); p(2, 4, WOOD_DK, 18, 1);
+  p(0, 6, OUT, 22, 4); p(1, 7, '#a87a4e', 20, 1); p(1, 8, WOOD, 20, 1); // the seat, lit along its top
+  p(2, 10, OUT, 3, 4); p(17, 10, OUT, 3, 4); p(3, 10, WOOD_DK, 1, 3); p(18, 10, WOOD_DK, 1, 3); // legs
 };
 
 const paintCrate: Decor = (p) => {
