@@ -1,4 +1,4 @@
-import { BASIC, STYLE_NAMES, type Look } from './look';
+import { BASIC, type Look } from './look';
 
 /* ============================================================
    TOWN LOOKS
@@ -9,7 +9,8 @@ import { BASIC, STYLE_NAMES, type Look } from './look';
    ============================================================ */
 
 type Extra = { k: 'style' | 'hair'; i: number };
-const style = (name: typeof STYLE_NAMES[number]): Extra => ({ k: 'style', i: STYLE_NAMES.indexOf(name) });
+/** The third hair style (Spiky for him, Twin tails for her): one unlock covers both bodies. */
+const STYLE_3: Extra = { k: 'style', i: 2 };
 const hair = (i: number): Extra => ({ k: 'hair', i: BASIC.hair! + i });
 
 /** Each town's extras (hair colour indices count from the first non-basic colour). */
@@ -17,10 +18,10 @@ export const TOWN_LOOKS: Record<string, Extra[]> = {
   'Saltwick Port': [hair(0)],               // auburn
   'Driftwood Rest': [hair(13)],             // sand
   'Mossgate Village': [hair(7)],            // moss
-  'Fernwick Hamlet': [style('PONYTAIL')],
+  'Fernwick Hamlet': [STYLE_3],
   'Sporehollow Camp': [hair(3)],            // lavender
   'Glimmerdeep Town': [hair(12)],           // violet
-  'Gearholm City': [style('SLICKED'), hair(15)], // slate
+  'Gearholm City': [hair(15)],              // slate
   'Reedmouth Village': [hair(4)],           // mint
   'Tidewatch Outpost': [hair(2)],           // navy
   'Wrackhaven Cove': [hair(17)],            // copper
@@ -28,12 +29,12 @@ export const TOWN_LOOKS: Record<string, Extra[]> = {
   'Thistledown Station': [hair(14)],        // rose
   'Lanternhollow Town': [hair(11)],         // gold
   'Emberfold Village': [hair(16)],          // ember
-  'Highcrag Hold': [style('SPIKY')],
+  'Highcrag Hold': [hair(21)],              // olive
   'Cloudharbor Town': [hair(9)],            // snow
   'Windrest Camp': [hair(5)],               // orange
   'Summit Lodge': [hair(1)],                // platinum
   'Hollowmere Town': [hair(18)],            // peach
-  'Bellcourt Abbey': [style('BUN')],
+  'Bellcourt Abbey': [hair(22)],            // plum
   'Willowmere Village': [hair(10)],         // chestnut
   'Duskmeadow Hamlet': [hair(6)],           // crimson
   'Nullhaven Refuge': [hair(19)],          // void

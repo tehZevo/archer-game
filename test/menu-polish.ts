@@ -322,17 +322,19 @@ import { AREA_MOB_CAP, seeded, cleanEmote, clearEmotes, EMOTE_MS, EMOTES, emoteF
   menuKey('right');
   check('Right changes the picked row (body)', myLook().body === 1);
   menuKey('down'); menuKey('left');
-  check('...the next row down is the hair colour', myLook().hair === BASIC.hair! - 1);
-  check('the look is kept on this device', cleanLook(JSON.parse(localStorage.getItem('archer-game:look') ?? '{}')).hair === BASIC.hair! - 1);
+  check('...the next row down is the hair style', myLook().style === BASIC.style! - 1);
+  menuKey('down'); menuKey('left');
+  check('...and the row below that is the hair colour', myLook().hair === BASIC.hair! - 1);
+  check('the look is kept on this device', cleanLook(JSON.parse(localStorage.getItem('archer-game:look') ?? '{}')).style === BASIC.style! - 1);
   menuKey('escape');
   check('Esc closes the stylist, not the menu', !stylist.open && menu.open);
   // taps: a row's left half steps back, its right half forward
   stylistKey('escape'); stylist.open = true; stylist.sel = 0;
   const b = stylistBox(320, 180), rowY = (i: number): number => b.y + ST_TOP + i * 14 + 3;
   const sk = myLook().skin;
-  stylistTap(b.x + ST_ROWS_W - 10, rowY(2), 320, 180);
-  const fwd = myLook().skin === (sk + 1) % LOOK_COUNTS.skin && stylist.sel === 2;
-  stylistTap(b.x + 10, rowY(2), 320, 180);
+  stylistTap(b.x + ST_ROWS_W - 10, rowY(3), 320, 180);
+  const fwd = myLook().skin === (sk + 1) % LOOK_COUNTS.skin && stylist.sel === 3;
+  stylistTap(b.x + 10, rowY(3), 320, 180);
   check('tapping a row’s right half steps it forward, its left half back', fwd && myLook().skin === sk);
   stylistTap(2, 2, 320, 180);
   check('tapping outside the window closes it', !stylist.open);
@@ -347,13 +349,13 @@ import { AREA_MOB_CAP, seeded, cleanEmote, clearEmotes, EMOTE_MS, EMOTES, emoteF
   tap('up');
   check('Up beside the stylist opens the window, and arrows change your look there too', stylist.open);
   tap('right');
-  check('the arrow applies', shownLook().hair === 1);
+  check('the arrow applies', shownLook().style === 1);
   const town = placeName(game.floor.place), extra = TOWN_LOOKS[town][0];
   check('the town stylist knows which town it is in, and unlocks its looks', stylist.town === town && isUnlocked(extra.k, extra.i));
   void 0;
   setMyLook({ ...DEFAULT_LOOK, [extra.k]: extra.i - 1 });
   openStylist(town);
-  stylist.sel = STYLIST_ROWS.indexOf('HAIR COLOUR'); tap('right'); // no style row until #689
+  stylist.sel = STYLIST_ROWS.indexOf(extra.k === 'style' ? 'HAIR' : 'HAIR COLOUR'); tap('right');
   check('it offers its own extra', shownLook()[extra.k] === extra.i, `${extra.k} ${shownLook()[extra.k]} want ${extra.i}`);
   tap('x');
   check('X closes it, and seeing it unlocked the extra for good (the menu offers it now)',

@@ -21,23 +21,38 @@ import * as femprone from '../specs/rendering/player-sketches/femprone.mjs';
 import * as roll from '../specs/rendering/player-sketches/roll.mjs';
 import * as femroll from '../specs/rendering/player-sketches/femroll.mjs';
 import { BACK_ARM, BASE, FRONT_ARM } from '../specs/rendering/player-sketches/big.mjs';
+import * as hair from '../specs/rendering/player-sketches/hair.mjs';
+import { mirror } from '../specs/rendering/player-sketches/climb.mjs';
 import * as emo from '../specs/rendering/player-sketches/emo.mjs';
 
 /** A row run-length coded the way layered.ts reads it: '3. o 2h'. */
 const rle = (row) => row.match(/(.)\1*/g).map((r) => (r.length > 1 ? r.length + r[0] : r)).join(' ');
 const cel = ([x, y, rows]) => `cel(${x}, ${y}, [${rows.map((r) => `'${rle(r)}'`).join(', ')}])`;
 
+/** Her hair at the head's offset (her head pixels are the sketch's HEAD_F rows less one). */
+const headCel = ([x, y, rows]) => cel([x, y - 1, rows]);
+
 const BLOCKS = {
+  hair() {
+    const his = (s) => `  { front: ${cel(s.front)},\n    rear: ${cel(s.rear)} }, // ${s.name}`;
+    const hers = (s) => [
+      `  { // ${s.name}`,
+      ...hair.HAIR_KEYS.map((k) => `    '${k}': { back: ${headCel(s[k].back)},\n      front: ${headCel(s[k].front)} },`),
+      `    rear0: { front: ${cel(s.rear)} },`,
+      `    rear1: { front: ${cel(mirror(s.rear))} },`,
+      '  },',
+    ];
+    return [
+      'export const MALE_HAIRS: { front: Cel; rear: Cel }[] = [', ...hair.MALE.map(his), '];',
+      'export const FEMALE_HAIRS: Record<HairKey, { back?: Cel; front: Cel }>[] = [', ...hair.FEMALE.flatMap(hers), '];',
+    ];
+  },
   female() {
     const body = (t, stir) => [0, 17, (stir ? poke(fem.body(t), fem.SWAY) : fem.body(t)).slice(17)];
-    // hair is drawn at the head's offset (her head pixels are the sketch's HEAD_F rows less one)
-    const hair = (set) => [-1, 0, 1].map((l) => { const [x, y, rows] = set[l]; return `  [${l}]: ${cel([x, y - 1, rows])},`; });
     return [
       'const FEMALE_BODY = {',
       ...[['left', -1, 0], ['mid', 0, 0], ['right', 1, 0], ['midStir', 0, 1], ['rightStir', 1, 1]].map(([k, t, s]) => `  ${k}: ${cel(body(t, s))},`),
       '};',
-      'const FEMALE_HAIR_BACK: Record<-1 | 0 | 1, Cel> = {', ...hair(fem.HAIR_BACK), '};',
-      'const FEMALE_HAIR: Record<-1 | 0 | 1, Cel> = {', ...hair(fem.HAIR_FRONT), '};',
     ];
   },
   walk() {
@@ -59,8 +74,7 @@ const BLOCKS = {
     return ['const JUMP_FRAMES = [', ...jump.JUMP.map(step), '];', 'const FALL_FRAMES = [', ...jump.FALL.map(step), '];'];
   },
   femjump() {
-    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
-    const step = ({ body, swing, hair }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing},\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
+    const step = ({ body, swing, hair }) => `  { body: ${cel(body)},\n    back: ${cel(walk.swingArm(fem.BACK_ARM, -swing))}, front: ${cel(walk.swingArm(fem.FRONT_ARM, swing))}, swing: ${swing}, hair: '${hair}' as const },`;
     return ['const FEMALE_JUMP_FRAMES = [', ...femjump.JUMP.map(step), '];', 'const FEMALE_FALL_FRAMES = [', ...femjump.FALL.map(step), '];'];
   },
   shoot() {
@@ -82,37 +96,35 @@ const BLOCKS = {
     return ['const RUSH_FRAMES = [', ...rush.RUSH.map(frame), '];', 'const DIVE_FRAMES = [', ...rush.DIVE.map(frame), '];'];
   },
   femrush() {
-    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
-    const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands,\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
+    const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands, hair: '${hair}' as const },`;
     return ['const FEMALE_RUSH_FRAMES = [', ...femrush.RUSH.map(frame), '];', 'const FEMALE_DIVE_FRAMES = [', ...femrush.DIVE.map(frame), '];'];
   },
   climb() {
     const frame = ({ body, back, front, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands },`;
     return [
-      `const HEAD_REAR = ${cel(climb.HEAD_REAR)};`, `const HAIR_REAR = ${cel(climb.HAIR_REAR)};`,
+      `const HEAD_REAR = ${cel(climb.HEAD_REAR)};`,
       'const CLIMB_FRAMES = [', ...climb.CLIMB.map(frame), '];',
     ];
   },
   femclimb() {
-    const frame = ({ body, back, front, hands, hair }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands,\n    hair: ${cel(hair)} },`;
+    // her hair from behind is the hair block's rear0, mirrored on the second step (rear1)
+    const frame = ({ body, back, front, hands }, i) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, hands: ${JSON.stringify(hands)} as Hands, hair: 'rear${i}' as const },`;
     return ['const FEMALE_CLIMB_FRAMES = [', ...femclimb.CLIMB.map(frame), '];'];
   },
   roll() {
     const { body, back, front, head, hands } = roll.ROLL;
-    return [`const ROLL_BALL = { body: ${cel(body)},\n  back: ${cel(back)}, front: ${cel(front)}, head: [${head}] as [number, number], hands: ${JSON.stringify(hands)} as Hands };`];
+    return [`const ROLL_BALL = { body: ${cel(body)},\n  back: ${cel(back)}, front: ${cel(front)}, head: [${head}] as [number, number], hands: ${JSON.stringify(hands)} as Hands, stowed: true };`];
   },
   femroll() {
-    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
     const { head: h, hair } = femroll.ROLL;
-    return [`const FEMALE_ROLL_HEAD = { head: [${h}] as [number, number],\n  hairBack: ${head(hair.back)},\n  hair: ${head(hair.front)} };`];
+    return [`const FEMALE_ROLL_HEAD = { head: [${h}] as [number, number], hair: '${hair}' as const };`];
   },
   prone() {
     const frame = ({ body, back, front, head, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${head}] as [number, number], hands: ${JSON.stringify(hands)} as Hands },`;
     return ['const SIT_FRAMES = [', ...prone.SIT.map(frame), '];', 'const PRONE_FRAMES = [', frame(prone.PRONE), '];'];
   },
   femprone() {
-    const head = ([x, y, rows]) => cel([x, y - 1, rows]); // hair at the head's offset, as the female block's
-    const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands,\n    hairBack: ${head(hair.back)},\n    hair: ${head(hair.front)} },`;
+    const frame = ({ body, back, front, head: h, hair, hands }) => `  { body: ${cel(body)},\n    back: ${cel(back)}, front: ${cel(front)}, head: [${h}] as [number, number], hands: ${JSON.stringify(hands)} as Hands, hair: '${hair}' as const },`;
     return ['const FEMALE_SIT_FRAMES = [', ...femprone.SIT.map(frame), '];', 'const FEMALE_PRONE_FRAMES = [', frame(femprone.PRONE), '];'];
   },
   emotes() {

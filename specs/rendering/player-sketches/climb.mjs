@@ -30,7 +30,7 @@ const REAR = [
 const HAIRS = 'hHi';
 /** The head layer: the rear with its hair turned to skin. */
 export const HEAD_REAR = [0, 0, REAR.map((r) => r.replace(/[hHi]/g, 's'))];
-/** His hair seen from behind (one style so far; #689 adds the rest). */
+/** His hair seen from behind (Short; hair.mjs draws the other styles). */
 export const HAIR_REAR = [0, 0, REAR.map((r) => [...r].map((ch) => (HAIRS.includes(ch) ? ch : '.')).join(''))];
 
 /** The body from the scarf down, from behind, on the first step: the mantle
