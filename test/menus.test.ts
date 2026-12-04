@@ -315,8 +315,39 @@ describe('HUD numbers', () => {
   });
 });
 
-describe('the Esc menu\'s HELP page', () => {
-  afterEach(() => {
+describe('pausing on the climb', () => {
+  beforeEach(() => { arena(); game.pause = null; });
+  afterEach(() => { game.pause = null; player.onGround = true; release(); });
+
+  it('Esc opens the menu standing on the ground', () => {
+    expect(player.onGround).toBe(true);
+    tap('escape');
+    expect(game.pause?.page).toBe('stats');
+  });
+
+  it('Esc opens it on a ladder or a rope', () => {
+    player.onGround = false;
+    player.climb = LADDER; // the climb flag covers both ladder and rope
+    tap('escape');
+    expect(game.pause?.page).toBe('stats');
+  });
+
+  it('Esc does nothing mid-air', () => {
+    player.onGround = false;
+    tap('escape');
+    expect(game.pause).toBeFalsy();
+    expect(player.onGround).toBe(false);
+  });
+
+  it('Esc closes the menu mid-air too', () => {
+    openPause();
+    player.onGround = false;
+    tap('escape');
+    expect(game.pause).toBeFalsy();
+  });
+});
+
+describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
     game.pause = null;
     release();
   });
