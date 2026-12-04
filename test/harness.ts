@@ -12,7 +12,7 @@ export { tick } from "../src/loop";
 export { CHASE_TURN } from "../src/mobai";
 export { areaMobs, floorMobs } from "../src/floor";
 export { HURT, MOB_ART, paintMob } from "../src/mobart";
-export { ANIM_RATE, BREATH, mobFrame } from "../src/mobanim";
+export { ANIM_RATE, mobFrame } from "../src/mobanim";
 export { BAR_SHOW, damage, killMob } from "../src/combat";
 export { BOSS, bossAlive, bossName, bossType, quakes } from "../src/boss";
 export { cleanLook, DEFAULT_LOOK, LOOK_COUNTS, lookPalette, myLook, setMyLook, stepLook, BASIC } from "../src/look";

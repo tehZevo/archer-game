@@ -7,12 +7,16 @@ import { PROP_H, PROP_W, propAt, PROPS } from '../src/props';
 import { PORTAL_H, PORTAL_W, portalGrid } from '../src/portalart';
 import { BOT_H, hash, TILESETS, tilesetFor, TOP_H, TOP_W, variantAt } from '../src/tileset';
 import { MAP_AREAS } from '../src/world';
+import { fillRect, newGrid } from '../src/grid';
 import fontPng from '../assets/font.png';
 import { FONT_CHARS } from '../src/font';
 import { bubbleable, bubbleText, bubbleWidth, dmgLabel, DMG_H } from '../src/dmgfont';
 import { NUM_LINE } from '../src/combat';
 import { GLYPH, ICON } from '../src/icons';
 import { ITEM_GLYPHS, ITEM_TILE } from '../src/itemicons';
+import { TROPHIES, TROPHY_TILE, trophyGrid } from '../src/trophyart';
+import { MOB_TYPES } from '../src/config';
+import { GEAR_ART, GEAR_TILE, gearGrid } from '../src/gearart';
 
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -161,5 +165,55 @@ describe('item icons (#910)', () => {
 
   it('the glyph wears the shared 12x12 tile', () => {
     expect(ITEM_TILE).toBe(ICON);
+  });
+
+  it('every mob drop has its own icon (#751)', () => {
+    for (const drop of MOB_TYPES.flatMap((t) => t.drops ?? [])) expect(TROPHIES[drop], drop).toBeDefined();
+  });
+
+  it('a drop\'s icon wears the shared 12x12 tile', () => {
+    expect(TROPHY_TILE).toBe(ICON);
+  });
+
+  it('a drop\'s glyph is 10x10', () => {
+    for (const [name, t] of Object.entries(TROPHIES)) {
+      expect(t.rows.length, name).toBe(GLYPH);
+      for (const row of t.rows) expect(row.length, name).toBe(GLYPH);
+    }
+  });
+
+  it('on the floor a drop shows its bare glyph', () => {
+    expect(trophyGrid('Blue Shell', true).w).toBe(GLYPH);
+  });
+
+  it('a gear icon wears the shared 12x12 tile', () => {
+    expect(GEAR_TILE).toBe(ICON);
+  });
+
+  it('a gear tier\'s glyph is 10x10', () => {
+    for (const tiers of Object.values(GEAR_ART)) {
+      for (const [name, t] of Object.entries(tiers)) {
+        expect(t.rows.length, name).toBe(GLYPH);
+        for (const row of t.rows) expect(row.length, name).toBe(GLYPH);
+      }
+    }
+  });
+
+  it('on the floor a gear tier shows its bare glyph', () => {
+    expect(gearGrid('weapon', 'Repeaters', true).w).toBe(GLYPH);
+  });
+});
+
+describe('see-through colours (#714)', () => {
+  it('a #rrggbbaa colour sets the pixel\'s alpha', () => {
+    const g = newGrid(1, 1);
+    fillRect(g, 0, 0, 1, 1, '#ff000080');
+    expect(g.px[3]).toBe(0x80);
+  });
+
+  it('a #rrggbb colour is opaque', () => {
+    const g = newGrid(1, 1);
+    fillRect(g, 0, 0, 1, 1, '#ff0000');
+    expect(g.px[3]).toBe(255);
   });
 });

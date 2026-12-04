@@ -2,7 +2,7 @@ import { ctx } from './canvas';
 import { text } from './font';
 import { ARCHER_H } from './archer';
 import { drawLayered } from './layered';
-import { BODY_NAMES, HAIR_COLS, HAT_NAMES, OUTFITS, SKINS, STYLE_NAMES, type Look } from './look';
+import { BODY_NAMES, EYES, HAIR_COLS, HAT_NAMES, OUTFITS, SKINS, STYLE_NAMES, type Look } from './look';
 import { isBasic } from './townlooks';
 import { rowKey, shownLook, ST_H, ST_ROW, ST_ROWS_W, ST_TOP, ST_W, styleCost, stylist, stylistBox, stylistRows } from './stylist';
 
@@ -13,7 +13,8 @@ function value(l: Look, k: keyof Look): { label: string; col?: string } {
   if (k === 'body') return { label: BODY_NAMES[l.body] };
   if (k === 'style') return { label: STYLE_NAMES[l.body][l.style] };
   if (k === 'hat') return { label: HAT_NAMES[l.hat].split(' ')[0] }; // STRAW HAT -> STRAW: the row is narrow
-  const col = k === 'hair' ? HAIR_COLS[l.hair][0] : k === 'skin' ? SKINS[l.skin][0] : OUTFITS[l.outfit][0];
+  const cols = { hair: HAIR_COLS[l.hair], skin: SKINS[l.skin], eyes: EYES[l.eyes], outfit: OUTFITS[l.outfit] };
+  const col = cols[k][0];
   return { label: `${l[k] + 1}`, col };
 }
 

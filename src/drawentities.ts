@@ -8,9 +8,9 @@ import { bakeDeathSheet, deathFrame, loadedDeathSheet } from './deathsheet';
 import { ctx } from './canvas';
 import { game, player } from './state';
 import { bubbleUp, HITSTUN } from './combat';
-import { BREATH, mobFrame } from './mobanim';
+import { mobFrame } from './mobanim';
 import { spawnAlpha } from './mobai';
-import { breath, lunge, mobAnim } from './sprites';
+import { lunge, mobAnim } from './sprites';
 import { gridCanvas } from './grid';
 import { localPose, roster } from './net';
 import { drawPetKind } from './petdraw';
@@ -145,10 +145,10 @@ export function drawMob(m: Mob): void {
   if (m.training) { drawDummy(m); return; }
   const a = mobAnim(m.type.n);
   // in hitstun it holds its hurt pose (eyes shut, recoiling); a boss shows its enemy's, grown huge
-  const f = a ? mobFrame(m, a.frames.length, a.fps) : 0;
+  const f = a && mobFrame(m, a.frames.length, a.fps, a.idle.length, !!a.jump);
   // in hitstun it holds the hurt pose for as long as the lockout lasts
-  const s = a && ((m.hurt ?? 0) > 0 && !m.dead ? a.hurt
-    : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f === BREATH ? breath(a) : a.frames[f]);
+  const s = a && f && ((m.hurt ?? 0) > 0 && !m.dead ? a.hurt
+    : m.atkCd > LUNGE_FROM && !m.dead ? lunge(a) : f.jump ? a.jump! : f.idle ? a.idle[f.i] : a.frames[f.i]);
   // a boss is its enemy grown huge; winding up an attack, it shakes and flashes
   const k = m.boss ? BOSS.SCALE : m.elite ? ELITE.SCALE : 1, wind = windingUp(m);
   const shake = wind ? (Math.floor(performance.now() / 50) % 2 ? 1 : -1) : 0;

@@ -3,9 +3,9 @@ import { arena, BEE, climb, dummy, ground, release, step } from './helpers';
 import { BAR_SHOW, damage, DYING_MAX, HITSTUN, killMob } from '../src/combat';
 import { AREA_MOB_CAP, ELITE, MOB_TYPES, P } from '../src/config';
 import { drops } from '../src/economy';
-import { DRAWN, hasMobArt } from '../src/mobart';
+import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
 import { areaMobs, floorMobs, SPILL_FLOORS } from '../src/floor';
-import { PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
+import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
@@ -38,6 +38,49 @@ describe('enemy movement', () => {
       }
     }
     expect(frozen).toEqual([]);
+  });
+
+  describe('a jumper (Frog)', () => {
+    function frog(): Mob {
+      arena(1);
+      spawnMob({ x: 100, y: ground().y, types: ['Frog'] } as never, MOB_TYPES.find((t) => t.n === 'Frog')!);
+      const m = game.mobs[game.mobs.length - 1];
+      m.fadeIn = 0;
+      player.x = 400; // well out of its way
+      return m;
+    }
+    /** Step until the frog is in the air (or give up after two seconds). */
+    function untilAirborne(m: Mob): void {
+      for (let i = 0; i < 120 && m.vy === 0; i++) step(1);
+    }
+
+    it('patrols in hops: it leaves the ground, then lands', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(m.vy).toBeLessThan(0);
+      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      expect(m.vy).toBe(0);
+    });
+
+    it('hops forward', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(Math.abs(m.vx)).toBeGreaterThan(0);
+    });
+
+    it('stands still between hops', () => {
+      const m = frog();
+      untilAirborne(m);
+      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      step(1);
+      expect(m.vx).toBe(0);
+    });
+
+    it('a hop is not a launch', () => {
+      const m = frog();
+      untilAirborne(m);
+      expect(m.airTime).toBe(0);
+    });
   });
 
   it('an angry enemy does not pin itself to the edge chasing a player it can\'t reach', () => {
@@ -358,5 +401,28 @@ describe('flying enemies', () => {
     m.y += 3; // sunk into the slope, as a fixed hover height leaves it
     step(1);
     expect(m.y + m.h).toBeLessThanOrEqual(surfaceYAt(ramp, m.x) + 0.5); // lifted back onto it
+  });
+});
+
+describe('the shelved Canopy Climb slimes (#714)', () => {
+  it('stay tagged to their theme while the area is off the map', () => {
+    expect(pathById('canopy')).toBe(undefined); // shelved by the straight-chain rewire (#1024)
+    expect(areaMobs('Canopy Climb').map((m) => m.n)).toEqual(['Canopy Slime', 'Vine Slime']);
+  });
+
+  it('their slimes hop', () => {
+    for (const m of areaMobs('Canopy Climb')) expect(m.jump, m.n).toBe(true);
+  });
+
+  it('a bouncing slime paints a jump frame', () => {
+    expect(paintsJump('Canopy Slime')).toBe(true);
+  });
+
+  it('a bouncing slime paints an idle', () => {
+    expect(paintsIdle('Canopy Slime')).toBe(true);
+  });
+
+  it('an oozing slime paints no jump frame', () => {
+    expect(paintsJump('Slime')).toBe(false);
   });
 });

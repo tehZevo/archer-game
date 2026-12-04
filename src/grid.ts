@@ -54,13 +54,14 @@ export function hexRgb(col: string): [number, number, number] {
   return c;
 }
 
-/** Fill a rectangle with an opaque '#rrggbb' colour, snapped to whole pixels
- *  and clipped to the grid. */
+/** Fill a rectangle with a '#rrggbb' colour (or '#rrggbbaa': the pixels take
+ *  that alpha, replaced rather than blended, for see-through bodies), snapped
+ *  to whole pixels and clipped to the grid. */
 export function fillRect(g: Grid, x: number, y: number, w: number, h: number, col: string): void {
-  const [r, gg, b] = hexRgb(col);
+  const [r, gg, b] = hexRgb(col), a = col.length === 9 ? parseInt(col.slice(7), 16) : 255;
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   for (let yy = Math.max(0, y); yy < Math.min(g.h, y + h); yy++) for (let xx = Math.max(0, x); xx < Math.min(g.w, x + w); xx++) {
     const i = (yy * g.w + xx) * 4;
-    g.px[i] = r; g.px[i + 1] = gg; g.px[i + 2] = b; g.px[i + 3] = 255;
+    g.px[i] = r; g.px[i + 1] = gg; g.px[i + 2] = b; g.px[i + 3] = a;
   }
 }

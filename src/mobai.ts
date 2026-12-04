@@ -3,7 +3,7 @@ import { dpsTick } from './dummydps';
 import { game, mobBounds, player } from './state';
 import { STICK, surfaceBetween, surfaceYAt } from './physics';
 import { killMob } from './combat';
-import { ANIM_RATE } from './mobanim';
+import { ANIM_RATE, idling } from './mobanim';
 import { bossMove, hurtPlayer } from './boss';
 import { INFLICT, maybeInflict, mobStatus, slowFactor, updateStatus } from './status';
 import { clamp } from './util';
@@ -43,7 +43,9 @@ export function updateMobs(dt: number): void {
       if (m.dying <= 0) killMob(m);
       continue;
     }
-    m.anim += dt * ANIM_RATE;
+    // a walker standing still idles: its walk clock holds the stride it stopped on
+    if (idling(m)) m.idleT += dt;
+    else { m.anim += dt * ANIM_RATE; m.idleT = 0; }
     if (m.boss) { m.stun = 0; m.airTime = 0; } // bosses shrug off stuns and launches
     if (m.stun > 0) { m.stun -= dt; m.vx *= 0.8; }
     else if (m.airTime > 0) m.vx *= 0.9; // airborne: it stays up until it lands
@@ -100,12 +102,33 @@ function chase(m: Mob, dt: number, lo: number, hi: number): void {
 }
 
 /** Walk back and forth around home, turning at the end of the patrol or at
- *  the platform's edge (which can come first: the map edge cuts some short). */
+ *  the platform's edge (which can come first: the map edge cuts some short).
+ *  A jumper hops its patrol instead (hopPatrol). */
 function patrol(m: Mob, dt: number, lo: number, hi: number): void {
+  if (m.type.jump) { hopPatrol(m, dt, lo, hi); return; }
   m.vx += (m.dir * m.spd * slowFactor(m) - m.vx) * Math.min(1, 12 * dt);
+  turnAtPatrolEnd(m, lo, hi);
+}
+
+/** Past the end of its patrol, or at its platform's edge, it heads back toward home. */
+function turnAtPatrolEnd(m: Mob, lo: number, hi: number): void {
   if (Math.abs(m.x - m.home) > m.range || (m.dir > 0 && m.x >= hi - 0.5) || (m.dir < 0 && m.x <= lo + 0.5)) {
     m.dir = Math.sign(m.home - m.x) || -m.dir;
   }
+}
+
+/** A jumper's patrol: it stands in its idle for a moment, then hops forward,
+ *  carried along until it lands. Its hop is a plain jump, not a launch. */
+function hopPatrol(m: Mob, dt: number, lo: number, hi: number): void {
+  if (m.vy !== 0) return; // in the air: its hop carries it
+  m.vx = 0;
+  m.hopT = (m.hopT ?? 0) - dt;
+  if (m.hopT > 0) return;
+  turnAtPatrolEnd(m, lo, hi);
+  m.vy = -P.MOB_HOP_V;
+  m.vx = m.dir * m.spd * P.MOB_HOP_SPD * slowFactor(m);
+  const [min, max] = P.MOB_HOP_GAP;
+  m.hopT = min + Math.random() * (max - min);
 }
 
 /** Contact damage: only when the bodies actually overlap (x is centre, y is top),
