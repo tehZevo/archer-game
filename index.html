@@ -52,8 +52,9 @@
   .note{font-size:8px;color:var(--dim);line-height:1.8}
   .note b{color:var(--txt)}
   ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#2b3a55;border-radius:8px}
-  /* Touch controls: on-screen D-pad + skill buttons, overlaid at the bottom. */
-  #touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
+  /* Touch controls: on-screen D-pad + skill buttons, overlaid at the bottom.
+     Hidden on a mouse, shown on a touch device (the coarse-pointer query below). */
+  #touch{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;
     align-items:flex-end;padding:10px 14px;pointer-events:none;z-index:10}
   .tgroup{display:flex;gap:8px;pointer-events:auto}
   .tgroup.skills{display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:repeat(2,auto);gap:8px}
@@ -71,7 +72,7 @@
   @media (pointer:coarse){
     #app{padding:0;gap:0}
     canvas{width:min(100vw,calc(100dvh * 4 / 3));border-radius:0;box-shadow:none}
-    #touch{padding:8px 10px}
+    #touch{display:flex;padding:8px 10px}
     .tbtn{width:42px;height:42px}
     .tbtn.skill{width:50px;height:50px}
   }
