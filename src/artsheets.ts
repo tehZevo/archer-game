@@ -25,6 +25,7 @@ import type { DecorKind } from './types';
      npc/<kind>/<frame>       town NPCs (npcart.ts), and npc/board
      pet/<kind>/<frame>       the pets (petart.ts)
      hat/<n>                  the hats (hatart.ts)
+     hat/<n>/big              the hats for the layered sprite's bigger head
      chair/<kind>             the chairs you sit on (chairart.ts)
      potion/<kind>/<tier>     the inventory's potion icons (potionart.ts)
      misc/bag                 the generic misc loot icon (miscart.ts)
@@ -54,6 +55,7 @@ export const ART_GEN: Record<string, () => Grid> = {
   ...Object.fromEntries(CHAIR_LIST.map((k) => [`chair/${k}`, () => chairGrid(k)])),
   ...Object.fromEntries((['hp', 'mp'] as const).flatMap((k) => POTION_TIERS.map((t) => [`potion/${k}/${t}`, () => potionGrid(k, t)]))),
   ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}`, () => hatGrid(i + 1)])),
+  ...Object.fromEntries(HATS.map((_, i) => [`hat/${i + 1}/big`, () => hatGrid(i + 1, true)])),
   ...Object.fromEntries(PET_LIST.flatMap((k) =>
     Array.from({ length: PET_FRAMES }, (_, f) => [`pet/${k}/${f}`, () => petGrid(k, f)]))),
   ...Object.fromEntries(Object.entries(PROPS).flatMap(([area, ps]) =>
