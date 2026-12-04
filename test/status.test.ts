@@ -83,15 +83,19 @@ describe('status effects', () => {
     });
   });
 
-  it('each mob type carries its own element, not the floor\'s one', () => {
+  it('a floor mixes the mobs that carry an element with the ones that don\'t', () => {
     gotoPlace({ path: 'grotto', floor: 1 });
-    // the Grotto's mushrooms poison and its ruins chill, on the same floor
-    expect(mobStatus(type('Mushling'))).toBe('poison');
-    expect(mobStatus(type('Ruin Guardian'))).toBe('chill');
+    // the Grotto's spores and toadstools poison; its mushrooms and ruins are plain
+    expect(mobStatus(type('Spore Puff'))).toBe('poison');
+    expect(mobStatus(type('Toadstool'))).toBe('poison');
+    expect(mobStatus(type('Mushling'))).toBeUndefined();
+    expect(mobStatus(type('Ruin Guardian'))).toBeUndefined();
   });
 
-  it('every mob type names an element the game knows', () => {
-    expect(MOB_TYPES.filter((m) => !STATUS[m.status]).map((m) => m.n)).toEqual([]);
+  it('a third of the roster names an element the game knows', () => {
+    const withOne = MOB_TYPES.filter((m) => m.status);
+    expect(withOne.length).toBe(17);
+    expect(withOne.filter((m) => !STATUS[m.status!]).map((m) => m.n)).toEqual([]);
   });
 
   it('burn hurts an enemy each second, and can finish it', () => {
