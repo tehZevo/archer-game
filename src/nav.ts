@@ -39,11 +39,15 @@ const cur = (n: Nav): Layer => n.layers[n.layer];
 /** A layer's own Up/Down: a list, or a tab row running down the page. */
 const rows = (l: Layer): boolean => !l.tabs || !!l.vertical;
 
-/** Up: move up the list, or climb to the layer above once at its top. */
+/** Up: move up the list, or climb to the layer above once at its top.
+ *  Climbing out of a plain list clears its row, so only one layer shows a
+ *  selection (and coming back down starts at the top). */
 export function navUp(n: Nav): void {
   const l = cur(n);
-  if (rows(l) && l.get() > 0) l.set(l.get() - 1);
-  else if (n.layer + 1 < n.layers.length) n.layer++;
+  if (rows(l) && l.get() > 0) { l.set(l.get() - 1); return; }
+  if (n.layer + 1 >= n.layers.length) return;
+  if (!l.tabs) l.set(-1);
+  n.layer++;
 }
 
 /** Down: move down the list, or descend once at its bottom. Descending into a

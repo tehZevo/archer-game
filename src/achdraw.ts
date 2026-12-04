@@ -27,7 +27,9 @@ export function drawAchievements(w: number, h: number, top = 0): void {
     text(ctx, a.name, b.x + 9, y, 1, done ? DONE : HI, 'left');
     text(ctx, done ? 'DONE' : `${fmtNum(progress(a))}/${fmtNum(a.goal)}`, b.x + ACH_W - 9, y, 1, done ? DONE : DIM, 'right');
   });
-  const a = ACHIEVEMENTS[achUi.sel], fy = b.y + ACH_TOP + ACH_ROWS * ACH_ROW + 2;
+  const a = ACHIEVEMENTS[achUi.sel];
+  if (!a) return; // no row picked (the cursor is up in the page strip)
+  const fy = b.y + ACH_TOP + ACH_ROWS * ACH_ROW + 2;
   text(ctx, a.desc.toUpperCase(), b.x + ACH_W / 2, fy, 1, DIM, 'center');
   text(ctx, rewardText(a.reward) || 'NO REWARD', b.x + ACH_W / 2, fy + 10, 1, a.reward ? GOLD : '#5d708f', 'center');
 }
