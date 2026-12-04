@@ -13,10 +13,9 @@ import type { Floor } from './types';
    Little companions sold by the pet keeper in every town. A pet
    floats behind your shoulder and, whenever a coin pile is lying
    near you, flies over, grabs it and sends the coins your way (as
-   if you'd picked it up yourself), so you can keep fighting. Each
-   kind has its own price, flight speed and reach, and the four
-   customizations you buy at the keeper (coins, gear, range and
-   potions) are what it can do. You can own several; one at a time
+   if you'd picked it up yourself), so you can keep fighting. Every
+   kind flies and reaches the same; the four customizations you buy at
+   the keeper (coins, gear, range and potions) are what it can do. You can own several; one at a time
    follows you. Your own pet only (others don't see it). Saved with
    your coins.
    ============================================================ */
@@ -37,18 +36,14 @@ export interface PetCustoms {
 export interface PetDef {
   name: string;
   price: number;
-  /** px/s it flies at */
-  speed: number;
-  /** it goes for piles within this many px of you */
-  range: number;
   desc: string;
 }
 
 export const PET_KINDS: Record<PetKind, PetDef> = {
-  goldfinch: { name: 'GOLDFINCH', price: 400, speed: 150, range: 130, desc: 'A SMALL BIRD, HAPPY TO HELP' },
-  owl: { name: 'SWIFT OWL', price: 1500, speed: 240, range: 220, desc: 'FLIES FAST, AND FROM FARTHER' },
-  sprite: { name: 'LEAF SPRITE', price: 3000, speed: 170, range: 150, desc: 'A LEAFY COMPANION' },
-  puff: { name: 'STAR PUFF', price: 5000, speed: 150, range: 130, desc: 'A DRIFTING MOTE OF A STAR' },
+  goldfinch: { name: 'GOLDFINCH', price: 400, desc: 'A SMALL BIRD, HAPPY TO HELP' },
+  owl: { name: 'SWIFT OWL', price: 1500, desc: 'FLIES FAST, AND FROM FARTHER' },
+  sprite: { name: 'LEAF SPRITE', price: 3000, desc: 'A LEAFY COMPANION' },
+  puff: { name: 'STAR PUFF', price: 5000, desc: 'A DRIFTING MOTE OF A STAR' },
 };
 
 /** The four customizations, in the order the keeper lists them. */
@@ -68,13 +63,16 @@ export const CUSTOM_PRICE: Record<keyof PetCustoms, number> = { coins: 2000, ite
 export const PET = {
   /** where it hovers: behind you and up by your head */
   BACK: 12, UP: 0,
+  /** px/s every kind flies at */
+  SPEED: 150,
   /** a potion pet drinks for you under this share of your max HP / MP */
   LOW: 0.5,
 };
 
-/** What a pet with no RANGE upgrade scoops: the piles at your feet, roughly
- *  your own pickup reach. RANGE switches on seeking out to the kind's range. */
+/** What a pet with no RANGE upgrade scoops: what lies within a tile of you. */
 export const SCOOP_RADIUS = 16;
+/** ... and what it scoops once you've bought RANGE: four tiles. */
+export const RANGE_RADIUS = 64;
 
 type Target = { kind: 'coin'; c: Coin } | { kind: 'gear'; d: GearDrop };
 
@@ -117,32 +115,33 @@ export function updatePet(dt: number): void {
     else if (player.mp < player.mpMax * PET.LOW) drink('mp');
   }
   if (pet.target && !stillThere(pet.target)) pet.target = null;
-  pet.target ??= findTarget(def, c);
+  pet.target ??= findTarget(c);
   if (!pet.target) { home(false, dt); return; }
   // the fetch is a dip to the pile: the pet's x comes from following you, so it
   // drops straight down rather than running sideways across the platform
   const t = pet.target, at = t.kind === 'coin' ? t.c : t.d;
-  if (fly(pet.x, at.y - 6, def.speed * dt)) { grab(t); pet.target = null; }
+  if (fly(pet.x, at.y - 6, PET.SPEED * dt)) { grab(t); pet.target = null; }
 }
 
 const stillThere = (t: Target): boolean =>
   t.kind === 'coin' ? drops.includes(t.c) : gearDrops.includes(t.d) && takeable(t.d.item);
 
-/** The nearest landed coin pile (and, when it fetches items, piece of gear) in
- *  reach of the pet: the scoop radius around where it is, or the kind's own
- *  range once you've bought RANGE. */
-function findTarget(def: PetDef, c: PetCustoms): Target | null {
-  let best = c.range ? def.range : SCOOP_RADIUS, found: Target | null = null;
-  // a column, not a circle: the pet hovers at head height, so reach is how far
-  // to the side of it a pile sits, and anything below it is in reach
-  const near = (x: number): boolean => {
-    const d = Math.abs(x - pet.x);
+/** The nearest landed coin pile (and, when it fetches items, piece of gear)
+ *  within reach of you: a tile around where you stand, four tiles once you've
+ *  bought RANGE. */
+function findTarget(c: PetCustoms): Target | null {
+  let best = c.range ? RANGE_RADIUS : SCOOP_RADIUS, found: Target | null = null;
+  // a true radius around your feet, so a pile on the ground beside you is in
+  // reach and one two tiles up a platform is not
+  const feet = player.y + player.h;
+  const near = (t: { x: number; y: number }): boolean => {
+    const d = Math.hypot(t.x - player.x, t.y - feet);
     if (d >= best) return false;
     best = d;
     return true;
   };
-  if (c.coins) for (const coin of drops) if (coin.landed && near(coin.x)) found = { kind: 'coin', c: coin };
-  if (c.items) for (const d of gearDrops) if (takeable(d.item) && near(d.x)) found = { kind: 'gear', d };
+  if (c.coins) for (const coin of drops) if (coin.landed && near(coin)) found = { kind: 'coin', c: coin };
+  if (c.items) for (const d of gearDrops) if (takeable(d.item) && near(d)) found = { kind: 'gear', d };
   return found;
 }
 
