@@ -23,7 +23,7 @@ Sketches for the player sprite redesign (#390), starting with the male body. The
 
   | Emote | Face |
   |---|---|
-  | Flinch | Near eye squeezed shut, far eye half shut, brows pinched up, short tight mouth. It plays on every hit, so it stays mild. |
+  | Flinch | Focused, on the default face: both eyes open in their own colours, the lower lids up a pixel, the brows angled down toward the middle (outer ends up a row). It plays on every hit, so it stays mild. |
   | Smile | ^^ eyes, pink blush, an open red grin |
   | Unamused | Heavy flat brows pressed onto half-lidded eyes, a flat mouth off to one side |
   | Cry | Shut eyes, brows tipped up in the middle, tears, a frown |

@@ -16,7 +16,7 @@ import {
   FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, LAYER_PAD, stackRows, WALK, withEmote,
   FEMALE_HAIRS, LAYER_H, LAYER_W, MALE_HAIRS, ROLL_OX, ROLL_OY, ROLL_SQ,
 } from '../src/layered';
-import { EMOTES, FLINCH_MS, emoteFor } from '../src/emotes';
+import { EMOTE_MS, EMOTES, emoteFor } from '../src/emotes';
 import { hurtPlayer } from '../src/boss';
 import { dev } from '../src/dev';
 import { NPC_R, wallet } from '../src/economy';
@@ -527,6 +527,39 @@ describe('the archer\'s sprites', () => {
       for (const e of EMOTES) expect(stackRows(withEmote(IDLE[0], e)), e).toEqual(emo.EMOTES[e]);
     });
 
+    describe('her flinch (#1101), on her lashes', () => {
+      const rest = stackRows(FEMALE_IDLE[0]), hit = stackRows(withEmote(FEMALE_IDLE[0], 'flinch'));
+      /** Where a letter is in a grid of rows, as 'row,col' cells. */
+      const cellsOf = (rows: string[], ch: string): string[] => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === ch ? [`${y},${x}`] : [])));
+
+      it('keeps every pupil, glint and iris pixel she has left in its own colour', () => {
+        for (const ch of ['e', 'w', 'b']) expect(cellsOf(hit, ch), ch).toEqual(cellsOf(rest, ch));
+      });
+
+      it('lifts each lower lid a pixel, over the iris row', () => {
+        expect(cellsOf(hit, 'E')).toEqual([]);
+        expect(cellsOf(rest, 'E').length).toBe(2);
+      });
+
+      // her brows sit on frame row 10 (her head is 2px down), the near one on
+      // columns 8-9 and the far one on 12-13; the far one's raised end tucks
+      // under her bangs
+      it('raises her near brow\'s outer end a row', () => {
+        expect(rest[9][8]).toBe('s');
+        expect(hit[9][8]).toBe('H');
+      });
+
+      it('keeps both brows\' inner ends in place', () => {
+        expect(hit[10][9]).toBe('H');
+        expect(hit[10][12]).toBe('H');
+      });
+
+      it('lifts her far brow\'s outer end off the brow row', () => {
+        expect(rest[10][13]).toBe('H');
+        expect(hit[10][13]).toBe('s');
+      });
+    });
+
     it('an emote leaves a pose with no face (the climb, from behind) faceless', () => {
       expect(withEmote(CLIMB[0], 'smile')).toBe(CLIMB[0]);
     });
@@ -745,16 +778,22 @@ describe('achievements', () => {
   });
 });
 
-// On the new sprite, a hit makes you flinch for a moment (#687).
+// On the new sprite, a hit makes you flinch, held like any emote (#687, #1101).
 describe('the flinch', () => {
   beforeEach(() => { arena(); player.invuln = 0; });
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it('plays on your face when a hit lands, briefly', () => {
+  it('plays on your face when a hit lands', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
+    hurtPlayer(5);
+    expect(emoteFor(SELF, performance.now())).toBe('flinch');
+  });
+
+  it('holds as long as the F1-F7 emotes', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99); // the hit lands
     hurtPlayer(5);
     const now = performance.now();
-    expect(emoteFor(SELF, now)).toBe('flinch');
-    expect(emoteFor(SELF, now + FLINCH_MS + 1)).toBe(null);
+    expect(emoteFor(SELF, now + EMOTE_MS - 50)).toBe('flinch');
+    expect(emoteFor(SELF, now + EMOTE_MS + 1)).toBe(null);
   });
 });
