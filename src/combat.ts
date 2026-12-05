@@ -24,7 +24,7 @@ const rand = (a: number, b: number): number => a + Math.random() * (b - a);
 
 /** The Aqua Barrier passive only holds while you carry more than AQUA_FERVOR stacks. */
 export const bubbleUp = (): boolean => isLearned('aqua-barrier') && game.player.fervor > P.AQUA_FERVOR;
-/** Base 15% crit, raised 2% a point by WIS and 5% a stack by Fervor. */
+/** Base 15% crit, raised 2% a point by WIS and 1% a stack by Fervor. */
 export const CRIT_PER_POINT = 0.02;
 const rawCrit = (stacks = game.player.fervor): number =>
   0.15 + game.player.stats.wis * CRIT_PER_POINT + stacks * P.FERVOR_CRIT;
@@ -139,7 +139,7 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
   }
   const stunLeft = HITSTUN * ((opts.hits ?? 1) - k);
   // the weapon in hand multiplies everything the bow fires (see baseAttack)
-  let dmg = appliedDamage(mult) * rand(0.92, 1.08);
+  let dmg = appliedDamage(mult) * rand(0.7, 1);
   const crit = Math.random() < critChance(opts.fervor);
   if (crit) dmg *= critMult(opts.fervor);
   if (opts.airborne && airborne(target)) dmg *= 1.30;  // Rush Toss airborne bonus

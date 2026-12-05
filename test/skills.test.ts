@@ -633,6 +633,65 @@ function airborne(at = 160): Mob {
     expect(player.diving).toBeFalsy();
   });
 
+  it('the landing roll keeps its full glide, and the toss lands when it ends', () => {
+    learn(20, 'talon-dive');
+    const m = dummy(160);
+    tap('c'); // jump
+    step(6);
+    tap('q');
+    let landed = false;
+    for (let i = 0; i < 60 && !landed; i++) { step(1); landed = player.onGround && !player.diving; }
+    expect(landed).toBe(true);
+    // The roll runs its own fixed glide (DIVE_ROLL_T) instead of the cast's
+    // leftovers; one step has ticked it by now, and the cast was stretched
+    // to cover the roll plus its toss.
+    expect(player.rush.t).toBeCloseTo(P.DIVE_ROLL_T / atkSpeed() - P.STEP, 6);
+    expect(player.casting.useT).toBeGreaterThanOrEqual(tossTime());
+    // The roll glides to its end, and the strike lands on that frame — no
+    // earlier (the rake's beats land mid-roll, while rush.t is still ahead).
+    let struck = false;
+    for (let i = 0; i < 30 && !struck; i++) {
+      const hp = m.hp;
+      step(1);
+      struck = player.rush.t <= 0 && m.hp < hp;
+    }
+    expect(struck).toBe(true);
+  });
+
+  it('the landing roll keeps the way it dived, even with a follow-up held the other way', () => {
+    learn(20, 'talon-dive');
+    dummy(160);
+    tap('c'); // jump
+    step(6);
+    tap('q'); // dive right
+    step(3); // past the windup, mid-plunge
+    setKey('left', true); // hold the opposite way
+    tap('z'); // a shot chained off the dive
+    let landed = false;
+    for (let i = 0; i < 30 && !landed; i++) { step(1); landed = player.onGround && !player.diving; }
+    expect(landed).toBe(true);
+    const x = player.x;
+    step(3);
+    expect(player.x).toBeGreaterThan(x); // the landing roll still rolls the way it dived
+    release();
+  });
+
+  it('a ground rush chained off the landing roll is still free to turn around', () => {
+    learn(20, 'talon-dive');
+    dummy(160);
+    tap('c'); // jump
+    step(6);
+    tap('q'); // dive right
+    for (let i = 0; i < 30 && !(player.onGround && !player.diving); i++) step(1); // landed, rolling out
+    setKey('left', true); // hold the opposite way
+    tap('q'); // Rush Toss, chained off the dive
+    let i = 0;
+    while (player.casting.key !== 'rush-toss' && i++ < 30) step(1);
+    expect(player.casting.key).toBe('rush-toss');
+    expect(player.vx).toBeLessThan(0); // the chain turns around: it slides the way the stick points
+    release();
+  });
+
   it('hangs frozen through its coil, then plunges down and forward at 45 degrees', () => {
     learn(20, 'talon-dive');
     tap('c');
@@ -883,7 +942,7 @@ describe('Trefoil Tempest (R)', () => {
   });
 
   it('crits with the Fervor it had before spending it', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.7); // a 70% roll
+    vi.spyOn(Math, 'random').mockReturnValue(0.26); // a 26% roll
     const stormDamage = (stacks: number): number => {
       learn(25, 'trefoil-tempest');
       const m = dummy(130);
@@ -892,10 +951,10 @@ describe('Trefoil Tempest (R)', () => {
       step(STORM_FRAMES);
       return 1e6 - m.hp;
     };
-    const at10 = stormDamage(10); // 65% crit chance: the 70% roll misses
-    const at12 = stormDamage(12); // 75% crits, though only 2 stacks (25%) are left after spending
+    const at10 = stormDamage(10); // 25% crit chance: the 26% roll misses
+    const at12 = stormDamage(12); // 27% crits, though only 2 stacks (2%) are left after spending
     vi.restoreAllMocks();
-    expect(at12 / at10).toBeCloseTo(2, 2);
+    expect(at12 / at10).toBeCloseTo(2, 1); // ~2x: each hit's number rounds, so the ratio wobbles a little
   });
 
   it('locks you in place, invulnerable for the whole cast, which ends with the storm', () => {

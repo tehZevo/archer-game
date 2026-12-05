@@ -427,16 +427,16 @@ describe('LUK (2% crit chance a point, capped at 100%, the rest goes to crit dam
     expect(critMult()).toBeCloseTo(2.11, 9);
   });
 
-  it('Fervor adds 5% crit chance a stack', () => {
+  it('Fervor adds 1% crit chance a stack', () => {
     player.fervor = 4;
-    expect(critChance()).toBeCloseTo(0.35, 9);
+    expect(critChance()).toBeCloseTo(0.19, 9);
     player.fervor = 0;
   });
 
-  it('Fervor past the cap turns into crit damage too: 43 LUK and 6 stacks crit for 2.3x', () => {
+  it('Fervor stacks feed crit damage past the cap too: 43 LUK and 6 stacks crit for 2.07x', () => {
     player.stats.wis = 43;
     player.fervor = 6;
-    expect(critMult()).toBeCloseTo(2.31, 9);
+    expect(critMult()).toBeCloseTo(2.07, 9);
     player.fervor = 0;
   });
 

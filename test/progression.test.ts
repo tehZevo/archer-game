@@ -195,7 +195,7 @@ describe('equipment', () => {
     tap('z'); // TOSS
     step(12);
     const hit = game.dmgNums[game.dmgNums.length - 1];
-    expect(hit.v).toBeGreaterThan(player.war * 0.6 * 0.9); // Double Shot's 60%, less variance
+    expect(hit.v).toBeGreaterThan(player.war * 0.4); // Double Shot's 60%, variance floors at 70%
   });
 
   it('every piece goes into the grid, whatever its level, and nothing goes on', () => {

@@ -78,7 +78,7 @@ export const P = {
   BLITZ_CHARGE_T: 4,   // s to recharge one charge, its only cooldown: one charge refills at a time (a linked skill cuts 1s off)
   BLITZ_MAX: 2,        // charges banked at full
   FERVOR_MAX: 20,      // Fervor stacks at full (one per link); Eye of the Storm adds its bonus
-  FERVOR_CRIT: 0.05,   // crit chance each Fervor stack adds (past 100% it becomes crit damage)
+  FERVOR_CRIT: 0.01,   // crit chance each Fervor stack adds (past 100% it becomes crit damage)
   FERVOR_T: 10,        // s without a link before every stack is lost
   TEMPEST_FERVOR: 10,  // stacks Trefoil Tempest spends
   AQUA_FERVOR: 10,     // Aqua Barrier only holds above this many stacks
@@ -92,6 +92,7 @@ export const P = {
   DIVE_TIME: 0.3,      // s the plunge lasts before the landing roll
   DIVE_DIST: 96,       // px the Talon Dive travels in all, plunge plus landing roll
   DIVE_EASE: 24,       // px before the dive's travel runs out (still airborne) that it slows over
+  DIVE_ROLL_T: 0.3,    // s the landing roll glides, whatever the cast clock had left: the cast stretches to cover it, so the toss waits for the roll's end
   PLUNGE_W: 140,       // Ember Rain: width of the column it rains into, px (its bolts fan out
                        // to its edges: a 60 degree cone from the ring)
   PLUNGE_DEPTH: 88,    // ...and how far below your feet it reaches, px (half the old 176)
@@ -165,14 +166,14 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
        cd: 2, use: 0.3, delay: 0.5, mp: 20, dmg: 120, targets: 6,
        desc: 'Launch enemies airborne, linking into the aerial kit' },
   'rising-arrows': { id: 'rising-arrows', key: 'w', keyed: true, bar: true, name: 'Rising Arrows', job: 2,
-       cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 50, hits: 4, targets: 4, requires: 'rush-toss',
+       cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 30, hits: 4, targets: 4, requires: 'rush-toss',
        desc: 'Airborne-only volley after Rush Toss' },
   'acrobatics': { id: 'acrobatics', name: 'Acrobatics', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
         desc: 'Up + Jump rushes up ropes and ladders' },
   'fervor': { id: 'fervor', name: 'Fervor', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
-        desc: 'Each link builds a Fervor stack (up to 20): 5% crit chance each. They fade 10s after your last link' },
+        desc: 'Each link builds a Fervor stack (up to 20): 1% crit chance each. They fade 10s after your last link' },
   // A movement passive: faster and higher jumps.
   'nimble': { id: 'nimble', name: 'Nimble', job: 2, passive: true,
         cd: 0, mp: 0, dmg: 0,
@@ -180,13 +181,13 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'talon-dive': { id: 'talon-dive', key: 'q', linksInto: ['rising-arrows', 'skyward-assault', 'rush-toss', 'electric-blitz', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', job: 3,
-       cd: 2, use: 0.4, delay: 0.5, mp: 40, dmg: 250, hits: 1, targets: 6, requires: 'rush-toss',
+       cd: 2, use: 0.4, delay: 0.5, mp: 40, dmg: 140, hits: 1, targets: 6, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
   'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'feather-step', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', job: 3,
-       cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 200, hits: 2, targets: 6,
+       cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 160, hits: 2, targets: 6,
        desc: 'Mid-air E: rain burning bolts down onto enemies beneath you, setting them alight' },
   'skyward-assault': { id: 'skyward-assault', key: 'w', linksInto: ['cyclone-sweep', 'talon-dive', 'trefoil-tempest', 'double-shot', 'bolt-flurry', 'rush-toss', 'ember-rain', 'feather-step'], upgrades: 'rising-arrows', name: 'Skyward Assault', job: 3,
-       cd: 0, use: 0.6, delay: 0.2, mp: 40, dmg: 120, hits: 4, targets: 6, requires: 'rising-arrows',
+       cd: 0, use: 0.6, delay: 0.2, mp: 40, dmg: 80, hits: 4, targets: 6, requires: 'rising-arrows',
        desc: 'After Rush Toss: leap up to launched enemies' },
   // Passives: no key; their effect is `bonus` (0 until learned).
   'twin-echoes': { id: 'twin-echoes', name: 'Twin Echoes', job: 3, passive: true,
