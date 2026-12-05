@@ -6,7 +6,7 @@ import { drops } from '../src/economy';
 import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
 import { areaMobs, floorMobs, SPILL_FLOORS, SPILL_MIN_FLOORS } from '../src/floor';
 import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
-import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
+import { ANIM_RATE, BREATH, mobFrame, STANDING_VX } from '../src/mobanim';
 import { TILESETS } from '../src/tileset';
 import { BACKDROPS } from '../src/backdrop';
 import { bossType } from '../src/boss';
@@ -36,27 +36,67 @@ describe('enemy movement', () => {
         }
       }
       for (const m of game.mobs) {
-        if (!m.training && (stillFrames.get(m) ?? 0) > 45) frozen.push(`floor ${n}: ${m.type} at x ${Math.round(m.x)}`);
+        // a patrol pauses (MOB_PAUSE_T), so only standing longer than its longest pause counts
+        if (!m.training && (stillFrames.get(m) ?? 0) > P.MOB_PAUSE_T[1] / P.STEP + 15) frozen.push(`floor ${n}: ${m.type} at x ${Math.round(m.x)}`);
       }
     }
     expect(frozen).toEqual([]);
   });
 
-  describe('a jumper (Frog)', () => {
-    function frog(): Mob {
-      arena(1);
-      spawnMob({ x: 100, y: ground().y, types: ['Frog'] } as never, MOB_TYPES.find((t) => t.n === 'Frog')!);
-      const m = game.mobs[game.mobs.length - 1];
-      m.fadeIn = 0;
-      player.x = 400; // well out of its way
+  /** A fresh enemy of kind `name` at x 100, faded in, with the player well out of its way. */
+  function lone(name: string): Mob {
+    arena(1);
+    spawnMob({ x: 100, y: ground().y, types: [name] } as never, MOB_TYPES.find((t) => t.n === name)!);
+    const m = game.mobs[game.mobs.length - 1];
+    m.fadeIn = 0;
+    player.x = 400;
+    return m;
+  }
+
+  describe('a patrol stops and goes (#1176)', () => {
+    /** A snail partway through a walk, its next stop `t` s away. */
+    function walking(t: number): Mob {
+      const m = lone('Garden Snail');
+      m.paused = false;
+      m.paceT = t;
       return m;
     }
+
+    it('walks while its walk lasts', () => {
+      const m = walking(10);
+      step(15);
+      expect(Math.abs(m.vx)).toBeGreaterThan(STANDING_VX);
+    });
+
+    it('stops when its walk runs out', () => {
+      const m = walking(0.01);
+      step(15);
+      expect(Math.abs(m.vx)).toBeLessThan(STANDING_VX);
+    });
+
+    it('stands for a pause no longer than MOB_PAUSE_T', () => {
+      const m = walking(0.01);
+      step(1);
+      expect(m.paceT).toBeLessThanOrEqual(P.MOB_PAUSE_T[1]);
+    });
+
+    it('walks on once its pause runs out', () => {
+      const m = walking(0.01);
+      step(1);
+      m.paceT = 0.01;
+      step(15);
+      expect(Math.abs(m.vx)).toBeGreaterThan(STANDING_VX);
+    });
+  });
+
+  describe('a jumper (Frog)', () => {
+    const frog = (): Mob => lone('Frog');
     /** Step until the frog is in the air (or give up after two seconds). */
     function untilAirborne(m: Mob): void {
       for (let i = 0; i < 120 && m.vy === 0; i++) step(1);
     }
 
-    it('patrols in hops: it leaves the ground, then lands', () => {
+    it('hops at random: it leaves the ground, then lands', () => {
       const m = frog();
       untilAirborne(m);
       expect(m.vy).toBeLessThan(0);
@@ -64,18 +104,36 @@ describe('enemy movement', () => {
       expect(m.vy).toBe(0);
     });
 
-    it('hops forward', () => {
+    it('hops up where it stands while its patrol pauses', () => {
       const m = frog();
-      untilAirborne(m);
-      expect(Math.abs(m.vx)).toBeGreaterThan(0);
+      m.paused = true;
+      m.paceT = 10;
+      step(15); // settle to a stand
+      m.hopT = 0;
+      step(1);
+      expect(m.vy).toBeLessThan(0);
+      expect(Math.abs(m.vx)).toBeLessThan(STANDING_VX);
     });
 
-    it('stands still between hops', () => {
+    it('hops along while it walks, carried by its walk', () => {
       const m = frog();
-      untilAirborne(m);
-      for (let i = 0; i < 60 && m.vy !== 0; i++) step(1);
+      m.paused = false;
+      m.paceT = 10;
+      step(15); // up to its walking speed
+      m.hopT = 0;
       step(1);
-      expect(m.vx).toBe(0);
+      expect(m.vy).toBeLessThan(0);
+      expect(Math.abs(m.vx)).toBeGreaterThan(STANDING_VX);
+    });
+
+    it('walks between hops, like any other enemy', () => {
+      const m = frog();
+      m.paused = false;
+      m.paceT = 10;
+      m.hopT = 10;
+      step(15);
+      expect(m.vy).toBe(0);
+      expect(Math.abs(m.vx)).toBeGreaterThan(STANDING_VX);
     });
 
     it('a hop is not a launch', () => {

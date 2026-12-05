@@ -68,8 +68,9 @@ export const P = {
   MOB_SPEED: 0.5,     // ...and the most move too fast: every enemy's spd is halved
   SPAWN_FADE: 0.5,    // s a fresh enemy takes to fade in (it can't hit you until it's in)
   MOB_HOP_V: 150,     // a jumper's hop off the ground, px/s up (about a tile high)
-  MOB_HOP_SPD: 1.6,   // ...carrying it forward at this many times its walking speed
-  MOB_HOP_GAP: [0.4, 1.2] as [number, number], // s it stands in its idle between hops (random in this range)
+  MOB_HOP_GAP: [0.8, 2.6] as [number, number], // s between a jumper's random hops while it patrols or stands (random in this range)
+  MOB_WALK_T: [1.2, 3.2] as [number, number], // s a patrolling enemy walks before it stops (random in this range)
+  MOB_PAUSE_T: [0.5, 1.4] as [number, number], // s it stands before walking on (random in this range)
   RUSH_DIST: 80,      // px the Rush Toss slide always travels: it stops here, not early
   RUSH_GRAB: 22,      // px ahead of the player the slide picks enemies up
   RUSH_GRAB_BACK: 10, // ...and px behind, so an enemy you just passed still counts

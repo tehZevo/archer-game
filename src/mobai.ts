@@ -95,13 +95,24 @@ function chase(m: Mob, lo: number, hi: number): void {
   m.vx = m.dir * m.spd * slowFactor(m);
 }
 
-/** Walk back and forth around home, turning at the end of the patrol or at
- *  the platform's edge (which can come first: the map edge cuts some short).
- *  A jumper hops its patrol instead (hopPatrol). */
+/** A random time in [min, max] s. */
+const within = ([min, max]: [number, number]): number => min + Math.random() * (max - min);
+
+/** Stop and go around home: walk a while, stand a while, then set off again
+ *  either way, turning at the end of the patrol or at the platform's edge
+ *  (which can come first: the map edge cuts some short). A jumper hops at
+ *  random on top of it, walking or standing (randomHop). */
 function patrol(m: Mob, dt: number, lo: number, hi: number): void {
-  if (m.type.jump) { hopPatrol(m, dt, lo, hi); return; }
-  m.vx += (m.dir * m.spd * slowFactor(m) - m.vx) * Math.min(1, 12 * dt);
+  m.paceT = (m.paceT ?? within(P.MOB_WALK_T)) - dt; // a fresh enemy sets off on a walk
+  if (m.paceT <= 0) {
+    m.paused = !m.paused;
+    m.paceT = within(m.paused ? P.MOB_PAUSE_T : P.MOB_WALK_T);
+    if (!m.paused) m.dir = Math.random() < 0.5 ? -1 : 1;
+  }
+  const goal = m.paused ? 0 : m.dir * m.spd * slowFactor(m);
+  m.vx += (goal - m.vx) * Math.min(1, 12 * dt);
   turnAtPatrolEnd(m, lo, hi);
+  if (m.type.jump) randomHop(m, dt);
 }
 
 /** Past the end of its patrol, or at its platform's edge, it heads back toward home. */
@@ -111,18 +122,14 @@ function turnAtPatrolEnd(m: Mob, lo: number, hi: number): void {
   }
 }
 
-/** A jumper's patrol: it stands in its idle for a moment, then hops forward,
- *  carried along until it lands. Its hop is a plain jump, not a launch. */
-function hopPatrol(m: Mob, dt: number, lo: number, hi: number): void {
+/** A jumper's random hop, every MOB_HOP_GAP or so while on the ground: up
+ *  where it stands, or carried along by its walk. A plain jump, not a launch. */
+function randomHop(m: Mob, dt: number): void {
   if (m.vy !== 0) return; // in the air: its hop carries it
-  m.vx = 0;
-  m.hopT = (m.hopT ?? 0) - dt;
+  m.hopT = (m.hopT ?? within(P.MOB_HOP_GAP)) - dt;
   if (m.hopT > 0) return;
-  turnAtPatrolEnd(m, lo, hi);
   m.vy = -P.MOB_HOP_V;
-  m.vx = m.dir * m.spd * P.MOB_HOP_SPD * slowFactor(m);
-  const [min, max] = P.MOB_HOP_GAP;
-  m.hopT = min + Math.random() * (max - min);
+  m.hopT = within(P.MOB_HOP_GAP);
 }
 
 /** Contact damage: only when the bodies actually overlap (x is centre, y is top),
