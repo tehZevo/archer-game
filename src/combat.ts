@@ -68,10 +68,11 @@ export const BAR_SHOW = 4;
 /** Seconds an enemy flinches per hit of a cast (a 4-hit cast holds it four
  *  times as long); and the longest a death can wait on an attack's remaining hits. */
 export const HITSTUN = 0.35, DYING_MAX = 0.6;
-/** px an enemy is knocked back when a hit puts it into hitstun (half a tile):
- *  hits inside the stun don't move it, and once the stun ends the next hit
- *  knocks it back again (see applyHit). Bosses shrug it off. */
-export const KNOCKBACK = 8;
+/** px an enemy is knocked back when a hit puts it into hitstun (a quarter
+ *  tile: #1181's half tile, playtested down to half speed): hits inside the
+ *  stun don't move it, and once the stun ends the next hit knocks it back
+ *  again (see applyHit). Bosses shrug it off. */
+export const KNOCKBACK = 4;
 /** px/s a midair enemy pops up when struck: it cancels the fall and keeps the
  *  enemy in the air for the aerial follow-up. */
 export const HIT_FLOAT_VY = -60;
