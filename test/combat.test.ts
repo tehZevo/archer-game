@@ -3,7 +3,7 @@ import { arena, CRAB, dummy, ground, release, SNAIL, step } from './helpers';
 import { MOB_TYPES, P } from '../src/config';
 import { capAdd, HIT_IFRAMES, hurtPlayer } from '../src/boss';
 import { clearGear, equip, gearFor, wear } from '../src/gear';
-import { critChance, critMult, critOverflow, damage, HIT_FLOAT_VY, MISS_IFRAMES, missChance } from '../src/combat';
+import { critChance, critMult, critOverflow, damage, HIT_FLOAT_VY, KNOCKBACK, MISS_IFRAMES, missChance } from '../src/combat';
 import { recalcStats } from '../src/progress';
 import { gotoPlace, LEVEL_SPAN, LV_1_DMG, LV_100_DMG, spawnMob } from '../src/state';
 import { START } from '../src/world';
@@ -270,6 +270,45 @@ describe('damage numbers', () => {
       expect(fresh.delay).toBe(0);
     });
 
+  });
+});
+
+describe('knockback', () => {
+  // The hit that puts an enemy into hitstun knocks it back half a tile; hits
+  // inside the stun don't move it, and once the stun ends the next hit knocks
+  // it back again. Bosses shrug it off.
+  it('the hit that starts hitstun knocks the enemy half a tile back', () => {
+    arena(10);
+    const m = dummy(150);
+    const x0 = m.x;
+    damage(m, 1);
+    step(1); // the hit lands on its own beat
+    expect(m.x).toBe(x0 + KNOCKBACK);
+  });
+
+  it('hits inside the stun don\'t move it; once the stun ends the next one does', () => {
+    arena(10);
+    const m = dummy(150);
+    damage(m, 1);
+    step(1);
+    const x1 = m.x;
+    damage(m, 1); // inside the 0.35s stun: no knock
+    step(1);
+    expect(m.x).toBe(x1);
+    step(Math.ceil(0.4 / P.STEP)); // the stun ends
+    damage(m, 1);
+    step(1);
+    expect(m.x).toBe(x1 + KNOCKBACK);
+  });
+
+  it('bosses shrug it off', () => {
+    arena(10);
+    const m = dummy(150);
+    m.boss = { act: 'windCharge', t: 5, cd: 5, air: false } as never; // winding up: stands still
+    const x0 = m.x;
+    damage(m, 1);
+    step(1);
+    expect(m.x).toBe(x0);
   });
 });
 

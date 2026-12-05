@@ -68,6 +68,10 @@ export const BAR_SHOW = 4;
 /** Seconds an enemy flinches per hit of a cast (a 4-hit cast holds it four
  *  times as long); and the longest a death can wait on an attack's remaining hits. */
 export const HITSTUN = 0.35, DYING_MAX = 0.6;
+/** px an enemy is knocked back when a hit puts it into hitstun (half a tile):
+ *  hits inside the stun don't move it, and once the stun ends the next hit
+ *  knocks it back again (see applyHit). Bosses shrug it off. */
+export const KNOCKBACK = 8;
 /** px/s a midair enemy pops up when struck: it cancels the fall and keeps the
  *  enemy in the air for the aerial follow-up. */
 export const HIT_FLOAT_VY = -60;
@@ -162,7 +166,12 @@ function applyHit(target: Mob, mult: number, opts: DamageOpts, k: number): void 
     return;
   }
   target.aggro = true;
+  const fresh = (target.hurt ?? 0) <= 0; // not in hitstun yet: this hit starts it
   flinch(target, stunLeft);
+  // The hit that puts an enemy into hitstun knocks it back half a tile; hits
+  // inside the stun don't move it, and once the stun ends the next hit knocks
+  // it back again. Bosses shrug it off.
+  if (fresh && !target.boss) target.x += (Math.sign(target.x - player.x) || player.face) * KNOCKBACK;
   if (bang && !opts.noFx) {
     const hx = target.x + rand(-4, 4), hy = target.y + target.h / 2 + rand(-4, 4);
     game.fx.push({ type: opts.fx ?? (crit ? 'crit' : 'hit'), x: hx, y: hy, t: opts.fx === 'stunHit' ? 0.3 : crit && !opts.fx ? 0.28 : 0.24, face: -game.player.face }); // streaks point back at the shooter
