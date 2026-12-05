@@ -482,25 +482,26 @@ export const RUSH_FPS = 8, DIVE_FPS = 10; // as today's
    Ropes and ladders, seen from behind: the back of the head and its hair
    (each style's back view) and the hat's (#691), no face. One arm reaches high, its
    hand by the ear, the other pulls down by the jaw, and the legs step up
-   opposite; the second step is the first mirrored, as today's sprite. Her
-   long hair falls down her back over the body, both arms in front of it. A
+   opposite; the second step is the first mirrored, as today's sprite. Both
+   arms are drawn behind the body (#1173), so only their reach past the
+   silhouette shows; her long hair falls down her back over them. A
    step every 8px climbed (poseCycle), so it holds still while hanging.
    From climb.mjs and femclimb.mjs. */
 // cels:climb (written by `npm run cels` from climb.mjs: edit the sketch, not these)
 const HEAD_REAR = cel(0, 0, ['20.', '6. 6o 8.', '4. 2o 6s 2o 6.', '3. o 10s o 5.', '2. o 12s o 4.', '. o 14s o 3.', '. o 14s o 3.', '. o 14s o 3.', '. o 14s o 3.', 'o S 14s S o 2.', 'o S 14s S o 2.', '. o 14s o 3.', '2. o 12s o 4.', '3. o S 8s S o 5.', '4. o 2S 4s 2S o 6.']);
 const CLIMB_FRAMES = [
   { body: cel(0, 15, ['3. Z R 8r R Z 5.', '2. Q 3c C 3c r Z 3c Q 4.', '. Q 4c C 3c r R Z 3c Q 3.', '. Q 3c C 4c r R Z 2c C Q 3.', '. 9Q Z r Z 4Q 3.', '5. Y 5n Z Y 7.', '5. X 6V X 7.', '5. 8X 7.', '4. Y 3p 2Y 3p Y 6.', '4. Y p P p 2Y p P p Y 6.', '4. F 3f F Y p P p Y 6.', '4. 6F 3f F 6.', '9. 5F 6.']),
-    back: cel(15, 11, ['. 2D .', 'D 2s D', 'D s S D', 'Y 2p Y', 'Y P p Y', 'Q 2c Q']), front: cel(-1, 7, ['. 2D .', 'D 2s D', 'D S s D', 'Y 2p Y', 'Y p P Y', 'D 2s D', 'D s S D', 'Q 2c Q', 'Q c C Q']), hands: [[16,12],[0,8]] as Hands },
+    back: cel(-1, 7, ['. 2D 17.', 'D 2s D 16.', 'D S s D 16.', 'Y 2p Y 16.', 'Y p P Y 13. 2D .', 'D 2s D 12. D 2s D', 'D s S D 12. D s S D', 'Q 2c Q 12. Y 2p Y', 'Q c C Q 12. Y P p Y', '16. Q 2c Q']), front: cel(0, 0, ['.']), hands: [[16,12],[0,8]] as Hands },
   { body: cel(-2, 15, ['5. Z R 8r R Z 3.', '4. Q 3c Z r 3c C 3c Q 2.', '3. Q 3c Z R r 3c C 4c Q .', '3. Q C 2c Z R r 4c C 3c Q .', '3. 4Q Z r Z 9Q .', '7. Y Z 5n Y 5.', '7. X 6V X 5.', '7. 8X 5.', '6. Y 3p 2Y 3p Y 4.', '6. Y p P p 2Y p P p Y 4.', '6. Y p P p Y F 3f F 4.', '6. F 3f 6F 4.', '6. 5F 9.']),
-    back: cel(-1, 11, ['. 2D .', 'D 2s D', 'D S s D', 'Y 2p Y', 'Y p P Y', 'Q 2c Q']), front: cel(15, 7, ['. 2D .', 'D 2s D', 'D s S D', 'Y 2p Y', 'Y P p Y', 'D 2s D', 'D S s D', 'Q 2c Q', 'Q C c Q']), hands: [[1,12],[17,8]] as Hands },
+    back: cel(-1, 7, ['17. 2D .', '16. D 2s D', '16. D s S D', '16. Y 2p Y', '. 2D 13. Y P p Y', 'D 2s D 12. D 2s D', 'D S s D 12. D S s D', 'Y 2p Y 12. Q 2c Q', 'Y p P Y 12. Q C c Q', 'Q 2c Q 16.']), front: cel(0, 0, ['.']), hands: [[1,12],[17,8]] as Hands },
 ];
 // end cels
 // cels:femclimb (written by `npm run cels` from femclimb.mjs: edit the sketch, not these)
 const FEMALE_CLIMB_FRAMES = [
   { body: cel(0, 17, ['4. Z R 6r R Z 6.', '3. Q 10c Q 5.', '2. Q 2c C 6c C 2c Q 4.', '2. 14Q 4.', '5. Y 6n Y 7.', '4. X 8V X 6.', '3. 12X 5.', '5. Y 2p 2Y 2p Y 7.', '5. F 2f F Y p P Y 7.', '5. 5F 2f F 7.', '9. 4F 7.']),
-    back: cel(0, 0, ['.']), front: cel(-1, 9, ['. 2D 17.', 'D 2s D 16.', 'D S s D 16.', 'Y 2p Y 16.', 'Y p P Y 13. 2D .', 'D 2s D 12. D 2s D', 'D s S D 12. D s S D', 'Q 2c Q 12. Y 2p Y', 'Q c C Q 12. Y P p Y', '16. Q 2c Q']), hands: [[16,14],[0,10]] as Hands, hair: 'rear0' as const },
+    back: cel(-1, 9, ['. 2D 17.', 'D 2s D 16.', 'D S s D 16.', 'Y 2p Y 16.', 'Y p P Y 13. 2D .', 'D 2s D 12. D 2s D', 'D s S D 12. D s S D', 'Q 2c Q 12. Y 2p Y', 'Q c C Q 12. Y P p Y', '16. Q 2c Q']), front: cel(0, 0, ['.']), hands: [[16,14],[0,10]] as Hands, hair: 'rear0' as const },
   { body: cel(-2, 17, ['6. Z R 6r R Z 4.', '5. Q 10c Q 3.', '4. Q 2c C 6c C 2c Q 2.', '4. 14Q 2.', '7. Y 6n Y 5.', '6. X 8V X 4.', '5. 12X 3.', '7. Y 2p 2Y 2p Y 5.', '7. Y P p Y F 2f F 5.', '7. F 2f 5F 5.', '7. 4F 9.']),
-    back: cel(0, 0, ['.']), front: cel(-1, 9, ['17. 2D .', '16. D 2s D', '16. D s S D', '16. Y 2p Y', '. 2D 13. Y P p Y', 'D 2s D 12. D 2s D', 'D S s D 12. D S s D', 'Y 2p Y 12. Q 2c Q', 'Y p P Y 12. Q C c Q', 'Q 2c Q 16.']), hands: [[1,14],[17,10]] as Hands, hair: 'rear1' as const },
+    back: cel(-1, 9, ['17. 2D .', '16. D 2s D', '16. D s S D', '16. Y 2p Y', '. 2D 13. Y P p Y', 'D 2s D 12. D 2s D', 'D S s D 12. D S s D', 'Y 2p Y 12. Q 2c Q', 'Y p P Y 12. Q C c Q', 'Q 2c Q 16.']), front: cel(0, 0, ['.']), hands: [[1,14],[17,10]] as Hands, hair: 'rear1' as const },
 ];
 // end cels
 interface Rear { body: Cel; back: Cel; front: Cel; hands: Hands; hair?: HairKey }
