@@ -47,9 +47,10 @@ export function drawCoins(): void {
     pile(c.x, c.y + (c.landed ? bob(c.x, now) : 0), c.v);
   }
   ctx.globalAlpha = 1;
-  // flying: ease from where it lay to your chest, shrinking to one coin
-  const tx = player.x, ty = player.y + player.h / 2;
+  // flying: ease from where it lay to whoever picked it up — you for your own,
+  // the pet for one it fetched — shrinking to one coin
   for (const f of flying) {
+    const tx = f.byPet ? pet.x : player.x, ty = f.byPet ? pet.y : player.y + player.h / 2;
     const k = Math.min(1, f.t / FLY_T), e = k * k * (3 - 2 * k);
     pile(f.x + (tx - f.x) * e, f.y + (ty - f.y) * e - Math.sin(k * Math.PI) * 8, k > 0.5 ? 1 : f.v);
   }

@@ -74,8 +74,10 @@ export function fallDrop(o: Dropped, dt: number, lift = 0): void {
   const s = o.vy > 0 ? surfaceBetween(o.x, 6, prev - 2, o.y + lift + 2) : null;
   if (s) { o.y = surfaceYAt(s, o.x) - lift; o.vy = 0; o.landed = true; }
 }
-/** Piles just picked up, flying into you (already in the wallet): t counts up to FLY_T. */
-export interface Flying { x: number; y: number; v: number; t: number }
+/** Piles just picked up, flying into the wallet's owner (already in the
+ *  wallet): t counts up to FLY_T. `byPet` sends a pet-fetched pile to the pet
+ *  instead of to the player (see economydraw). */
+export interface Flying { x: number; y: number; v: number; t: number; byPet?: boolean }
 export const flying: Flying[] = [];
 export const FLY_T = 0.25;       // s a picked-up pile takes to reach you
 
