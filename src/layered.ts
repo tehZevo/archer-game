@@ -1,6 +1,6 @@
 import { gridCanvas, hexRgb, newGrid } from './grid';
 import { EYES, HAIR_COLS, lookKey, OUTFITS, SKINS, type Look } from './look';
-import { HATS } from './hatart';
+import { HATS, hatView } from './hatart';
 import { art } from './artsheets';
 import { archerFrameIndex } from './archer';
 import type { Emote } from './emotes';
@@ -40,7 +40,7 @@ interface LayerFrame {
   face: keyof typeof FACES | null;
   /** her hair's state (FEMALE_HAIRS); his frames leave it out */
   hair?: HairKey;
-  /** seen from behind (the climb): the back of the head, its hair, no face or hat */
+  /** seen from behind (the climb): the back of the head, its hair and the hat's back view, no face */
   rear?: boolean;
   /** the crossbows put away (the climb and the roll need both hands) */
   stowed?: boolean;
@@ -467,7 +467,7 @@ export const RUSH_FPS = 8, DIVE_FPS = 10; // as today's
 
 /* ---------------- climb ----------------
    Ropes and ladders, seen from behind: the back of the head and its hair
-   (each style's back view), no face, no hat (hats get back views later, #691). One arm reaches high, its
+   (each style's back view) and the hat's (#691), no face. One arm reaches high, its
    hand by the ear, the other pulls down by the jaw, and the legs step up
    opposite; the second step is the first mirrored, as today's sprite. Her
    long hair falls down her back over the body, both arms in front of it. A
@@ -697,9 +697,9 @@ function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: n
   const { under, over } = frameCels(f, true, look.style);
   const put = ([c, dx, dy]: [Cel, number, number]): void => x.drawImage(celCanvas(c, look), ox + c.x + dx, oy + c.y + dy);
   under.forEach(put);
-  if (look.hat && !f.rear) {
-    const h = HATS[look.hat - 1];
-    x.drawImage(art(`hat/${look.hat}`), ox + f.head[0] + h.left, oy + f.head[1] + h.top);
+  if (look.hat) {
+    const h = HATS[look.hat - 1], rear = f.rear && h.back, v = hatView(h, !!f.rear);
+    x.drawImage(art(rear ? `hat/${look.hat}/back` : `hat/${look.hat}`), ox + f.head[0] + v.left, oy + f.head[1] + v.top);
   }
   over.forEach(put);
 }
