@@ -5,7 +5,7 @@ import { loadQuests, quests } from './quests';
 import type { Quest } from './quests';
 import { clearPets, loadPets, pet, type PetCustoms, type PetKind } from './pets';
 import { chair, clearChair, loadChair, type ChairKind } from './chairs';
-import { gear } from './gear';
+import { gear, gearFor } from './gear';
 import { CARRY_MAX, inventory, SLOTS } from './inventory';
 import type { GearSlot, Item } from './inventory';
 import type { GearItem, GearKind } from './gear';import { runBonus } from './achievements';
@@ -96,11 +96,12 @@ export function snapshot(): SaveData {
   };
 }
 
-/** Rebuild a saved piece of gear, discarding anything malformed. */
+/** Rebuild a saved piece of gear, discarding anything malformed. It snaps
+ *  down to its step on the ladder (a level 7 Spanners is the level 5 pair). */
 const cleanGear = (v: unknown, kind: GearKind): GearItem | null => {
   const i = v as GearItem | undefined;
   if (!i || i.kind !== kind || !i.name) return null;
-  return { kind, name: i.name, lvl: int(i.lvl, 1, MAX_LEVEL, 1) };
+  return gearFor(kind, int(i.lvl, 1, MAX_LEVEL, 1));
 };
 
 /** Rebuild one inventory slot (a piece of gear, or a stack of potions). */

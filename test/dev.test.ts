@@ -156,12 +156,12 @@ describe('the dev max-out key (\\)', () => {
 describe('the dev stat build (\\)', () => {
   beforeEach(() => arena());
 
-  it('puts VIT exactly at the Lv.100 bow requirement, the rest in DEX', () => {
+  it('puts VIT exactly at the best bow\'s requirement, the rest in DEX', () => {
     maxOut();
     buildStats();
-    expect(statTotal('vit')).toBe(50);      // 10 start + 40 points: the bow's req
-    expect(player.stats.vit).toBe(40);
-    expect(player.stats.dex).toBe(59);      // the Lv.100 budget (99) less VIT's 40
+    expect(statTotal('vit')).toBe(18);      // 10 start + 8 points: the Lv.35 Longshots' req
+    expect(player.stats.vit).toBe(8);
+    expect(player.stats.dex).toBe(91);      // the Lv.100 budget (99) less VIT's 8
     expect(player.stats.wis).toBe(0);
     expect(player.ap).toBe(0);              // nothing left to spend
     expect(liftable(gearFor('weapon', MAX_LEVEL))).toBe(true);
