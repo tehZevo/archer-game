@@ -47,6 +47,21 @@ describe('Double Shot (Z)', () => {
     expect(m.hp).toBeLessThan(1e6);
   });
 
+  it('flies as a pair of bolts, and Quick Shot as a single arrow', () => {
+    const firstShot = (): string | undefined => {
+      dummy(160);
+      game.shots.length = 0;
+      tap('z');
+      step(Math.ceil(P.Z_WINDUP / P.STEP)); // the release frame
+      return game.shots[0]?.sprite;
+    };
+    learn(1);
+    expect(firstShot()).toBe('twin');
+    learn(1);
+    player.ranks['double-shot'] = false;
+    expect(firstShot()).toBe('arrow');
+  });
+
   it('the base shot costs no MP and its upgrade costs 5', () => {
     expect(SKILLS['quick-shot'].mp).toBe(0);
     expect(SKILLS['double-shot'].mp).toBe(5);

@@ -15,7 +15,7 @@ import { DROP_BACK, TIDE_FRAMES, tideArrives } from './fxsprites';
 import { alive, eachShot, flurryBox, fxUnder, nearest, pose, setPose, shotBox } from './skillfx';
 import { windArrows } from './windarrows';
 
-import type { Mob, SkillKey, SkillRank } from './types';
+import type { Mob, ShotSprite, SkillKey, SkillRank } from './types';
 
 /**
  * What each skill does once cast() has let it through (and paid for it).
@@ -27,9 +27,10 @@ type Cast = (r: SkillRank) => void;
 
 /** Quick Shot / Double Shot: draw the bow (a short windup), release a volley of
  *  real arrows at the closest enemies (one per target, flying out at ARROW_V),
- *  then follow through. Off a Skyward Assault hover it's a ground link, so it
+ *  then follow through. Quick Shot's arrow is a single bolt, Double Shot's a
+ *  pair (`sprite`). Off a Skyward Assault hover it's a ground link, so it
  *  drops you (see links.ts). */
-function twinShot(r: SkillRank): void {
+const twinShot = (sprite: ShotSprite): Cast => (r) => {
   endHover();
   pose('shoot', 'double-shot');
   const face = player.face;
@@ -53,9 +54,9 @@ function twinShot(r: SkillRank): void {
     const ends: (Mob | undefined)[] = live.length ? live : [undefined];
     ends.forEach((m, i) =>
       spawnArrow(mx, my, m ? m.x : mx + face * reach,
-        m ? () => { damage(m, r.dmg, { hits: shots }); if (i === 0) windArrows(face); } : undefined, { speed: P.ARROW_V }));
+        m ? () => { damage(m, r.dmg, { hits: shots }); if (i === 0) windArrows(face); } : undefined, { speed: P.ARROW_V, sprite }));
   });
-}
+};
 
 /** One Gale Stream shot (Z held after a shot, see rapid.ts): a quick arrow into
  *  the closest enemy ahead, hitting it twice (more with Twin Echoes). It fires
@@ -320,7 +321,7 @@ function shellBarrage(r: SkillRank): void {
 }
 
 export const CASTS: Partial<Record<SkillKey, Cast>> = {
-  'quick-shot': twinShot, 'double-shot': twinShot, 'feather-step': glide,
+  'quick-shot': twinShot('arrow'), 'double-shot': twinShot('twin'), 'feather-step': glide,
   'rush-toss': skyToss, 'electric-blitz': electricBlitz, 'talon-dive': airDive,
   'rising-arrows': skyfallVolley, 'skyward-assault': skyAssault, 'cyclone-sweep': midairSpin,
   'crystal-tide': crystalTide, 'ember-rain': plungingVolley,
