@@ -485,3 +485,19 @@ describe('Toy Block Towers (#693)', () => {
     expect(toys?.blockAt?.(1, 1)).toBe(toys!.blockAt!(2, 1) - 4);
   });
 });
+
+describe('the Cool Gull (#1126)', () => {
+  const cool = MOB_TYPES.find((m) => m.n === 'Cool Gull');
+
+  it('flies over Tide Pools', () => {
+    expect(cool?.fly).toBe(true);
+  });
+
+  it('is one of the Tide Pools gulls', () => {
+    expect(areaMobs('Tide Pools').map((m) => m.n)).toContain('Cool Gull');
+  });
+
+  it('is drawn as its own creature', () => {
+    expect(hasMobArt('Cool Gull')).toBe(true);
+  });
+});

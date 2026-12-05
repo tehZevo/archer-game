@@ -88,6 +88,7 @@ export const MOB_SOUNDS: Record<string, MobVoice> = {
   'Green Snail': { f: 420, d: 0.05, t: 'triangle', s: 260, m: 'shell' },
   'Blue Crab': { f: 190, d: 0.06, t: 'square', s: 95, m: 'shell' },
   'Wild Boar': { f: 135, d: 0.1, t: 'sawtooth', s: 62, m: 'soft' },
+  'Cool Gull': { f: 560, d: 0.06, t: 'sawtooth', s: 420, m: 'wing' },
   'Storm Gull': { f: 640, d: 0.05, t: 'sawtooth', s: 500, m: 'wing' },
   'Horned Beetle': { f: 430, d: 0.05, t: 'square', s: 310, m: 'shell' },
   'Brown Hare': { f: 530, d: 0.06, t: 'triangle', s: 710, m: 'soft' },
