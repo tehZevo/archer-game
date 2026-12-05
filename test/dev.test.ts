@@ -144,6 +144,13 @@ describe('the dev max-out key (\\)', () => {
     maxOut();
     expect(wallet.coins).toBe(1_000_000);
   });
+
+  it('learns every skill except Haste and Overdraw', () => {
+    maxOut();
+    expect(player.ranks.haste).toBe(false);    // the speed pass skews playtesting
+    expect(player.ranks.overdraw).toBe(false); // ...and so do its added cooldowns (#1171)
+    expect(player.ranks['electric-blitz']).toBe(true);
+  });
 });
 
 describe('the dev stat build (\\)', () => {
