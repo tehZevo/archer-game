@@ -181,7 +181,7 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   // The air forms of Q, W and E: their own rows and unlock levels, each with
   // no cooldown (use time only) and chaining into its ground form.
   'talon-dive': { id: 'talon-dive', key: 'q', linksInto: ['rising-arrows', 'skyward-assault', 'rush-toss', 'electric-blitz', 'crystal-tide', 'double-shot', 'bolt-flurry'], name: 'Talon Dive', job: 3,
-       cd: 2, use: 0.4, delay: 0.5, mp: 40, dmg: 140, hits: 1, targets: 6, requires: 'rush-toss',
+       cd: 2, use: 0.3, delay: 0.5, mp: 40, dmg: 140, hits: 1, targets: 6, requires: 'rush-toss',
        desc: 'Mid-air Q: rake down on golden talons, then roll into the ground rush' },
   'ember-rain': { id: 'ember-rain', key: 'e', linksInto: ['cyclone-sweep', 'talon-dive', 'feather-step', 'trefoil-tempest', 'ember-rain'], name: 'Ember Rain', job: 3,
        cd: 0, use: 0.4, delay: 0.2, mp: 30, dmg: 160, hits: 2, targets: 6,
