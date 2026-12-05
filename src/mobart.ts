@@ -189,7 +189,7 @@ const flier = (feat: { beak?: boolean; stripes?: boolean; antennae?: boolean; ge
 
 /** A round floating or oozing body. Features: tentacles, drips, sparkle, hood;
  *  bounce makes it a see-through slime that hops (see bouncer). */
-const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; hood?: boolean; spots?: boolean; bounce?: boolean; leaf?: boolean; vine?: boolean }): Plan => plan('blob', feat, (p, f0, L) => {
+const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; hood?: boolean; spots?: boolean; bounce?: boolean; leaf?: boolean; vine?: boolean; motes?: boolean }): Plan => plan('blob', feat, (p, f0, L) => {
   if (feat.bounce) { bouncer(p, f0, L, feat); return; }
   // hurt: eyes screwed shut, mouth open (the body keeps its natural height)
   // drips and tentacles at half the rate of the sparkle
@@ -213,7 +213,7 @@ const blob = (feat: { tentacles?: boolean; drip?: boolean; sparkle?: boolean; ho
  *  stretched (in the air) it is narrower and reaches the top.
  *  Walk: squash, rest, stretch, rest. Idle: a slow wobble, blinking on beat 2.
  *  Hurt: squashed flat, eyes shut, mouth open. Features: a leaf caught inside
- *  it, or a vine wound round it. */
+ *  it, a vine wound round it, or glowing motes rising through its core. */
 function bouncer(p: MobPaint, f0: number, L: Look, feat: Feats): void {
   const hurt = f0 === HURT, idle = idleBeat(f0), { w, h } = L;
   const shape = hurt ? 'squash' : f0 === JUMP ? 'stretch' : idle >= 0 ? (idle % 2 ? 'sag' : 'rest')
@@ -226,6 +226,10 @@ function bouncer(p: MobPaint, f0: number, L: Look, feat: Feats): void {
   if (feat.vine) { // a vine wound round it, a leaf sprouting from the top
     for (let x = 1; x < bw - 1; x++) p(inset + x, top + 2 + Math.floor((x * (bh - 4)) / bw), L.a);
     p(inset + bw - 5, top, L.a, 2, 1); p(inset + bw - 4, top + 1, L.a);
+  }
+  if (feat.motes) { // two glowing motes rising through the core in turn, clear of the face
+    const k = f0 % 2;
+    p(inset + 4, top + bh - 3 - k, L.a); p(inset + bw - 4, top + bh - 2 - (1 - k), L.a);
   }
   p(inset + 2, top + 2, L.l, 2, 1); p(inset + 2, top + 3, L.l); // a shine
   const ey = top + Math.floor(bh / 2) - 2, ex = inset + bw - 6;
@@ -355,6 +359,10 @@ export const MOB_ART: Record<string, { look: Look; plan: Plan }> = {
   // Canopy Climb (#714): see-through slimes, bouncing
   'Canopy Slime': { look: L(16, 14, '#6ae08ab0', '#2e9a54c0', '#f0fff4', '#0a2010', '#3a8a2a'), plan: blob({ bounce: true, leaf: true }) },
   'Vine Slime': { look: L(18, 15, '#3aa868b8', '#1a6a3ac8', '#d8ffe0', '#06180a', '#1e4a14'), plan: blob({ bounce: true, vine: true }) },
+  // Heartwood Hollow (#715): lit by the tree's sap, so their glow is teal
+  'Sap Slime': { look: L(16, 14, '#4ae0d0a8', '#1a9a90c0', '#e8fffc', '#04201e', '#d8fff8'), plan: blob({ bounce: true, motes: true }) },
+  'Borer Beetle': { look: L(18, 12, '#3a5a58', '#1e3634', '#7af0e0', '#9ff3ea', '#3fd8c8'), plan: bug({ spikes: true }) },
+  Glowmoth: { look: L(18, 16, '#3a8a84', '#1e5a56', '#d8fff8', '#04201e', '#4ae0d0'), plan: flier({ antennae: true }) },
   'Bog Slime': { look: L(18, 14, '#7a5a8a', '#4a3a5a', '#c8a8d8', '#1a1020', '#a8c060'), plan: blob({ drip: true, spots: true }) },
   Toadstool: { look: L(20, 22, '#d83a3a', '#6a4a4a', '#f0e4d0', '#1a1010', '#ffffff'), plan: biped({ cap: true }) },
   'Quartz Golem': { look: L(18, 24, '#e8dce8', '#a898b0', '#ffffff', '#ff70b0', '#ffb0d8'), plan: biped({ crystal: true, arms: true }) },

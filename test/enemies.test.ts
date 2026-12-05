@@ -8,6 +8,8 @@ import { areaMobs, floorMobs, SPILL_FLOORS, SPILL_MIN_FLOORS } from '../src/floo
 import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
+import { TILESETS } from '../src/tileset';
+import { BACKDROPS } from '../src/backdrop';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
 import { update } from '../src/update';
 import { surfaceYAt } from '../src/physics';
@@ -426,5 +428,27 @@ describe('the shelved Canopy Climb slimes (#714)', () => {
 
   it('an oozing slime paints no jump frame', () => {
     expect(paintsJump('Slime')).toBe(false);
+  });
+});
+
+describe('Heartwood Hollow (#715)', () => {
+  it('fields its three enemies', () => {
+    expect(areaMobs('Heartwood Hollow').map((m) => m.n)).toEqual(['Sap Slime', 'Borer Beetle', 'Glowmoth']);
+  });
+
+  it('its slime hops', () => {
+    expect(paintsJump('Sap Slime')).toBe(true);
+  });
+
+  it('its moth flies', () => {
+    expect(MOB_TYPES.find((m) => m.n === 'Glowmoth')?.fly).toBe(true);
+  });
+
+  it('has its own tileset', () => {
+    expect(TILESETS['Heartwood Hollow']?.name).toBe('Heartwood Hollow');
+  });
+
+  it('has its own backdrop', () => {
+    expect(BACKDROPS['Heartwood Hollow']).toBeDefined();
   });
 });
