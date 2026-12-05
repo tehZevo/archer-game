@@ -305,7 +305,7 @@ export function travelDive(d: number): void {
 }
 
 /** The Talon Dive touched down: roll out of it with no pause, a slide of its
- *  own, eased to a stop over its fixed glide time (the cast stretches to cover
+ *  own, eased to a stop over the dive's use time (the cast stretches to cover
  *  it), that scoops up and strikes like the rush, for whatever's left of the
  *  dive's P.DIVE_DIST. Its links fire off the landing roll's strike, not off
  *  the coil. */
@@ -324,14 +324,15 @@ export function landDive(): void {
   // frame it waits, see update.fireBuffered). The follow-up still fires the
   // way the stick points once it lands; the roll itself never turns.
   player.face = player.rush.dir;
-  // The roll eases to a stop over its own fixed glide (DIVE_ROLL_T), covering
-  // what's left of the distance; the cast stretches to cover it, so the toss
-  // lands when the roll ends, not when the cast clock ran out (see endRush).
+  // The roll eases to a stop over the dive's own use time, covering what's
+  // left of the distance; the cast stretches to cover it, so the toss lands
+  // when the roll ends, not when the cast clock ran out (see endRush). The
+  // dive's use time is the roll's knob: tuning it tunes the glide with it.
   // A plunge that landed with the distance spent doesn't roll: it tosses now.
   // (the distance left is measured along the plunge's diagonal; the roll covers
   // just its horizontal part)
   const left = Math.max(0, P.DIVE_DIST - player.diveDist) * P.DIVE_VX / Math.hypot(P.DIVE_VX, P.DIVE_VY);
-  const t = left < 2 ? P.STEP : P.DIVE_ROLL_T / atkSpeed();
+  const t = left < 2 ? P.STEP : useTime('talon-dive');
   player.casting.useT = Math.max(player.casting.useT, t + tossTime());
   setPose('dive', t + tossTime()); // the roll and its toss are the tail of the dive's own animation
   easedSlide(t, left, 'rush-toss', null, 'diveLand', 2); // a gentler, quadratic ease

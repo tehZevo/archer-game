@@ -642,10 +642,10 @@ function airborne(at = 160): Mob {
     let landed = false;
     for (let i = 0; i < 60 && !landed; i++) { step(1); landed = player.onGround && !player.diving; }
     expect(landed).toBe(true);
-    // The roll runs its own fixed glide (DIVE_ROLL_T) instead of the cast's
-    // leftovers; one step has ticked it by now, and the cast was stretched
-    // to cover the roll plus its toss.
-    expect(player.rush.t).toBeCloseTo(P.DIVE_ROLL_T / atkSpeed() - P.STEP, 6);
+    // The roll glides the dive's use time instead of the cast's leftovers;
+    // one step has ticked it by now, and the cast was stretched to cover the
+    // roll plus its toss.
+    expect(player.rush.t).toBeCloseTo(useTime('talon-dive') - P.STEP, 6);
     expect(player.casting.useT).toBeGreaterThanOrEqual(tossTime());
     // The roll glides to its end, and the strike lands on that frame — no
     // earlier (the rake's beats land mid-roll, while rush.t is still ahead).
@@ -1369,5 +1369,25 @@ describe('Jump is movement, not a skill', () => {
     tap('c');
     expect(player.onGround).toBe(false);
     expect(player.vy).toBeLessThan(0);
+  });
+});
+
+describe('landing costs momentum', () => {
+  it('a jump\'s touchdown bleeds P.LAND_LOSS of horizontal speed', () => {
+    learn(20);
+    setKey('right', true); // a run-jump to the right: momentum carries through the air
+    tap('c');
+    expect(player.onGround).toBe(false);
+    let landed = false, before = 0;
+    for (let i = 0; i < 120 && !landed; i++) {
+      before = player.vx;
+      step(1);
+      landed = player.onGround;
+    }
+    expect(landed).toBe(true);
+    // the landing frame still steers in the air (the 0.995 a frame), then the
+    // touchdown takes its cut
+    expect(player.vx).toBeCloseTo(before * 0.995 * (1 - P.LAND_LOSS), 2);
+    release();
   });
 });

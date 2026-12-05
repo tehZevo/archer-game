@@ -25,6 +25,10 @@ export const heldDir = (): -1 | 0 | 1 => held('left') ? -1 : held('right') ? 1 :
  */
 export function movePlayer(dt: number, locked: boolean): void {
   const wasGround = player.onGround;
+  // The rush's own motion, captured before the landing logic clears the flags:
+  // a slide's touchdown (a dive's roll, a Gale Stream dodge roll) keeps its
+  // speed, so the landing's cut below spares it.
+  const scripted = player.rush.t > 0 || player.rolling || player.diving;
   if (player.onGround || player.climb) player.glides = 0; // Feather Steps come back (P.GLIDE_MAX per jump)
   // Where the current fall is measured from: the footing you left, or, while
   // you're still rising, the top of the arc (see fallDamage).
@@ -47,7 +51,12 @@ export function movePlayer(dt: number, locked: boolean): void {
   }
   player.x = clamp(player.x, player.w / 2, WORLD.w - player.w / 2); // x is the centre
   player.anim += dt * (player.animState === 'walk' ? 9 : 4);
-  if (!wasGround && player.onGround) fallDamage();
+  if (!wasGround && player.onGround) {
+    // Landing from a jump or a fall costs P.LAND_LOSS of your horizontal
+    // momentum, so repeated hops bleed a little speed off every touchdown.
+    if (!scripted) player.vx *= 1 - P.LAND_LOSS;
+    fallDamage();
+  }
 }
 
 /** A long drop hurts on landing: more than P.FALL_TILES tiles of fall deals

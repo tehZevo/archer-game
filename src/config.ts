@@ -33,6 +33,7 @@ export const P = {
   WALK: 66,            // halved from 131
   JUMP_V: 189,         // 10% under 210
   JUMP_H: 81.25,       // halved from 162.5
+  LAND_LOSS: 0.1,      // share of horizontal speed a landing from a jump or fall takes off: touchdowns bleed a little momentum
   ROLL_HOP_V: 120,     // a Gale Stream jump's small hop (less than a full jump)
   ROLL_VX: 150,        // ...and the dive roll's forward speed, px/s
   ROLL_INVULN: 0.3,    // s of invulnerability the dive roll grants
@@ -92,7 +93,6 @@ export const P = {
   DIVE_TIME: 0.3,      // s the plunge lasts before the landing roll
   DIVE_DIST: 96,       // px the Talon Dive travels in all, plunge plus landing roll
   DIVE_EASE: 24,       // px before the dive's travel runs out (still airborne) that it slows over
-  DIVE_ROLL_T: 0.3,    // s the landing roll glides, whatever the cast clock had left: the cast stretches to cover it, so the toss waits for the roll's end
   PLUNGE_W: 140,       // Ember Rain: width of the column it rains into, px (its bolts fan out
                        // to its edges: a 60 degree cone from the ring)
   PLUNGE_DEPTH: 88,    // ...and how far below your feet it reaches, px (half the old 176)
