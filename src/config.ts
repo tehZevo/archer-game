@@ -313,6 +313,11 @@ export const MOB_TYPES: MobType[] = [
   // until the map widens
   { n: 'Canopy Slime', lvl: 11, hp: 115, ...mobSize('Canopy Slime'), spd: 70, dmg: 3.4, col: '#6ae08a', areas: ['Canopy Climb'], drops: ['Canopy Gel'], jump: true },
   { n: 'Vine Slime', lvl: 17, hp: 150, ...mobSize('Vine Slime'), spd: 60, dmg: 4.5, col: '#3aa868', areas: ['Canopy Climb'], drops: ['Vine Tendril'], jump: true },
+  // Heartwood Hollow (inside the great tree, past the canopy, Lv.16-20; #715):
+  // its assets only, not on the map yet
+  { n: 'Sap Slime', lvl: 16, hp: 115, ...mobSize('Sap Slime'), spd: 65, dmg: 3.4, col: '#4ae0d0', areas: ['Heartwood Hollow'], drops: ['Glowing Sap'], jump: true },
+  { n: 'Borer Beetle', lvl: 18, hp: 150, ...mobSize('Borer Beetle'), spd: 50, dmg: 4.5, col: '#3a5a58', areas: ['Heartwood Hollow'], drops: ['Borer Shell'] },
+  { n: 'Glowmoth', lvl: 20, hp: 80, ...mobSize('Glowmoth'), spd: 90, dmg: 2.4, col: '#7af0e0', fly: true, areas: ['Heartwood Hollow'], drops: ['Glowmoth Dust'] },
   // Misty Riverbank (the frogs and otter, Lv.21-25)
   { n: 'Frog', lvl: 21, hp: 115, ...mobSize('Frog'), spd: 80, dmg: 3.4, col: '#5aa84a', areas: ['Misty Riverbank'], drops: ['Frog Leg'], jump: true },
   { n: 'Otter', lvl: 23, hp: 150, ...mobSize('Otter'), spd: 85, dmg: 4.5, col: '#8a5a34', areas: ['Misty Riverbank'], drops: ['Otter Pelt'] },

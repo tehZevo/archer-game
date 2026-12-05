@@ -182,6 +182,22 @@ export const BACKDROPS: Record<string, Backdrop> = {
     }),
     particles: { kind: 'leaves', cols: ['#3f8a34', '#6ab84a', '#2a6a26'], n: 12 },
   },
+  'Heartwood Hollow': { // inside the great tree (#715): growth rings in the dark, sap veins glowing down the walls
+    far: (p) => scatter(4, 93, (x, y, r) => { // the rings of a cut through the trunk, dim arcs
+      const R = 40 + Math.round(r * 30);
+      for (let k = R; k > 6; k -= 7) for (let t = 0; t < Math.PI * 2; t += 0.8 / k) { // a pixel a step, so each ring is whole
+        p(x + Math.cos(t) * k, y + Math.sin(t) * k * 0.8, k % 14 < 7 ? '#0e3a3880' : '#0a2a2a80');
+      }
+    }),
+    mid: (p) => scatter(7, 94, (x, y, r) => { // a sap vein running down the wall, a branch off it, beads along it
+      const len = 80 + Math.round(r * 140), sway = (i: number): number => x + Math.round(4 * Math.sin(i * 0.05 + r * 6));
+      for (let i = 0; i < len; i++) { p(sway(i) - 1, y + i, '#1e6a66a0', 3, 1); p(sway(i), y + i, '#4ae0d0c0', 1, 1); }
+      const at = Math.round(len * 0.4), side = r < 0.5 ? -1 : 1;
+      for (let j = 0; j < 20; j++) p(sway(at) + side * j, y + at + j * 0.7, '#2ab0a8a0');
+      for (let i = 16; i < len; i += 30) { p(sway(i) - 1, y + i, '#7af0e0d0', 3, 3); p(sway(i), y + i, '#d8fff8'); }
+    }),
+    particles: { kind: 'fireflies', cols: ['#7af0e0', '#4ae0d0', '#d8fff8'], n: 14 },
+  },
   'Whispering Woods': {
     far: (p) => scatter(7, 6, (x, _y, r, i) => trunk(p, x, 3 + Math.round(r * 3), '#0e2a1c80', i + 10)),
     mid: (p) => scatter(4, 7, (x, y, r, i) => { trunk(p, x, 6 + Math.round(r * 4), '#0a2216a0', i + 20); blob(p, x + 4, y, 14, '#123a24a0'); }),
