@@ -10,6 +10,7 @@ import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
 import { CHASE_TURN } from '../src/mobai';
 import { TILESETS } from '../src/tileset';
 import { BACKDROPS } from '../src/backdrop';
+import { bossType } from '../src/boss';
 import { game, gotoPlace, mobBounds, mobDmg, player, spawnMob, spawnWave } from '../src/state';
 import { update } from '../src/update';
 import { surfaceYAt } from '../src/physics';
@@ -450,5 +451,37 @@ describe('Heartwood Hollow (#715)', () => {
 
   it('has its own backdrop', () => {
     expect(BACKDROPS['Heartwood Hollow']).toBeDefined();
+  });
+});
+
+describe('Toy Block Towers (#693)', () => {
+  const toys = TILESETS['Toy Block Towers'];
+
+  it('fields its three enemies', () => {
+    expect(areaMobs('Toy Block Towers').map((m) => m.n)).toEqual(['Windup Mouse', 'Teddy Bear', 'Brick Golem']);
+  });
+
+  it('is guarded by a giant brick golem', () => {
+    expect(bossType('Toy Block Towers').n).toBe('Brick Golem');
+  });
+
+  it('has its own tileset', () => {
+    expect(toys?.name).toBe('Toy Block Towers');
+  });
+
+  it('has its own backdrop', () => {
+    expect(BACKDROPS['Toy Block Towers']).toBeDefined();
+  });
+
+  it('a brick spans two tiles: its left half', () => {
+    expect(toys?.blockAt?.(0, 0)).toBeLessThan(4);
+  });
+
+  it('a brick spans two tiles: its right half', () => {
+    expect(toys?.blockAt?.(1, 0)).toBe(toys!.blockAt!(0, 0) + 4);
+  });
+
+  it('the next row is staggered by a tile', () => {
+    expect(toys?.blockAt?.(1, 1)).toBe(toys!.blockAt!(2, 1) - 4);
   });
 });
