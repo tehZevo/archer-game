@@ -896,7 +896,7 @@ describe('Crystal Tide (E) and Ember Rain (E in the air)', () => {
 
   it('strikes 6 enemies stacked in the column, sparing the 7th', () => {
     learn(30, 'ember-rain');
-    player.y = ground().y - player.h - 120;
+    player.y = ground().y - player.h - 160; // in open air, over the first block
     player.onGround = false;
     player.x = 140;
     // one column of seven, all well inside the reach, so the target cap is the
