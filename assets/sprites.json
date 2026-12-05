@@ -44,7 +44,9 @@
     "assaultDrop": {"file":"fx/assaultDrop.png","w":84,"h":92,"frames":8,"x":30,"y":82},
     "assaultHit": {"file":"fx/assaultHit.png","w":44,"h":44,"frames":6,"x":22,"y":22},
     "galeMuzzle": {"file":"fx/galeMuzzle.png","w":20,"h":18,"frames":4,"x":1,"y":9},
-    "galeHit": {"file":"fx/galeHit.png","w":31,"h":31,"frames":6,"x":15.5,"y":15.5}
+    "galeHit": {"file":"fx/galeHit.png","w":31,"h":31,"frames":6,"x":15.5,"y":15.5},
+    "wind": {"file":"fx/wind.png","w":36,"h":13,"frames":4,"x":34,"y":6.5},
+    "windHit": {"file":"fx/windHit.png","w":30,"h":30,"frames":6,"x":15,"y":15}
   },
   "mobs": {
     "Garden Snail": {"file":"mobs/garden-snail.png","w":17,"h":14,"frames":4,"x":0,"y":0,"fps":6,"idle":4},

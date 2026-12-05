@@ -3,7 +3,7 @@ import type { BossState } from './boss';
 export type SkillKey = 'quick-shot' | 'double-shot' | 'feather-step' | 'acrobatics' | 'rush-toss' | 'rising-arrows' | 'crystal-tide'
   | 'trefoil-tempest' | 'skyward-assault' | 'bolt-flurry' | 'electric-blitz' | 'talon-dive' | 'ember-rain' | 'cyclone-sweep'
   | 'twin-echoes' | 'fervor' | 'haste' | 'nimble' | 'aqua-barrier' | 'kindling' | 'gale-stream'
-  | 'eye-of-the-storm' | 'overdraw';
+  | 'eye-of-the-storm' | 'overdraw' | 'wind-arrows';
 
 /** A status effect (see status.ts). */
 export type StatusKind = 'poison' | 'burn' | 'chill';
@@ -442,6 +442,10 @@ export interface Player extends Body {
 export type CastName =
   | 'shoot' | 'jump' | 'rush' | 'barrage' | 'tornado' | 'dive' | 'moon';
 
+/** The baked sheets a flying shot can draw: the arrow streak, Bolt Flurry's
+ *  volley, or a Wind Arrows gust (see fxsprites.ts). */
+export type ShotSprite = 'arrow' | 'flurry' | 'wind';
+
 export interface Shot {
   x: number;
   y: number;
@@ -451,7 +455,7 @@ export interface Shot {
   /** Runs when the arrow reaches its target (applies the hit). */
   onHit?: () => void;
   /** Which baked sprite to draw (default: the arrow streak). */
-  sprite?: 'arrow' | 'flurry';
+  sprite?: ShotSprite;
   /** Seconds before it launches (hidden and still until then). */
   delay?: number;
 }
@@ -460,7 +464,7 @@ export interface Shot {
 export type FxKind = 'tracer' | 'crystal-tide' | 'trefoil-tempest' | 'trefoil-tempest-air' | 'spin' | 'levelUp' | 'muzzle' | 'hit' | 'crit' | 'rush' | 'swoosh' | 'rain' | 'rainHit' | 'stunHit' | 'spirit'
   | 'skySwoosh' | 'diveHit' | 'crystalHit' | 'tempestHit' | 'skyHit' | 'spinHit'
   | 'emberHalo' | 'emberFan' | 'emberFlare' | 'burning' | 'climbRise' | 'diveWindup' | 'diveLand' | 'tossTrail' | 'blitzBolt' | 'tossFade' | 'blitzTrail'
-  | 'galeMuzzle' | 'galeShot' | 'galeHit' | 'assaultRise' | 'assaultBang' | 'assaultStrike' | 'assaultDrop' | 'assaultHit';
+  | 'galeMuzzle' | 'galeShot' | 'galeHit' | 'windHit' | 'assaultRise' | 'assaultBang' | 'assaultStrike' | 'assaultDrop' | 'assaultHit';
 /** The looping effect on the archer for a ground rush's slide (see drawRushAura). */
 export type RushLook = 'tossRush' | 'blitzRush';
 

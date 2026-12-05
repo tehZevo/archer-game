@@ -177,7 +177,13 @@ function rowAt(level: number): Row {
   const twin = job >= SKILLS['twin-echoes'].job;
   // Twin Echoes fires the volley twice at 0.6x each, so 1.2x a cast: the ramp
   // runs that from 1x on the day it opens to 1.2x at the next job.
-  const shots = (z.hits ?? 1) * (twin ? 1 + 0.2 * rampIn('twin-echoes', level) : 1);
+  // Wind Arrows adds one more arrow a cast, at its own multiplier, into one of
+  // the cast's targets: its share of a shot to each (Twin Echoes doubles it
+  // at 0.6x each, the same as the volley, so the echo factor covers both)
+  const wind = job >= SKILLS['wind-arrows'].job
+    ? rampIn('wind-arrows', level) * (SKILLS['wind-arrows'].dmg / z.dmg) / (z.targets ?? 1)
+    : 0;
+  const shots = ((z.hits ?? 1) + wind) * (twin ? 1 + 0.2 * rampIn('twin-echoes', level) : 1);
   const haste = (SKILLS.haste.bonus ?? 0) * rampIn('haste', level);
   // the weapon gate: just enough VIT to lift this level's bow, the rest of the
   // AP in DEX (the build that maximises damage while still holding the bow)

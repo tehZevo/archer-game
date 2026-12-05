@@ -12,7 +12,8 @@ import { atkSpeed, useTime } from './castrules';
 import { applyStatus } from './status';
 import { barrageTargets } from './skills';
 import { DROP_BACK, TIDE_FRAMES, tideArrives } from './fxsprites';
-import { alive, eachShot, fxUnder, nearest, pose, setPose, shotBox } from './skillfx';
+import { alive, eachShot, flurryBox, fxUnder, nearest, pose, setPose, shotBox } from './skillfx';
+import { windArrows } from './windarrows';
 
 import type { Mob, SkillKey, SkillRank } from './types';
 
@@ -48,10 +49,11 @@ function twinShot(r: SkillRank): void {
     // a whiff), each flying out at ARROW_V and landing its own arrows when it
     // arrives, their numbers rising one per NUM_GAP. A Double Shot's four
     // bolts reach their four targets at four times, nearest first.
+    // The first of them to land (the nearest) summons the cast's wind arrows.
     const ends: (Mob | undefined)[] = live.length ? live : [undefined];
-    for (const m of ends)
+    ends.forEach((m, i) =>
       spawnArrow(mx, my, m ? m.x : mx + face * reach,
-        m ? () => damage(m, r.dmg, { hits: shots }) : undefined, { speed: P.ARROW_V });
+        m ? () => { damage(m, r.dmg, { hits: shots }); if (i === 0) windArrows(face); } : undefined, { speed: P.ARROW_V }));
   });
 }
 
@@ -71,7 +73,7 @@ function galeShot(r: SkillRank): void {
   // them, their numbers rising one per NUM_GAP) when it arrives, not on the
   // frame it is fired; a shot at nothing flies the same length
   spawnArrow(mx, my, m ? m.x : mx + face * len,
-    m ? () => damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' }) : undefined, { speed: P.ARROW_V });
+    m ? () => { damage(m, r.dmg, { hits: shotCount(r), fx: 'galeHit' }); windArrows(face); } : undefined, { speed: P.ARROW_V });
 }
 
 /** Feather Step: acrobatic forward tumble; P.GLIDE_MAX times per jump (it links into itself). Off a Sky
@@ -298,18 +300,18 @@ function shellBarrage(r: SkillRank): void {
   sfx.flurry();
   // the box starts at the player and reaches 128px out in front of her (no gap);
   // it keeps its bottom 3/4, so the top quarter is cut off
-  const tg = hitbox(player.x + player.face * 64, player.y + player.h / 2 + 9, 128, 54).slice(0, r.targets);
+  const tg = flurryBox().slice(0, r.targets);
   const x0 = player.x + player.face * 8, y0 = player.y + 13;
   // Twin Echoes fires a second volley of the same size behind the first
   const volleys = Math.ceil(shotCount(r) / r.hits);
-  const aim = tg.length ? tg[0].x : x0 + player.face * 200;
+  const aim = tg.length ? tg[0].x : x0 + player.face * 200, face = player.face;
   for (let v = 0; v < volleys; v++) {
     // the volley's bolts all land on the target its arrow reaches, and stun.
     // The cast's whole hit count (its own 4, doubled by Twin Echoes) rides on
     // the first volley, so the echo's bolts are animation and the cast's
     // numbers rise as the single stack they are (see the skills spec).
     const onHit = v === 0 && tg.length
-      ? (): void => alive(tg).forEach((t) => damage(t, r.dmg, { stun: true, fx: 'stunHit', hits: shotCount(r) }))
+      ? (): void => { alive(tg).forEach((t) => damage(t, r.dmg, { stun: true, fx: 'stunHit', hits: shotCount(r) })); windArrows(face); }
       : undefined;
     // the echo trails the first volley (half a volley behind), a little lower so both show
     spawnArrow(x0, y0 + v * 4, aim, onHit,

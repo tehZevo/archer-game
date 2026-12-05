@@ -180,7 +180,10 @@ export function skillStats(key: SkillKey): SkillRank {
 /** How many arrows an attack fires: its own shots, doubled by the Twin Echoes
  *  passive's shadow archer. The shadow always procs (a minimum of one lot),
  *  and its arrows are counted here rather than folded into `hits`. */
-export const shotCount = (r: SkillRank): number => r.hits * Math.max(1, Math.round(passiveBonus('twin-echoes')));
+export const shotCount = (r: SkillRank): number => r.hits * echoCount();
+
+/** How many archers shoot: you, plus the Twin Echoes shadow once it's learned. */
+export const echoCount = (): number => Math.max(1, Math.round(passiveBonus('twin-echoes')));
 
 /** A passive's current bonus: 0 until learned, then its authored value. */
 export function passiveBonus(key: SkillKey): number {

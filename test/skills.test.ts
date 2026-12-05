@@ -3,7 +3,7 @@ import { climb, dummy, ground, launched, learn, linksOpen, release, SNAIL, step,
 import { P, SKILLS, WORLD } from '../src/config';
 import { setKey } from '../src/input';
 import { linkable, linkHeld } from '../src/links';
-import type { Mob } from '../src/types';
+import type { Mob, SkillKey } from '../src/types';
 import { atkSpeed, cdSlot, delayTime, tossTime, useTime } from '../src/castrules';
 import { activeSkill, skillStats, shotCount } from '../src/progress';
 import { cast } from '../src/skills';
@@ -1162,6 +1162,81 @@ describe('Twin Echoes\' shadow arrows', () => {
     tap('q');
     step(7); // the rake's two hits, one per beat, and the rush's scoop: the toss hasn't landed yet
     expect(game.dmgNums.length).toBe(3); // 1 hit x 2 for the Echo, plus the rush's
+  });
+});
+
+describe('Wind Arrows (passive)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Learn Wind Arrows (and any other skills), with every roll high: no crits or misses. */
+  function windReady(...skills: SkillKey[]): void {
+    learn(SNAIL.lvl, 'wind-arrows', ...skills);
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+  }
+
+  /** Every damage number shown over the next second. */
+  function numbersOverASecond(): Set<{ x: number }> {
+    const seen = new Set<{ x: number }>();
+    for (let i = 0; i < 60; i++) {
+      step(1);
+      for (const d of game.dmgNums) seen.add(d);
+    }
+    return seen;
+  }
+
+  it('a Double Shot that lands summons one wind arrow', () => {
+    windReady();
+    dummy(140);
+    game.dmgNums.length = 0;
+    tap('z');
+    const seen = numbersOverASecond();
+    expect(seen.size).toBe(skillStats('double-shot').hits + 1);
+  });
+
+  it('the wind arrow flies as its own sprite', () => {
+    windReady();
+    dummy(140);
+    tap('z');
+    let wind = false;
+    for (let i = 0; i < 60; i++) {
+      step(1);
+      if (game.shots.some((s) => s.sprite === 'wind')) wind = true;
+    }
+    expect(wind).toBe(true);
+  });
+
+  it('a shot at nothing summons nothing', () => {
+    windReady();
+    tap('z');
+    step(60);
+    expect(game.dmgNums.length).toBe(0);
+  });
+
+  it('can strike an enemy past the Double Shot\'s reach', () => {
+    windReady();
+    dummy(140);
+    const far = dummy(100 + P.SHOT_REACH + 30);
+    tap('z');
+    step(60);
+    expect(far.hp).toBeLessThan(1e6);
+  });
+
+  it('a Bolt Flurry that lands summons one too', () => {
+    windReady('bolt-flurry');
+    dummy(140);
+    game.dmgNums.length = 0;
+    tap('z');
+    const seen = numbersOverASecond();
+    expect(seen.size).toBe(skillStats('bolt-flurry').hits + 1);
+  });
+
+  it('with Twin Echoes, the shadow\'s arrow summons its own', () => {
+    windReady('twin-echoes');
+    dummy(140);
+    game.dmgNums.length = 0;
+    tap('z');
+    const seen = numbersOverASecond();
+    expect(seen.size).toBe(shotCount(skillStats('double-shot')) + 2);
   });
 });
 
