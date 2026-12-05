@@ -834,8 +834,8 @@ describe('skills screen', () => {
 });
 
 describe('settings', () => {
-  it('the list is five rows, and opens on the top one', () => {
-    expect(SETTING_ROWS).toEqual(['sound', 'music', 'dmgNums', 'smoothing', 'keys']);
+  it('the list is six rows, and opens on the top one', () => {
+    expect(SETTING_ROWS).toEqual(['sound', 'music', 'dmgNums', 'smoothing', 'frameRate', 'keys']);
     settingsUi.sel = 3;
     openSettings();
     expect(settingsUi.sel).toBe(0);
@@ -874,6 +874,15 @@ describe('settings', () => {
     settingsUi.sel = SETTING_ROWS.indexOf('music');
     settingsKey('right');
     expect(settings.music).toBe(4);
+  });
+
+  it('FRAME RATE starts at 30, and Right switches it to unlimited (and saves it)', () => {
+    expect(settings.uncapped).toBe(false);
+    openSettings();
+    settingsUi.sel = SETTING_ROWS.indexOf('frameRate');
+    settingsKey('right');
+    expect(settings.uncapped).toBe(true);
+    expect(JSON.parse(stored.getItem('archer-game:settings')!).uncapped).toBe(true);
   });
 
   it('Left turns the sound down, and saves it', () => {
