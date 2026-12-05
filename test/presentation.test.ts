@@ -528,6 +528,12 @@ describe('the archer\'s sprites', () => {
         }
       });
 
+      it('the walk dips the crossbow of the hand swinging back, the rest held level (#1168)', () => {
+        for (const walk of [WALK, FEMALE_WALK]) {
+          expect(walk.map((f) => f.xbow)).toEqual([['level', 'level'], ['d45', 'level'], ['level', 'level'], ['level', 'd45']]);
+        }
+      });
+
       it('the fist covers the crossbow\'s grip', () => {
         expect(held(IDLE[0], 1, 0, 0)).not.toBe('k');
         expect(held(IDLE[0], 1, 0, 0)).not.toBe('K');
