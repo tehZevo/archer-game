@@ -312,7 +312,7 @@ function drawBubble(id: string, x: number, bottom: number, now: number): void {
 const ECHO_TINT = '#7fb8ff';
 
 /** Seconds into the current cast, sped up by Haste (see atkSpeed), so the
- *  shoot animation's draw, release and follow-through fit a hasted attack. */
+ *  shoot animation's one-two fits a hasted attack. */
 const castSince = (): number => (player.castTotal - player.castT) * atkSpeed();
 
 /** A missed attack's i-frames are invisible (see combat's MISS_IFRAMES).
