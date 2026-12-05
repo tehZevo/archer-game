@@ -471,9 +471,9 @@ describe('the archer\'s sprites', () => {
       ['the female jump', async () => import('../specs/rendering/player-sketches/femjump.mjs')],
       ['the female fall', async () => shift(await import('../specs/rendering/player-sketches/femjump.mjs'), 1)],
       ['the male shot', async () => import('../specs/rendering/player-sketches/shoot.mjs')],
-      ['the male spin', async () => shift(await import('../specs/rendering/player-sketches/shoot.mjs'), 3)],
+      ['the male spin', async () => shift(await import('../specs/rendering/player-sketches/shoot.mjs'), 4)],
       ['the female shot', async () => import('../specs/rendering/player-sketches/femshoot.mjs')],
-      ['the female spin', async () => shift(await import('../specs/rendering/player-sketches/femshoot.mjs'), 3)],
+      ['the female spin', async () => shift(await import('../specs/rendering/player-sketches/femshoot.mjs'), 4)],
       ['the male rush', async () => import('../specs/rendering/player-sketches/rush.mjs')],
       ['the male dive', async () => shift(await import('../specs/rendering/player-sketches/rush.mjs'), 2)],
       ['the female rush', async () => import('../specs/rendering/player-sketches/femrush.mjs')],
@@ -520,6 +520,12 @@ describe('the archer\'s sprites', () => {
 
       it('her idle hangs the crossbow the same way', () => {
         for (const hand of [0, 1] as const) expect(held(FEMALE_IDLE[0], hand, 8, 1)).toBe('g');
+      });
+
+      it('the shot is a one-two: front up, both up, front down, both down (#1182)', () => {
+        for (const shot of [SHOOT, FEMALE_SHOOT]) {
+          expect(shot.map((f) => f.xbow)).toEqual([['d45', 'level'], ['level', 'level'], ['level', 'd45'], ['d45', 'd45']]);
+        }
       });
 
       it('the fist covers the crossbow\'s grip', () => {

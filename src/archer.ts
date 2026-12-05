@@ -1,4 +1,3 @@
-import { P } from './config';
 /* ============================================================
    THE ARCHER'S POSES AND TIMING
    The player is drawn by the layered sprite (layered.ts); this file
@@ -28,13 +27,16 @@ export const poseCycle = (pose: ArcherPose, feet: number, t: number, breathe = t
 const CLIMB_STEP = 8;
 export const climbPhase = (feet: number): number => Math.floor(feet / CLIMB_STEP) / POSE_FPS.climb;
 
-/** Shoot frame for seconds since the shot began: draw during the windup,
- *  release for a moment, then follow through. */
-export const shootFrame = (since: number): number =>
-  since < P.Z_WINDUP ? 0 : since < P.Z_WINDUP + 0.12 ? 1 : 2;
+/** Seconds each frame of the shot's one-two holds (#1182): the four fill a
+ *  0.3s shot, and a Gale Stream shot (1/GALE_RATE) shows the first two. */
+export const SHOT_FRAME_S = 0.075;
+
+/** Shoot frame for seconds since the shot began: the first crossbow raised,
+ *  both, the first lowered, then both lowered (held to the end). */
+export const shootFrame = (since: number): number => Math.floor(since / SHOT_FRAME_S);
 
 /** Which frame of a pose's `n` shows at cycle time t (seconds); a shot plays
- *  its draw/release/follow sequence by time since it began instead. */
+ *  its one-two by time since it began instead. */
 export function archerFrameIndex(pose: ArcherPose, n: number, t: number, since?: number): number {
   if (pose === 'shoot' && since !== undefined) return Math.min(n - 1, shootFrame(since));
   return Math.floor(t * POSE_FPS[pose]) % n;
