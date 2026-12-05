@@ -445,9 +445,10 @@ export interface Player extends Body {
 export type CastName =
   | 'shoot' | 'jump' | 'rush' | 'barrage' | 'tornado' | 'dive' | 'moon';
 
-/** The baked sheets a flying shot can draw: the arrow streak, Bolt Flurry's
- *  volley, or a Wind Arrows gust (see fxsprites.ts). */
-export type ShotSprite = 'arrow' | 'flurry' | 'wind';
+/** The baked sheets a flying shot can draw: Quick Shot's arrow streak, Double
+ *  Shot's pair of bolts, Bolt Flurry's volley, or a Wind Arrows gust (see
+ *  fxsprites.ts). */
+export type ShotSprite = 'arrow' | 'twin' | 'flurry' | 'wind';
 
 export interface Shot {
   x: number;

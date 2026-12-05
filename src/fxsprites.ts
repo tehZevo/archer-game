@@ -290,6 +290,31 @@ function arrowAnim(): FxSheet {
   }, 0.35);
 }
 
+/** One crossbow bolt for a volley's sprite, its tip at (x, y), facing right:
+ *  a glowing shaft `len` px long with a brighter core toward the front, a
+ *  barbed head and a little fletch at the tail. */
+function bolt(L: Light, glow: RampName, core: RampName, x: number, y: number, len: number): void {
+  L.line(glow, x - len, y, x - 2, y, 0.3, 1.1, 1.1);
+  L.line(core, x - len * 0.6, y, x - 3, y, 0.2, 1.7, 0.55);
+  for (const s of [-1, 1]) {
+    L.line(glow, x, y, x - 3, y + s * 2, 0.5, 0.4, 1.15); // the barbs
+    L.line(glow, x - len + 3, y, x - len, y + s * 1.5, 0.4, 0.3, 0.6); // the fletch
+  }
+  L.disc(glow, x - 1, y, 0.9, 1.3);
+}
+
+/** Double Shot shot: two cyan bolts flying side by side, the lower one a few
+ *  px behind, so the pair reads as two shots leaving the crossbow together.
+ *  One frame. Faces right; origin at the lead bolt's tip, the pair centred
+ *  on the arrow's line. */
+function twinAnim(): FxSheet {
+  const W = 30, H = 11, tip = W - 2, y = H / 2;
+  return anim(W, H, tip, y, 1, (L) => {
+    bolt(L, 'cyan', 'teal', tip, y - 2, 21);
+    bolt(L, 'cyan', 'teal', tip - 5, y + 2, 21);
+  }, 0.35);
+}
+
 /** Frames in the Wind Arrows shot's looping twist (windAnim). */
 const WIND_FRAMES = 4;
 
@@ -932,17 +957,16 @@ function blitzTrailAnim(): FxSheet {
   });
 }
 
-/** Bolt Flurry volley: 4 green bolts in a loose diamond, each a streak with a
- *  brighter head, jostling forward and back so the volley flickers as it
+/** Bolt Flurry volley: 4 green bolts in a loose diamond, each a barbed bolt
+ *  like Double Shot's, jostling forward and back so the volley flickers as it
  *  flies. Loops (see drawShot). Faces right; origin at the lead bolt's tip. */
 function flurryAnim(): FxSheet {
-  const W = 44, H = 19, tip = W - 2, y = H / 2;
+  const W = 44, H = 21, tip = W - 2, y = H / 2;
   const bolts = [[0, -1], [-9, -6], [-4, 4], [-13, 8]]; // each bolt on its own row, staggered back
   return anim(W, H, tip, y, FLURRY_FRAMES, (L, f) => {
     bolts.forEach(([dx, dy], i) => {
       const x = tip + dx - (((f + i) % FLURRY_FRAMES) - 1.5) * 1.5;
-      L.line('green', x - 18, y + dy, x, y + dy, 0.2, 1.4, 1.15);
-      L.line('lime', x - 8, y + dy, x - 1, y + dy, 0.3, 2.2, 0.6);
+      bolt(L, 'green', 'lime', x, y + dy, 20);
     });
   }, 0.35);
 }
@@ -1161,6 +1185,7 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   crit: () => hitAnim(true, 'green'),
   muzzle: () => muzzleAnim(),
   arrow: () => arrowAnim(),
+  twin: () => twinAnim(),
   'crystal-tide': () => crystalTideAnim(),
   'crystal-tide-glow': () => crystalTideGlowAnim(),
   'trefoil-tempest': () => tempestAnim(false),
