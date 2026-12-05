@@ -380,6 +380,17 @@ describe('the roster (every enemy stands on its own, with no variants)', () => {
     }
   });
 
+  it('the Bat fields in Echoing Caves at Lv.18, between the crawlers (#1161)', () => {
+    const bat = MOB_TYPES.find((m) => m.n === 'Bat')!;
+    expect(bat.areas).toEqual(['Echoing Caves']);
+    expect(bat.lvl).toBe(18); // the middle mob: it fields on every cave floor
+    const cave = MOB_TYPES.filter((m) => m.areas?.includes('Echoing Caves')).map((m) => m.lvl);
+    expect(cave).toEqual([16, 18, 20]);
+    const hawk = MOB_TYPES.find((m) => m.n === 'Hawk')!;
+    expect(hawk.areas).toEqual(['Craggy Mountains']); // the Hawk stays parked
+    expect(hawk.lvl).toBe(36);
+  });
+
   it('a wave spawns the enemy its zone names', () => {
     gotoPlace(climb(2));
     game.mobs.length = 0;
