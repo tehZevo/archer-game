@@ -47,7 +47,7 @@ interface LayerFrame {
   hair?: HairKey;
   /** seen from behind (the climb): the back of the head, its hair and the hat's back view, no face */
   rear?: boolean;
-  /** the crossbows put away (the climb and the roll need both hands) */
+  /** the crossbows put away (the climb and the roll need both hands; the sit rests them) */
   stowed?: boolean;
   /** how the crossbows are held: the idle hangs them at 45°, the rest hold
    *  them level; a pair sets each hand's (back, front), as the shot's one-two */
@@ -533,8 +533,8 @@ export const FEMALE_ROLL: LayerFrame = {
 /* ---------------- sit and prone ----------------
    Sitting (a chair or a town bench): the thighs level on the seat, the
    shins hanging off its front edge (the frame's bottom four rows, as chairs
-   lift the archer by the seat's height less four), the hands in the lap;
-   the upper body sinks a pixel on the out-breath. Her skirt drapes over her
+   lift the archer by the seat's height less four), the hands in the lap,
+   held still with the crossbows put away (#1172). Her skirt drapes over her
    lap. Prone (holding Down on the ground): flat on the belly, the head
    propped up on the fists at the front, the legs out behind, past the
    frame's back edge. From prone.mjs and femprone.mjs. */
@@ -542,8 +542,6 @@ export const FEMALE_ROLL: LayerFrame = {
 const SIT_FRAMES = [
   { body: cel(0, 15, ['3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', '. Z r 3. X 4v R Z X 6.', '2. Z 3. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. X 6V X 6.', '6. 8X 4Y 2.', '5. Y 12p Y .', '5. 10Y 3p Y .', '13. F 3f F 2.', '13. F 4f F .', '13. 6F .']),
     back: cel(13, 18, ['p 5.', '. s p D 2.', '3. 2s D', '3. 2S D', '3. 2D .']), front: cel(4, 18, ['D p 5.', '. D s p 3.', '3. D 2s D', '3. D 2S D', '4. 2D .']), head: [0,0] as [number, number], hands: [[17,21],[8,21]] as Hands },
-  { body: cel(0, 15, ['20.', '3. Z 2R 8r R Z 4.', '2. Z R c Z 6r 2R Z c Q 3.', '. Z R Q 4c C 2v r R C 2c Q 3.', '. Z r 3. X 4v R Z X 6.', '2. Z 3. Y 3n y 2n Y 6.', '6. X 6V X 6.', '6. 8X 4Y 2.', '5. Y 12p Y .', '5. 10Y 3p Y .', '13. F 3f F 2.', '13. F 4f F .', '13. 6F .']),
-    back: cel(13, 19, ['p 5.', '. s p D 2.', '3. 2s D', '3. 2S D', '3. 2D .']), front: cel(4, 19, ['D p 5.', '. D s p 3.', '3. D 2s D', '3. D 2S D', '4. 2D .']), head: [0,1] as [number, number], hands: [[17,22],[8,22]] as Hands },
 ];
 const PRONE_FRAMES = [
   { body: cel(-8, 19, ['15. Z 2r Z 5.', '9. 6Q Z R r Z 5.', '7. 2Q 7c Q 2Z 5.', '. F 3. 2Q 6c C 3c Q 6.', 'F f F 2Y Q 7c 2C 3c Q 5.', 'F f F p 2Y 13Q X 4.', 'F f F 4p P Y 2n y 2n X 5v X 3.', 'F f F 4p 7P X 5V X 3.', '3F . 4F 7Y 6X 3.']),
@@ -554,16 +552,14 @@ const PRONE_FRAMES = [
 const FEMALE_SIT_FRAMES = [
   { body: cel(0, 17, ['4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '. Z r 4. X 2v R Z X 7.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 3Y 2.', '4. 11X 3p Y .', '14. Y 3p Y .', '14. F 3f F .', '14. F 4f F', '14. 6F']),
     back: cel(12, 20, ['p 5.', '. s p D 2.', '3. 2s D', '3. 2S D', '3. 2D .']), front: cel(5, 20, ['D p 5.', '. D s p 3.', '3. D 2s D', '3. D 2S D', '4. 2D .']), head: [0,0] as [number, number], hands: [[16,23],[9,23]] as Hands, hair: 'lag0' as const },
-  { body: cel(0, 17, ['20.', '4. Z 2R 6r R Z 5.', '3. Z R c Z 4r 2R Z c Q 4.', '2. Z R Q 3c C v r R C c Q 4.', '2. Z 4. Y 2n y n Y 7.', '5. X 8V X 3Y 2.', '4. 11X 3p Y .', '14. Y 3p Y .', '14. F 3f F .', '14. F 4f F', '14. 6F']),
-    back: cel(12, 21, ['p 5.', '. s p D 2.', '3. 2s D', '3. 2S D', '3. 2D .']), front: cel(5, 21, ['D p 5.', '. D s p 3.', '3. D 2s D', '3. D 2S D', '4. 2D .']), head: [0,1] as [number, number], hands: [[16,24],[9,24]] as Hands, hair: 'lag0' as const },
 ];
 const FEMALE_PRONE_FRAMES = [
   { body: cel(-8, 19, ['15. Z 2r Z 5.', '9. 6Q Z R r Z 5.', '7. 2Q 7c Q 2Z 5.', '. F 3. 2Q 6c C 3c Q 6.', 'F f F 2Y Q 7c 2C 3c Q 5.', 'F f F p 2Y 13Q X 4.', 'F f F 4p P Y 2n y 2n X 5v X 3.', 'F f F 4p 7P X 5V X 3.', '3F . 4F 7Y 6X 3.']),
     back: cel(17, 22, ['. 2D .', 'D 2s D', 'D 2S D', '. 2D .']), front: cel(10, 22, ['5. 2D .', '4. D 2s D', '3. Y p S s D', '2. Y p Y 2D .', '. Y p Y 4.', '4Y 4.']), head: [7,6] as [number, number], hands: [[18,23],[15,23]] as Hands, hair: 'tuck' as const },
 ];
 // end cels
-export const SIT: LayerFrame[] = SIT_FRAMES.map(movedFrame);
-export const FEMALE_SIT: LayerFrame[] = FEMALE_SIT_FRAMES.map(femMovedFrame);
+export const SIT: LayerFrame[] = SIT_FRAMES.map((f) => ({ ...movedFrame(f), stowed: true }));
+export const FEMALE_SIT: LayerFrame[] = FEMALE_SIT_FRAMES.map((f) => ({ ...femMovedFrame(f), stowed: true }));
 export const PRONE: LayerFrame[] = PRONE_FRAMES.map(movedFrame);
 export const FEMALE_PRONE: LayerFrame[] = FEMALE_PRONE_FRAMES.map(femMovedFrame);
 
@@ -577,7 +573,7 @@ export function layerFrame(l: Look, pose: string, t: number, since?: number): La
   if (pose === 'spin') return (l.body === 0 ? FEMALE_SPIN : SPIN)[0];
   if (pose === 'climb') { const c = l.body === 0 ? FEMALE_CLIMB : CLIMB; return c[archerFrameIndex('climb', c.length, t)]; }
   if (pose === 'roll') return l.body === 0 ? FEMALE_ROLL : ROLL; // turned in drawLayered
-  if (pose === 'sit') { const s = l.body === 0 ? FEMALE_SIT : SIT; return s[archerFrameIndex('sit', s.length, t)]; }
+  if (pose === 'sit') return (l.body === 0 ? FEMALE_SIT : SIT)[0];
   if (pose === 'prone') return (l.body === 0 ? FEMALE_PRONE : PRONE)[0];
   if (pose === 'walk') { const w = l.body === 0 ? FEMALE_WALK : WALK; return w[Math.floor(t / WALK_FRAME_S) % w.length]; }
   if (pose === 'jump') return (l.body === 0 ? FEMALE_JUMP : JUMP)[0];
