@@ -352,14 +352,9 @@ describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
     release();
   });
 
-  it('H opens the Esc menu on HELP', () => {
-    tap('h');
-    expect(game.pause?.page).toBe('help');
-  });
-
-  it('H again closes it', () => {
-    tap('h');
-    tap('h');
+  it('K and H no longer shortcut to the menu\'s pages', () => {
+    tap('k');
+    tap('h'); // and neither does H
     expect(game.pause).toBeFalsy();
   });
 
@@ -370,20 +365,20 @@ describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
   });
 
   it('opens on the linking rules, not the list', () => {
-    tap('h');
+    openPause('help');
     expect(helpUi.tab).toBe(0);
     expect(isList()).toBe(false);
   });
 
   it('Z moves to the SKILL LINKS list', () => {
-    tap('h');
+    openPause('help');
     tap('z');
     expect(TOPICS[helpUi.tab]).toBe('LINKS');
     expect(isList()).toBe(true);
   });
 
   it('Z again moves on to POTIONS, and once more round to the start', () => {
-    tap('h');
+    openPause('help');
     tap('z');
     tap('z');
     expect(TOPICS[helpUi.tab]).toBe('POTIONS');
@@ -392,7 +387,7 @@ describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
   });
 
   it('Up climbs from the list to the topic column, then up it, then to the strip', () => {
-    tap('h');
+    openPause('help');
     tap('z'); // the topic with a list, so there is a row to climb from
     tap('down'); tap('down'); // off the page strip, down through the column
     tap('up');
@@ -408,7 +403,7 @@ describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
   });
 
   it('Down scrolls the list', () => {
-    tap('h');
+    openPause('help');
     tap('z');
     game.pause!.layer = 0; // start in the list, below the topic column
     tap('down');
@@ -416,7 +411,7 @@ describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
   });
 
   it('Down on the rules leaves the list where it is', () => {
-    tap('h');
+    openPause('help');
     tap('down');
     expect(helpUi.sel).toBe(0);
   });
@@ -426,7 +421,7 @@ describe('the Esc menu\'s HELP page', () => {  afterEach(() => {
   });
 
   it('Z is the page\'s one key', () => {
-    tap('h');
+    openPause('help');
     tap('z');
     expect(isList()).toBe(true);
   });
@@ -647,15 +642,15 @@ describe('skills screen', () => {
     step(1);
   }
 
-  it('K opens it on the first tier, and keeps it there', () => {
+  it('the skills page opens on the first tier, and keeps it there', () => {
     arena(10);
     player.job = JOBS[1];
-    press('k');
+    openPause('skills');
     expect(game.pause?.page).toBe('skills');
     expect(skillScreen.tab).toBe(0);
     skillScreen.tab = 1;
     press('escape');
-    press('k');
+    openPause('skills');
     expect(skillScreen.tab).toBe(1); // the tier you left it on
   });
 
@@ -772,7 +767,7 @@ describe('skills screen', () => {
     player.job = JOBS[1];
     player.sp = 1;
     player.ranks['rush-toss'] = false;
-    press('k');
+    openPause('skills');
     skillScreen.tab = 1;
     skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
@@ -790,7 +785,7 @@ describe('skills screen', () => {
     player.sp = 1;
     player.ranks['rush-toss'] = false;
     const jingle = vi.spyOn(sfx, 'skillLearn');
-    press('k');
+    openPause('skills');
     skillScreen.tab = 1;
     skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
@@ -807,7 +802,7 @@ describe('skills screen', () => {
     player.ranks['rush-toss'] = false;
     skillScreen.learned = null;
     const jingle = vi.spyOn(sfx, 'skillLearn');
-    press('k');
+    openPause('skills');
     skillScreen.sel = tabSkills(1).indexOf('rush-toss');
     press('z');
     expect(jingle).not.toHaveBeenCalled();
