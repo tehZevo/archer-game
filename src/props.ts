@@ -207,6 +207,11 @@ export const PROPS: Record<string, Prop[]> = {
     (p) => { for (const [x, h] of [[8, 12], [11, 18], [15, 14]]) { p(x, B - h, '#ff8a9a', 2, h); p(x - 1, B - h, '#ffc8d0', 1, 3); p(x + 2, B - h + 4, '#ff8a9a', 2, 1); } }, // pink coral
     (p) => { disc(p, 12, B - 6, 6, '#ffffff'); disc(p, 12, B - 7, 3, '#7ad8f0'); p(9, B - 1, '#c8e8f8', 7, 1); }, // a cloud anemone
   ],
+  'Toy Block Towers': [ // #693
+    (p) => { for (const [x, y, c, l] of [[5, B - 8, '#e0402e', '#ff8a7a'], [13, B - 8, '#2a6ae0', '#8ac0ff'], [9, B - 16, '#f0c020', '#fff08a']] as const) { p(x, y, '#2a2030', 8, 8); p(x + 1, y + 1, c, 6, 6); p(x + 1, y + 1, l, 6, 1); p(x + 3, y + 3, '#ffffff', 2, 3); } }, // a stack of letter blocks
+    (p) => { p(11, B - 10, '#8a8a9a', 2, 10); p(11, B - 10, '#c8c8d8', 1, 10); for (const x of [4, 14]) { p(x, B - 20, '#b8902a', 6, 10); p(x + 1, B - 19, '#f0d060', 4, 8); p(x + 2, B - 17, '#b8902a', 2, 4); } p(10, B - 14, '#b8902a', 4, 4); }, // a giant wind-up key
+    (p) => { p(4, B - 10, '#8a4a2a', 16, 10); p(4, B - 10, '#b87a4a', 16, 2); p(5, B - 13, '#d8b050', 14, 3); p(5, B - 13, '#f8e090', 14, 1); p(11, B - 7, '#f8e090', 2, 2); p(15, B - 16, '#8a8a9a', 1, 3); p(14, B - 17, '#c8c8d8', 3, 1); }, // a music box, its crank up
+  ],
   'Frozen Summit': [
     (p) => pine(p, '#2a4a50', '#1a3a40', '#ffffff'),
     (p) => { shard(p, 12, 16, 4, '#e8f8ff', '#9ac8e8'); shard(p, 7, 8, 2, '#d8f0ff', '#8ab8d8'); disc(p, 12, B - 1, 7, '#ffffff'); }, // an ice spike in a drift

@@ -78,7 +78,7 @@ export function box(p: MobPaint, x: number, y: number, w: number, h: number, fil
 
 /* ---------------- body plans ---------------- */
 /** Four legs, a long body and a head up front. Features: horns, ears, tail, mane. */
-const quad = (feat: { horns?: boolean; ears?: boolean; tail?: boolean; snout?: boolean }): Plan => plan('quad', feat, (p, f0, L) => {
+const quad = (feat: { horns?: boolean; ears?: boolean; tail?: boolean; snout?: boolean; key?: boolean }): Plan => plan('quad', feat, (p, f0, L) => {
   // a 4-step gait: one diagonal pair forward, passing (body up), the other pair, passing.
   // Idle, square on all four feet: it lowers its head to sniff, blinks, looks up and flicks its tail.
   const hurt = f0 === HURT, idle = idleBeat(f0), f = hurt || idle >= 0 ? 0 : f0 % 2;
@@ -101,6 +101,10 @@ const quad = (feat: { horns?: boolean; ears?: boolean; tail?: boolean; snout?: b
   if (feat.horns) { p(hx + 1, hy - 2, L.a, 2, 2); p(hx, hy - 3, L.a, 1, 1); p(hx + 4, hy - 2, L.a, 1, 2); }
   if (feat.ears) { p(hx + 1, hy - 3, OUT, 2, 3); p(hx + 4, hy - 3, OUT, 2, 3); p(hx + 1, hy - 2, L.a, 1, 2); p(hx + 4, hy - 2, L.a, 1, 2); }
   if (feat.tail) { p(0, by - 1 - up + (f0 === 1 || idle === 3 ? 1 : 0), L.a, 2, 3); } // wagging
+  if (feat.key) { // a wind-up key in its back: the shaft, then the two bows
+    const kx = Math.floor((w - 6) / 2);
+    p(kx, by - 1 - up, OUT); p(kx - 2, by - 3 - up, L.a, 2, 2); p(kx + 1, by - 3 - up, L.a, 2, 2);
+  }
 });
 
 /** Low and wide on many legs: a shell or carapace with a shine. */
@@ -238,8 +242,9 @@ function bouncer(p: MobPaint, f0: number, L: Look, feat: Feats): void {
   if (hurt) p(ex - 2, ey + 3, OUT, 2, 2);
 }
 
-/** Upright on two legs. Features: cap (mushroom), helm, key (wind-up), crystal, rocky, glow. */
-const biped = (feat: { cap?: boolean; helm?: boolean; key?: boolean; crystal?: boolean; rocky?: boolean; arms?: boolean }): Plan => plan('biped', feat, (p, f0, L) => {
+/** Upright on two legs. Features: cap (mushroom), helm, key (wind-up), crystal, rocky, arms,
+ *  ears (a bear's, round), studs (built of toy bricks). */
+const biped = (feat: { cap?: boolean; helm?: boolean; key?: boolean; crystal?: boolean; rocky?: boolean; arms?: boolean; ears?: boolean; studs?: boolean }): Plan => plan('biped', feat, (p, f0, L) => {
   // hurt: legs braced apart, head knocked back, arms flung up. Walking:
   // together, one stride, together, the other stride. Idle, feet together:
   // it glances back, blinks, then sinks a pixel on the out-breath.
@@ -273,6 +278,12 @@ const biped = (feat: { cap?: boolean; helm?: boolean; key?: boolean; crystal?: b
   if (feat.key) { p(tx - 2, ty + 3, L.a, 2, 1); box(p, tx - 4, ty + 1 + f, 3, 5, L.a); }
   if (feat.crystal) { p(hx + 1, ty - 8, L.a, 2, 2); p(hx + hw - 3, ty - 8, L.a, 2, 2); p(tx + tw - 3, ty + 2, L.a, 2, 3); }
   if (feat.rocky) { p(tx + 3, ty + 3, L.d, 2, 1); p(tx + tw - 4, ty + 6, L.d, 2, 1); p(tx + 2, ty + 8, L.a, 2, 1); }
+  if (feat.ears) { box(p, hx - 1, ty - 7, 3, 3, L.c); box(p, hx + hw - 2, ty - 7, 3, 3, L.c); p(hx, ty - 6, L.a); p(hx + hw - 1, ty - 6, L.a); }
+  if (feat.studs) { // studs on its head, and its body stacked from bricks: a seam across, staggered seams down
+    p(hx + 1, ty - 7, L.a, 2, 1); p(hx + hw - 3, ty - 7, L.a, 2, 1);
+    const mid = ty + Math.floor((h - legH - ty) / 2);
+    p(tx + 1, mid, L.d, tw - 2, 1); p(tx + Math.floor(tw / 2), ty + 1, L.d, 1, mid - ty - 1); p(tx + 3, mid + 1, L.d, 1, h - legH - mid - 4);
+  }
 });
 
 /** A flower on a stem, petals opening and closing. */
@@ -363,6 +374,10 @@ export const MOB_ART: Record<string, { look: Look; plan: Plan }> = {
   'Sap Slime': { look: L(16, 14, '#4ae0d0a8', '#1a9a90c0', '#e8fffc', '#04201e', '#d8fff8'), plan: blob({ bounce: true, motes: true }) },
   'Borer Beetle': { look: L(18, 12, '#3a5a58', '#1e3634', '#7af0e0', '#9ff3ea', '#3fd8c8'), plan: bug({ spikes: true }) },
   Glowmoth: { look: L(18, 16, '#3a8a84', '#1e5a56', '#d8fff8', '#04201e', '#4ae0d0'), plan: flier({ antennae: true }) },
+  // Toy Block Towers (#693): wind-up toys, plush and bricks
+  'Windup Mouse': { look: L(16, 11, '#a8a8b8', '#6a6a7a', '#e8e8f0', '#101010', '#d8b050'), plan: quad({ ears: true, tail: true, snout: true, key: true }) },
+  'Teddy Bear': { look: L(18, 20, '#b87a4a', '#7a4a2a', '#e8c098', '#101010', '#e8a0a0'), plan: biped({ ears: true, arms: true }) },
+  'Brick Golem': { look: L(22, 24, '#e0402e', '#a82a1e', '#ff8a7a', '#ffffff', '#f0c020'), plan: biped({ studs: true, arms: true }) },
   'Bog Slime': { look: L(18, 14, '#7a5a8a', '#4a3a5a', '#c8a8d8', '#1a1020', '#a8c060'), plan: blob({ drip: true, spots: true }) },
   Toadstool: { look: L(20, 22, '#d83a3a', '#6a4a4a', '#f0e4d0', '#1a1010', '#ffffff'), plan: biped({ cap: true }) },
   'Quartz Golem': { look: L(18, 24, '#e8dce8', '#a898b0', '#ffffff', '#ff70b0', '#ffb0d8'), plan: biped({ crystal: true, arms: true }) },

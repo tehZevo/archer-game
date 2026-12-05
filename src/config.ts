@@ -357,6 +357,11 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Windup Soldier', lvl: 56, hp: 115, ...mobSize('Windup Soldier'), spd: 70, dmg: 3.4, col: '#a83a3a', areas: ['Clockwork Spire'], drops: ['Clockwork Cog'] },
   { n: 'Clockwork Bird', lvl: 58, hp: 80, ...mobSize('Clockwork Bird'), spd: 115, dmg: 2.4, col: '#a8803a', fly: true, areas: ['Clockwork Spire'], drops: ['Windup Key'] },
   { n: 'Windup Captain', lvl: 60, hp: 150, ...mobSize('Windup Captain'), spd: 62, dmg: 4.5, status: 'burn', col: '#3a5aa8', areas: ['Clockwork Spire'], drops: ['Brass Cog'] },
+  // Toy Block Towers (wind-up toys, plush and bricks; #693): its assets
+  // only, not on the map yet. The Brick Golem, its strongest walker, is its boss
+  { n: 'Windup Mouse', lvl: 61, hp: 80, ...mobSize('Windup Mouse'), spd: 115, dmg: 2.4, col: '#a8a8b8', areas: ['Toy Block Towers'], drops: ['Tin Gear'] },
+  { n: 'Teddy Bear', lvl: 63, hp: 115, ...mobSize('Teddy Bear'), spd: 55, dmg: 3.4, col: '#b87a4a', areas: ['Toy Block Towers'], drops: ['Plush Stuffing'] },
+  { n: 'Brick Golem', lvl: 65, hp: 150, ...mobSize('Brick Golem'), spd: 40, dmg: 4.5, col: '#e0402e', areas: ['Toy Block Towers'], drops: ['Toy Brick'] },
   // Mirror Lake
   { n: 'Reflection', lvl: 66, hp: 115, ...mobSize('Reflection'), spd: 85, dmg: 3.4, status: 'chill', col: '#a8c8e8', areas: ['Mirror Lake'], drops: ['Mirror Shard'] },
   { n: 'Dark Reflection', lvl: 70, hp: 150, ...mobSize('Dark Reflection'), spd: 95, dmg: 4.5, status: 'chill', col: '#2a3a5a', areas: ['Mirror Lake'], drops: ['Shadow Shard'] },

@@ -306,6 +306,24 @@ export const BACKDROPS: Record<string, Backdrop> = {
     }),
     particles: { kind: 'bubbles', cols: ['#ffffff', '#b8fff0'], n: 10 },
   },
+  'Toy Block Towers': { // #693: a city built by a giant child
+    // far: a skyline of stacked-brick towers, one wearing a big clock face
+    far: (p) => scatter(6, 142, (x, y, r, i) => {
+      const w = 14 + Math.round(r * 14), top = y - 60 - Math.round(r * 60), cols = ['#e0605080', '#f0c84080', '#5a8ae080', '#58b85880'];
+      for (let yy = top, k = 0; yy < y + 40; yy += 8, k++) p(x + (k % 2) * 3 - 3, yy, cols[(i + k) % 4], w, 7);
+      for (let sx = 2; sx < w - 2; sx += 6) p(x + sx - 3, top - 2, cols[i % 4], 3, 2); // studs on top
+      if (i === 0) { blob(p, x + w / 2 - 3, top + 16, 9, '#fff8e8a0'); p(x + w / 2 - 3, top + 9, '#3a3048a0', 1, 7); p(x + w / 2 - 3, top + 16, '#3a3048a0', 5, 1); } // the clock
+    }),
+    // mid: toy blocks tumbling through the air, and soft clouds
+    mid: (p) => {
+      CLOUDS('#ffffff60', 4, 8, 143)(p);
+      scatter(8, 144, (x, y, r, i) => {
+        const s = 10 + Math.round(r * 6), cols = [['#ff8a7ac0', '#e0402ec0'], ['#fff08ac0', '#f0c020c0'], ['#8ac0ffc0', '#2a6ae0c0'], ['#9aec8ac0', '#38a838c0']][i % 4];
+        p(x, y, cols[1], s, s); p(x, y, cols[0], s, 2); p(x + 3, y + 4, '#ffffffc0', s - 6, 2); p(x + Math.floor(s / 2) - 1, y + 4, '#ffffffc0', 2, s - 7); // a T on its face
+      });
+    },
+    particles: { kind: 'glints', cols: ['#ffffff', '#fff08a', '#ff8a7a', '#8ac0ff'], n: 12 },
+  },
   'Frozen Summit': {
     // far: snow-capped peaks; near: drifting mist and ice spires
     far: (p) => scatter(4, 71, (x, y, r) => { const h = 50 + Math.round(r * 50); peak(p, x, y, h, '#3a5a8a60', '#e8f4ff90', Math.round(h * 0.3)); }),
