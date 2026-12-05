@@ -163,7 +163,7 @@ function findTarget(c: PetCustoms): Target | null {
   return found;
 }
 
-/** Grabbed: coins fly to you, just like picking them up; gear goes on or into
+/** Grabbed: coins fly to the pet that fetched them; gear goes on or into
  *  the bag, the tile coming back through the air with the pet. */
 function grab(t: Target): void {
   if (t.kind === 'gear') { if (takeGear(t.d, true)) sfx.coin(); return; }
@@ -171,7 +171,7 @@ function grab(t: Target): void {
   drops.splice(drops.indexOf(c), 1);
   wallet.coins += c.v;
   bump('coins', c.v);
-  flying.push({ x: c.x, y: c.y, v: c.v, t: 0 });
+  flying.push({ x: c.x, y: c.y, v: c.v, t: 0, byPet: true });
   sfx.coin();
 }
 
