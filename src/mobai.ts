@@ -71,14 +71,20 @@ function think(m: Mob, dt: number): void {
   const reachable = player.x >= lo - 8 && player.x <= hi + 8;
   const near = Math.abs(player.x - m.x) < 260 && Math.abs((m.y + m.h) - (player.y + player.h)) < 90;
   if (m.boss) bossMove(m, dt, lo, hi);
-  else if (m.aggro && reachable && near) chase(m, lo, hi);
+  else if (m.aggro && reachable && near) chase(m, dt, lo, hi);
   else patrol(m, dt, lo, hi);
+}
+
+/** Run at you (runAt); a jumper hops as it goes (chaseHopGap). */
+function chase(m: Mob, dt: number, lo: number, hi: number): void {
+  runAt(m, lo, hi);
+  if (m.type.jump) hop(m, dt, chaseHopGap(m));
 }
 
 /** Full speed at you, turning on the spot: no easing off as it closes in. It
  *  aims a few tiles past you, so it runs over you and turns round there,
  *  coming back from the other side instead of parking. */
-function chase(m: Mob, lo: number, hi: number): void {
+function runAt(m: Mob, lo: number, hi: number): void {
   const toGoal = player.x + m.dir * CHASE_OVERSHOOT - m.x;
   // the sweep ends near the goal, once it is already past it (you moved),
   // or pinned at its platform's end (the goal lies beyond it)
@@ -112,8 +118,13 @@ function patrol(m: Mob, dt: number, lo: number, hi: number): void {
   const goal = m.paused ? 0 : m.dir * m.spd * slowFactor(m);
   m.vx += (goal - m.vx) * Math.min(1, 12 * dt);
   turnAtPatrolEnd(m, lo, hi);
-  if (m.type.jump) randomHop(m, dt);
+  if (m.type.jump) hop(m, dt, P.MOB_HOP_GAP);
 }
+
+/** How often a chasing jumper hops: now and then with you on its level or
+ *  below it, near constantly with you above it, trying to hop up to you. */
+const chaseHopGap = (m: Mob): [number, number] =>
+  (player.y + player.h < m.y + m.h - P.MOB_ABOVE ? P.MOB_CLIMB_HOP_GAP : P.MOB_CHASE_HOP_GAP);
 
 /** Past the end of its patrol, or at its platform's edge, it heads back toward home. */
 function turnAtPatrolEnd(m: Mob, lo: number, hi: number): void {
@@ -122,14 +133,16 @@ function turnAtPatrolEnd(m: Mob, lo: number, hi: number): void {
   }
 }
 
-/** A jumper's random hop, every MOB_HOP_GAP or so while on the ground: up
- *  where it stands, or carried along by its walk. A plain jump, not a launch. */
-function randomHop(m: Mob, dt: number): void {
+/** A jumper's random hop, every `gap` or so while on the ground: up where
+ *  it stands, or carried along by its walk or chase. A plain jump, not a
+ *  launch. A wait longer than `gap` allows (a patrol's, cut short by a chase)
+ *  is clipped to it. */
+function hop(m: Mob, dt: number, gap: [number, number]): void {
   if (m.vy !== 0) return; // in the air: its hop carries it
-  m.hopT = (m.hopT ?? within(P.MOB_HOP_GAP)) - dt;
+  m.hopT = Math.min(m.hopT ?? within(gap), gap[1]) - dt;
   if (m.hopT > 0) return;
   m.vy = -P.MOB_HOP_V;
-  m.hopT = within(P.MOB_HOP_GAP);
+  m.hopT = within(gap);
 }
 
 /** Contact damage: only when the bodies actually overlap (x is centre, y is top),
