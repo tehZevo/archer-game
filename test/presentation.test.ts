@@ -13,10 +13,10 @@ import { poseCycle } from '../src/archer';
 import { HATS } from '../src/hatart';
 import {
   CLIMB, DIVE, FALL, FEMALE_CLIMB, FEMALE_DIVE, FEMALE_FALL, FEMALE_IDLE, FEMALE_JUMP, FEMALE_RUSH, FEMALE_SHOOT, FEMALE_SPIN, FEMALE_WALK, IDLE, JUMP,
-  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, LAYER_PAD, stackRows, WALK, withEmote,
+  FEMALE_PRONE, FEMALE_ROLL, FEMALE_SIT, PRONE, ROLL, RUSH, SHOOT, SIT, SPIN, LAYER_PAD, stackRows, WALK, withFace,
   FEMALE_HAIRS, LAYER_H, LAYER_W, MALE_HAIRS, ROLL_OX, ROLL_OY, ROLL_SQ,
 } from '../src/layered';
-import { EMOTE_MS, EMOTES, emoteFor } from '../src/emotes';
+import { BLINK_EVERY, BLINK_MS, blinking, EMOTE_MS, EMOTES, emoteFor } from '../src/emotes';
 import { hurtPlayer } from '../src/boss';
 import { dev } from '../src/dev';
 import { NPC_R, wallet } from '../src/economy';
@@ -545,11 +545,11 @@ describe('the archer\'s sprites', () => {
 
     it('each emote shows on the face as its sketch draws it', async () => {
       const emo = await import('../specs/rendering/player-sketches/emo.mjs');
-      for (const e of EMOTES) expect(stackRows(withEmote(IDLE[0], e)), e).toEqual(emo.EMOTES[e]);
+      for (const e of EMOTES) expect(stackRows(withFace(IDLE[0], e)), e).toEqual(emo.EMOTES[e]);
     });
 
     describe('her flinch (#1101), on her lashes', () => {
-      const rest = stackRows(FEMALE_IDLE[0]), hit = stackRows(withEmote(FEMALE_IDLE[0], 'flinch'));
+      const rest = stackRows(FEMALE_IDLE[0]), hit = stackRows(withFace(FEMALE_IDLE[0], 'flinch'));
       /** Where a letter is in a grid of rows, as 'row,col' cells. */
       const cellsOf = (rows: string[], ch: string): string[] => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === ch ? [`${y},${x}`] : [])));
 
@@ -582,7 +582,52 @@ describe('the archer\'s sprites', () => {
     });
 
     it('an emote leaves a pose with no face (the climb, from behind) faceless', () => {
-      expect(withEmote(CLIMB[0], 'smile')).toBe(CLIMB[0]);
+      expect(withFace(CLIMB[0], 'smile')).toBe(CLIMB[0]);
+    });
+
+    describe('the face clock (#712)', () => {
+      /** How many pupil pixels a frame shows. */
+      const pupils = (rows: string[]): number => rows.join('').split('e').length - 1;
+
+      it('no pose bakes a blink in: every idle frame has its eyes open', () => {
+        for (const f of [...IDLE, ...FEMALE_IDLE]) expect(pupils(stackRows(f))).toBe(4);
+      });
+
+      it('a blink shuts his eyes in a pose other than the idle', () => {
+        expect(pupils(stackRows(withFace(WALK[1], undefined, true)))).toBe(0);
+      });
+
+      it('a blink shuts her eyes, under her lashes', () => {
+        expect(pupils(stackRows(withFace(FEMALE_WALK[1], undefined, true)))).toBe(0);
+      });
+
+      it('an emote shows over a blink', () => {
+        expect(stackRows(withFace(IDLE[0], 'smile', true))).toEqual(stackRows(withFace(IDLE[0], 'smile')));
+      });
+
+      it('the roll keeps its eyes shut', () => {
+        expect(pupils(stackRows(ROLL))).toBe(0);
+      });
+
+      /** Each time `id` starts a blink in the first `ms`, sampled every 10ms. */
+      const blinkStarts = (id: string, ms: number): number[] => {
+        const starts: number[] = [];
+        for (let t = 10; t < ms; t += 10) if (blinking(id, t) && !blinking(id, t - 10)) starts.push(t);
+        return starts;
+      };
+
+      it('blinks once every few seconds', () => {
+        expect(blinkStarts('robin', BLINK_EVERY * 10).length).toBe(10);
+      });
+
+      it('each blink is short', () => {
+        const start = blinkStarts('robin', BLINK_EVERY)[0];
+        expect(blinking('robin', start + BLINK_MS + 10)).toBe(false);
+      });
+
+      it('two players blink at different moments', () => {
+        expect(blinkStarts('robin', BLINK_EVERY * 10)).not.toEqual(blinkStarts('wren', BLINK_EVERY * 10));
+      });
     });
 
     it('the two bodies share the sketch frames their pose is built from', async () => {
