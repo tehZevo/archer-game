@@ -258,6 +258,51 @@ describe('enemy types', () => {
 
 
 
+describe('a chasing jumper (#1174)', () => {
+  /** An angry Frog at x 100, you on the ground at x 160, `above` px up. */
+  function angryFrog(above = 0): Mob {
+    arena(1, 160);
+    spawnMob({ x: 100, y: ground().y, types: ['Frog'] } as never, MOB_TYPES.find((t) => t.n === 'Frog')!);
+    const m = game.mobs[game.mobs.length - 1];
+    m.fadeIn = 0;
+    m.aggro = true;
+    m.hopT = 5; // a long patrol wait, which the chase cuts short
+    player.y = ground().y - player.h - above;
+    return m;
+  }
+  /** Step one frame with you held where you are (no falling). */
+  function hold(): void {
+    const y = player.y;
+    step(1);
+    player.y = y; player.vy = 0;
+  }
+  afterEach(() => { game.mobs.length = 0; });
+
+  it('with you on its level, its next hop is at most MOB_CHASE_HOP_GAP away', () => {
+    const m = angryFrog();
+    hold();
+    expect(m.hopT).toBeLessThanOrEqual(P.MOB_CHASE_HOP_GAP[1]);
+  });
+
+  it('with you above it, its next hop is at most MOB_CLIMB_HOP_GAP away', () => {
+    const m = angryFrog(40);
+    hold();
+    expect(m.hopT).toBeLessThanOrEqual(P.MOB_CLIMB_HOP_GAP[1]);
+  });
+
+  it('with you above it, it is soon in the air', () => {
+    const m = angryFrog(40);
+    for (let i = 0; i < 20 && m.vy === 0; i++) hold();
+    expect(m.vy).toBeLessThan(0);
+  });
+
+  it('keeps running at you through its hop', () => {
+    const m = angryFrog(40);
+    for (let i = 0; i < 20 && m.vy === 0; i++) hold();
+    expect(Math.sign(m.vx)).toBe(1);
+  });
+});
+
 describe('chasing', () => {
   // a chasing enemy aims 3 tiles (48px) past you, so it keeps going as it closes
   function chaser(playerX: number): Mob {
