@@ -166,6 +166,17 @@ export function updateEconomy(dt: number): void {
   if (pressed('bolt-flurry')) drink('mp');
 }
 
+/** The pickup chirp sounds at most once per frame: gold (pickUp) and gear
+ *  (updateGear) share the X press, and two coins on one frame stack up to
+ *  twice the loudness (#1175). The first pickup of the frame sounds; the
+ *  rest stay quiet. */
+let coinAt = -1;
+export function coinOnce(): void {
+  if (game.time === coinAt) return;
+  coinAt = game.time;
+  sfx.coin();
+}
+
 /** Piles near your feet go into the wallet. Returns how many coins. */
 export function pickUp(): number {
   const feet = player.y + player.h;
@@ -179,7 +190,7 @@ export function pickUp(): number {
   }
   wallet.coins += got;
   bump('coins', got);
-  if (got) { sfx.coin(); feedMsg(`+${got} Gold`, { col: FEED_GAIN }); }
+  if (got) { coinOnce(); feedMsg(`+${got} Gold`, { col: FEED_GAIN }); }
   return got;
 }
 

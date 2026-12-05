@@ -546,6 +546,18 @@ describe('the inventory', () => {
     expect(chirp).toHaveBeenCalledTimes(1); // and the bag staying full is silent
   });
 
+  it('gold and gear on the same press chirp once, not once per system (#1175)', () => {
+    const chirp = vi.spyOn(sfx, 'coin').mockImplementation(() => {});
+    step(1); // a new floor clears the drops on its first frame
+    gearDrops.push(atFoot(1));
+    drops.push({ x: player.x, y: player.y + player.h, vy: 0, v: 7, t: COIN_LIFE, landed: true });
+    const gold = wallet.coins;
+    tap('pick-up');
+    expect(wallet.coins).toBe(gold + 7); // the gold went into the wallet
+    expect(inventory.length).toBe(1); // and the gear into the bag
+    expect(chirp).toHaveBeenCalledTimes(1); // one chirp for the press, not two
+  });
+
   it('the 31st piece is the one that does not fit', () => {
     for (let i = 0; i < SLOTS - 1; i++) expect(equip(gearFor('weapon', 1))).toBe(true);
     expect(equip(gearFor('weapon', 2))).toBe(true); // the 30th slot
