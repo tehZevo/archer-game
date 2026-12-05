@@ -318,8 +318,9 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Rabbit', lvl: 11, hp: 150, ...mobSize('Rabbit'), spd: 95, dmg: 4.5, col: '#f4eee4', areas: ['Sunny Meadows'], drops: ['Rabbit\'s Foot'], jump: true },
   { n: 'Bee', lvl: 13, hp: 80, ...mobSize('Bee'), spd: 100, dmg: 2.4, col: '#f0c030', fly: true, areas: ['Sunny Meadows'], drops: ['Bee Stinger'] },
   { n: 'Brown Hare', lvl: 15, hp: 115, ...mobSize('Brown Hare'), spd: 115, dmg: 3.4, col: '#a8784a', areas: ['Sunny Meadows'], drops: ['Hare\'s Foot'] },
-  // Echoing Caves (the crawlers, Lv.16-20)
+  // Echoing Caves (the crawlers and the bat, Lv.16-20)
   { n: 'Rock Crawler', lvl: 16, hp: 115, ...mobSize('Rock Crawler'), spd: 45, dmg: 3.4, col: '#6a6878', areas: ['Echoing Caves'], drops: ['Rock Shard'] },
+  { n: 'Bat', lvl: 18, hp: 80, ...mobSize('Bat'), spd: 105, dmg: 2.4, col: '#5a3a6a', fly: true, areas: ['Echoing Caves'], drops: ['Bat Wing'] },
   { n: 'Ember Crawler', lvl: 20, hp: 150, ...mobSize('Ember Crawler'), spd: 55, dmg: 4.5, col: '#8a2a1a', areas: ['Echoing Caves'], drops: ['Ember Shard'] },
   // Canopy Climb (the bouncing slimes, Lv.11-20; #714) — shelved: the 11-20
   // areas are the Meadows and the Caves; the slimes stay tagged to their theme
@@ -350,7 +351,6 @@ export const MOB_TYPES: MobType[] = [
   { n: 'Ruin Sentinel', lvl: 40, hp: 150, ...mobSize('Ruin Sentinel'), spd: 40, dmg: 4.5, col: '#8a7a4a', areas: ['Sunken Ruins'], drops: ['Sentinel Sigil'] },
   // Craggy Mountains
   { n: 'Hawk', lvl: 36, hp: 90, ...mobSize('Hawk'), spd: 110, dmg: 2.8, col: '#8a5a34', fly: true, areas: ['Craggy Mountains'], drops: ['Hawk Feather'] },
-  { n: 'Bat', lvl: 40, hp: 80, ...mobSize('Bat'), spd: 105, dmg: 2.4, col: '#5a3a6a', fly: true, areas: ['Craggy Mountains'], drops: ['Bat Wing'] },
   // Dreamwood (the moth and fox, Lv.41-45)
   { n: 'Dream Moth', lvl: 41, hp: 80, ...mobSize('Dream Moth'), spd: 90, dmg: 2.4, col: '#c8b0e8', fly: true, areas: ['Dreamwood'], drops: ['Dream Dust'] },
   { n: 'Ghost Fox', lvl: 45, hp: 115, ...mobSize('Ghost Fox'), spd: 125, dmg: 3.4, col: '#d8e4f0', areas: ['Dreamwood'], drops: ['Spectral Pelt'] },
