@@ -321,7 +321,15 @@ const WALK_FRAMES = [
 const walkFrame = ({ body, back, front, swing }: { body: Cel; back: Cel; front: Cel; swing: number }): LayerFrame => ({
   body, back, front, head: [0, 0], hands: [[14 - swing, 21], [5 + swing, 21]],
 });
-export const WALK: LayerFrame[] = WALK_FRAMES.map(walkFrame);
+/** The crossbows turn with the stride (#1168): the hand swinging back lets
+ *  its crossbow dip to 45°, as the idle hangs it, while the hand swinging
+ *  forward holds its own level; both come level as the legs pass. */
+const strideXbows = (swing: number): Xbows => {
+  if (swing > 0) return ['d45', 'level'];
+  if (swing < 0) return ['level', 'd45'];
+  return ['level', 'level'];
+};
+export const WALK: LayerFrame[] = WALK_FRAMES.map((f) => ({ ...walkFrame(f), xbow: strideXbows(f.swing) }));
 /* ---------------- female walk ----------------
    His steps on her body at his pace: her legs show only below the skirt.
    Her hair trails a pixel behind on the strides and settles as she passes,
@@ -339,7 +347,7 @@ const FEMALE_WALK_FRAMES = [
 ];
 // end cels
 export const FEMALE_WALK: LayerFrame[] = FEMALE_WALK_FRAMES.map(({ body, back, front, swing, lag }) => ({
-  body, back, front, head: [0, 2], hands: [[13 - swing, 23], [6 + swing, 23]], hair: `lag${lag}`,
+  body, back, front, head: [0, 2], hands: [[13 - swing, 23], [6 + swing, 23]], hair: `lag${lag}`, xbow: strideXbows(swing),
 }));
 export const WALK_FRAME_S = 0.225; // MapleStory's 180ms, slowed 20%
 
