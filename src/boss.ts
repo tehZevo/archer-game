@@ -2,7 +2,6 @@ import { P, WORLD } from './config';
 import { clamp } from './util';
 import { game, mobDmg, mobHp, player, spawnMob } from './state';
 import { areaMobs } from './floor';
-import { CHASE_TURN } from './mobai';
 import { qAttack } from './castrules';
 import { areaOf, isPathEnd } from './world';
 import { mobExp, passiveBonus } from './progress';
@@ -181,14 +180,8 @@ export function bossMove(m: Mob, dt: number, lo: number, hi: number): void {
   b.t -= dt;
   switch (b.act) {
     case 'walk': {
-      // Turn at the same pace as the regular enemies (see CHASE_TURN): a beat
-      // stopped on the spot, not a snap-rotate to face the player.
-      const want = Math.sign(d) || m.dir;
-      if (want !== m.dir) {
-        m.vx = 0;
-        if ((m.turn ?? 0) < CHASE_TURN) { m.turn = (m.turn ?? 0) + dt; break; }
-        m.turn = 0; m.dir = want;
-      } else m.turn = 0;
+      // Turn at the same pace as the regular enemies: round on the spot, at once.
+      m.dir = Math.sign(d) || m.dir;
       m.vx += (m.dir * m.spd - m.vx) * Math.min(1, 8 * dt);
       if (b.summonCd !== undefined) b.summonCd -= dt;
       if ((b.cd -= dt) <= 0 && b.summonCd !== undefined && b.summonCd <= 0 && minions(m).length < BOSS.SUMMON_MAX) {

@@ -9,7 +9,6 @@ export { textWidth } from "../src/font";
 export { clearPressed, keyName, normalize, REPEAT_DELAY, REPEAT_RATE, setKey, setLayout } from "../src/input";
 export { update } from "../src/update";
 export { tick } from "../src/loop";
-export { CHASE_TURN } from "../src/mobai";
 export { areaMobs, floorMobs } from "../src/floor";
 export { HURT, MOB_ART, paintMob } from "../src/mobart";
 export { ANIM_RATE, mobFrame } from "../src/mobanim";

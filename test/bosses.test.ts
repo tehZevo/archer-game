@@ -274,7 +274,7 @@ describe('a boss fight', () => {
 });
 
 describe('a boss turning round', () => {
-  it('turns to face you at the regular enemies\' pace, not in a snap', () => {
+  it('turns to face you at once, like the regular enemies', () => {
     arena(20);
     const boss = dummy(100);
     boss.boss = { act: 'walk', t: 0, cd: 99, air: false };
@@ -282,12 +282,8 @@ describe('a boss turning round', () => {
     boss.spd = 40;
     player.x = 60; // behind it, so it wants to face left
     step(1);
-    expect(boss.dir).toBe(1);
-    step(6); // 0.2s in: still turning, and standing while it does
-    expect(boss.dir).toBe(1);
-    expect(boss.vx).toBe(0);
-    step(4); // past CHASE_TURN
     expect(boss.dir).toBe(-1);
+    expect(boss.vx).toBeLessThan(0);
   });
 });
 

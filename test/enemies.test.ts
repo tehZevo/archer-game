@@ -7,7 +7,6 @@ import { DRAWN, hasMobArt, paintsIdle, paintsJump } from '../src/mobart';
 import { areaMobs, floorMobs, SPILL_FLOORS, SPILL_MIN_FLOORS } from '../src/floor';
 import { pathById, PATHS, pathsFrom, pathsInto, seamFrom, seamInto, type Path } from '../src/world';
 import { ANIM_RATE, BREATH, mobFrame } from '../src/mobanim';
-import { CHASE_TURN } from '../src/mobai';
 import { TILESETS } from '../src/tileset';
 import { BACKDROPS } from '../src/backdrop';
 import { bossType } from '../src/boss';
@@ -228,24 +227,20 @@ describe('chasing', () => {
     expect(m.x).toBeGreaterThan(player.x - 10);
   });
 
-  it('three tiles past you, it stops to turn round, then comes back at full speed', () => {
+  it('three tiles past you, it turns round at once and comes back at full speed', () => {
     const m = chaser(160);
     m.x = player.x + 48;
     m.vx = 60;
     step(1);
-    expect(m.dir).toBe(1);
-    expect(m.vx).toBe(0);
-    step(Math.ceil(CHASE_TURN / P.STEP));
     expect(m.dir).toBe(-1);
     expect(m.vx).toBeCloseTo(-60, 6);
   });
 
   it('already past its turn point (you slipped behind it), it turns back toward you', () => {
     const m = chaser(200);
-    m.x = player.x + 80;
+    const [, hi] = mobBounds(m);
+    m.x = Math.min(player.x + 80, hi - 2); // clear of the platform's edge, or the clamp eats the turn
     step(1);
-    expect(m.vx).toBe(0);
-    step(Math.ceil(CHASE_TURN / P.STEP) + 1);
     expect(m.dir).toBe(-1);
     expect(m.vx).toBeLessThan(0);
   });

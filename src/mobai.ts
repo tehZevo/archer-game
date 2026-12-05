@@ -11,8 +11,6 @@ import type { Mob, Platform } from './types';
 
 /** px either side of the player a chasing enemy stops turning toward them. */
 export const CHASE_SLACK = 3;
-/** Seconds a chasing enemy stops to turn round when you get past it. */
-export const CHASE_TURN = 0.3;
 /** How opaque a just-spawned enemy draws: 0 → 1 over SPAWN_FADE seconds,
  *  squared so the tail of the fade reads more than the start. 1 once it's in. */
 export const spawnAlpha = (m: Mob): number =>
@@ -73,32 +71,28 @@ function think(m: Mob, dt: number): void {
   const reachable = player.x >= lo - 8 && player.x <= hi + 8;
   const near = Math.abs(player.x - m.x) < 260 && Math.abs((m.y + m.h) - (player.y + player.h)) < 90;
   if (m.boss) bossMove(m, dt, lo, hi);
-  else if (m.aggro && reachable && near) chase(m, dt, lo, hi);
+  else if (m.aggro && reachable && near) chase(m, lo, hi);
   else patrol(m, dt, lo, hi);
 }
 
 /** Full speed at you, turning on the spot: no easing off as it closes in. It
  *  aims a few tiles past you, so it runs over you and turns round there,
  *  coming back from the other side instead of parking. */
-function chase(m: Mob, dt: number, lo: number, hi: number): void {
+function chase(m: Mob, lo: number, hi: number): void {
   const toGoal = player.x + m.dir * CHASE_OVERSHOOT - m.x;
   // the sweep ends near the goal, once it is already past it (you moved),
   // or pinned at its platform's end (the goal lies beyond it)
   const pinned = (m.dir > 0 && m.x >= hi - 1) || (m.dir < 0 && m.x <= lo + 1);
   if (Math.abs(toGoal) > CHASE_SLACK && Math.sign(toGoal) === m.dir && !pinned) {
-    m.turn = 0;
     m.vx = m.dir * m.spd * slowFactor(m);
     return;
   }
-  // at the far end of the sweep: stop, then set off the other way
-  m.turn = (m.turn ?? 0) + dt;
-  m.vx = 0;
-  if (m.turn < CHASE_TURN) return;
-  // back toward you; pinned at an edge with you still beyond it, it sweeps
-  // back the other way instead of pressing on the edge
+  // at the far end of the sweep: round on the spot and set off the other way
+  // (pinned at an edge with you still beyond it, it sweeps back the other
+  // way instead of pressing on the edge)
   const toward = Math.sign(player.x - m.x) || m.dir;
   m.dir = pinned && toward === m.dir ? -m.dir : toward;
-  m.turn = 0;
+  m.vx = m.dir * m.spd * slowFactor(m);
 }
 
 /** Walk back and forth around home, turning at the end of the patrol or at
