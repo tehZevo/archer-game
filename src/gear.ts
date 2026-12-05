@@ -1,10 +1,9 @@
 import { GEAR_POOL, P, POTION_POOL } from './config';
 import { MAX_LEVEL, recalcStats, statTotal } from './progress';
-import { COIN_LIFE, fallDrop, potionStock } from './economy';
+import { COIN_LIFE, coinOnce, fallDrop, potionStock } from './economy';
 import { addGear, addPotion, addTrophy, CARRY_MAX, clearInventory, invFull, inventory, itemLabel, potionCount, type FloorItem } from './inventory';
 import { game, player } from './state';
 import { FEED_ITEM, feedMsg } from './feed';
-import { sfx } from './audio';
 import { pressed } from './input';
 import type { Floor, LootRates, Mob } from './types';
 
@@ -189,8 +188,8 @@ export function updateGear(dt: number): void {
     if (Math.abs(d.y - (player.y + player.h)) > 16) continue;
     if (takeGear(d)) took = true;
   }
-  // the whole sweep is one chirp, the way a pile of coins sounds once
-  if (took) sfx.coin();
+  // the whole sweep is one chirp, shared with the gold pickup on the same press
+  if (took) coinOnce();
 }
 
 /** Take a piece off the floor into the grid. False (and it stays lying there)
