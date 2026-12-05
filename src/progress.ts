@@ -195,8 +195,11 @@ export const isLearned = (key: SkillKey): boolean => player.ranks[activeSkill(ke
 /** Is this skill one Overdraw is driving (it's on the list and you've learned it)? */
 export const overdrawn = (key: SkillKey): boolean => OVERDRAW_SKILLS.includes(key) && passiveBonus('overdraw') > 0;
 
-/** A skill's cooldown as you cast it: its own, plus Overdraw's penalty. */
-export const skillCd = (key: SkillKey): number => SKILLS[key].cd + (overdrawn(key) ? P.OVERDRAW_CD : 0);
+/** A skill's cooldown as you cast it: its own, plus Overdraw's penalty.
+ *  Electric Blitz is the exception: charges are its only cooldown, and its
+ *  +2s lands on the charge recharge instead (see blitzChargeT, #1169). */
+export const skillCd = (key: SkillKey): number =>
+  SKILLS[key].cd + (overdrawn(key) && key !== 'electric-blitz' ? P.OVERDRAW_CD : 0);
 
 /** Seconds to recharge one Electric Blitz charge (Overdraw slows it too). */
 export const blitzChargeT = (): number => P.BLITZ_CHARGE_T + (overdrawn('electric-blitz') ? P.OVERDRAW_CD : 0);
