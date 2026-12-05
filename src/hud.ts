@@ -167,11 +167,12 @@ function wrench(x: number, y: number): void {
   at(3, 4, 1, 1); at(2, 5, 1, 1); at(1, 6, 2, 1);                                  // handle down-left
 }
 
-/** The boss's name and HP across the bottom of the screen, over the HP/MP bars. */
-function drawBossBar(w: number, h: number): void {
+/** The boss's name and HP across the top of the screen, above the entry
+ *  banner and clear of the top-left stack and the potions/minimap (#1167). */
+function drawBossBar(w: number): void {
   const b = bossAlive();
   if (!b) return;
-  const bw = 150, bx = Math.round((w - bw) / 2), by = h - 30;
+  const bw = 150, bx = Math.round((w - bw) / 2), by = 40;
   const fill = Math.max(b.hp > 0 ? 1 : 0, Math.round((bw - 2) * clamp(b.hp / b.hpMax, 0, 1)));
   text(ctx, b.name.toUpperCase(), w / 2, by - 9, 1, '#ff9f9f', 'center');
   ctx.fillStyle = '#000'; ctx.fillRect(bx, by, bw, 5);
@@ -321,7 +322,7 @@ function drawHUDItems(): void {
   const pad = 6;
 
   drawBuffs(pad, drawTopLeft(pad) + 2);
-  drawBossBar(w, h);
+  drawBossBar(w);
   drawSkillBar(pad);
   drawMinimap(); // under the skill bar
   drawPotions(); // ...and the two potion slots to its left
