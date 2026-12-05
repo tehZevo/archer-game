@@ -205,7 +205,7 @@ export function drawMob(m: Mob): void {
  *  `breathe` (off for the other players) cycles the idle's second frame, the
  *  one that sinks the body a pixel: a ghost standing still should stand still.
  *  A playing `emote` shows on its face, and `blink` shuts its eyes. */
-export function drawArcher(look: Look, x: number, feet: number, face: number, pose: Pose, t: number, alpha = 1, since?: number, tint?: string, breathe = true, emote?: Emote | null, blink = false): void {
+export function drawArcher(look: Look, x: number, feet: number, face: number, pose: Pose, t: number, alpha = 1, since?: number, tint?: Tint, breathe = true, emote?: Emote | null, blink = false): void {
   ctx.save();
   ctx.globalAlpha = alpha;
   if (pose === 'spin') {
@@ -233,20 +233,27 @@ function seated(pose: Pose, kind: ChairKind, x: number, feet: number, face: numb
 }
 
 /** Talon Dive's colour: its afterimages wash yellow. */
-const DIVE_TINT = '#ffe14d';
+const DIVE_TINT = washed('#ffe14d');
 
 /** Afterimages trailing a Talon Dive, back along the line of the dive. */
-function drawDiveTrail(look: Look, x: number, feet: number, face: number, t: number, alpha: number, tint?: string): void {
+function drawDiveTrail(look: Look, x: number, feet: number, face: number, t: number, alpha: number, tint?: Tint): void {
   const len = Math.hypot(P.DIVE_VX, P.DIVE_VY), ux = (face * P.DIVE_VX) / len, uy = P.DIVE_VY / len;
   for (const [d, a] of [[14, 0.3], [7, 0.5]] as const) drawArcher(look, x - ux * d, feet - uy * d, face, 'dive', t, alpha * a, undefined, tint);
+}
+
+/** A colour laid over a frame's pixels, `wash` of the way (1 paints them solid). */
+type Tint = { col: string; wash: number };
+/** The usual tint: a light wash that keeps the frame's own shading. */
+function washed(col: string): Tint {
+  return { col, wash: 0.45 };
 }
 
 // scratch canvas for tinting a ghost's frame
 const tintCv = document.createElement('canvas');
 tintCv.width = ARCHER_W; tintCv.height = ARCHER_H;
 const tintCtx = tintCv.getContext('2d') as CanvasRenderingContext2D;
-/** The frame washed with a colour (only where the frame has pixels). */
-function tinted(img: HTMLCanvasElement, col: string): HTMLCanvasElement {
+/** The frame washed with a tint (only where the frame has pixels). */
+function tinted(img: HTMLCanvasElement, tint: Tint): HTMLCanvasElement {
   // the prone and dive frames are bigger than standing ones
   if (tintCv.width !== img.width || tintCv.height !== img.height) { tintCv.width = img.width; tintCv.height = img.height; }
   tintCtx.globalCompositeOperation = 'source-over';
@@ -254,8 +261,8 @@ function tinted(img: HTMLCanvasElement, col: string): HTMLCanvasElement {
   tintCtx.clearRect(0, 0, img.width, img.height);
   tintCtx.drawImage(img, 0, 0);
   tintCtx.globalCompositeOperation = 'source-atop';
-  tintCtx.globalAlpha = 0.45;
-  tintCtx.fillStyle = col;
+  tintCtx.globalAlpha = tint.wash;
+  tintCtx.fillStyle = tint.col;
   tintCtx.fillRect(0, 0, img.width, img.height);
   return tintCv;
 }
@@ -273,10 +280,10 @@ export function drawGhosts(): void {
     // ghosts use the same 16x24 box; one on an older version (no look sent)
     // is washed in their colour instead
     const look = roster.looks.get(id);
-    if (g.pose === 'dive') drawDiveTrail(look ?? DEFAULT_LOOK, g.x, g.y + 24, g.face, now / 1000, 0.85, look ? undefined : col);
+    if (g.pose === 'dive') drawDiveTrail(look ?? DEFAULT_LOOK, g.x, g.y + 24, g.face, now / 1000, 0.85, look ? undefined : washed(col));
     const feet = seated(g.pose, roster.chairs.get(id) ?? 'stool', g.x, g.y + 24, g.face);
     drawArcher(look ?? DEFAULT_LOOK, g.x, feet, g.face, g.pose, now / 1000, 0.85, g.since,
-      look ? undefined : col, false, emoteFor(id, now), blinking(id, now));
+      look ? undefined : washed(col), false, emoteFor(id, now), blinking(id, now));
     // their pet, flying where they say it is (it fetches their coins, so it
     // isn't pinned to them)
     const pet = roster.pets.get(id);
@@ -308,8 +315,10 @@ function drawBubble(id: string, x: number, bottom: number, now: number): void {
   lines.forEach((l, i) => text(ctx, l, tx, by + 2 + i * 9, 1, '#1a2438', 'center'));
 }
 
-/** The Twin Echoes shadow's colour: a cool blue ghost of the archer's own look. */
-const ECHO_TINT = '#7fb8ff';
+/** The Twin Echoes shadow: a solid black silhouette of the archer's own
+ *  look and pose, ECHO_GAP px behind her. */
+const ECHO_TINT: Tint = { col: '#000', wash: 1 };
+const ECHO_GAP = 4;
 
 /** Seconds into the current cast, sped up by Haste (see atkSpeed), so the
  *  shoot animation's one-two fits a hasted attack. */
@@ -338,7 +347,7 @@ export function drawPlayer(): void {
   if (isLearned('twin-echoes')) {
     const t = performance.now() / 1000;
     const pose = player.cast ? 'shoot' : localPose();
-    drawArcher(myLook(), player.x - player.face * 14, player.y + player.h, player.face, pose, t, 0.45,
+    drawArcher(myLook(), player.x - player.face * ECHO_GAP, player.y + player.h, player.face, pose, t, 1,
       player.cast ? castSince() : undefined, ECHO_TINT);
   }
   // Rush Toss's streak grows behind her with the distance slid, its tail where she set off
@@ -374,6 +383,6 @@ export function drawPlayerDeath(): void {
   // the ghost: her own sprite, rising off the stone and fading out
   if (rise > 0) {
     const alpha = 1 - rise;
-    drawArcher(myLook(), d.x, d.y - 6 - rise * 34, game.player.face, 'idle', performance.now() / 1000, alpha * 0.85, undefined, '#cfe4ff');
+    drawArcher(myLook(), d.x, d.y - 6 - rise * 34, game.player.face, 'idle', performance.now() / 1000, alpha * 0.85, undefined, washed('#cfe4ff'));
   }
 }
