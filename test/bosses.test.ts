@@ -6,7 +6,7 @@ import { barrageTargets } from '../src/skills';
 import { P, WORLD } from '../src/config';
 import { game, gotoPlace, mobHp, player } from '../src/state';
 import type { Mob, Platform } from '../src/types';
-import { isPathEnd, samePlace, START, areaOf } from '../src/world';
+import { isPathEnd, PATHS, samePlace, START, areaOf } from '../src/world';
 import { apply, snapshot } from '../src/save';
 import { surfaceYAt } from '../src/surface';
 
@@ -264,6 +264,26 @@ describe('a boss fight', () => {
       }
     });
 
+    it('a full call lands three on the boss\'s left', () => {
+      bossAt(300, 'walk');
+      summon(boss);
+      const centre = boss.x + boss.w / 2;
+      expect(minions(boss).filter((m) => m.x + m.w / 2 < centre).length).toBe(3);
+    });
+
+    it('a full call lands three on the boss\'s right', () => {
+      bossAt(300, 'walk');
+      summon(boss);
+      const centre = boss.x + boss.w / 2;
+      expect(minions(boss).filter((m) => m.x + m.w / 2 > centre).length).toBe(3);
+    });
+
+    it('the pack spreads out: no two land on the same spot', () => {
+      bossAt(300, 'walk');
+      summon(boss);
+      expect(new Set(minions(boss).map((m) => m.x)).size).toBe(BOSS.SUMMON_N);
+    });
+
     it('the hardest bosses summon elites', () => {
       boss.level = BOSS.ELITE_LVL;
       summon(boss);
@@ -321,5 +341,19 @@ describe('a boss carried by a rush', () => {
       sunk = Math.max(sunk, boss.y + boss.h - blockTop(boss.x));
     }
     expect(sunk).toBeLessThan(1);
+  });
+});
+
+describe('the boss\'s ground', () => {
+  it('every boss stands clear of the arrival dais', () => {
+    const bad: string[] = [];
+    for (const p of PATHS) {
+      gotoPlace({ path: p.id, floor: p.floors });
+      const boss = bossAlive();
+      if (!boss) continue;
+      const dais = game.floor.platforms.filter((t) => !t.ground && t.block === undefined);
+      if (dais.some((t) => boss.x < t.x + t.w && boss.x + boss.w > t.x)) bad.push(p.id);
+    }
+    expect(bad).toEqual([]);
   });
 });
