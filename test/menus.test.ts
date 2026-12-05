@@ -1035,7 +1035,7 @@ describe('the bag list', () => {
   afterEach(() => { release(); game.pause = null; });
 
   it('lists what you carry, in the order you picked it up', () => {
-    equip(gearFor('weapon', 5)); // Repeaters
+    equip(gearFor('weapon', 4)); // Repeaters
     addPotion('hp', 3, 'large');
     addTrophy('Blue Shell', 2);
     openPause('inventory');

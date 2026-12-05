@@ -13,10 +13,10 @@ import type { Floor, LootRates, Mob } from './types';
  * plus a 30-slot inventory of spares (see inventory.ts).
  *
  * Every piece you pick up goes into the inventory; what you wear is
- * only what you put on from there. Each piece keeps its own name and
- * level, and is scaled to the level it is found or bought at, so a
- * pair picked up in the Craggy Mountains is worth more than one
- * bought on the Beach.
+ * only what you put on from there. Each piece is a specific item at a
+ * specific level, on a five-level ladder (see GEAR_LADDER): a mob or a
+ * shop hands out the step at or below its level, so a pair picked up in
+ * the Craggy Mountains is worth more than one bought on the Beach.
  * ============================================================ */
 
 export type GearKind = 'weapon' | 'armor';
@@ -25,23 +25,33 @@ export interface GearItem {
   kind: GearKind;
   /** The name shown in the menu, e.g. "Windlaces". */
   name: string;
-  /** The level it was made for; everything about it scales off this. */
+  /** Its step on the ladder; everything about it scales off this. */
   lvl: number;
 }
 
-/** The names each slot wears, one per 5 levels of the area it comes from.
- *  Weapons are a pair of repeating crossbows, one per hand, so each name is
- *  plural; armour is light, courtly cloth, plain tabard to royal regalia. */
-const NAMES: Record<GearKind, string[]> = {
-  weapon: ['Repeaters', 'Spanners', 'Twinstaves', 'Windlaces', 'Bolters', 'Storm Repeaters', 'Needleworks', 'Longshots'],
-  armor: ['Linen Tabard', 'Court Surcoat', 'Woven Mantle', 'Runed Tabard', 'Gilded Raiment', 'Sovereign Surcoat', 'Crown Regalia'],
+/** Every piece there is, per slot: one item per five-level step, lowest
+ *  first. Weapons are a pair of repeating crossbows, one per hand, so each
+ *  name is plural; armour is light, courtly cloth, plain tabard to royal
+ *  regalia. The top step is the best there is. */
+export const GEAR_LADDER: Record<GearKind, { lvl: number; name: string }[]> = {
+  weapon: [
+    { lvl: 1, name: 'Repeaters' }, { lvl: 5, name: 'Spanners' }, { lvl: 10, name: 'Twinstaves' },
+    { lvl: 15, name: 'Windlaces' }, { lvl: 20, name: 'Bolters' }, { lvl: 25, name: 'Storm Repeaters' },
+    { lvl: 30, name: 'Needleworks' }, { lvl: 35, name: 'Longshots' },
+  ],
+  armor: [
+    { lvl: 1, name: 'Linen Tabard' }, { lvl: 5, name: 'Court Surcoat' }, { lvl: 10, name: 'Woven Mantle' },
+    { lvl: 15, name: 'Runed Tabard' }, { lvl: 20, name: 'Gilded Raiment' }, { lvl: 25, name: 'Sovereign Surcoat' },
+    { lvl: 30, name: 'Crown Regalia' },
+  ],
 };
 
-/** Make a piece of gear for the given level: the tier is picked by level,
- *  so every piece of a tier is identical (no random rolls to compare). */
+/** The piece of gear for the given level: the ladder's step at or below it
+ *  (never rounded up), so every piece of a step is identical. */
 export function gearFor(kind: GearKind, lvl: number): GearItem {
-  const t = Math.max(0, Math.min(NAMES[kind].length - 1, Math.floor((lvl - 1) / 5)));
-  return { kind, name: NAMES[kind][t], lvl: Math.max(1, Math.round(lvl)) };
+  const steps = GEAR_LADDER[kind];
+  const step = steps.filter((s) => s.lvl <= lvl).pop() ?? steps[0];
+  return { kind, name: step.name, lvl: step.lvl };
 }
 
 /** A weapon's watt: its attack stat, 10 at Lv.1 scaling exponentially to 100 at
@@ -64,7 +74,7 @@ export const isUpgrade = (item: GearItem): boolean =>
   (gear[item.kind]?.lvl ?? 0) < item.lvl;
 
 /** The VIT you need in the arm to draw a weapon: half its level, rounded up,
- *  so the crossbows you can lift are a build choice (Lv.100 Longshots want 50).
+ *  so the crossbows you can lift are a build choice (the Lv.35 Longshots want 18).
  *  Armour has no requirement: one gate, one slot. */
 export const req = (item: GearItem): number =>
   item.kind === 'weapon' ? Math.ceil(item.lvl / 2) : 0;
