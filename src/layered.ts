@@ -36,8 +36,11 @@ interface LayerFrame {
   head: [number, number];
   /** the back and front hands, in frame pixels */
   hands: Hands;
-  /** none when seen from behind */
-  face: keyof typeof FACES | null;
+  /** the face shown, picked by withFace from the face clock (blinks) and any
+   *  emote; pose data leaves it out, and the face is open */
+  face?: FaceKey;
+  /** eyes squeezed shut for the whole pose (the roll) */
+  shut?: boolean;
   /** her hair's state (FEMALE_HAIRS); his frames leave it out */
   hair?: HairKey;
   /** seen from behind (the climb): the back of the head, its hair and the hat's back view, no face */
@@ -135,6 +138,7 @@ const FACES = {
   // colours, the lower lids up a pixel, each brow's outer end up a row
   lashesFlinch: cel(6, 7, ['2. H 4. H 2.', 'o 2. H 2. H 2. o', '. o e w 2. e w o .', '2. b e 2. b e 2.', '2. 2o 2. 2o 2.', '10.', '4. 2m 4.']),
 };
+type FaceKey = keyof typeof FACES;
 
 /** Which drawing of her hair a frame shows: trailing a frame behind her
  *  turn (lag), lifted on the fall and dive, tucked short (the roll and prone),
@@ -264,23 +268,23 @@ const femArms = (turn: -1 | 0 | 1): { back: Cel; front: Cel } => ({
   front: cel(5 + turn, 20, ['D p 2.', 'D s p .', 'D 2s D', 'D 2S D', '. 2D .']),
 });
 /** A frame of hers: the body turned `turn`, the hair lagging at `lag` (the turn before). */
-const femFrame = (body: Cel, turn: -1 | 0 | 1, lag: -1 | 0 | 1, face: LayerFrame['face'] = 'lashes'): LayerFrame => ({
-  body, ...femArms(turn), head: [0, 2], face, hands: [[13 - turn, 23], [6 + turn, 23]], hair: `lag${lag}`, xbow: 'd45',
+const femFrame = (body: Cel, turn: -1 | 0 | 1, lag: -1 | 0 | 1): LayerFrame => ({
+  body, ...femArms(turn), head: [0, 2], hands: [[13 - turn, 23], [6 + turn, 23]], hair: `lag${lag}`, xbow: 'd45',
 });
 
-const idleFrame = (body: Cel, turn: -1 | 0 | 1, face: LayerFrame['face'] = 'neutral'): LayerFrame => ({
-  body, ...ARMS[turn], head: [0, 0], face, hands: [[14 - turn, 21], [5 + turn, 21]], xbow: 'd45',
+const idleFrame = (body: Cel, turn: -1 | 0 | 1): LayerFrame => ({
+  body, ...ARMS[turn], head: [0, 0], hands: [[14 - turn, 21], [5 + turn, 21]], xbow: 'd45',
 });
 
 /** The male idle, starting centred so a still archer (frame 0) stands square. */
 export const IDLE: LayerFrame[] = [
   idleFrame(BODY.mid, 0), idleFrame(BODY.rightStir, 1), idleFrame(BODY.midStir, 0), idleFrame(BODY.left, -1),
-  idleFrame(BODY.mid, 0), idleFrame(BODY.right, 1), idleFrame(BODY.mid, 0, 'blink'), idleFrame(BODY.left, -1),
+  idleFrame(BODY.mid, 0), idleFrame(BODY.right, 1), idleFrame(BODY.mid, 0), idleFrame(BODY.left, -1),
 ];
 /** Her idle, in step with his. */
 export const FEMALE_IDLE: LayerFrame[] = [
   femFrame(FEMALE_BODY.mid, 0, -1), femFrame(FEMALE_BODY.rightStir, 1, 0), femFrame(FEMALE_BODY.midStir, 0, 1), femFrame(FEMALE_BODY.left, -1, 0),
-  femFrame(FEMALE_BODY.mid, 0, -1), femFrame(FEMALE_BODY.right, 1, 0), femFrame(FEMALE_BODY.mid, 0, 1, 'lashesBlink'), femFrame(FEMALE_BODY.left, -1, 0),
+  femFrame(FEMALE_BODY.mid, 0, -1), femFrame(FEMALE_BODY.right, 1, 0), femFrame(FEMALE_BODY.mid, 0, 1), femFrame(FEMALE_BODY.left, -1, 0),
 ];
 /** A look's idle: body 0 is hers, 1 his. */
 export const idleFor = (l: Look): LayerFrame[] => (l.body === 0 ? FEMALE_IDLE : IDLE);
@@ -312,7 +316,7 @@ const WALK_FRAMES = [
 // end cels
 
 const walkFrame = ({ body, back, front, swing }: { body: Cel; back: Cel; front: Cel; swing: number }): LayerFrame => ({
-  body, back, front, head: [0, 0], face: 'neutral', hands: [[14 - swing, 21], [5 + swing, 21]],
+  body, back, front, head: [0, 0], hands: [[14 - swing, 21], [5 + swing, 21]],
 });
 export const WALK: LayerFrame[] = WALK_FRAMES.map(walkFrame);
 /* ---------------- female walk ----------------
@@ -332,7 +336,7 @@ const FEMALE_WALK_FRAMES = [
 ];
 // end cels
 export const FEMALE_WALK: LayerFrame[] = FEMALE_WALK_FRAMES.map(({ body, back, front, swing, lag }) => ({
-  body, back, front, head: [0, 2], face: 'lashes', hands: [[13 - swing, 23], [6 + swing, 23]], hair: `lag${lag}`,
+  body, back, front, head: [0, 2], hands: [[13 - swing, 23], [6 + swing, 23]], hair: `lag${lag}`,
 }));
 export const WALK_FRAME_S = 0.225; // MapleStory's 180ms, slowed 20%
 
@@ -369,7 +373,7 @@ const FEMALE_FALL_FRAMES = [
 ];
 // end cels
 const femAirFrame = ({ body, back, front, swing, hair }: { body: Cel; back: Cel; front: Cel; swing: number; hair: HairKey }): LayerFrame => ({
-  body, back, front, head: [0, 2], face: 'lashes', hands: [[13 - swing, 23], [6 + swing, 23]], hair,
+  body, back, front, head: [0, 2], hands: [[13 - swing, 23], [6 + swing, 23]], hair,
 });
 export const FEMALE_JUMP: LayerFrame[] = FEMALE_JUMP_FRAMES.map(femAirFrame);
 export const FEMALE_FALL: LayerFrame[] = FEMALE_FALL_FRAMES.map(femAirFrame);
@@ -408,10 +412,10 @@ const FEMALE_SPIN_FRAMES = [
 ];
 // end cels
 const shotFrame = ({ body, back, front, hands }: { body: Cel; back: Cel; front: Cel; hands: Hands }): LayerFrame => ({
-  body, back, front, hands, head: [0, 0], face: 'neutral',
+  body, back, front, hands, head: [0, 0],
 });
 const femShotFrame = ({ body, back, front, hands, lag }: { body: Cel; back: Cel; front: Cel; hands: Hands; lag: -1 | 0 | 1 }): LayerFrame => ({
-  body, back, front, hands, head: [0, 2], face: 'lashes', hair: `lag${lag}`,
+  body, back, front, hands, head: [0, 2], hair: `lag${lag}`,
 });
 export const SHOOT: LayerFrame[] = SHOOT_FRAMES.map(shotFrame);
 export const SPIN: LayerFrame[] = SPIN_FRAMES.map(shotFrame);
@@ -455,9 +459,9 @@ const FEMALE_DIVE_FRAMES = [
 // end cels
 /** A frame with the head moved by `head` (in frame pixels). */
 interface Moved { body: Cel; back: Cel; front: Cel; head: [number, number]; hands: Hands }
-const movedFrame = ({ body, back, front, head, hands }: Moved): LayerFrame => ({ body, back, front, head, hands, face: 'neutral' });
+const movedFrame = ({ body, back, front, head, hands }: Moved): LayerFrame => ({ body, back, front, head, hands });
 const femMovedFrame = (f: Moved & { hair: HairKey }): LayerFrame => ({
-  ...movedFrame(f), head: [f.head[0], f.head[1] + 2], face: 'lashes', hair: f.hair,
+  ...movedFrame(f), head: [f.head[0], f.head[1] + 2], hair: f.hair,
 });
 export const RUSH: LayerFrame[] = RUSH_FRAMES.map(movedFrame);
 export const DIVE: LayerFrame[] = DIVE_FRAMES.map(movedFrame);
@@ -492,7 +496,7 @@ const FEMALE_CLIMB_FRAMES = [
 // end cels
 interface Rear { body: Cel; back: Cel; front: Cel; hands: Hands; hair?: HairKey }
 const rearFrame = ({ body, back, front, hands, hair }: Rear): LayerFrame => ({
-  body, back, front, hands, head: [0, 0], face: null, hair, rear: true, stowed: true,
+  body, back, front, hands, head: [0, 0], hair, rear: true, stowed: true,
 });
 export const CLIMB: LayerFrame[] = CLIMB_FRAMES.map(rearFrame);
 export const FEMALE_CLIMB: LayerFrame[] = FEMALE_CLIMB_FRAMES.map((f) => ({ ...rearFrame(f), head: [0, 2] }));
@@ -512,9 +516,9 @@ const ROLL_BALL = { body: cel(-1, 9, ['3. 3Q 16.', '2. Q 2c Q 16.', '. Q 2c C Q 
 // cels:femroll (written by `npm run cels` from femroll.mjs: edit the sketch, not these)
 const FEMALE_ROLL_HEAD = { head: [0,3] as [number, number], hair: 'tuck' as const };
 // end cels
-export const ROLL: LayerFrame = { ...ROLL_BALL, face: 'blink' };
+export const ROLL: LayerFrame = { ...ROLL_BALL, shut: true };
 export const FEMALE_ROLL: LayerFrame = {
-  ...ROLL_BALL, head: [FEMALE_ROLL_HEAD.head[0], FEMALE_ROLL_HEAD.head[1] + 2], face: 'lashesBlink', hair: FEMALE_ROLL_HEAD.hair,
+  ...ROLL_BALL, head: [FEMALE_ROLL_HEAD.head[0], FEMALE_ROLL_HEAD.head[1] + 2], shut: true, hair: FEMALE_ROLL_HEAD.hair,
 };
 
 /* ---------------- sit and prone ----------------
@@ -632,6 +636,15 @@ const xbowIn = (f: LayerFrame, hand: 0 | 1, bows: boolean): [Cel, number, number
 const hairOf = (f: LayerFrame, style: number): { back?: Cel; front: Cel } =>
   (f.hair ? FEMALE_HAIRS[style][f.hair] : { front: f.rear ? MALE_HAIRS[style].rear : MALE_HAIRS[style].front });
 
+/** Hers are the frames that carry her hair's state (FEMALE_HAIRS); his leave it out. */
+const isHers = (f: LayerFrame): boolean => f.hair !== undefined;
+
+/** The face a frame shows: the one withFace picked, or open (shut on the roll). */
+const faceOf = (f: LayerFrame): FaceKey => f.face ?? restFace(f, !!f.shut);
+/** A body's face at rest: open, or shut for a blink. */
+const restFace = (f: LayerFrame, shut: boolean): FaceKey =>
+  (isHers(f) ? (shut ? 'lashesBlink' : 'lashes') : shut ? 'blink' : 'neutral');
+
 /** Each layer of a frame in a hair style, back to front, with its top-left in
  *  frame pixels (the hat goes in between, see drawLayered). With `bows`, each
  *  hand holds a crossbow, just under its arm so the fist wraps the grip. */
@@ -641,7 +654,7 @@ export function frameCels(f: LayerFrame, bows = false, style = 0): { under: [Cel
     under: [
       ...(hair.back ? [[hair.back, hx, hy] as [Cel, number, number]] : []),
       ...xbowIn(f, 0, bows), [f.back, 0, 0], [f.body, 0, 0], [f.rear ? HEAD_REAR : HEAD, hx, hy],
-      ...(f.face ? [[FACES[f.face], hx, hy] as [Cel, number, number]] : []), [hair.front, hx, hy],
+      ...(f.rear ? [] : [[FACES[faceOf(f)], hx, hy] as [Cel, number, number]]), [hair.front, hx, hy],
     ],
     over: [...xbowIn(f, 1, bows), [f.front, 0, 0]],
   };
@@ -707,7 +720,8 @@ function stackOnto(x: CanvasRenderingContext2D, look: Look, f: LayerFrame, ox: n
 /** The roll turns on a square this size, centred on the ball, with the
  *  frame's top-left at (ROLL_OX, ROLL_OY): room for the tallest hat on any side. */
 export const ROLL_SQ = 36, ROLL_OX = 8, ROLL_OY = 1;
-/** Each look's four roll frames (per face: an emote turns with the ball),
+/** Each look's four roll frames (per face: an emote turns with the ball; the
+ *  eyes are shut already, so a blink changes nothing),
  *  made the first time it rolls. */
 const rolls = new Map<string, HTMLCanvasElement[]>();
 function rollFrames(look: Look, emote?: Emote): HTMLCanvasElement[] {
@@ -721,7 +735,7 @@ function rollFrames(look: Look, emote?: Emote): HTMLCanvasElement[] {
       return [c, x];
     };
     const [first, fx] = square();
-    stackOnto(fx, look, withEmote(layerFrame(look, 'roll', 0), emote), ROLL_OX, ROLL_OY);
+    stackOnto(fx, look, withFace(layerFrame(look, 'roll', 0), emote), ROLL_OX, ROLL_OY);
     /** The first frame turned `n` quarter turns anticlockwise (whole pixels: nothing lost). */
     const turned = (n: number): HTMLCanvasElement => {
       const [c, x] = square();
@@ -735,17 +749,21 @@ function rollFrames(look: Look, emote?: Emote): HTMLCanvasElement[] {
   return frames;
 }
 
-/** A frame with an emote playing: its face in place of the pose's (a pose
+/** A frame with its face picked from the face channel: an emote playing
+ *  shows in place of the open face, or else a blink shuts the eyes (a pose
  *  seen from behind, with no face, shows none). Her flinch is her own, on her lashes. */
-export const withEmote = (f: LayerFrame, emote?: Emote): LayerFrame =>
-  (emote && f.face ? { ...f, face: emote === 'flinch' && f.face.startsWith('lashes') ? 'lashesFlinch' : emote } : f);
+export function withFace(f: LayerFrame, emote?: Emote, blink = false): LayerFrame {
+  if (f.rear) return f;
+  if (emote) return { ...f, face: emote === 'flinch' && isHers(f) ? 'lashesFlinch' : emote };
+  return blink ? { ...f, face: restFace(f, true) } : f;
+}
 
 /** A pose's frame at cycle time t stacked into one image, hat and all (on a
  *  canvas reused every call, so draw it before stacking another), with the
- *  emote playing, if any, on its face. Stacking first lets a tint or fade
+ *  emote playing, if any, on its face, or else a `blink`. Stacking first lets a tint or fade
  *  wash the whole archer as one. `left` and `top` place the image from the
  *  archer's feet, facing right. */
-export function drawLayered(look: Look, t: number, pose = 'idle', since?: number, emote?: Emote): { img: HTMLCanvasElement; left: number; top: number } {
+export function drawLayered(look: Look, t: number, pose = 'idle', since?: number, emote?: Emote, blink = false): { img: HTMLCanvasElement; left: number; top: number } {
   if (pose === 'roll') {
     const frames = rollFrames(look, emote);
     return { img: frames[archerFrameIndex('roll', frames.length, t)], left: -LAYER_W / 2 - ROLL_OX, top: -LAYER_H - ROLL_OY };
@@ -753,6 +771,6 @@ export function drawLayered(look: Look, t: number, pose = 'idle', since?: number
   if (!stackCv) { stackCv = document.createElement('canvas'); stackCv.width = LAYER_W + PAD * 2; stackCv.height = LAYER_H + PAD * 2; }
   const x = stackCv.getContext('2d') as CanvasRenderingContext2D;
   x.clearRect(0, 0, stackCv.width, stackCv.height);
-  stackOnto(x, look, withEmote(layerFrame(look, pose, t, since), emote), PAD, PAD);
+  stackOnto(x, look, withFace(layerFrame(look, pose, t, since), emote, blink), PAD, PAD);
   return { img: stackCv, left: -LAYER_W / 2 - PAD, top: -LAYER_H - PAD };
 }
