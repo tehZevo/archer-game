@@ -1032,6 +1032,17 @@ describe('Overdraw (passive)', () => {
     step(Math.ceil(P.BLITZ_CHARGE_T / P.STEP) + 1); // the plain recharge time
     expect(player.blitz.charges).toBe(0);
   });
+
+  it('a Blitz cast leaves no slot cooldown, so banked charges chain (#1169)', () => {
+    learn(60, 'electric-blitz', 'overdraw');
+    dummy(130);
+    cast('electric-blitz');
+    expect(player.cd['electric-blitz']).toBe(0); // charges are its only cooldown
+    expect(player.blitz.charges).toBe(P.BLITZ_MAX - 1);
+    step(Math.ceil((useTime('electric-blitz') + delayTime('electric-blitz')) / P.STEP) + 1); // the cast finishes
+    cast('electric-blitz'); // the second chains off the bank, not off a cooldown
+    expect(player.blitz.charges).toBe(P.BLITZ_MAX - 2);
+  });
 });
 
 describe('Haste (passive)', () => {
