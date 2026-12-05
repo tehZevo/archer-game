@@ -52,6 +52,9 @@ export const P = {
   BARRAGE_UP: 43,      // px Skyward Assault warps straight up: a fixed rise (~2/3 of the old 64, so the strike lands sooner; a launched enemy peaks ~90px up, so it stays in the strike box)
   ARROW_V: 600,        // arrow speed (px/s)
   BOLT_V: 420,         // Bolt Flurry bolt speed (px/s)
+  FLURRY_W: 128,       // px ahead of you Bolt Flurry's box reaches (Wind Arrows shares it)
+  FLURRY_H: 54,        // px tall Bolt Flurry's box is
+  WIND_V: 360,         // Wind Arrows arrow speed (px/s)
   Z_WINDUP: 0.10,      // s Double Shot draws the bow before the arrows fly
   GALE_RATE: 8,        // Gale Stream shots per second (Haste speeds it up)
   GALE_RANGE: 176,     // px ahead of you Gale Stream reaches
@@ -189,6 +192,11 @@ export const SKILLS: Record<SkillKey, SkillDef> = {
   'twin-echoes': { id: 'twin-echoes', name: 'Twin Echoes', job: 3, passive: true,
         cd: 0, mp: 0, dmg: 0, bonus: 2,
         desc: 'A shadow archer shoots with you, doubling the arrows your attacks fire. Each arrow deals 60% damage' },
+  // Rides on the Z slot (Quick Shot, Double Shot, Bolt Flurry, Gale Stream):
+  // every shot that lands summons a wind arrow into a random enemy (#706).
+  'wind-arrows': { id: 'wind-arrows', name: 'Wind Arrows', job: 3, passive: true,
+        cd: 0, mp: 0, dmg: 220, hits: 1, targets: 1,
+        desc: 'Every Z shot that lands summons a wind arrow at a random enemy in range for 220% damage' },
   // A defensive passive: a shell of water that blunts every hit. It only
   // raises a shield while Fervor is high, so it asks for the Fleetfoot skill.
   'aqua-barrier': { id: 'aqua-barrier', name: 'Aqua Barrier', job: 3, passive: true,
@@ -404,6 +412,6 @@ export const FX_DUR: Record<Fx['type'], number> = {
   skySwoosh: 0.2, diveHit: 0.24, crystalHit: 0.28, tempestHit: 0.24, skyHit: 0.24, spinHit: 0.24,
   emberHalo: 0.4, emberFan: 0.4, emberFlare: 0.3, burning: 0.5, climbRise: 0.3, diveWindup: 0.4, diveLand: 0.4,
   tossTrail: 0.3, blitzBolt: 0.6, tossFade: 0.16, blitzTrail: 0.35,
-  galeMuzzle: 0.15, galeShot: 0.12, galeHit: 0.24,
+  galeMuzzle: 0.15, galeShot: 0.12, galeHit: 0.24, windHit: 0.3,
   assaultRise: 0.35, assaultBang: 0.3, assaultStrike: 0.3, assaultDrop: 0.4, assaultHit: 0.24,
 };

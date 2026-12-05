@@ -15,7 +15,7 @@ import { BOSS, bossDown } from './boss';
 import { addCorpse } from './deaths';
 import { questKill } from './quests';
 import { clearStatus, hasStatus } from './status';
-import type { DamageOpts, DmgNum, Mob } from './types';
+import type { DamageOpts, DmgNum, Mob, ShotSprite } from './types';
 import { closeLinks } from './links';
 import { carried } from './mobai';
 import { showHurtbox } from './hitboxes';
@@ -255,7 +255,7 @@ export function airborneInBox(cx: number, cy: number, w: number, h: number): Mob
  *  on a whiff, so the arrow never flies past what the cast could hit. */
 export function spawnArrow(
   x: number, y: number, tx: number, onHit?: () => void,
-  opts: { speed?: number; sprite?: 'arrow' | 'flurry'; dir?: number; delay?: number } = {},
+  opts: { speed?: number; sprite?: ShotSprite; dir?: number; delay?: number } = {},
 ): void {
   const dx = tx - x, V = opts.speed ?? P.ARROW_V, dir = opts.dir ?? Math.sign(dx || 1);
   game.shots.push({

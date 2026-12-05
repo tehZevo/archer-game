@@ -290,6 +290,53 @@ function arrowAnim(): FxSheet {
   }, 0.35);
 }
 
+/** Frames in the Wind Arrows shot's looping twist (windAnim). */
+const WIND_FRAMES = 4;
+
+/** Wind Arrows shot: a pale phantom arrow (shaft, barbed head and fletching)
+ *  with a ribbon of teal wind spiralling round it, the twist turning a quarter
+ *  each frame so it corkscrews as it flies. Loops (see drawShot). Faces right;
+ *  origin at the tip. */
+function windAnim(): FxSheet {
+  const W = 36, H = 13, tip = W - 2, y = H / 2;
+  return anim(W, H, tip, y, WIND_FRAMES, (L, f) => {
+    // the arrow: a thin pale shaft, a barbed head, two fletches at the tail
+    L.line('sky', 9, y, tip - 3, y, 0.4, 0.8, 1.1);
+    L.line('sky', tip, y, tip - 5, y - 3, 0.6, 0.5, 1.2);
+    L.line('sky', tip, y, tip - 5, y + 3, 0.6, 0.5, 1.2);
+    L.disc('sky', tip - 1, y, 1.2, 1.3);
+    for (const s of [-1, 1]) L.line('sky', 13, y, 9, y + s * 3, 0.4, 0.4, 0.8);
+    // the wind: two strands of a helix, the near one brighter, widening and
+    // fading toward the tail
+    const phase = (f / WIND_FRAMES) * Math.PI * 2;
+    for (let x = 1; x < tip - 4; x += 1) {
+      const k = 1 - x / (tip - 4), amp = 1.5 + k * 3.5;
+      for (const off of [0, Math.PI]) {
+        const a = x * 0.4 - phase + off, near = Math.cos(a) > 0;
+        L.disc('teal', x, y + Math.sin(a) * amp, 0.8, (near ? 1.25 : 0.5) * (1 - k * 0.45));
+      }
+    }
+  }, 0.4);
+}
+
+/** Wind Arrows hit: a little whirlwind. Three teal arcs spin out from the
+ *  point of impact and fade, shedding pale motes. Faces right; origin at the hit. */
+function windHitAnim(): FxSheet {
+  const S = 30, c = S / 2, n = 6;
+  return anim(S, S, c, c, n, (L, f) => {
+    const R = rng(71 + f), fade = 1 - f / n, spin = f * 0.9;
+    if (f < 2) L.disc('sky', c, c, 3 - f, 1.3);
+    for (let i = 0; i < 3; i++) {
+      const a0 = spin + (i / 3) * Math.PI * 2, rad = 3 + f * 1.9;
+      arc(L, 'teal', c, c, rad, rad * 0.8, 1.1, 1.1 * fade, a0, a0 + 1.6);
+    }
+    if (f >= 1) for (let i = 0; i < 4; i++) {
+      const a = R() * Math.PI * 2, d = 4 + f * 2 + R() * 3;
+      L.spark('sky', c + Math.cos(a) * d, c + Math.sin(a) * d * 0.8, 0.9 * fade, i === 0);
+    }
+  });
+}
+
 /** Double Shot tracer: twin streaks whipping out from the bow across
  *  the range. Faces right; origin at the muzzle; drawn W px long (the shot's
  *  own length), so it is never stretched. */
@@ -1156,4 +1203,6 @@ export const FX_GEN: Record<string, () => FxSheet> = {
   assaultHit: () => assaultHitAnim(),
   galeMuzzle: () => galeMuzzleAnim(),
   galeHit: () => hitAnim(false, 'lime'),
+  wind: () => windAnim(),
+  windHit: () => windHitAnim(),
 };
