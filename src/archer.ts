@@ -9,7 +9,7 @@ export type ArcherPose = 'idle' | 'walk' | 'jump' | 'climb' | 'shoot' | 'rush' |
 
 /** Frames per second of each pose's cycle. */
 export const POSE_FPS: Record<ArcherPose, number> = {
-  idle: 2.4, walk: 9, jump: 1, climb: 4, shoot: 1, rush: 8, prone: 1, spin: 1, dive: 10, fall: 7, roll: 12, sit: 1.2,
+  idle: 2.4, walk: 9, jump: 1, climb: 4, shoot: 1, rush: 8, prone: 1, spin: 1, dive: 10, fall: 7, roll: 12, sit: 1,
 };
 
 /** The player's box (collision, and what the effects centre on); the

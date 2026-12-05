@@ -537,6 +537,15 @@ describe('the archer\'s sprites', () => {
         expect(roomy(CLIMB[0])).toEqual(stackRows(CLIMB[0], 80, 80, 30, 30));
       });
 
+      it('the sit puts the crossbows away (#1172)', () => {
+        for (const f of [...SIT, ...FEMALE_SIT]) expect(roomy(f)).toEqual(stackRows(f, 80, 80, 30, 30));
+      });
+
+      it('the sit holds one still frame for each body (#1172)', () => {
+        expect(SIT.length).toBe(1);
+        expect(FEMALE_SIT.length).toBe(1);
+      });
+
       it('the roll puts the crossbows away', () => {
         expect(roomy(ROLL)).toEqual(stackRows(ROLL, 80, 80, 30, 30));
       });
