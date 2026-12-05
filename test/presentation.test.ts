@@ -587,6 +587,10 @@ describe('the archer\'s sprites', () => {
       });
     });
 
+    it('the climb draws its arms behind the body, nothing in front (#1173)', () => {
+      for (const f of [...CLIMB, ...FEMALE_CLIMB]) expect(f.front.rows.join('').replace(/\./g, '')).toBe('');
+    });
+
     it('an emote leaves a pose with no face (the climb, from behind) faceless', () => {
       expect(withFace(CLIMB[0], 'smile')).toBe(CLIMB[0]);
     });
