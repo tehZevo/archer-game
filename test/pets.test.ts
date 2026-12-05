@@ -116,6 +116,13 @@ describe('fetching coins', () => {
     expect(Math.abs(pet.x - shoulder())).toBeLessThan(4);
   });
 
+  it('the pile it fetched flies to the pet, not to you', () => {
+    pile(-PET.BACK, 7);
+    settle(() => flying.length > 0);
+    expect(flying.length).toBe(1);
+    expect(flying[0].byPet).toBe(true);
+  });
+
   it('it leaves piles out of its reach', () => {
     const far = pile(SCOOP_RADIUS + 20, 9);
     wait(2);
