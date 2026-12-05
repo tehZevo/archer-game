@@ -333,3 +333,48 @@ describe('pets in the save', () => {
     expect(pet.owned).toEqual([]);
   });
 });
+
+describe('the Fox Kit walks on the ground', () => {
+  beforeEach(() => {
+    ownUpgrades();
+    pet.owned = ['fox'];
+    choosePet('fox');
+    step(1);
+  });
+
+  it('stands on the ground behind you', () => {
+    wait(1);
+    expect(pet.y).toBe(ground().y);
+    expect(Math.abs(pet.x - shoulder())).toBeLessThan(1);
+  });
+
+  it('trots to a pile and back, never leaving the ground', () => {
+    toggleCustom('fox', 'range');
+    pile(48, 9);
+    let lowest = pet.y;
+    settle(() => {
+      lowest = Math.min(lowest, pet.y);
+      return wallet.coins > 0;
+    }, 90);
+    expect(wallet.coins).toBe(9);
+    expect(lowest).toBe(ground().y);
+    wait(1.5);
+    expect(Math.abs(pet.x - shoulder())).toBeLessThan(1);
+  });
+
+  it('stays on the ground while you jump', () => {
+    player.vy = -300;
+    player.onGround = false;
+    wait(0.3);
+    expect(pet.y).toBe(ground().y);
+  });
+
+  it('hops up to you on a higher platform', () => {
+    const deck = { x: player.x - 40, y: ground().y - 48, w: 80, h: 16 };
+    game.floor.platforms.push(deck);
+    player.y = deck.y - player.h;
+    wait(1);
+    expect(pet.y).toBe(deck.y);
+    expect(Math.abs(pet.x - shoulder())).toBeLessThan(1);
+  });
+});
